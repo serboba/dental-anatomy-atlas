@@ -14,6 +14,8 @@ export interface AtlasState {
   xray: boolean;
   camera: CameraCmd;
   panel: 'browse' | 'details'; // mobile sheet tab
+  sheetExpanded: boolean; // mobile sheet height
+  searchNonce: number; // bump to focus the search field
 }
 
 type Action =
@@ -26,6 +28,8 @@ type Action =
   | { type: 'view'; view: ViewName }
   | { type: 'focus'; id: string }
   | { type: 'panel'; panel: 'browse' | 'details' }
+  | { type: 'sheet'; expanded: boolean }
+  | { type: 'openSearch' }
   | { type: 'reset' };
 
 const initial = (): AtlasState => ({
@@ -37,6 +41,8 @@ const initial = (): AtlasState => ({
   xray: false,
   camera: { kind: 'view', view: 'home', n: 0 },
   panel: 'browse',
+  sheetExpanded: false,
+  searchNonce: 0,
 });
 
 function reducer(s: AtlasState, a: Action): AtlasState {
@@ -73,8 +79,12 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return { ...s, camera: { kind: 'focus', id: a.id, n } };
     case 'panel':
       return { ...s, panel: a.panel };
+    case 'sheet':
+      return { ...s, sheetExpanded: a.expanded };
+    case 'openSearch':
+      return { ...s, panel: 'browse', sheetExpanded: true, searchNonce: s.searchNonce + 1 };
     case 'reset':
-      return { ...initial(), camera: { kind: 'view', view: 'home', n } };
+      return { ...initial(), searchNonce: s.searchNonce, camera: { kind: 'view', view: 'home', n } };
   }
 }
 

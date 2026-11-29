@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconChevron, IconEye, IconSearch, IconClose } from './icons';
 import { useAtlas } from './store';
 import { SYNONYMS, SYSTEMS, colorOf } from './systems';
@@ -39,6 +39,10 @@ export function Browser() {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({ nerves: true });
   const q = query.trim().toLowerCase();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (state.searchNonce) input.current?.focus();
+  }, [state.searchNonce]);
 
   const bySystem = useMemo(() => {
     const m = {} as Record<SystemId, StructureEntry[]>;
@@ -57,6 +61,8 @@ export function Browser() {
   const pick = (s: StructureEntry) => {
     if (state.systems[s.system] === 'off') dispatch({ type: 'setSystem', system: s.system, vis: 'on' });
     dispatch({ type: 'select', id: s.id, focus: true });
+    dispatch({ type: 'sheet', expanded: false }); // phone: show the 3D result
+    input.current?.blur();
   };
 
   return (
@@ -64,8 +70,9 @@ export function Browser() {
       <label className="atlas-search">
         <IconSearch />
         <input
+          ref={input}
           type="search"
-          placeholder="Search — e.g. lingual nerve, 36, masseter, TMJ"
+          placeholder="Nerve, muscle, tooth (36), IAN…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Search structures"

@@ -13,6 +13,25 @@ export function Toolbar() {
   const { state, dispatch } = useAtlas();
   return (
     <div className="atlas-toolbar" role="toolbar" aria-label="View">
+      {/* Phone: one compact picker instead of five buttons */}
+      <label className="atlas-tb-select">
+        <span className="sr-only">Camera view</span>
+        <select
+          value=""
+          onChange={(e) => {
+            if (e.target.value) dispatch({ type: 'view', view: e.target.value as ViewName });
+          }}
+        >
+          <option value="" disabled>
+            View
+          </option>
+          {VIEWS.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="atlas-tb-group" aria-label="Camera views">
         {VIEWS.map((v) => (
           <button key={v.id} onClick={() => dispatch({ type: 'view', view: v.id })} title={`${v.label} view`}>

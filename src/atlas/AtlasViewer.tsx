@@ -259,7 +259,10 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     if (cmd.kind === 'view') {
       // Frame the jaws: centre on the teeth, distance from a sphere around jaws + lower skull.
       const centre = frames.teeth.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.5, -1.5));
-      const radius = frames.teeth.getSize(new THREE.Vector3()).length() * 1.25;
+      const phone = size.width <= 860;
+      // Phones have a short, wide stage: step back a little more and aim slightly higher (whole skull).
+      const radius = frames.teeth.getSize(new THREE.Vector3()).length() * (phone ? 1.45 : 1.25);
+      if (phone) centre.y += 1.5;
       const dir = cmd.view === 'home' ? HOME_DIR : DIRS[cmd.view];
       target = centre;
       pos = centre.clone().addScaledVector(dir.clone().normalize(), fitDistance(radius));

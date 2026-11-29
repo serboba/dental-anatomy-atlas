@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
+import { IconSearch } from './icons';
 import { Browser } from './Browser';
 import { Details } from './Details';
 import { AtlasProvider, useAtlas } from './store';
@@ -51,8 +52,23 @@ export default function AtlasApp() {
 
 function Layout() {
   const { state, dispatch } = useAtlas();
+
+  // Desktop: "/" focuses search (unless already typing somewhere).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName)) {
+        e.preventDefault();
+        dispatch({ type: 'openSearch' });
+      }
+      if (e.key === 'Escape' && state.selected) dispatch({ type: 'select', id: null });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dispatch, state.selected]);
+
   return (
-    <div className="atlas-root">
+    <div className={`atlas-root ${state.sheetExpanded ? 'sheet-expanded' : ''}`}>
       <div className="atlas-stage">
         <Suspense
           fallback={
@@ -73,9 +89,22 @@ function Layout() {
           <p>Head &amp; jaws in 3D, for dental students</p>
         </div>
       </header>
+      <button className="atlas-search-fab" onClick={() => dispatch({ type: 'openSearch' })} aria-label="Search structures">
+        <IconSearch />
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
 
       {/* Desktop: two floating panels. Mobile: one bottom sheet with tabs. */}
       <nav className="atlas-tabs" aria-label="Panels">
+        <button
+          className="atlas-grabber"
+          aria-label={state.sheetExpanded ? 'Collapse panel' : 'Expand panel'}
+          aria-expanded={state.sheetExpanded}
+          onClick={() => dispatch({ type: 'sheet', expanded: !state.sheetExpanded })}
+        >
+          <span />
+        </button>
         <button aria-pressed={state.panel === 'browse'} onClick={() => dispatch({ type: 'panel', panel: 'browse' })}>
           Browse
         </button>
