@@ -1,4 +1,4 @@
-export type SystemId = 'bones' | 'teeth' | 'nerves' | 'muscles' | 'vessels' | 'joints' | 'soft';
+export type SystemId = 'bones' | 'teeth' | 'nerves' | 'muscles' | 'vessels' | 'lymph' | 'joints' | 'soft';
 export type Visibility = 'on' | 'ghost' | 'off';
 
 export interface StructureEntry {
@@ -9,6 +9,8 @@ export interface StructureEntry {
   side: 'left' | 'right' | null;
   definition: string;
   fdi?: number;
+  /** 'schematic' = drawn for this atlas (not modelled from data); position is indicative. */
+  note?: 'schematic';
 }
 
 export interface LandmarkEntry {
@@ -16,6 +18,8 @@ export interface LandmarkEntry {
   name: string;
   position: [number, number, number];
   definition: string;
+  /** Computed from the 3D model (nerve entry points / bone shape), not a hand-placed anchor. */
+  computed?: boolean;
 }
 
 export interface Manifest {

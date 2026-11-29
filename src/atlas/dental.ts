@@ -84,4 +84,59 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Posterior superior alveolar artery': 'Supplies upper molars and the maxillary sinus; the pterygoid venous plexus nearby can cause haematoma after a PSA block.',
   'Greater palatine artery': 'Runs forward in the palate from the greater palatine foramen — avoid it when harvesting palatal grafts.',
   'Facial artery': 'Crosses the lower border of the mandible just in front of the masseter, where its pulse can be felt.',
+
+  // --- nerves added from the dental syllabus ---
+  'Posterior superior alveolar nerve':
+    'Supplies the upper molars (often except the mesiobuccal root of the first molar) and their buccal gingiva. Blocked with the PSA injection behind the maxillary tuberosity — beware the pterygoid venous plexus (haematoma).',
+  'Middle superior alveolar nerve':
+    'Supplies the upper premolars and often the mesiobuccal root of the first molar. Present in only about a third of people; when absent, the ASA or PSA takes over. Path drawn schematically.',
+  'Anterior superior alveolar nerve':
+    'Leaves the infra-orbital nerve inside its canal and supplies the upper incisors and canine and their labial gingiva. Reached by infiltration or the infra-orbital block. Path drawn schematically.',
+  'Infra-orbital nerve':
+    'Continuation of the maxillary nerve through the orbital floor, exiting at the infra-orbital foramen to supply the lower eyelid, side of the nose and upper lip. Infra-orbital block anaesthetises upper incisors to premolars via the ASA/MSA.',
+  'Greater palatine nerve':
+    'Leaves the greater palatine foramen (opposite the upper second/third molar) and runs forward to supply the palatal mucosa and gingiva back from the canine. Greater palatine block.',
+  'Lesser palatine nerve': 'Supplies the soft palate and tonsil region; touching it can trigger the gag reflex. Path drawn schematically.',
+  'Nasopalatine nerve':
+    'Runs down the nasal septum to the incisive foramen and supplies the palatal mucosa behind the upper incisors and canines. Nasopalatine block at the incisive papilla is one of the most painful dental injections.',
+  'Incisive nerve': 'Continuation of the inferior alveolar nerve beyond the mental foramen, supplying the lower canine and incisors. Incisive block is given at the mental foramen.',
+  'Temporal branches of facial nerve': 'Supply the frontalis and upper orbicularis oculi. A misplaced IAN block in the parotid can paralyse them temporarily (cannot raise the eyebrow).',
+  'Zygomatic branches of facial nerve': 'Supply orbicularis oculi — temporary inability to close the eye after an anaesthetic diffuses into the parotid requires eye protection.',
+  'Buccal branches of facial nerve': 'Supply buccinator, upper lip and nose muscles; at risk with cheek and parotid surgery.',
+  'Marginal mandibular branch of facial nerve':
+    'Runs along (sometimes below) the lower border of the mandible to the lower-lip depressors — at risk in submandibular incisions, e.g. draining a submandibular abscess.',
+  'Cervical branch of facial nerve': 'Supplies the platysma.',
+  'Glossopharyngeal nerve (IX)': 'Sensation and taste from the posterior third of the tongue and oropharynx; afferent limb of the gag reflex.',
+  'Vagus nerve (X)': 'Motor to the soft palate (except tensor veli palatini), pharynx and larynx; efferent limb of the gag reflex.',
+
+  // --- other additions ---
+  'Parotid duct': 'Crosses the masseter and pierces the buccinator to open at the parotid papilla opposite the upper second molar.',
+  'Submandibular duct': 'Runs forward in the floor of the mouth, crossed by the lingual nerve, to open at the sublingual caruncle beside the lingual frenum. Common site of salivary stones.',
+  'Soft palate': 'Movable back part of the palate; the posterior limit of an upper denture lies at the vibrating line where hard and soft palate meet.',
+  'Platysma': 'Thin muscle of the neck supplied by the cervical branch of the facial nerve.',
+  'Sternocleidomastoid muscle': 'Key landmark dividing the anterior and posterior triangles of the neck; deep cervical lymph nodes lie along it.',
+  'Superior pharyngeal constrictor': 'Arises partly from the pterygomandibular raphe, which it shares with buccinator — the medial landmark for the IAN block.',
 };
+
+/** Notes for bony landmarks, keyed by name without the side suffix. */
+export const LANDMARK_NOTES: Record<string, string> = {
+  'Mandibular foramen': 'Opening on the inner ramus where the inferior alveolar nerve and vessels enter the mandibular canal — the target of the IAN block (needle tip just above it, near the lingula).',
+  'Lingula of mandible': 'Bony tongue in front of the mandibular foramen; the sphenomandibular ligament attaches to it.',
+  'Coronoid process': 'Front upward projection of the ramus where temporalis inserts. Its anterior border (coronoid notch) is palpated with the thumb during an IAN block.',
+  'Condylar process — head of mandible': 'Articulates with the temporal bone at the TMJ; the lateral pterygoid inserts on its neck. Condylar neck fractures are common after a blow to the chin.',
+  'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it. The Vazirani-Akinosi closed-mouth block is directed toward this level.',
+  'Angle of mandible — gonion': 'Junction of body and ramus; masseter and medial pterygoid attach here. A weak point for fractures, especially with an impacted lower third molar.',
+  'Retromolar triangle': 'Area behind the last lower molar. The distal incision for third molar surgery crosses it; the lingual nerve lies close on its lingual side.',
+  'Infra-orbital foramen': 'About 1 cm below the orbital rim in line with the pupil; site of the infra-orbital block.',
+  'Greater palatine foramen': 'Usually opposite the upper second/third molar, about 1 cm from the gingival margin toward the midline — site of the greater palatine block.',
+  'Incisive foramen': 'Lies under the incisive papilla behind the upper central incisors; transmits the nasopalatine nerves — site of the nasopalatine block.',
+  'Maxillary tuberosity': 'Rounded back end of the maxillary alveolar process behind the last molar; PSA block landmark. Can fracture during upper molar extraction.',
+  'Anterior nasal spine': 'Midline projection at the base of the nasal aperture; cephalometric landmark (ANS).',
+  'Mental foramen': 'Usually below the second premolar or between the premolars; exit of the mental nerve. Avoid it with incisions and implants; incisive/mental block is given here.',
+  'Mylohyoid line': 'Ridge on the inner mandible for the mylohyoid muscle. Infections of teeth whose apices lie above it spread to the sublingual space; below it, to the submandibular space.',
+  'Oblique line of mandible': 'External oblique ridge running from the ramus onto the body; buccal bone is thick here. Landmark for the distal incision in lower third molar surgery.',
+};
+
+export function landmarkNote(name: string) {
+  return LANDMARK_NOTES[name.replace(/ \((left|right)\)$/, '')];
+}

@@ -8,6 +8,8 @@ import re
 HEAD = 'Main divisions/Head'
 NECK_KEEP = re.compile(
     r'hyoid|digastric|mylohyoid|geniohyoid|stylohyoid|submandibular gland|sublingual gland|'
+    r'platysma|sternocleidomastoid|sternothyroid|pharyngeal constrictor|stylopharyngeus|palatopharyngeus|'
+    r'glossopharyngeal|vagus nerve|accessory nerve|middle meningeal|'
     r'hypoglossal nerve|lingual nerve|facial artery|lingual artery|external carotid|internal carotid|'
     r'common carotid|retromandibular vein|facial vein|internal jugular|external jugular', re.I)
 # Muscle origin/insertion patches (.o1l, .el …) and 2-vertex label anchors are not structures.
@@ -19,22 +21,28 @@ SYSTEM = {
     '5': 'vessels',
     '7': 'nerves',
     '8': 'glands',
+    '6': 'lymph',
 }
 # Viscera we keep (soft tissue of the oral region)
 VISCERA = re.compile(r'tongue|parotid|submandibular gland|sublingual gland|palat|gingiv|lip|cheek|uvula|tonsil', re.I)
 EXCLUDE = re.compile(r'brain|cerebr|cerebell|ventric|eyeball|retina|lens|cochlea|semicircular|vestibul|'
-                     r'olfactory|optic|oculomotor|trochlea|abducens|ciliary|lacrimal gland|accessory nerve|vagus|'
+                     r'olfactory|optic|oculomotor|trochlea|abducens|ciliary|lacrimal gland|'
                      r'dura|arachnoid|pia mater|sinus|nasal concha|meningeal|incus|malleus|stapes|'
                      r'rectus muscle|oblique muscle|tarsus|levator palpebrae|tendinous ring|cartilage|'
-                     r'omohyoid|sternohyoid|thyrohyoid|pharyn|\?x', re.I)
+                     r'laryngopharynx|nasopharynx|oropharynx|\?x', re.I)
 # Vessels: only the face / jaw territory (external carotid branches, facial veins).
 VESSEL_KEEP = re.compile(r'carotid|facial|lingual|maxillary|alveolar|palatine|labial|mental|submental|buccal|'
                          r'temporal artery|temporal vein|deep temporal|retromandibular|jugular|infra-orbital|'
-                         r'sphenopalatine|pterygoid|masseteric|angular|ascending pharyngeal|supra-orbital', re.I)
+                         r'sphenopalatine|pterygoid|masseteric|angular|ascending pharyngeal|supra-orbital|'
+                         r'middle meningeal|^occipital artery', re.I)
 VESSEL_DROP = re.compile(r'ophthalmic|ethmoidal|basilar|communicating|callos|sulcus|gyrus|pontine|striate|'
                          r'frontobasal|parieto|prefrontal|temporal branch$|temporo-occipital|postcentral|'
-                         r'occipital artery|spinal|vertebral|anterior jugular', re.I)
-SOFT_KEEP = re.compile(r'^(tongue|gingiva|parotid gland|submandibular gland|sublingual gland|palatine tonsil)', re.I)
+                         r'(lateral|medial) occipital artery|spinal|vertebral|anterior jugular', re.I)
+SOFT_KEEP = re.compile(r'^(tongue|gingiva|parotid gland|submandibular gland|sublingual gland|palatine tonsil|'
+                       r'parotid duct|submandibular duct|soft palate|uvula of palate|\(accessory parotid gland\))', re.I)
+LYMPH_KEEP = re.compile(r'(submental|submandibular|bucinator|mandibular|nasolabial|parotid|pre-auricular|infra-auricular|'
+                        r'mastoid|occipital|retropharyngeal|jugulodigastric|jugulo-omohyoid|jugular|deep lateral cervical|'
+                        r'superficial lateral cervical|facial) (nodes?|lymph)', re.I)
 JOINT_KEEP = re.compile(r'temporomandibular|sphenomandibular|stylomandibular|pterygomandibular', re.I)
 LANDMARK_KEEP = re.compile(r'mandib|mental|genion|gnathion|mylohyoid|digastric|coronoid|condyl|ramus|angle of|'
                            r'oblique line|lingula|retromolar|alveolar|maxill|palat|incisive|infra-?orbital|zygom|'
@@ -63,6 +71,8 @@ def wanted(name: str, typ: str, verts: int, collection: str):
         return 'soft'
     if JOINT_KEEP.search(name):
         return 'joints'
+    if collection.startswith('6:') or ' 6: ' in collection[:6]:
+        return 'lymph' if LYMPH_KEEP.search(name) else None
     sys_ = system_of(collection)
     if sys_ is None:
         return None

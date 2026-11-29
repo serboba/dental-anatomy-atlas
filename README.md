@@ -2,8 +2,10 @@
 
 An interactive 3D atlas of the head and jaws for dental students — free, non-commercial, in the browser.
 
-- **253 structures**: 28 teeth (FDI-numbered), 21 skull bones, 30 nerves (trigeminal V1–V3 with inferior alveolar, lingual, mental, buccal; facial, chorda tympani, hypoglossal), 74 muscles (mastication, floor of mouth, facial), 80 vessels, TMJ & ligaments, salivary glands, tongue, gingiva.
-- **46 bony landmarks** (mental foramen, mylohyoid line, pterygoid plates, foramen ovale/rotundum/spinosum …).
+- **351 structures**: 28 teeth (FDI-numbered), 21 skull bones, 62 nerves, 96 muscles, 84 vessels, 32 lymph-node groups, TMJ & ligaments, salivary glands and ducts, tongue, soft palate, gingiva.
+- Nerves include everything used in dental anaesthesia: IAN, incisive, lingual, mental, buccal, mylohyoid; maxillary → infra-orbital, PSA, MSA*, ASA*, greater & lesser* palatine, nasopalatine; facial nerve with its 5 branches; IX, X, XI, XII. (*schematic course, labelled in the app.)
+- **61 bony landmarks**, incl. computed dental landmarks: mandibular foramen, lingula, coronoid, condyle, mandibular notch, gonion, retromolar triangle, infra-orbital / greater palatine / incisive foramina, maxillary tuberosity, ANS.
+- Content scope follows the Anatomical Society *Core Anatomy Syllabus for Dental Undergraduates* (Matthan et al., J Anat 2020). Not yet included: maxillary sinus, third molars, fascial spaces, tensor/levator veli palatini.
 - Search by name, abbreviation (IAN, TMJ, V3) or FDI number; per-system Show / See-through / Hide; per-structure hide; isolate; X-ray; view presets.
 - Each structure: imported definition (summary + sections) and, where written, a **“For dentists”** note; teeth show roots, cusps and eruption age.
 
@@ -53,7 +55,7 @@ python3 pipeline/head_selection.py inv.tsv                                      
 blender -b --factory-startup --disable-autoexec Startup.blend -P pipeline/build_head.py -- public/models
 ```
 
-`head_selection.py` holds the rules (which systems/structures are kept); `build_head.py` converts nerve/vessel curves
+`head_selection.py` holds the rules (which systems/structures are kept); `derived.py` splits nerve branches (incisive, infra-orbital, facial branches), draws nerves missing from Z-Anatomy along their arteries, and computes dental landmarks; `build_head.py` converts nerve/vessel curves
 to tubes, decimates heavy meshes, recentres on the mandible (cm), exports Draco-compressed `head.glb` and
 `head.manifest.json` (names, systems, FDI numbers, definitions, landmarks).
 

@@ -1,4 +1,4 @@
-import { DENTAL_NOTES, fdiLabel, toothFacts } from './dental';
+import { DENTAL_NOTES, fdiLabel, landmarkNote, toothFacts } from './dental';
 import { IconClose, IconFocus, IconIsolate } from './icons';
 import { useAtlas } from './store';
 import { SYSTEM_BY_ID } from './systems';
@@ -61,7 +61,7 @@ export function Details() {
   const name = s?.name ?? lm?.name ?? '';
   const def = s?.definition ?? lm?.definition ?? '';
   const { summary, sections } = parseDefinition(def);
-  const note = s ? DENTAL_NOTES[s.base] : undefined;
+  const note = s ? DENTAL_NOTES[s.base] : lm ? landmarkNote(lm.name) : undefined;
   const tooth = s ? toothFacts(s) : null;
   const chip = s ? SYSTEM_BY_ID[s.system].label : 'Bony landmark';
   const fdi = s ? fdiLabel(s) : null;
@@ -73,6 +73,16 @@ export function Details() {
           <span className="atlas-chip">{chip}</span>
           {fdi && <span className="atlas-chip is-quiet">{fdi}</span>}
           {s?.side && !fdi && <span className="atlas-chip is-quiet">{s.side} side</span>}
+          {s?.note === 'schematic' && (
+            <span className="atlas-chip is-warn" title="Drawn for this atlas along its typical course; not taken from scan data">
+              Schematic path
+            </span>
+          )}
+          {lm?.computed && (
+            <span className="atlas-chip is-warn" title="Position computed from the 3D model (nerve entry points and bone shape)">
+              Computed position
+            </span>
+          )}
         </div>
         <button className="atlas-icon-btn" onClick={() => dispatch({ type: 'select', id: null })} aria-label="Close details">
           <IconClose />
@@ -141,6 +151,13 @@ export function Details() {
         </details>
       ))}
 
+      {(s?.note === 'schematic' || lm?.computed) && (
+        <p className="atlas-attrib">
+          {s?.note === 'schematic'
+            ? 'This nerve is not in the source 3D data; its course is drawn schematically to the real tooth apices / companion artery.'
+            : 'This landmark is placed by computation (e.g. where the nerve enters the bone) and is approximate.'}
+        </p>
+      )}
       {def && (
         <p className="atlas-attrib">
           Description adapted from Wikipedia via Z-Anatomy (CC BY-SA 4.0).{' '}

@@ -15,6 +15,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from head_selection import wanted, wanted_label  # noqa: E402
+import derived  # noqa: E402
 
 out_dir = sys.argv[sys.argv.index('--') + 1]
 os.makedirs(out_dir, exist_ok=True)
@@ -113,11 +114,22 @@ centre = sum(bb, Vector()) / 8
 SCALE = 100.0
 print('CENTRE (m)', centre)
 
+# ---------- derived nerves (split branches, nerves drawn along arteries) & dental landmarks ----------
+new_objs, drop, derived_landmarks = derived.build(derived.Frame(centre))
+override = {}  # object name -> (display base, definition keys, note)
+selected = [(ob, s) for ob, s in selected if ob.name not in drop]
+for ob, s, base, defs, note in new_objs:
+    selected.append((ob, s))
+    override[ob.name] = (base, defs, note)
+dg.update()
+print('DERIVED', len(new_objs), 'objects, dropped', sorted(drop), 'landmarks', len(derived_landmarks))
+
 # ---------- build export scene ----------
 export = bpy.data.scenes.new('export')
 manifest = {'source': 'Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D (DBCLS, CC BY 4.0); definitions based on Wikipedia (CC BY-SA)',
             'units': 'cm', 'structures': [], 'landmarks': []}
 MAX_VERTS = 7000
+NECK_CLIP = -9.0  # cm below the mandible centre
 bone_meshes = []
 for ob, s in selected:
     ob_eval = ob.evaluated_get(dg)
@@ -128,8 +140,21 @@ for ob, s in selected:
     me.transform(Matrix.Translation(-centre))
     me.transform(Matrix.Scale(SCALE, 4))
     me.materials.clear()
+    # Clip at mid-neck: vagus, accessory nerve, carotids, jugulars otherwise run down to the chest.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    if min(v.co.z for v in bm.verts) < NECK_CLIP:
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, NECK_CLIP),
+                               plane_no=(0, 0, 1), clear_inner=True)
+        bm.to_mesh(me)
+    bm.free()
+    if len(me.vertices) == 0:
+        continue
     base, side = split_side(ob.name)
-    sid = slug(ob.name.replace('.l', ' left').replace('.r', ' right'))
+    defs, note = [base, ob.name], None
+    if ob.name in override:
+        base, defs, note = override[ob.name]
+    sid = slug(base + (f' {side}' if side else ''))
     me.name = sid
     new = bpy.data.objects.new(sid, me)
     export.collection.objects.link(new)
@@ -145,8 +170,10 @@ for ob, s in selected:
         'base': base,
         'system': s,
         'side': side,
-        'definition': definition(base, ob.name),
+        'definition': next((d for d in (definition(k, k) for k in defs) if d), ''),
     }
+    if note:
+        entry['note'] = note
     if s == 'teeth' and side:
         entry['fdi'] = fdi(base, side)
     manifest['structures'].append(entry)
@@ -166,11 +193,22 @@ for ob in labels:
     near = bvh.find_nearest(best)
     pos = near[0] if near[0] is not None and near[3] < 0.6 else best
     base = ob.name[:-2].strip('() ').strip()
+    if base in ('Condylar fossa', 'Condylar canal'):
+        base += ' (occipital bone)'  # not the TMJ — avoid confusion with the mandibular condyle
     manifest['landmarks'].append({
         'id': 'lm_' + slug(base),
         'name': base,
         'position': [round(pos.x, 3), round(pos.z, 3), round(-pos.y, 3)],  # Z-up -> Y-up
         'definition': definition(base, ob.name[:-2]),
+    })
+
+for name, pos, defs in derived_landmarks:
+    manifest['landmarks'].append({
+        'id': 'lm_' + slug(name),
+        'name': name,
+        'position': [round(pos.x, 3), round(pos.y, 3), round(pos.z, 3)],  # already atlas frame (Y-up)
+        'definition': next((d for d in (definition(k, k) for k in defs) if d), ''),
+        'computed': True,
     })
 
 # ---------- export ----------

@@ -900,3 +900,7 @@ button.atlas-row {
     padding-left: 22px;
   }
 }
+.atlas-chip.is-warn {
+  background: var(--warning-tint);
+  color: var(--warning);
+}

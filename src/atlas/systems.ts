@@ -14,6 +14,7 @@ export const SYSTEMS: SystemMeta[] = [
   { id: 'nerves', label: 'Nerves', color: '#f0c232', defaultVis: 'on' },
   { id: 'muscles', label: 'Muscles', color: '#c4554c', defaultVis: 'off' },
   { id: 'vessels', label: 'Vessels', color: '#cf3a3f', defaultVis: 'off' },
+  { id: 'lymph', label: 'Lymph nodes', color: '#7bae63', defaultVis: 'off' },
   { id: 'joints', label: 'TMJ & ligaments', color: '#9db8cc', defaultVis: 'off' },
   { id: 'soft', label: 'Glands & soft tissue', color: '#e29a95', defaultVis: 'off' },
 ];
@@ -25,7 +26,7 @@ const VEIN = '#3f6fcf';
 /** Per-structure colour: veins blue, arteries red, everything else by system. */
 export function colorOf(s: StructureEntry): string {
   if (s.system === 'vessels' && /vein|jugular|plexus/i.test(s.base)) return VEIN;
-  return SYSTEM_BY_ID[s.system].color;
+  return SYSTEM_BY_ID[s.system]?.color ?? '#b8b8b8'; // unknown system: neutral, never crash
 }
 
 /** Plain-language search synonyms → terms that appear in structure names. */
