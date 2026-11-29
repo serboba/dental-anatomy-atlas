@@ -38,6 +38,19 @@ function Scene() {
   const { manifest, state } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
+  const { gl } = useThree();
+  useEffect(() => {
+    const clear = () => {
+      setHover(null);
+      document.body.style.cursor = '';
+    };
+    gl.domElement.addEventListener('pointerleave', clear);
+    return () => gl.domElement.removeEventListener('pointerleave', clear);
+  }, [gl]);
+  // Landmarks switched off while one is hovered: drop its label too.
+  useEffect(() => {
+    if (!state.landmarks) setHover((h) => (h?.id.startsWith('lm_') ? null : h));
+  }, [state.landmarks]);
 
   // Bounding boxes for camera framing: whole head + the dentition.
   const frames = useMemo(() => {
@@ -144,6 +157,15 @@ const Structure = memo(function Structure({
   );
 
   const clickable = vis === 'on';
+  // Hidden/faded structures never get a pointer-out event, so clear their hover state here
+  // (otherwise the hover label and glow stay stuck on screen).
+  useEffect(() => {
+    if (!clickable && hovered.current) {
+      hovered.current = false;
+      onHover(null);
+      document.body.style.cursor = '';
+    }
+  }, [clickable, onHover]);
   return (
     <>
     {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
@@ -154,6 +176,7 @@ const Structure = memo(function Structure({
       raycast={clickable ? THREE.Mesh.prototype.raycast : () => null}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
+        if (e.pointerType === 'touch') return; // phones: tap selects, no hover label
         hovered.current = true;
         onHover({ id: entry.id, label: entry.name, p: e.point.clone() });
         document.body.style.cursor = 'pointer';
@@ -193,6 +216,7 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
           renderOrder={5}
           onPointerOver={(e) => {
             e.stopPropagation();
+            if (e.pointerType === 'touch') return;
             onHover({ id: l.id, label: l.name, p: new THREE.Vector3(...l.position) });
             document.body.style.cursor = 'pointer';
           }}
