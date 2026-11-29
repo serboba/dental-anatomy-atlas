@@ -1,0 +1,82 @@
+/* Design tokens — see DESIGN.md. Components use these names only. */
+:root {
+  --hue: 205;
+
+  --ground: oklch(96.8% 0.006 var(--hue));
+  --surface: oklch(100% 0 0);
+  --fill: oklch(95.6% 0.01 var(--hue));
+  --fill-strong: oklch(92.5% 0.012 var(--hue));
+  --line: oklch(91.5% 0.008 var(--hue));
+
+  --ink: oklch(23% 0.012 var(--hue));
+  --muted: oklch(45% 0.014 var(--hue));
+
+  --primary: oklch(48% 0.11 var(--hue));
+  --primary-hover: oklch(41% 0.1 var(--hue));
+  --primary-tint: oklch(93% 0.035 var(--hue));
+  --on-primary-tint: oklch(30% 0.08 var(--hue));
+  --on-primary: oklch(100% 0 0);
+
+  --danger: oklch(48% 0.17 35);
+  --danger-tint: oklch(95% 0.03 35);
+  --warning: oklch(45% 0.09 75);
+  --warning-tint: oklch(95.5% 0.045 90);
+
+  /* Anatomy system colours (also used in 3D) — each always shown with its name */
+  --sys-bone: oklch(88% 0.035 85);
+  --sys-teeth: oklch(96% 0.012 90);
+  --sys-nerves: oklch(82% 0.15 90);
+  --sys-muscles: oklch(60% 0.14 25);
+  --sys-vessels: oklch(55% 0.17 20);
+  --sys-soft: oklch(75% 0.09 15);
+  --sys-landmarks: oklch(70% 0.1 var(--hue));
+
+  --canvas-top: oklch(97.5% 0.006 var(--hue));
+  --canvas-bottom: oklch(92% 0.012 var(--hue));
+
+  --radius-card: 24px;
+  --radius-tile: 18px;
+  --radius-input: 14px;
+  --radius-pill: 999px;
+
+  --shadow-color: oklch(30% 0.05 var(--hue));
+  --shadow-tile:
+    0 1px 2px color-mix(in oklch, var(--shadow-color) 6%, transparent),
+    0 4px 14px -6px color-mix(in oklch, var(--shadow-color) 14%, transparent);
+  --shadow-card:
+    0 1px 2px color-mix(in oklch, var(--shadow-color) 5%, transparent),
+    0 10px 32px -10px color-mix(in oklch, var(--shadow-color) 18%, transparent);
+  --shadow-focus: 0 0 0 4px color-mix(in oklch, var(--primary) 20%, transparent);
+  --shadow-selected: inset 0 0 0 1.5px color-mix(in oklch, var(--primary) 55%, transparent);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-press: 100ms;
+
+  --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: oklch(19% 0.01 var(--hue));
+    --surface: oklch(24% 0.012 var(--hue));
+    --fill: oklch(28.5% 0.013 var(--hue));
+    --fill-strong: oklch(33% 0.014 var(--hue));
+    --line: oklch(32% 0.012 var(--hue));
+    --ink: oklch(94% 0.006 var(--hue));
+    --muted: oklch(74% 0.014 var(--hue));
+    --primary: oklch(74% 0.11 var(--hue));
+    --primary-hover: oklch(80% 0.1 var(--hue));
+    --primary-tint: oklch(34% 0.05 var(--hue));
+    --on-primary-tint: oklch(92% 0.04 var(--hue));
+    --on-primary: oklch(20% 0.03 var(--hue));
+    --danger: oklch(74% 0.14 35);
+    --danger-tint: oklch(32% 0.06 35);
+    --warning: oklch(80% 0.11 85);
+    --warning-tint: oklch(32% 0.05 85);
+    --canvas-top: oklch(26% 0.012 var(--hue));
+    --canvas-bottom: oklch(17% 0.01 var(--hue));
+    --shadow-color: oklch(5% 0.02 var(--hue));
+  }
+}

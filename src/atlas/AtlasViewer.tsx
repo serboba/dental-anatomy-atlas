@@ -1,0 +1,317 @@
+import { Html, OrbitControls, useGLTF } from '@react-three/drei';
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { useAtlas, type ViewName } from './store';
+import { colorOf } from './systems';
+import type { StructureEntry, Visibility } from './types';
+
+const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
+const DRACO_URL = `${import.meta.env.BASE_URL}draco/`;
+
+const ACCENT = new THREE.Color('#2a8fb8');
+const BLACK = new THREE.Color('#000');
+const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
+
+export default function AtlasViewer() {
+  const { dispatch } = useAtlas();
+  const down = useRef<[number, number]>([0, 0]);
+  return (
+    <Canvas
+      className="atlas-canvas"
+      camera={{ fov: 32, near: 0.5, far: 400, position: [30, 8, 40] }}
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
+      dpr={[1, 2]}
+      onPointerDown={(e) => (down.current = [e.clientX, e.clientY])}
+      onPointerMissed={(e) => {
+        // ignore the click that ends an orbit drag
+        if (Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) < 4) dispatch({ type: 'select', id: null });
+      }}
+    >
+      <Scene />
+    </Canvas>
+  );
+}
+
+function Scene() {
+  const { manifest, state } = useAtlas();
+  const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
+  const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
+
+  // Bounding boxes for camera framing: whole head + the dentition.
+  const frames = useMemo(() => {
+    const all = new THREE.Box3();
+    const teeth = new THREE.Box3();
+    for (const s of manifest.structures) {
+      const g = nodes[s.id]?.geometry;
+      if (!g) continue;
+      g.computeBoundingBox();
+      all.union(g.boundingBox!);
+      if (s.system === 'teeth') teeth.union(g.boundingBox!);
+    }
+    return { all, teeth };
+  }, [manifest, nodes]);
+
+  return (
+    <>
+      <hemisphereLight args={['#ffffff', '#b9aa9c', 1.0]} />
+      <directionalLight position={[20, 30, 25]} intensity={1.7} />
+      <directionalLight position={[-25, 10, -10]} intensity={0.6} />
+      <directionalLight position={[0, -20, 15]} intensity={0.35} />
+
+      {manifest.structures.map((s) =>
+        nodes[s.id] ? (
+          <Structure
+            key={s.id}
+            entry={s}
+            geometry={nodes[s.id].geometry}
+            onHover={setHover}
+          />
+        ) : null,
+      )}
+
+      {state.landmarks && <Landmarks onHover={setHover} />}
+
+      {hover && (
+        <Html position={hover.p} style={{ pointerEvents: 'none' }} zIndexRange={[20, 0]}>
+          <div className="atlas-hover">{hover.label}</div>
+        </Html>
+      )}
+
+      <CameraRig frames={frames} />
+    </>
+  );
+}
+
+const Structure = memo(function Structure({
+  entry,
+  geometry,
+  onHover,
+}: {
+  entry: StructureEntry;
+  geometry: THREE.BufferGeometry;
+  onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void;
+}) {
+  const { state, dispatch, visOf } = useAtlas();
+  const vis: Visibility = visOf(entry);
+  const selected = state.selected === entry.id;
+  const mesh = useRef<THREE.Mesh>(null);
+  const hovered = useRef(false);
+
+  const mat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: colorOf(entry),
+        roughness: entry.system === 'teeth' ? 0.32 : entry.system === 'nerves' ? 0.45 : 0.7,
+        metalness: 0,
+        side: THREE.DoubleSide,
+        transparent: false,
+      }),
+    [entry],
+  );
+
+  useFrame((_, dt) => {
+    const m = mesh.current;
+    if (!m) return;
+    const target = vis === 'on' ? 1 : vis === 'ghost' ? (state.isolate ? 0.07 : 0.14) : 0;
+    mat.opacity += (target - mat.opacity) * (1 - Math.exp(-dt * 10));
+    if (Math.abs(mat.opacity - target) < 0.004) mat.opacity = target;
+    const transparent = mat.opacity < 0.995;
+    if (transparent !== mat.transparent) {
+      mat.transparent = transparent;
+      mat.depthWrite = !transparent;
+      mat.needsUpdate = true;
+    }
+    m.visible = mat.opacity > 0.01;
+    const glow = selected ? 0.45 : hovered.current ? 0.22 : 0;
+    mat.emissive.copy(glow ? ACCENT : BLACK);
+    mat.emissiveIntensity = glow;
+  });
+
+  // Selected structures also draw a soft silhouette through everything in front of them,
+  // so a nerve inside the mandible is still visible when picked.
+  const overlay = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        color: '#2a8fb8',
+        transparent: true,
+        opacity: entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' ? 0.16 : 0.55,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    [entry.system],
+  );
+
+  const clickable = vis === 'on';
+  return (
+    <>
+    {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
+    <mesh
+      ref={mesh}
+      geometry={geometry}
+      material={mat}
+      raycast={clickable ? THREE.Mesh.prototype.raycast : () => null}
+      onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+        e.stopPropagation();
+        hovered.current = true;
+        onHover({ id: entry.id, label: entry.name, p: e.point.clone() });
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        hovered.current = false;
+        onHover(null);
+        document.body.style.cursor = '';
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (e.delta > 4) return; // it was a drag
+        dispatch({ type: 'select', id: entry.id });
+      }}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        dispatch({ type: 'select', id: entry.id, focus: true });
+      }}
+    />
+    </>
+  );
+});
+
+function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void }) {
+  const { manifest, state, dispatch } = useAtlas();
+  const geom = useMemo(() => new THREE.SphereGeometry(0.16, 16, 12), []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1f8fb5', roughness: 0.3, emissive: '#0b4a60', emissiveIntensity: 0.4 }), []);
+  const matSel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#2a8fb8', emissiveIntensity: 1 }), []);
+  return (
+    <>
+      {manifest.landmarks.map((l) => (
+        <mesh
+          key={l.id}
+          position={l.position}
+          geometry={geom}
+          material={state.selected === l.id ? matSel : mat}
+          renderOrder={5}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            onHover({ id: l.id, label: l.name, p: new THREE.Vector3(...l.position) });
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            onHover(null);
+            document.body.style.cursor = '';
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            dispatch({ type: 'select', id: l.id });
+          }}
+        />
+      ))}
+    </>
+  );
+}
+
+const DIRS: Record<Exclude<ViewName, 'home'>, THREE.Vector3> = {
+  front: new THREE.Vector3(0, 0.08, 1),
+  left: new THREE.Vector3(1, 0.08, 0.02), // patient's left side
+  right: new THREE.Vector3(-1, 0.08, 0.02),
+  top: new THREE.Vector3(0, 1, 0.25),
+  bottom: new THREE.Vector3(0, -1, 0.35),
+};
+const HOME_DIR = new THREE.Vector3(0.62, 0.2, 0.76);
+
+function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } }) {
+  const { state } = useAtlas();
+  const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
+  const { landmarkById } = useAtlas();
+  const controls = useRef<OrbitControlsImpl>(null);
+  const { camera, size } = useThree();
+  const anim = useRef<{ t: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null>(null);
+
+  // Floating panels cover part of the canvas on desktop: shift the projection centre into the
+  // free space between them and fit to that width.
+  const insets = useMemo(() => {
+    const l = document.querySelector('.atlas-panel-left')?.getBoundingClientRect();
+    const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
+    if (!l || !r || window.innerWidth <= 860) return { left: 0, right: 0 };
+    return { left: l.right, right: size.width - r.left };
+  }, [size.width, size.height]);
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    const shift = (insets.left - insets.right) / 2;
+    if (Math.abs(shift) > 1) cam.setViewOffset(size.width, size.height, -shift, 0, size.width, size.height);
+    else cam.clearViewOffset();
+    cam.updateProjectionMatrix();
+  }, [insets, size, camera]);
+
+  const fitDistance = (radius: number) => {
+    const fov = THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov);
+    const aspect = Math.max(1, size.width - insets.left - insets.right - 40) / Math.max(1, size.height);
+    const fitH = radius / Math.sin(fov / 2);
+    const fitW = radius / Math.sin(Math.atan(Math.tan(fov / 2) * aspect));
+    return Math.max(fitH, fitW) * 1.05;
+  };
+
+  useEffect(() => {
+    const c = controls.current;
+    if (!c) return;
+    const cmd = state.camera;
+    let target: THREE.Vector3, pos: THREE.Vector3;
+    if (cmd.kind === 'view') {
+      // Frame the jaws: centre on the teeth, distance from a sphere around jaws + lower skull.
+      const centre = frames.teeth.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.5, -1.5));
+      const radius = frames.teeth.getSize(new THREE.Vector3()).length() * 1.25;
+      const dir = cmd.view === 'home' ? HOME_DIR : DIRS[cmd.view];
+      target = centre;
+      pos = centre.clone().addScaledVector(dir.clone().normalize(), fitDistance(radius));
+    } else {
+      const geo = nodes[cmd.id]?.geometry;
+      const lm = landmarkById[cmd.id];
+      let centre: THREE.Vector3, radius: number;
+      if (geo) {
+        geo.computeBoundingSphere();
+        centre = geo.boundingSphere!.center.clone();
+        radius = Math.max(geo.boundingSphere!.radius, 1.6);
+      } else if (lm) {
+        centre = new THREE.Vector3(...lm.position);
+        radius = 2.5;
+      } else return;
+      const dir = camera.position.clone().sub(c.target).normalize();
+      target = centre;
+      pos = centre.clone().addScaledVector(dir, fitDistance(radius) * 1.15);
+    }
+    anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.camera.n]);
+
+  // First frame: jump straight to home without animation.
+  const first = useRef(true);
+  useFrame((_, dt) => {
+    const a = anim.current;
+    const c = controls.current;
+    if (!a || !c) return;
+    if (first.current) {
+      first.current = false;
+      a.t = 1;
+    }
+    a.t = Math.min(1, a.t + dt / 0.9);
+    const k = ease(a.t);
+    camera.position.lerpVectors(a.fp, a.tp, k);
+    c.target.lerpVectors(a.ft, a.tt, k);
+    c.update();
+    if (a.t >= 1) anim.current = null;
+  });
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      enableDamping
+      dampingFactor={0.12}
+      minDistance={3}
+      maxDistance={120}
+      onStart={() => (anim.current = null)}
+    />
+  );
+}
+
+useGLTF.preload(MODEL_URL, DRACO_URL);

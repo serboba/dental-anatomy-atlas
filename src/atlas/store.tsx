@@ -1,0 +1,122 @@
+import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { SYSTEMS } from './systems';
+import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } from './types';
+
+export type ViewName = 'front' | 'left' | 'right' | 'top' | 'bottom' | 'home';
+export type CameraCmd = { kind: 'view'; view: ViewName; n: number } | { kind: 'focus'; id: string; n: number };
+
+export interface AtlasState {
+  systems: Record<SystemId, Visibility>;
+  hidden: Record<string, true>;
+  selected: string | null; // structure id or landmark id
+  isolate: boolean;
+  landmarks: boolean;
+  xray: boolean;
+  camera: CameraCmd;
+  panel: 'browse' | 'details'; // mobile sheet tab
+}
+
+type Action =
+  | { type: 'setSystem'; system: SystemId; vis: Visibility }
+  | { type: 'toggleHidden'; ids: string[] }
+  | { type: 'select'; id: string | null; focus?: boolean }
+  | { type: 'isolate'; on: boolean }
+  | { type: 'landmarks'; on: boolean }
+  | { type: 'xray'; on: boolean }
+  | { type: 'view'; view: ViewName }
+  | { type: 'focus'; id: string }
+  | { type: 'panel'; panel: 'browse' | 'details' }
+  | { type: 'reset' };
+
+const initial = (): AtlasState => ({
+  systems: Object.fromEntries(SYSTEMS.map((s) => [s.id, s.defaultVis])) as Record<SystemId, Visibility>,
+  hidden: {},
+  selected: null,
+  isolate: false,
+  landmarks: false,
+  xray: false,
+  camera: { kind: 'view', view: 'home', n: 0 },
+  panel: 'browse',
+});
+
+function reducer(s: AtlasState, a: Action): AtlasState {
+  const n = s.camera.n + 1;
+  switch (a.type) {
+    case 'setSystem':
+      return { ...s, systems: { ...s.systems, [a.system]: a.vis } };
+    case 'toggleHidden': {
+      const hidden = { ...s.hidden };
+      const allHidden = a.ids.every((id) => hidden[id]);
+      for (const id of a.ids) {
+        if (allHidden) delete hidden[id];
+        else hidden[id] = true;
+      }
+      return { ...s, hidden };
+    }
+    case 'select':
+      return {
+        ...s,
+        selected: a.id,
+        isolate: a.id ? s.isolate : false,
+        panel: a.id ? 'details' : s.panel,
+        camera: a.id && a.focus ? { kind: 'focus', id: a.id, n } : s.camera,
+      };
+    case 'isolate':
+      return { ...s, isolate: a.on };
+    case 'landmarks':
+      return { ...s, landmarks: a.on };
+    case 'xray':
+      return { ...s, xray: a.on };
+    case 'view':
+      return { ...s, camera: { kind: 'view', view: a.view, n } };
+    case 'focus':
+      return { ...s, camera: { kind: 'focus', id: a.id, n } };
+    case 'panel':
+      return { ...s, panel: a.panel };
+    case 'reset':
+      return { ...initial(), camera: { kind: 'view', view: 'home', n } };
+  }
+}
+
+interface AtlasCtx {
+  state: AtlasState;
+  dispatch: React.Dispatch<Action>;
+  manifest: Manifest;
+  byId: Record<string, StructureEntry>;
+  landmarkById: Record<string, LandmarkEntry>;
+  /** Effective visibility of one structure after system, hidden, isolate and x-ray rules. */
+  visOf: (s: StructureEntry) => Visibility;
+}
+
+const Ctx = createContext<AtlasCtx | null>(null);
+
+export function AtlasProvider({ manifest, children }: { manifest: Manifest; children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, initial);
+  const byId = useMemo(() => Object.fromEntries(manifest.structures.map((s) => [s.id, s])), [manifest]);
+  const landmarkById = useMemo(() => Object.fromEntries(manifest.landmarks.map((l) => [l.id, l])), [manifest]);
+
+  const visOf = useMemo(() => {
+    return (s: StructureEntry): Visibility => {
+      if (state.hidden[s.id] && s.id !== state.selected) return 'off';
+      if (state.isolate && state.selected) {
+        if (s.id === state.selected) return 'on';
+        // fade only what is currently shown; hidden systems stay hidden
+        return state.systems[s.system] === 'off' ? 'off' : 'ghost';
+      }
+      // A selected structure is always shown, even if its system is switched off.
+      if (s.id === state.selected) return 'on';
+      const v = state.systems[s.system];
+      if (v === 'on' && state.xray && (s.system === 'bones' || s.system === 'soft' || s.system === 'muscles')) return 'ghost';
+      return v;
+    };
+  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray]);
+
+  const value = useMemo(() => ({ state, dispatch, manifest, byId, landmarkById, visOf }), [state, manifest, byId, landmarkById, visOf]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAtlas() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useAtlas outside AtlasProvider');
+  return v;
+}

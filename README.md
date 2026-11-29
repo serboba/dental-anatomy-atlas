@@ -1,57 +1,69 @@
-# Dental Surgery Atlas
+# Dental Anatomy Atlas
 
-An interactive 3D visual dictionary of dental surgery for students. First procedure:
-**surgical removal of an impacted lower wisdom tooth (38, mesioangular)**.
+An interactive 3D atlas of the head and jaws for dental students — free, non-commercial, in the browser.
 
-- **Explore anatomy** — rotate/zoom the jaw, click any structure for a description and its clinical relevance, toggle layers (visible / see-through / hidden).
-- **Procedure** — 9 animated steps (assessment → anaesthesia → incision → flap → bone removal → sectioning → elevation → debridement → closure), with instruments, structures at risk (pulsing red) and clinical pearls.
-- Shareable deep links: `?mode=procedure&step=5`, `?select=lingual_nerve`.
+- **253 structures**: 28 teeth (FDI-numbered), 21 skull bones, 30 nerves (trigeminal V1–V3 with inferior alveolar, lingual, mental, buccal; facial, chorda tympani, hypoglossal), 74 muscles (mastication, floor of mouth, facial), 80 vessels, TMJ & ligaments, salivary glands, tongue, gingiva.
+- **46 bony landmarks** (mental foramen, mylohyoid line, pterygoid plates, foramen ovale/rotundum/spinosum …).
+- Search by name, abbreviation (IAN, TMJ, V3) or FDI number; per-system Show / See-through / Hide; per-structure hide; isolate; X-ray; view presets.
+- Each structure: imported definition (summary + sections) and, where written, a **“For dentists”** note; teeth show roots, cusps and eruption age.
+
+A first **surgery prototype** (impacted lower wisdom tooth removal, 9 animated steps) lives at `#/surgery`. It is not linked from the atlas until its content has been reviewed.
 
 ## Run
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # static site in dist/ (host anywhere: GitHub Pages, Netlify, …)
+npm run dev      # http://localhost:5173
+npm run build    # static site in dist/
 ```
 
-## Where things live
+## Deploy (Cloudflare Pages)
+
+Connect the GitHub repo in Cloudflare → Workers & Pages → Create → Pages → *Connect to Git*:
+
+| Setting | Value |
+|---|---|
+| Framework preset | Vite (or None) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Environment variable | `NODE_VERSION = 20` |
+
+Every push to `main` redeploys.
+
+## Code map
 
 | What | Where |
 |---|---|
-| Medical text (glossary) | `src/content/anatomy.ts` |
-| Procedure steps, camera views, sources | `src/content/procedures/thirdMolar.ts`, `src/content/views.ts` |
-| 3D scene | `src/scene/` — `Viewer.tsx` (composition), `ThirdMolar.tsx` (sectioning), `Mucosa.tsx` (flap), `cutMaterial.ts` (bone drilling shader), `Nerves.tsx`, `Instruments.tsx` |
-| Model build pipeline (Blender) | `pipeline/` |
+| Atlas app (public site) | `src/atlas/` — `AtlasApp.tsx` layout, `AtlasViewer.tsx` 3D, `Browser.tsx` search + list, `Details.tsx`, `Toolbar.tsx`, `store.tsx` state |
+| Dental notes, tooth facts | `src/atlas/dental.ts` |
+| Systems, colours, search synonyms | `src/atlas/systems.ts` |
+| Design tokens / rules | `src/styles/tokens.css`, `DESIGN.md` |
+| Surgery prototype | `src/App.tsx`, `src/scene/`, `src/content/` |
+| Model pipelines | `pipeline/` |
 
-A procedure step only declares target values for six surgery parameters
-(`incision`, `flapOpen`, `boneRemoved`, `crownSectioned`, `crownOut`, `rootsOut`, `sutured`);
-the viewer animates toward them, so stepping backward works automatically.
+## Rebuilding the head model
 
-## Rebuilding the 3D model
-
-Requires Blender (tested with 2.82).
+Needs Blender ≥ 3.1 (tested 3.6 LTS) and Z-Anatomy’s `Startup.blend`
+(inside `Z-Anatomy.zip` from https://github.com/Z-Anatomy/Models-of-human-anatomy).
+The `.blend` is opened with embedded scripts disabled.
 
 ```bash
-blender -b -P pipeline/build_jaw.py -- pipeline/source pipeline/source/parts.tsv public/models/jaw.glb
-mv public/models/jaw.meta.json src/scene/data/meta.json
-blender -b -P pipeline/landmarks.py -- public/models/jaw.glb src/scene/data/landmarks.json
-pipeline/shot.sh "?mode=procedure&step=5" /tmp/shot.png   # headless screenshot (dev server on :5199)
+blender -b --factory-startup --disable-autoexec Startup.blend -P pipeline/zanatomy_inventory.py -- inv.tsv   # optional: list objects
+python3 pipeline/head_selection.py inv.tsv                                                                     # preview selection
+blender -b --factory-startup --disable-autoexec Startup.blend -P pipeline/build_head.py -- public/models
 ```
 
-- `build_jaw.py` — merges BodyParts3D parts, straightens the head pitch, **derives the wisdom tooth from 37** (BodyParts3D has no third molars) and places it as a mesioangular impaction (`IMPACTION` tunables).
-- `landmarks.py` — ray-casts the real mandible to place the inferior alveolar canal, lingual / long buccal / mental nerves, external oblique ridge and the mucosa sheet used for the flap.
-- `remote_unzip.py` — fetches single files out of the large BodyParts3D zip via HTTP range requests.
+`head_selection.py` holds the rules (which systems/structures are kept); `build_head.py` converts nerve/vessel curves
+to tubes, decimates heavy meshes, recentres on the mandible (cm), exports Draco-compressed `head.glb` and
+`head.manifest.json` (names, systems, FDI numbers, definitions, landmarks).
 
-## Accuracy & content
+The surgery prototype’s model (`jaw.glb`) is built from BodyParts3D with `pipeline/build_jaw.py` (Blender 2.82+).
 
-Content is paraphrased from the sources listed in the app (RCS England 2020 *Parameters of care*,
-and open-access PMC papers). Items marked **[verify]** are standard teaching not spelled out in the
-fetched sources. The wisdom tooth, nerve courses and flap are **schematic**. This is a learning aid,
-not a clinical guideline.
+## Licences & attribution
 
-## Licences / attribution
-
-- 3D anatomy: **BodyParts3D**, © The Database Center for Life Science (DBCLS), licensed **CC BY 4.0** — https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
-- Several cited papers are CC BY-NC / NC-ND: their text is not reproduced, only paraphrased and cited.
-- Intended for free, non-commercial educational use.
+- **3D models & definitions:** [Z-Anatomy](https://github.com/Z-Anatomy/Models-of-human-anatomy) — **CC BY-SA 4.0**, derived from
+  [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) © DBCLS (CC BY 4.0). Definitions are based on Wikipedia (CC BY-SA).
+  Because of share-alike, **`public/models/head.glb` and `head.manifest.json` are distributed under CC BY-SA 4.0**.
+- “For dentists” notes and tooth facts were written for this atlas from standard dental anatomy and should be reviewed.
+- Surgery prototype content: paraphrased from RCS England 2020 and open-access papers (see in-app sources).
+- Educational use only — not a clinical guideline.

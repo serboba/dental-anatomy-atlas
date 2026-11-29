@@ -1,3 +1,4 @@
+import './index.css';
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { STRUCTURES, STRUCTURE_BY_ID } from './content/anatomy';
 import { THIRD_MOLAR } from './content/procedures/thirdMolar';
@@ -34,7 +35,7 @@ export default function App() {
     }
     if (selected) q.set('select', selected);
     const s = q.toString();
-    window.history.replaceState(null, '', s ? `?${s}` : window.location.pathname);
+    window.history.replaceState(null, '', (s ? `?${s}` : window.location.pathname) + window.location.hash);
   }, [mode, stepIndex, selected]);
   const [playing, setPlaying] = useState(false);
 

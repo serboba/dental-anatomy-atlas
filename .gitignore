@@ -27,3 +27,4 @@ dist-ssr
 media/
 *.blend
 *.blend1
+__pycache__/

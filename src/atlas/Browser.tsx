@@ -1,0 +1,224 @@
+import { useMemo, useState } from 'react';
+import { IconChevron, IconEye, IconSearch, IconClose } from './icons';
+import { useAtlas } from './store';
+import { SYNONYMS, SYSTEMS, colorOf } from './systems';
+import type { StructureEntry, SystemId, Visibility } from './types';
+
+const VIS_LABEL: Record<Visibility, string> = { on: 'Show', ghost: 'See-through', off: 'Hide' };
+
+/** Pairs of left/right structures shown as one row. */
+interface Row {
+  base: string;
+  items: StructureEntry[];
+}
+
+function groupRows(list: StructureEntry[]): Row[] {
+  const map = new Map<string, StructureEntry[]>();
+  for (const s of list) {
+    const key = s.system === 'teeth' ? s.name : s.base; // teeth stay individual (FDI)
+    map.set(key, [...(map.get(key) ?? []), s]);
+  }
+  return [...map.entries()].map(([base, items]) => ({ base, items: items.sort((a) => (a.side === 'left' ? -1 : 1)) }));
+}
+
+function matches(s: StructureEntry, q: string) {
+  const hay = `${s.name} ${s.fdi ?? ''} ${s.fdi ? 'fdi ' + s.fdi : ''}`.toLowerCase();
+  if (hay.includes(q)) return true;
+  for (const [k, terms] of Object.entries(SYNONYMS)) {
+    if (k.startsWith(q) || q === k) if (terms.some((t) => hay.includes(t))) return true;
+  }
+  return false;
+}
+
+function orderTeeth(a: StructureEntry, b: StructureEntry) {
+  return (a.fdi ?? 0) - (b.fdi ?? 0);
+}
+
+export function Browser() {
+  const { manifest, state, dispatch } = useAtlas();
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<Record<string, boolean>>({ nerves: true });
+  const q = query.trim().toLowerCase();
+
+  const bySystem = useMemo(() => {
+    const m = {} as Record<SystemId, StructureEntry[]>;
+    for (const s of manifest.structures) (m[s.system] ??= []).push(s);
+    m.teeth?.sort(orderTeeth);
+    return m;
+  }, [manifest]);
+
+  const results = useMemo(() => {
+    if (!q) return null;
+    const hits = manifest.structures.filter((s) => matches(s, q));
+    const lms = manifest.landmarks.filter((l) => l.name.toLowerCase().includes(q));
+    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20) };
+  }, [q, manifest]);
+
+  const pick = (s: StructureEntry) => {
+    if (state.systems[s.system] === 'off') dispatch({ type: 'setSystem', system: s.system, vis: 'on' });
+    dispatch({ type: 'select', id: s.id, focus: true });
+  };
+
+  return (
+    <div className="atlas-browser">
+      <label className="atlas-search">
+        <IconSearch />
+        <input
+          type="search"
+          placeholder="Search — e.g. lingual nerve, 36, masseter, TMJ"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search structures"
+        />
+        {query && (
+          <button className="atlas-icon-btn" onClick={() => setQuery('')} aria-label="Clear search">
+            <IconClose />
+          </button>
+        )}
+      </label>
+
+      {results ? (
+        <div className="atlas-scroll">
+          {results.rows.length === 0 && results.lms.length === 0 && (
+            <p className="atlas-empty">
+              No structure matches “{query}”. Try another name, an FDI number (e.g. 46) or an abbreviation like IAN.
+            </p>
+          )}
+          <ul className="atlas-list">
+            {results.rows.map((r) => (
+              <StructureRow key={r.base} row={r} onPick={pick} showSystem />
+            ))}
+          </ul>
+          {results.lms.length > 0 && (
+            <>
+              <h3 className="atlas-subhead">Bony landmarks</h3>
+              <ul className="atlas-list">
+                {results.lms.map((l) => (
+                  <li key={l.id}>
+                    <button
+                      className="atlas-row"
+                      aria-current={state.selected === l.id}
+                      onClick={() => {
+                        dispatch({ type: 'landmarks', on: true });
+                        dispatch({ type: 'select', id: l.id, focus: true });
+                      }}
+                    >
+                      <span className="atlas-dot is-landmark" />
+                      <span className="atlas-row-name">{l.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="atlas-scroll">
+          {SYSTEMS.map((sys) => {
+            const list = bySystem[sys.id] ?? [];
+            const isOpen = !!open[sys.id];
+            const vis = state.systems[sys.id];
+            return (
+              <section key={sys.id} className="atlas-system">
+                <div className="atlas-system-head">
+                  <button
+                    className="atlas-system-toggle"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen((o) => ({ ...o, [sys.id]: !o[sys.id] }))}
+                  >
+                    <IconChevron open={isOpen} />
+                    <span className="atlas-dot" style={{ background: sys.color }} />
+                    <span className="atlas-system-name">{sys.label}</span>
+                    <span className="atlas-count">{list.length}</span>
+                  </button>
+                  <div className="atlas-seg" role="radiogroup" aria-label={`${sys.label} visibility`}>
+                    {(['on', 'ghost', 'off'] as Visibility[]).map((v) => (
+                      <button
+                        key={v}
+                        role="radio"
+                        aria-checked={vis === v}
+                        title={VIS_LABEL[v]}
+                        onClick={() => dispatch({ type: 'setSystem', system: sys.id, vis: v })}
+                      >
+                        {VIS_LABEL[v]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {isOpen && (
+                  <ul className="atlas-list">
+                    {groupRows(list).map((r) => (
+                      <StructureRow key={r.base} row={r} onPick={pick} />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            );
+          })}
+          <section className="atlas-system">
+            <div className="atlas-system-head">
+              <span className="atlas-system-toggle is-static">
+                <span style={{ width: 16 }} />
+                <span className="atlas-dot is-landmark" />
+                <span className="atlas-system-name">Bony landmarks</span>
+                <span className="atlas-count">{manifest.landmarks.length}</span>
+              </span>
+              <div className="atlas-seg" role="radiogroup" aria-label="Landmark visibility">
+                <button role="radio" aria-checked={state.landmarks} onClick={() => dispatch({ type: 'landmarks', on: true })}>
+                  Show
+                </button>
+                <button role="radio" aria-checked={!state.landmarks} onClick={() => dispatch({ type: 'landmarks', on: false })}>
+                  Hide
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function StructureRow({ row, onPick, showSystem = false }: { row: Row; onPick: (s: StructureEntry) => void; showSystem?: boolean }) {
+  const { state, dispatch } = useAtlas();
+  const first = row.items[0];
+  const allHidden = row.items.every((s) => state.hidden[s.id]);
+  const active = row.items.some((s) => s.id === state.selected);
+  const label = first.system === 'teeth' ? `${first.fdi} · ${first.base.replace(' tooth', '')}` : row.base;
+  return (
+    <li>
+      <div className="atlas-row" aria-current={active}>
+        <button className="atlas-row-main" onClick={() => onPick(row.items.find((s) => s.id === state.selected) ?? first)}>
+          <span className="atlas-dot" style={{ background: colorOf(first) }} />
+          <span className="atlas-row-name">
+            {label}
+            {showSystem && <span className="atlas-row-meta">{first.system === 'soft' ? 'soft tissue' : first.system}</span>}
+          </span>
+        </button>
+        {row.items.length > 1 && (
+          <span className="atlas-sides">
+            {row.items.map((s) => (
+              <button
+                key={s.id}
+                className="atlas-side"
+                aria-pressed={state.selected === s.id}
+                onClick={() => onPick(s)}
+                title={`${s.base} (${s.side})`}
+              >
+                {s.side === 'left' ? 'L' : 'R'}
+              </button>
+            ))}
+          </span>
+        )}
+        <button
+          className="atlas-icon-btn"
+          aria-label={allHidden ? `Show ${row.base}` : `Hide ${row.base}`}
+          aria-pressed={!allHidden}
+          onClick={() => dispatch({ type: 'toggleHidden', ids: row.items.map((s) => s.id) })}
+        >
+          <IconEye off={allHidden} />
+        </button>
+      </div>
+    </li>
+  );
+}
