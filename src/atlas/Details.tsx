@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { DENTAL_NOTES, fdiLabel, landmarkNote, toothFacts } from './dental';
 import { IconClose, IconFocus, IconIsolate } from './icons';
 import { useAtlas } from './store';
-import { SYSTEM_BY_ID } from './systems';
+import { SYSTEM_BY_ID, colorOf } from './systems';
+import type { StructureEntry } from './types';
 
 type Block = { kind: 'h'; text: string } | { kind: 'p'; lines: string[] };
 interface Section {
@@ -146,13 +148,15 @@ export function Details() {
         {s && (
           <button
             className="atlas-btn-tonal"
-            aria-pressed={state.isolate}
-            onClick={() => dispatch({ type: 'isolate', on: !state.isolate })}
+            aria-pressed={state.isolate && !state.withNeighbours}
+            onClick={() => dispatch({ type: 'isolate', on: !(state.isolate && !state.withNeighbours) })}
           >
-            <IconIsolate /> {state.isolate ? 'Show all' : 'Isolate'}
+            <IconIsolate /> {state.isolate && !state.withNeighbours ? 'Show all' : 'Isolate'}
           </button>
         )}
       </div>
+
+      {s && <NeighbourList entry={s} />}
 
       {tooth && (
         <dl className="atlas-facts">
@@ -219,5 +223,66 @@ export function Details() {
         </p>
       )}
     </div>
+  );
+}
+
+/** What the selected structure runs inside / touches / lies close to, measured on the 3D model. */
+function NeighbourList({ entry }: { entry: StructureEntry }) {
+  const { state, dispatch, byId } = useAtlas();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const LIMIT = 8;
+  const n = state.neighbours?.forId === entry.id ? state.neighbours : null;
+  const pick = (id: string) => dispatch({ type: 'select', id });
+  const group = (label: string, ids: string[]) =>
+    ids.length > 0 && (
+      <div className="atlas-nb-group">
+        <h4>{label}</h4>
+        <div className="atlas-nb-chips">
+          {(expanded[label] ? ids : ids.slice(0, LIMIT)).map((id) => {
+            const o = byId[id];
+            if (!o) return null;
+            return (
+              <button key={id} className="atlas-nb-chip" onClick={() => pick(id)} title={`Select ${o.name}`}>
+                <span className="atlas-dot" style={{ background: colorOf(o) }} />
+                {o.name}
+              </button>
+            );
+          })}
+          {ids.length > LIMIT && !expanded[label] && (
+            <button className="atlas-nb-more" onClick={() => setExpanded((e) => ({ ...e, [label]: true }))}>
+              +{ids.length - LIMIT} more
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  const total = n ? n.inside.length + n.touches.length + n.near.length : 0;
+  return (
+    <section className="atlas-nb">
+      <div className="atlas-nb-head">
+        <h3>Neighbours</h3>
+        {n && total > 0 && (
+          <button
+            className="atlas-btn-tonal is-small"
+            aria-pressed={state.withNeighbours}
+            onClick={() => dispatch({ type: 'showNeighbours', on: !state.withNeighbours })}
+          >
+            {state.withNeighbours ? 'Show all' : 'Show neighbours'}
+          </button>
+        )}
+      </div>
+      {!n ? (
+        <p className="atlas-nb-status">Measuring in the 3D model…</p>
+      ) : total === 0 ? (
+        <p className="atlas-nb-status">No neighbouring structures found within 4 mm.</p>
+      ) : (
+        <>
+          {group('Runs inside', n.inside)}
+          {group('Touches', n.touches)}
+          {group('Close by (under 4 mm)', n.near)}
+          <p className="atlas-nb-note">Measured on the 3D model — an average anatomy, so treat it as a guide.</p>
+        </>
+      )}
+    </section>
   );
 }

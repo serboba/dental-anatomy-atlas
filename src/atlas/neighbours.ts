@@ -1,0 +1,127 @@
+import * as THREE from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
+import type { StructureEntry } from './types';
+
+/**
+ * Spatial neighbours of a structure, measured on the 3D model (all in cm).
+ *  - inside:  the structure runs inside this one (e.g. a nerve in its bony canal)
+ *  - touches: surfaces within TOUCH cm
+ *  - near:    surfaces within NEAR cm
+ * The model is a single averaged anatomy, so this is indicative, not exact.
+ */
+export interface Neighbours {
+  forId: string;
+  inside: string[];
+  touches: string[];
+  near: string[];
+}
+
+const TOUCH = 0.08; // 0.8 mm
+const NEAR = 0.4; // 4 mm
+const MAX_SAMPLES = 700;
+
+const bvhCache = new WeakMap<THREE.BufferGeometry, MeshBVH>();
+function bvhOf(g: THREE.BufferGeometry) {
+  let b = bvhCache.get(g);
+  if (!b) {
+    // indirect: don't reorder the geometry's index (it is shared with the rendered mesh)
+    // `indirect` is supported at runtime in 0.7.8 but missing from its type definitions
+    b = new MeshBVH(g, { indirect: true } as unknown as ConstructorParameters<typeof MeshBVH>[1]);
+    bvhCache.set(g, b);
+  }
+  return b;
+}
+
+function samplePoints(g: THREE.BufferGeometry, max = MAX_SAMPLES) {
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const step = Math.max(1, Math.floor(pos.count / max));
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < pos.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i));
+  return pts;
+}
+
+const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+
+/** Smallest surface-to-surface distance (sampled both ways), early-out below `stopBelow`. */
+function minDistance(a: THREE.BufferGeometry, b: THREE.BufferGeometry, limit: number, stopBelow: number) {
+  let best = Infinity;
+  const pass = (from: THREE.BufferGeometry, to: THREE.BufferGeometry) => {
+    const bvh = bvhOf(to);
+    for (const p of samplePoints(from)) {
+      const r = bvh.closestPointToPoint(p, hit, 0, Math.min(best, limit));
+      if (r && r.distance < best) {
+        best = r.distance;
+        if (best <= stopBelow) return true;
+      }
+    }
+    return false;
+  };
+  if (pass(a, b)) return best;
+  pass(b, a);
+  return best;
+}
+
+const ray = new THREE.Ray();
+const DIRS = [
+  new THREE.Vector3(1, 0.13, 0.07).normalize(),
+  new THREE.Vector3(-0.1, 1, 0.21).normalize(),
+  new THREE.Vector3(0.17, -0.2, 1).normalize(),
+];
+
+/** Is the point inside the surface? Odd crossings along a majority of rays (robust to small holes). */
+function isInside(p: THREE.Vector3, g: THREE.BufferGeometry) {
+  const bvh = bvhOf(g);
+  let votes = 0;
+  for (const d of DIRS) {
+    ray.set(p, d);
+    const hits = bvh.raycast(ray, THREE.DoubleSide);
+    if (hits.length % 2 === 1) votes++;
+  }
+  return votes >= 2;
+}
+
+const SOLID = new Set(['bones', 'teeth', 'muscles', 'soft', 'lymph', 'joints']);
+/** Things a structure can meaningfully "run inside": bones, teeth, glands (not the gum or tongue shells). */
+const canContain = (s: StructureEntry) =>
+  s.system === 'bones' || s.system === 'teeth' || (s.system === 'soft' && /gland/i.test(s.base));
+
+export function computeNeighbours(
+  sel: StructureEntry,
+  structures: StructureEntry[],
+  geomOf: (id: string) => THREE.BufferGeometry | undefined,
+): Neighbours {
+  const g = geomOf(sel.id);
+  const out: Neighbours = { forId: sel.id, inside: [], touches: [], near: [] };
+  if (!g) return out;
+  g.computeBoundingBox();
+  const box = g.boundingBox!.clone().expandByScalar(NEAR);
+  const selSamples = samplePoints(g, 60);
+  const near: { id: string; d: number }[] = [];
+
+  for (const s of structures) {
+    // skip skin-surface regions and the small attachment patches (they only add clutter)
+    if (s.id === sel.id || s.system === 'regions' || s.system === 'attachments') continue;
+    const h = geomOf(s.id);
+    if (!h) continue;
+    h.computeBoundingBox();
+    if (!box.intersectsBox(h.boundingBox!)) continue;
+
+    // "runs inside": most sample points of the selection lie within a solid structure
+    if (canContain(s) && !SOLID.has(sel.system)) {
+      const within = selSamples.filter((p) => h.boundingBox!.containsPoint(p));
+      if (within.length >= selSamples.length * 0.3) {
+        const insideCount = within.filter((p) => isInside(p, h)).length;
+        if (insideCount >= selSamples.length * 0.3) {
+          out.inside.push(s.id);
+          continue;
+        }
+      }
+    }
+    const d = minDistance(g, h, NEAR, TOUCH);
+    if (d <= NEAR) near.push({ id: s.id, d });
+  }
+  near.sort((a, b) => a.d - b.d);
+  out.touches = near.filter((n) => n.d <= TOUCH).map((n) => n.id);
+  out.near = near.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
+  return out;
+}

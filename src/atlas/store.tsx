@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
 import { SYSTEMS } from './systems';
+import type { Neighbours } from './neighbours';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } from './types';
 
 /** Phone bottom sheet: peek = only the tab bar, half = default, full = reading/searching. */
@@ -12,6 +13,9 @@ export interface AtlasState {
   hidden: Record<string, true>;
   selected: string | null; // structure id or landmark id
   isolate: boolean;
+  /** Isolate keeps the selection's neighbours visible too. */
+  withNeighbours: boolean;
+  neighbours: Neighbours | null;
   landmarks: boolean;
   xray: boolean;
   camera: CameraCmd;
@@ -25,6 +29,8 @@ type Action =
   | { type: 'toggleHidden'; ids: string[] }
   | { type: 'select'; id: string | null; focus?: boolean }
   | { type: 'isolate'; on: boolean }
+  | { type: 'neighbours'; data: Neighbours }
+  | { type: 'showNeighbours'; on: boolean }
   | { type: 'landmarks'; on: boolean }
   | { type: 'xray'; on: boolean }
   | { type: 'view'; view: ViewName }
@@ -39,6 +45,8 @@ const initial = (): AtlasState => ({
   hidden: {},
   selected: null,
   isolate: false,
+  withNeighbours: false,
+  neighbours: null,
   landmarks: false,
   xray: false,
   camera: { kind: 'view', view: 'home', n: 0 },
@@ -65,12 +73,18 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return {
         ...s,
         selected: a.id,
-        isolate: a.id ? s.isolate : false,
+        isolate: a.id ? s.isolate && !s.withNeighbours : false,
+        withNeighbours: false,
+        neighbours: a.id === s.selected ? s.neighbours : null,
         panel: a.id ? 'details' : s.panel,
         camera: a.id && a.focus ? { kind: 'focus', id: a.id, n } : s.camera,
       };
     case 'isolate':
-      return { ...s, isolate: a.on };
+      return { ...s, isolate: a.on, withNeighbours: false };
+    case 'neighbours':
+      return a.data.forId === s.selected ? { ...s, neighbours: a.data } : s;
+    case 'showNeighbours':
+      return { ...s, isolate: a.on, withNeighbours: a.on };
     case 'landmarks':
       return { ...s, landmarks: a.on };
     case 'xray':
@@ -107,11 +121,16 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
   const byId = useMemo(() => Object.fromEntries(manifest.structures.map((s) => [s.id, s])), [manifest]);
   const landmarkById = useMemo(() => Object.fromEntries(manifest.landmarks.map((l) => [l.id, l])), [manifest]);
 
+  const neighbourSet = useMemo(
+    () => new Set(state.neighbours ? [...state.neighbours.inside, ...state.neighbours.touches, ...state.neighbours.near] : []),
+    [state.neighbours],
+  );
   const visOf = useMemo(() => {
     return (s: StructureEntry): Visibility => {
       if (state.hidden[s.id] && s.id !== state.selected) return 'off';
       if (state.isolate && state.selected) {
         if (s.id === state.selected) return 'on';
+        if (state.withNeighbours && neighbourSet.has(s.id)) return 'on';
         // fade only what is currently shown; hidden systems stay hidden
         return state.systems[s.system] === 'off' ? 'off' : 'ghost';
       }
@@ -121,7 +140,7 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
       if (v === 'on' && state.xray && (s.system === 'bones' || s.system === 'soft' || s.system === 'muscles')) return 'ghost';
       return v;
     };
-  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray]);
+  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.withNeighbours, neighbourSet]);
 
   const value = useMemo(() => ({ state, dispatch, manifest, byId, landmarkById, visOf }), [state, manifest, byId, landmarkById, visOf]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

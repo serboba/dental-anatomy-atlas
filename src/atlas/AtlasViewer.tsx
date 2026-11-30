@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useAtlas, type ViewName } from './store';
+import { computeNeighbours } from './neighbours';
 import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
 
@@ -119,6 +120,7 @@ function Scene() {
       )}
 
       <CameraRig frames={frames} />
+      <NeighbourFinder nodes={nodes} />
     </>
   );
 }
@@ -275,6 +277,27 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
       ))}
     </>
   );
+}
+
+/** Measures what the selected structure touches / runs inside / lies close to (off the render path). */
+function NeighbourFinder({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
+  const { state, dispatch, byId, manifest } = useAtlas();
+  useEffect(() => {
+    const sel = state.selected ? byId[state.selected] : undefined;
+    if (!sel) return;
+    // let the selection animate first; the measurement takes ~50–300 ms
+    const t = setTimeout(() => {
+      try {
+        const data = computeNeighbours(sel, manifest.structures, (id) => nodes[id]?.geometry);
+        dispatch({ type: 'neighbours', data });
+      } catch (e) {
+        console.error('neighbour search failed', e);
+        dispatch({ type: 'neighbours', data: { forId: sel.id, inside: [], touches: [], near: [] } });
+      }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [state.selected, byId, manifest, nodes, dispatch]);
+  return null;
 }
 
 const DIRS: Record<Exclude<ViewName, 'home'>, THREE.Vector3> = {
