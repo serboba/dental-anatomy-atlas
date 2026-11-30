@@ -61,7 +61,11 @@ export function Details() {
   const name = s?.name ?? lm?.name ?? '';
   const def = s?.definition ?? lm?.definition ?? '';
   const { summary, sections } = parseDefinition(def);
-  const note = s ? DENTAL_NOTES[s.base] : lm ? landmarkNote(lm.name) : undefined;
+  const note = s
+    ? DENTAL_NOTES[s.base] ?? (s.attach ? DENTAL_NOTES[s.attach.muscle] : undefined)
+    : lm
+      ? landmarkNote(lm.name)
+      : undefined;
   const tooth = s ? toothFacts(s) : null;
   const chip = s ? SYSTEM_BY_ID[s.system].label : 'Bony landmark';
   const fdi = s ? fdiLabel(s) : null;
@@ -73,6 +77,11 @@ export function Details() {
           <span className="atlas-chip">{chip}</span>
           {fdi && <span className="atlas-chip is-quiet">{fdi}</span>}
           {s?.side && !fdi && <span className="atlas-chip is-quiet">{s.side} side</span>}
+          {s?.attach && (
+            <span className={`atlas-chip ${s.attach.kind === 'origin' ? 'is-origin' : 'is-insertion'}`}>
+              {s.attach.kind === 'origin' ? 'Origin' : 'Insertion'}
+            </span>
+          )}
           {s?.note === 'schematic' && (
             <span className="atlas-chip is-warn" title="Drawn for this atlas along its typical course; not taken from scan data">
               Schematic path

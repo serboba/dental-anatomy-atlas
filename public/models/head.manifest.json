@@ -3,6 +3,678 @@
 "units": "cm",
 "structures": [
 {
+"id": "anterior_belly_of_digastric_muscle_insertion_left",
+"name": "Anterior belly of digastric muscle — insertion (left)",
+"base": "Anterior belly of digastric muscle — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "The digastric muscle (also digastricus) (named digastric as it has two 'bellies') is a small muscle located under the jaw.\n\nThe term \"digastric muscle\" refers to this specific muscle.\n\nHowever, other muscles that have two separate muscle bellies include the suspensory muscle of duodenum, omohyoid, occipitofrontalis.\n\nIt lies below the body of the mandible, and extends, in a curved form, from the mastoid notch to the mandibular symphysis.\n\nIt belongs to the suprahyoid muscles group.\n\nA broad aponeurotic layer is given off from the tendon of the digastric muscle on either side, to be attached to the body and greater cornu of the hyoid bone; this is termed the suprahyoid aponeurosis.\n\n== Structure ==\n\nThe digastricus (digastric muscle) consists of two muscular bellies united by an intermediate rounded tendon.\n\nThe two bellies of the digastric muscle have different embryological origins, and are supplied by different cranial nerves.\n\nEach person has a right and left digastric muscle.\n\nIn most anatomical discussions, the singular is used to refer to a muscle, even when each person actually has two of that muscle—one on the right side, and another on the left.\n\nFor example, we speak of the deltoid, even though there is one deltoid in each shoulder.\n\nLikewise, we speak of the digastric even though there is a right and left digastric muscle.\n\n=== Posterior belly ===\n\nThe posterior belly, longer than the anterior belly, arises from the mastoid notch which is on the inferior surface of the skull, medial to the mastoid process of the temporal bone.\n\nIt lies posterior to the parotid gland and the facial nerve.\n\nThe mastoid notch is a deep groove between the mastoid process and the styloid process.\n\nThe mastoid notch is also referred to as the digastric groove or the digastric fossa.\n\nThe posterior belly is supplied by the digastric branch of facial nerve.\n\nThe digastric muscle stretches between the mastoid process of the cranium to the mandible at the chin, and part-way between, it becomes a tendon which passes through a tendinous pulley attached to the hyoid bone.\n\nIt originates from the second pharyngeal arch.\n\n=== Anterior belly ===\n\nThe anterior belly arises from a depression on the inner side of the lower border of the mandible called the digastric fossa of mandible, close to the symphysis, and passes downward and backward.\n\nThe anterior body is supplied by the trigeminal via the mylohyoid nerve, a branch of the inferior alveolar nerve, itself a branch of the mandibular division of the trigeminal nerve.\n\nIt originates from the first pharyngeal arch.\n\n=== Intermediate tendon ===\n\nThe two bellies end in an intermediate tendon which perforates the stylohyoideus muscle, and is held in connection with the side of the body and the greater cornu of the hyoid bone by a fibrous loop, which is sometimes lined by a mucous sheath.\n\n=== Variations ===\n\nVariations are numerous.\n\nThe posterior belly may arise partly or entirely from the styloid process, or be connected by a muscle slip to the middle or inferior constrictor; the anterior belly may be double, or extra slips from this belly may pass to the jaw or mylohyoideus or decussate with a similar slip on opposite side; anterior belly may be absent and posterior belly inserted into the middle of the jaw or hyoid bone.\n\nThe tendon may pass in front, more rarely behind the stylohoideus.\n\nThe mentohyoideus muscle passes from the body of hyoid bone to chin.\n\n=== Triangles ===\n\nThe digastric muscle divides the anterior triangle of the neck into three smaller triangles.\n\n(1) the submandibular triangle (also called the digastric triangle), bounded above by the lower border of the body of the mandible, and a line drawn from its angle to the sternocleidomastoideus, below by the posterior belly of the digastricus and the stylohyoideus, in front by the anterior belly of the diagastricus;\n\n(2) the carotid triangle, bounded above by the posterior belly of the digastricus and stylohyoideus, behind by the sternocleidomastoideus, below by the omohyoideus;\n\n(3) the suprahyoid or submental triangle, bounded laterally by the anterior belly of the digastricus, medially by the middle line of the neck from the hyoid bone to the symphysis menti, and inferiorly by the body of the hyoid bone.\n\n(4) The inferior carotid triangle (or muscular triangle), is bounded, in front, by the median line of the neck from the hyoid bone to the sternum; behind, by the anterior margin of the sternocleidomastoideus; above, by the superior belly of the omohyoideus\n\n== Function ==\n\nThe digastric muscle is involved in any complex jaw action such as speaking, swallowing, chewing and breathing.\n\nWhen the digastric muscle contracts, it acts to elevate the hyoid bone.\n\nIf the hyoid is being held in place (by the infrahyoid muscles), it will tend to depress the mandible (open the mouth).\n\n== Other animals ==\n\nThe digastric muscles are present in a variety of animals, specific attachment sites may vary.\n\nFor example, in the orangutan, the posterior digastric attaches to the mandible rather than the hyoid.\n\nhttps://en.wikipedia.org/wiki/Digastric_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Anterior belly of digastric muscle"
+}
+},
+{
+"id": "anterior_belly_of_digastric_muscle_insertion_right",
+"name": "Anterior belly of digastric muscle — insertion (right)",
+"base": "Anterior belly of digastric muscle — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "The digastric muscle (also digastricus) (named digastric as it has two 'bellies') is a small muscle located under the jaw.\n\nThe term \"digastric muscle\" refers to this specific muscle.\n\nHowever, other muscles that have two separate muscle bellies include the suspensory muscle of duodenum, omohyoid, occipitofrontalis.\n\nIt lies below the body of the mandible, and extends, in a curved form, from the mastoid notch to the mandibular symphysis.\n\nIt belongs to the suprahyoid muscles group.\n\nA broad aponeurotic layer is given off from the tendon of the digastric muscle on either side, to be attached to the body and greater cornu of the hyoid bone; this is termed the suprahyoid aponeurosis.\n\n== Structure ==\n\nThe digastricus (digastric muscle) consists of two muscular bellies united by an intermediate rounded tendon.\n\nThe two bellies of the digastric muscle have different embryological origins, and are supplied by different cranial nerves.\n\nEach person has a right and left digastric muscle.\n\nIn most anatomical discussions, the singular is used to refer to a muscle, even when each person actually has two of that muscle—one on the right side, and another on the left.\n\nFor example, we speak of the deltoid, even though there is one deltoid in each shoulder.\n\nLikewise, we speak of the digastric even though there is a right and left digastric muscle.\n\n=== Posterior belly ===\n\nThe posterior belly, longer than the anterior belly, arises from the mastoid notch which is on the inferior surface of the skull, medial to the mastoid process of the temporal bone.\n\nIt lies posterior to the parotid gland and the facial nerve.\n\nThe mastoid notch is a deep groove between the mastoid process and the styloid process.\n\nThe mastoid notch is also referred to as the digastric groove or the digastric fossa.\n\nThe posterior belly is supplied by the digastric branch of facial nerve.\n\nThe digastric muscle stretches between the mastoid process of the cranium to the mandible at the chin, and part-way between, it becomes a tendon which passes through a tendinous pulley attached to the hyoid bone.\n\nIt originates from the second pharyngeal arch.\n\n=== Anterior belly ===\n\nThe anterior belly arises from a depression on the inner side of the lower border of the mandible called the digastric fossa of mandible, close to the symphysis, and passes downward and backward.\n\nThe anterior body is supplied by the trigeminal via the mylohyoid nerve, a branch of the inferior alveolar nerve, itself a branch of the mandibular division of the trigeminal nerve.\n\nIt originates from the first pharyngeal arch.\n\n=== Intermediate tendon ===\n\nThe two bellies end in an intermediate tendon which perforates the stylohyoideus muscle, and is held in connection with the side of the body and the greater cornu of the hyoid bone by a fibrous loop, which is sometimes lined by a mucous sheath.\n\n=== Variations ===\n\nVariations are numerous.\n\nThe posterior belly may arise partly or entirely from the styloid process, or be connected by a muscle slip to the middle or inferior constrictor; the anterior belly may be double, or extra slips from this belly may pass to the jaw or mylohyoideus or decussate with a similar slip on opposite side; anterior belly may be absent and posterior belly inserted into the middle of the jaw or hyoid bone.\n\nThe tendon may pass in front, more rarely behind the stylohoideus.\n\nThe mentohyoideus muscle passes from the body of hyoid bone to chin.\n\n=== Triangles ===\n\nThe digastric muscle divides the anterior triangle of the neck into three smaller triangles.\n\n(1) the submandibular triangle (also called the digastric triangle), bounded above by the lower border of the body of the mandible, and a line drawn from its angle to the sternocleidomastoideus, below by the posterior belly of the digastricus and the stylohyoideus, in front by the anterior belly of the diagastricus;\n\n(2) the carotid triangle, bounded above by the posterior belly of the digastricus and stylohyoideus, behind by the sternocleidomastoideus, below by the omohyoideus;\n\n(3) the suprahyoid or submental triangle, bounded laterally by the anterior belly of the digastricus, medially by the middle line of the neck from the hyoid bone to the symphysis menti, and inferiorly by the body of the hyoid bone.\n\n(4) The inferior carotid triangle (or muscular triangle), is bounded, in front, by the median line of the neck from the hyoid bone to the sternum; behind, by the anterior margin of the sternocleidomastoideus; above, by the superior belly of the omohyoideus\n\n== Function ==\n\nThe digastric muscle is involved in any complex jaw action such as speaking, swallowing, chewing and breathing.\n\nWhen the digastric muscle contracts, it acts to elevate the hyoid bone.\n\nIf the hyoid is being held in place (by the infrahyoid muscles), it will tend to depress the mandible (open the mouth).\n\n== Other animals ==\n\nThe digastric muscles are present in a variety of animals, specific attachment sites may vary.\n\nFor example, in the orangutan, the posterior digastric attaches to the mandible rather than the hyoid.\n\nhttps://en.wikipedia.org/wiki/Digastric_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Anterior belly of digastric muscle"
+}
+},
+{
+"id": "bucinator_origin_left",
+"name": "Bucinator — origin (left)",
+"base": "Bucinator — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Bucinator"
+}
+},
+{
+"id": "bucinator_origin_right",
+"name": "Bucinator — origin (right)",
+"base": "Bucinator — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Bucinator"
+}
+},
+{
+"id": "bucinator_origin_2_left",
+"name": "Bucinator — origin 2 (left)",
+"base": "Bucinator — origin 2",
+"system": "attachments",
+"side": "left",
+"definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Bucinator"
+}
+},
+{
+"id": "bucinator_origin_2_right",
+"name": "Bucinator — origin 2 (right)",
+"base": "Bucinator — origin 2",
+"system": "attachments",
+"side": "right",
+"definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Bucinator"
+}
+},
+{
+"id": "depressor_anguli_oris_origin_left",
+"name": "Depressor anguli oris — origin (left)",
+"base": "Depressor anguli oris — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The depressor anguli oris muscle (triangularis muscle) is a facial muscle.\n\nIt originates from the mandible and inserts into the angle of the mouth.\n\nIt is associated with frowning, as it depresses the corner of the mouth.\n\n== Structure ==\n\nThe depressor anguli oris arises from the lateral surface of the mandible.\n\nIts fibres then converge.\n\nIt is inserted by a narrow fasciculus into the angle of the mouth.\n\nAt its origin, it is continuous with the platysma muscle, and at its insertion with the orbicularis oris muscle and risorius muscle.\n\nSome of its fibers are directly continuous with those of the levator anguli oris muscle, and others are occasionally found crossing from the muscle of one side to that of the other; these latter fibers constitute the transverse muscle of the chin.\n\nThe depressor anguli oris muscle receives its blood supply from a branch of the facial artery.\n\n=== Nerve supply ===\n\nThe depressor anguli oris musclemuscle is supplied by the marginal mandibular branch of the facial nerve.\n\n== Function ==\n\nThe depressor anguli oris muscle is a muscle of facial expression.\n\nIt depresses the corner of the mouth, which is associated with frowning.\n\n== Clinical significance ==\n\n=== Paralysis ===\n\nDamage to the marginal mandibular branch of the facial nerve may cause paralysis of the depressor anguli oris muscle.\n\nThis may contribute to an asymmetrical smile.\n\nThis may be corrected by resecting (cutting and removing) the depressor labii inferioris muscle, which has a more significant impact on smiling.\n\nhttps://en.wikipedia.org/wiki/Depressor_anguli_oris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Depressor anguli oris"
+}
+},
+{
+"id": "depressor_anguli_oris_origin_right",
+"name": "Depressor anguli oris — origin (right)",
+"base": "Depressor anguli oris — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The depressor anguli oris muscle (triangularis muscle) is a facial muscle.\n\nIt originates from the mandible and inserts into the angle of the mouth.\n\nIt is associated with frowning, as it depresses the corner of the mouth.\n\n== Structure ==\n\nThe depressor anguli oris arises from the lateral surface of the mandible.\n\nIts fibres then converge.\n\nIt is inserted by a narrow fasciculus into the angle of the mouth.\n\nAt its origin, it is continuous with the platysma muscle, and at its insertion with the orbicularis oris muscle and risorius muscle.\n\nSome of its fibers are directly continuous with those of the levator anguli oris muscle, and others are occasionally found crossing from the muscle of one side to that of the other; these latter fibers constitute the transverse muscle of the chin.\n\nThe depressor anguli oris muscle receives its blood supply from a branch of the facial artery.\n\n=== Nerve supply ===\n\nThe depressor anguli oris musclemuscle is supplied by the marginal mandibular branch of the facial nerve.\n\n== Function ==\n\nThe depressor anguli oris muscle is a muscle of facial expression.\n\nIt depresses the corner of the mouth, which is associated with frowning.\n\n== Clinical significance ==\n\n=== Paralysis ===\n\nDamage to the marginal mandibular branch of the facial nerve may cause paralysis of the depressor anguli oris muscle.\n\nThis may contribute to an asymmetrical smile.\n\nThis may be corrected by resecting (cutting and removing) the depressor labii inferioris muscle, which has a more significant impact on smiling.\n\nhttps://en.wikipedia.org/wiki/Depressor_anguli_oris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Depressor anguli oris"
+}
+},
+{
+"id": "depressor_labii_inferioris_origin_left",
+"name": "Depressor labii inferioris — origin (left)",
+"base": "Depressor labii inferioris — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The depressor labii inferioris (or quadratus labii inferioris) is a facial muscle.\n\nIt helps to lower the bottom lip.\n\n== Structure ==\n\nThe depressor labii inferioris muscle arises from the lateral surface of the mandible.\n\nThis is below the mental foramen, and the origin may be around 3 cm wide.\n\nIt inserts on the skin of the lower lip, blending in with the orbicularis oris muscle around 2 cm wide.\n\nAt its origin, depressor labii is continuous with the fibers of the platysma muscle. Some yellow fat is intermingled with the fibers.\n\n=== Nerve supply ===\n\nThe depressor labii inferioris muscle is supplied by the marginal mandibular branch of the facial nerve.\n\n== Function ==\n\nThe depressor labii inferioris muscle helps to depress and everts the lower lip.\n\nIt is the most important of the muscles of the lower lip for this function.\n\nIt is an antagonist of the orbicularis oris muscle. It is needed to expose the mandibular (lower) teeth during smiling.\n\n== Clinical significance ==\n\n=== Resection ===\n\nThe depressor labii inferioris muscle may be resected (cut and removed) using surgery to correct an asymmetry of the lower lip when smiling.\n\nThis asymmetry can be caused by paralysis of the marginal mandibular branch of the facial nerve on one side, so the healthy side may be cut to create symmetry.\n\nLocal anaesthesia may be used, such as by blocking the mental nerve. This operation tends to be successful.\n\n== History ==\n\nThe depressor labii inferioris muscle has also (mainly historically) been called the quadratus labii inferioris muscle.\n\nhttps://en.wikipedia.org/wiki/Depressor_labii_inferioris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Depressor labii inferioris"
+}
+},
+{
+"id": "depressor_labii_inferioris_origin_right",
+"name": "Depressor labii inferioris — origin (right)",
+"base": "Depressor labii inferioris — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The depressor labii inferioris (or quadratus labii inferioris) is a facial muscle.\n\nIt helps to lower the bottom lip.\n\n== Structure ==\n\nThe depressor labii inferioris muscle arises from the lateral surface of the mandible.\n\nThis is below the mental foramen, and the origin may be around 3 cm wide.\n\nIt inserts on the skin of the lower lip, blending in with the orbicularis oris muscle around 2 cm wide.\n\nAt its origin, depressor labii is continuous with the fibers of the platysma muscle. Some yellow fat is intermingled with the fibers.\n\n=== Nerve supply ===\n\nThe depressor labii inferioris muscle is supplied by the marginal mandibular branch of the facial nerve.\n\n== Function ==\n\nThe depressor labii inferioris muscle helps to depress and everts the lower lip.\n\nIt is the most important of the muscles of the lower lip for this function.\n\nIt is an antagonist of the orbicularis oris muscle. It is needed to expose the mandibular (lower) teeth during smiling.\n\n== Clinical significance ==\n\n=== Resection ===\n\nThe depressor labii inferioris muscle may be resected (cut and removed) using surgery to correct an asymmetry of the lower lip when smiling.\n\nThis asymmetry can be caused by paralysis of the marginal mandibular branch of the facial nerve on one side, so the healthy side may be cut to create symmetry.\n\nLocal anaesthesia may be used, such as by blocking the mental nerve. This operation tends to be successful.\n\n== History ==\n\nThe depressor labii inferioris muscle has also (mainly historically) been called the quadratus labii inferioris muscle.\n\nhttps://en.wikipedia.org/wiki/Depressor_labii_inferioris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Depressor labii inferioris"
+}
+},
+{
+"id": "geniohyoid_muscle_insertion_left",
+"name": "Geniohyoid muscle — insertion (left)",
+"base": "Geniohyoid muscle — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "The geniohyoid muscle is a narrow muscle situated superior to the medial border of the mylohyoid muscle.\n\nIt is named for its passage from the chin (\"genio-\" is a standard prefix for \"chin\") to the hyoid bone.\n\n== Structure ==\n\nIt arises from the inferior mental spine, on the back of the mandibular symphysis, and runs backward and slightly downward, to be inserted into the anterior surface of the body of the hyoid bone.\n\nIt lies in contact with its fellow of the opposite side.\n\nIt thus belongs to the suprahyoid muscles.\n\nThe muscle is supplied by branches of the lingual artery.\n\n=== Innervation ===\n\nThe geniohyoid muscle is innervated by fibres from the first cervical nerve travelling alongside the hypoglossal nerve.\n\nAlthough the first three cervical nerves give rise to the ansa cervicalis, the geniohyoid muscle is said to be innervated by the first cervical nerve, as some of its efferent fibers do not contribute to ansa cervicalis.\n\n=== Variations ===\n\nIt may be blended with the one on opposite side or double; slips to greater cornu of hyoid bone and genioglossus occur.\n\n== Function ==\n\nThe geniohyoid muscle brings the hyoid bone forward and upwards.\n\nThis dilates the upper airway, assisting respiration.\n\nDuring the first act of deglutition, when the mass of food is being driven from the mouth into the pharynx, the hyoid bone, and with it the tongue, is carried upward and forward by the anterior bellies of the Digastrici, the Mylohyoidei, and Geniohyoidei.\n\nIt also assists in depressing the mandible\n\n== History ==\n\nThe inclined position of the geniohyoid muscle has been contrasted to the horizontal position in neanderthals.\n\nhttps://en.wikipedia.org/wiki/Geniohyoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Geniohyoid muscle"
+}
+},
+{
+"id": "geniohyoid_muscle_insertion_right",
+"name": "Geniohyoid muscle — insertion (right)",
+"base": "Geniohyoid muscle — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "The geniohyoid muscle is a narrow muscle situated superior to the medial border of the mylohyoid muscle.\n\nIt is named for its passage from the chin (\"genio-\" is a standard prefix for \"chin\") to the hyoid bone.\n\n== Structure ==\n\nIt arises from the inferior mental spine, on the back of the mandibular symphysis, and runs backward and slightly downward, to be inserted into the anterior surface of the body of the hyoid bone.\n\nIt lies in contact with its fellow of the opposite side.\n\nIt thus belongs to the suprahyoid muscles.\n\nThe muscle is supplied by branches of the lingual artery.\n\n=== Innervation ===\n\nThe geniohyoid muscle is innervated by fibres from the first cervical nerve travelling alongside the hypoglossal nerve.\n\nAlthough the first three cervical nerves give rise to the ansa cervicalis, the geniohyoid muscle is said to be innervated by the first cervical nerve, as some of its efferent fibers do not contribute to ansa cervicalis.\n\n=== Variations ===\n\nIt may be blended with the one on opposite side or double; slips to greater cornu of hyoid bone and genioglossus occur.\n\n== Function ==\n\nThe geniohyoid muscle brings the hyoid bone forward and upwards.\n\nThis dilates the upper airway, assisting respiration.\n\nDuring the first act of deglutition, when the mass of food is being driven from the mouth into the pharynx, the hyoid bone, and with it the tongue, is carried upward and forward by the anterior bellies of the Digastrici, the Mylohyoidei, and Geniohyoidei.\n\nIt also assists in depressing the mandible\n\n== History ==\n\nThe inclined position of the geniohyoid muscle has been contrasted to the horizontal position in neanderthals.\n\nhttps://en.wikipedia.org/wiki/Geniohyoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Geniohyoid muscle"
+}
+},
+{
+"id": "geniohyoid_muscle_origin_left",
+"name": "Geniohyoid muscle — origin (left)",
+"base": "Geniohyoid muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The geniohyoid muscle is a narrow muscle situated superior to the medial border of the mylohyoid muscle.\n\nIt is named for its passage from the chin (\"genio-\" is a standard prefix for \"chin\") to the hyoid bone.\n\n== Structure ==\n\nIt arises from the inferior mental spine, on the back of the mandibular symphysis, and runs backward and slightly downward, to be inserted into the anterior surface of the body of the hyoid bone.\n\nIt lies in contact with its fellow of the opposite side.\n\nIt thus belongs to the suprahyoid muscles.\n\nThe muscle is supplied by branches of the lingual artery.\n\n=== Innervation ===\n\nThe geniohyoid muscle is innervated by fibres from the first cervical nerve travelling alongside the hypoglossal nerve.\n\nAlthough the first three cervical nerves give rise to the ansa cervicalis, the geniohyoid muscle is said to be innervated by the first cervical nerve, as some of its efferent fibers do not contribute to ansa cervicalis.\n\n=== Variations ===\n\nIt may be blended with the one on opposite side or double; slips to greater cornu of hyoid bone and genioglossus occur.\n\n== Function ==\n\nThe geniohyoid muscle brings the hyoid bone forward and upwards.\n\nThis dilates the upper airway, assisting respiration.\n\nDuring the first act of deglutition, when the mass of food is being driven from the mouth into the pharynx, the hyoid bone, and with it the tongue, is carried upward and forward by the anterior bellies of the Digastrici, the Mylohyoidei, and Geniohyoidei.\n\nIt also assists in depressing the mandible\n\n== History ==\n\nThe inclined position of the geniohyoid muscle has been contrasted to the horizontal position in neanderthals.\n\nhttps://en.wikipedia.org/wiki/Geniohyoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Geniohyoid muscle"
+}
+},
+{
+"id": "geniohyoid_muscle_origin_right",
+"name": "Geniohyoid muscle — origin (right)",
+"base": "Geniohyoid muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The geniohyoid muscle is a narrow muscle situated superior to the medial border of the mylohyoid muscle.\n\nIt is named for its passage from the chin (\"genio-\" is a standard prefix for \"chin\") to the hyoid bone.\n\n== Structure ==\n\nIt arises from the inferior mental spine, on the back of the mandibular symphysis, and runs backward and slightly downward, to be inserted into the anterior surface of the body of the hyoid bone.\n\nIt lies in contact with its fellow of the opposite side.\n\nIt thus belongs to the suprahyoid muscles.\n\nThe muscle is supplied by branches of the lingual artery.\n\n=== Innervation ===\n\nThe geniohyoid muscle is innervated by fibres from the first cervical nerve travelling alongside the hypoglossal nerve.\n\nAlthough the first three cervical nerves give rise to the ansa cervicalis, the geniohyoid muscle is said to be innervated by the first cervical nerve, as some of its efferent fibers do not contribute to ansa cervicalis.\n\n=== Variations ===\n\nIt may be blended with the one on opposite side or double; slips to greater cornu of hyoid bone and genioglossus occur.\n\n== Function ==\n\nThe geniohyoid muscle brings the hyoid bone forward and upwards.\n\nThis dilates the upper airway, assisting respiration.\n\nDuring the first act of deglutition, when the mass of food is being driven from the mouth into the pharynx, the hyoid bone, and with it the tongue, is carried upward and forward by the anterior bellies of the Digastrici, the Mylohyoidei, and Geniohyoidei.\n\nIt also assists in depressing the mandible\n\n== History ==\n\nThe inclined position of the geniohyoid muscle has been contrasted to the horizontal position in neanderthals.\n\nhttps://en.wikipedia.org/wiki/Geniohyoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Geniohyoid muscle"
+}
+},
+{
+"id": "lateral_pterygoid_muscle_origin_left",
+"name": "Lateral pterygoid muscle — origin (left)",
+"base": "Lateral pterygoid muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Lateral pterygoid muscle"
+}
+},
+{
+"id": "lateral_pterygoid_muscle_origin_right",
+"name": "Lateral pterygoid muscle — origin (right)",
+"base": "Lateral pterygoid muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Lateral pterygoid muscle"
+}
+},
+{
+"id": "lateral_pterygoid_muscle_origin_2_left",
+"name": "Lateral pterygoid muscle — origin 2 (left)",
+"base": "Lateral pterygoid muscle — origin 2",
+"system": "attachments",
+"side": "left",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Lateral pterygoid muscle"
+}
+},
+{
+"id": "lateral_pterygoid_muscle_origin_2_right",
+"name": "Lateral pterygoid muscle — origin 2 (right)",
+"base": "Lateral pterygoid muscle — origin 2",
+"system": "attachments",
+"side": "right",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Lateral pterygoid muscle"
+}
+},
+{
+"id": "levator_anguli_oris_origin_left",
+"name": "Levator anguli oris — origin (left)",
+"base": "Levator anguli oris — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The levator anguli oris (caninus) is a facial muscle of the mouth arising from the canine fossa, immediately below the infraorbital foramen. It elevates angle of mouth medially. Its fibers are inserted into the angle of the mouth, intermingling with those of the zygomaticus, triangularis, and orbicularis oris. Specifically, the levator anguli oris is innervated by the buccal branches of the facial nerve.\n\n== Additional images ==\n\n== References ==\n\nThis article incorporates text in the public domain from page 383 of the 20th edition of Gray's Anatomy (1918)\n\n== External links ==\n\nPTCentral\n\nhttps://en.wikipedia.org/wiki/Levator_anguli_oris",
+"attach": {
+"kind": "origin",
+"muscle": "Levator anguli oris"
+}
+},
+{
+"id": "levator_anguli_oris_origin_right",
+"name": "Levator anguli oris — origin (right)",
+"base": "Levator anguli oris — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The levator anguli oris (caninus) is a facial muscle of the mouth arising from the canine fossa, immediately below the infraorbital foramen. It elevates angle of mouth medially. Its fibers are inserted into the angle of the mouth, intermingling with those of the zygomaticus, triangularis, and orbicularis oris. Specifically, the levator anguli oris is innervated by the buccal branches of the facial nerve.\n\n== Additional images ==\n\n== References ==\n\nThis article incorporates text in the public domain from page 383 of the 20th edition of Gray's Anatomy (1918)\n\n== External links ==\n\nPTCentral\n\nhttps://en.wikipedia.org/wiki/Levator_anguli_oris",
+"attach": {
+"kind": "origin",
+"muscle": "Levator anguli oris"
+}
+},
+{
+"id": "levator_labii_superioris_origin_left",
+"name": "Levator labii superioris — origin (left)",
+"base": "Levator labii superioris — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The levator labii superioris (pl. levatores labii superioris, also called quadratus labii superioris, pl. quadrati labii superioris) is a muscle of the human body used in facial expression.\n\nIt is a broad sheet, the origin of which extends from the side of the nose to the zygomatic bone.\n\n== Structure ==\n\nIts medial fibers form the angular head (also known as the levator labii superioris alaeque nasi muscle,) which arises by a pointed extremity from the upper part of the frontal process of the maxilla and passing obliquely downward and lateralward divides into two slips.\n\nOne of these is inserted into the greater alar cartilage and skin of the nose; the other is prolonged into the lateral part of the upper lip, blending with the infraorbital head and with the orbicularis oris.\n\nThe intermediate portion or infraorbital head arises from the lower margin of the orbit immediately above the infraorbital foramen, some of its fibers being attached to the maxilla, others to the zygomatic bone.\n\nIts fibers converge, to be inserted into the muscular substance of the upper lip between the angular head and the levator anguli oris.\n\nThe lateral fibers, forming the zygomatic head (also known as the zygomaticus minor muscle) arise from the malar surface of the zygomatic bone immediately behind the zygomaticomaxillary suture and pass downward and medialward to the upper lip.\n\n== Function ==\n\nIts main function is to elevate the upper lip.\n\nhttps://en.wikipedia.org/wiki/Levator_labii_superioris",
+"attach": {
+"kind": "origin",
+"muscle": "Levator labii superioris"
+}
+},
+{
+"id": "levator_labii_superioris_origin_right",
+"name": "Levator labii superioris — origin (right)",
+"base": "Levator labii superioris — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The levator labii superioris (pl. levatores labii superioris, also called quadratus labii superioris, pl. quadrati labii superioris) is a muscle of the human body used in facial expression.\n\nIt is a broad sheet, the origin of which extends from the side of the nose to the zygomatic bone.\n\n== Structure ==\n\nIts medial fibers form the angular head (also known as the levator labii superioris alaeque nasi muscle,) which arises by a pointed extremity from the upper part of the frontal process of the maxilla and passing obliquely downward and lateralward divides into two slips.\n\nOne of these is inserted into the greater alar cartilage and skin of the nose; the other is prolonged into the lateral part of the upper lip, blending with the infraorbital head and with the orbicularis oris.\n\nThe intermediate portion or infraorbital head arises from the lower margin of the orbit immediately above the infraorbital foramen, some of its fibers being attached to the maxilla, others to the zygomatic bone.\n\nIts fibers converge, to be inserted into the muscular substance of the upper lip between the angular head and the levator anguli oris.\n\nThe lateral fibers, forming the zygomatic head (also known as the zygomaticus minor muscle) arise from the malar surface of the zygomatic bone immediately behind the zygomaticomaxillary suture and pass downward and medialward to the upper lip.\n\n== Function ==\n\nIts main function is to elevate the upper lip.\n\nhttps://en.wikipedia.org/wiki/Levator_labii_superioris",
+"attach": {
+"kind": "origin",
+"muscle": "Levator labii superioris"
+}
+},
+{
+"id": "levator_nasolabialis_origin_left",
+"name": "Levator nasolabialis — origin (left)",
+"base": "Levator nasolabialis — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The levator labii superioris alaeque nasi muscle is, translated from Latin, the \"lifter of both the upper lip and of the wing of the nose\".\n\nIt has the longest name of any muscle in an animal.\n\nThe muscle is attached to the upper frontal process of the maxilla and inserts into the skin of the lateral part of the nostril and upper lip.\n\n== Overview ==\n\nHistorically known as Otto's muscle, it dilates the nostril and elevates the upper lip, enabling one to snarl.\n\nElvis Presley is famous for his use of this expression, earning the muscle's nickname \"The Elvis muscle\".\n\nA mnemonic to remember its name is, \"Little Ladies Snore All Night.\"  Snore- because it is the labial elevator closest to the nose.\n\nThe levator labii superioris alaeque nasi is sometimes referred to as the \"angular head\" of the levator labii superioris muscle.\n\nhttps://en.wikipedia.org/wiki/Levator_labii_superioris_alaeque_nasi_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Levator nasolabialis"
+}
+},
+{
+"id": "levator_nasolabialis_origin_right",
+"name": "Levator nasolabialis — origin (right)",
+"base": "Levator nasolabialis — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The levator labii superioris alaeque nasi muscle is, translated from Latin, the \"lifter of both the upper lip and of the wing of the nose\".\n\nIt has the longest name of any muscle in an animal.\n\nThe muscle is attached to the upper frontal process of the maxilla and inserts into the skin of the lateral part of the nostril and upper lip.\n\n== Overview ==\n\nHistorically known as Otto's muscle, it dilates the nostril and elevates the upper lip, enabling one to snarl.\n\nElvis Presley is famous for his use of this expression, earning the muscle's nickname \"The Elvis muscle\".\n\nA mnemonic to remember its name is, \"Little Ladies Snore All Night.\"  Snore- because it is the labial elevator closest to the nose.\n\nThe levator labii superioris alaeque nasi is sometimes referred to as the \"angular head\" of the levator labii superioris muscle.\n\nhttps://en.wikipedia.org/wiki/Levator_labii_superioris_alaeque_nasi_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Levator nasolabialis"
+}
+},
+{
+"id": "masseter_insertion_left",
+"name": "Masseter — insertion (left)",
+"base": "Masseter — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "",
+"attach": {
+"kind": "insertion",
+"muscle": "Masseter"
+}
+},
+{
+"id": "masseter_insertion_right",
+"name": "Masseter — insertion (right)",
+"base": "Masseter — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "",
+"attach": {
+"kind": "insertion",
+"muscle": "Masseter"
+}
+},
+{
+"id": "masseter_origin_left",
+"name": "Masseter — origin (left)",
+"base": "Masseter — origin",
+"system": "attachments",
+"side": "left",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Masseter"
+}
+},
+{
+"id": "masseter_origin_right",
+"name": "Masseter — origin (right)",
+"base": "Masseter — origin",
+"system": "attachments",
+"side": "right",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Masseter"
+}
+},
+{
+"id": "masseter_origin_2_left",
+"name": "Masseter — origin 2 (left)",
+"base": "Masseter — origin 2",
+"system": "attachments",
+"side": "left",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Masseter"
+}
+},
+{
+"id": "masseter_origin_2_right",
+"name": "Masseter — origin 2 (right)",
+"base": "Masseter — origin 2",
+"system": "attachments",
+"side": "right",
+"definition": "",
+"attach": {
+"kind": "origin",
+"muscle": "Masseter"
+}
+},
+{
+"id": "medial_pterygoid_muscle_insertion_left",
+"name": "Medial pterygoid muscle — insertion (left)",
+"base": "Medial pterygoid muscle — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "The medial pterygoid muscle (or internal pterygoid muscle), is a thick, quadrilateral muscle of the face.\n\nIt is supplied by the mandibular branch of the trigeminal nerve (V).\n\nIt is important in mastication (chewing).\n\n== Structure ==\n\nThe medial pterygoid muscle consists of two heads.\n\nThe bulk of the muscle arises as a deep head from just above the medial surface of the lateral pterygoid plate.\n\nThe smaller, superficial head originates from the maxillary tuberosity and the pyramidal process of the palatine bone.\n\nIts fibers pass downward, lateral, and posterior, and are inserted, by a strong tendinous lamina, into the lower and back part of the medial surface of the ramus and angle of the mandible, as high as the mandibular foramen.\n\nThe insertion joins the masseter muscle to form a common tendinous sling which allows the medial pterygoid and masseter to be powerful elevators of the jaw.\n\n=== Nerve supply ===\n\nThe medial pterygoid muscle is supplied by the medial pterygoid nerve, a branch of the mandibular nerve, itself a branch of the trigeminal nerve (V).\n\nThis also supplies the tensor tympani muscle and the tensor veli palatini muscle.\n\nThe medial pterygoid nerve is a main trunk from the mandibular nerve, before the division of the trigeminal nerve - this is unlike the lateral pterygoid muscle, and all other muscles of mastication which are supplied by the anterior division of the mandibular nerve.\n\n== Function ==\n\nThe medial pterygoid muscle has functions including elevating the mandible (closing the mouth), protruding the mandible, mastication (especially for when the maxillary teeth and the mandibular teeth are close together), and excursing the mandible (contralateral excursion occurs with unilateral contraction).\n\nhttps://en.wikipedia.org/wiki/Medial_pterygoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Medial pterygoid muscle"
+}
+},
+{
+"id": "medial_pterygoid_muscle_insertion_right",
+"name": "Medial pterygoid muscle — insertion (right)",
+"base": "Medial pterygoid muscle — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "The medial pterygoid muscle (or internal pterygoid muscle), is a thick, quadrilateral muscle of the face.\n\nIt is supplied by the mandibular branch of the trigeminal nerve (V).\n\nIt is important in mastication (chewing).\n\n== Structure ==\n\nThe medial pterygoid muscle consists of two heads.\n\nThe bulk of the muscle arises as a deep head from just above the medial surface of the lateral pterygoid plate.\n\nThe smaller, superficial head originates from the maxillary tuberosity and the pyramidal process of the palatine bone.\n\nIts fibers pass downward, lateral, and posterior, and are inserted, by a strong tendinous lamina, into the lower and back part of the medial surface of the ramus and angle of the mandible, as high as the mandibular foramen.\n\nThe insertion joins the masseter muscle to form a common tendinous sling which allows the medial pterygoid and masseter to be powerful elevators of the jaw.\n\n=== Nerve supply ===\n\nThe medial pterygoid muscle is supplied by the medial pterygoid nerve, a branch of the mandibular nerve, itself a branch of the trigeminal nerve (V).\n\nThis also supplies the tensor tympani muscle and the tensor veli palatini muscle.\n\nThe medial pterygoid nerve is a main trunk from the mandibular nerve, before the division of the trigeminal nerve - this is unlike the lateral pterygoid muscle, and all other muscles of mastication which are supplied by the anterior division of the mandibular nerve.\n\n== Function ==\n\nThe medial pterygoid muscle has functions including elevating the mandible (closing the mouth), protruding the mandible, mastication (especially for when the maxillary teeth and the mandibular teeth are close together), and excursing the mandible (contralateral excursion occurs with unilateral contraction).\n\nhttps://en.wikipedia.org/wiki/Medial_pterygoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Medial pterygoid muscle"
+}
+},
+{
+"id": "medial_pterygoid_muscle_origin_left",
+"name": "Medial pterygoid muscle — origin (left)",
+"base": "Medial pterygoid muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The medial pterygoid muscle (or internal pterygoid muscle), is a thick, quadrilateral muscle of the face.\n\nIt is supplied by the mandibular branch of the trigeminal nerve (V).\n\nIt is important in mastication (chewing).\n\n== Structure ==\n\nThe medial pterygoid muscle consists of two heads.\n\nThe bulk of the muscle arises as a deep head from just above the medial surface of the lateral pterygoid plate.\n\nThe smaller, superficial head originates from the maxillary tuberosity and the pyramidal process of the palatine bone.\n\nIts fibers pass downward, lateral, and posterior, and are inserted, by a strong tendinous lamina, into the lower and back part of the medial surface of the ramus and angle of the mandible, as high as the mandibular foramen.\n\nThe insertion joins the masseter muscle to form a common tendinous sling which allows the medial pterygoid and masseter to be powerful elevators of the jaw.\n\n=== Nerve supply ===\n\nThe medial pterygoid muscle is supplied by the medial pterygoid nerve, a branch of the mandibular nerve, itself a branch of the trigeminal nerve (V).\n\nThis also supplies the tensor tympani muscle and the tensor veli palatini muscle.\n\nThe medial pterygoid nerve is a main trunk from the mandibular nerve, before the division of the trigeminal nerve - this is unlike the lateral pterygoid muscle, and all other muscles of mastication which are supplied by the anterior division of the mandibular nerve.\n\n== Function ==\n\nThe medial pterygoid muscle has functions including elevating the mandible (closing the mouth), protruding the mandible, mastication (especially for when the maxillary teeth and the mandibular teeth are close together), and excursing the mandible (contralateral excursion occurs with unilateral contraction).\n\nhttps://en.wikipedia.org/wiki/Medial_pterygoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Medial pterygoid muscle"
+}
+},
+{
+"id": "medial_pterygoid_muscle_origin_right",
+"name": "Medial pterygoid muscle — origin (right)",
+"base": "Medial pterygoid muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The medial pterygoid muscle (or internal pterygoid muscle), is a thick, quadrilateral muscle of the face.\n\nIt is supplied by the mandibular branch of the trigeminal nerve (V).\n\nIt is important in mastication (chewing).\n\n== Structure ==\n\nThe medial pterygoid muscle consists of two heads.\n\nThe bulk of the muscle arises as a deep head from just above the medial surface of the lateral pterygoid plate.\n\nThe smaller, superficial head originates from the maxillary tuberosity and the pyramidal process of the palatine bone.\n\nIts fibers pass downward, lateral, and posterior, and are inserted, by a strong tendinous lamina, into the lower and back part of the medial surface of the ramus and angle of the mandible, as high as the mandibular foramen.\n\nThe insertion joins the masseter muscle to form a common tendinous sling which allows the medial pterygoid and masseter to be powerful elevators of the jaw.\n\n=== Nerve supply ===\n\nThe medial pterygoid muscle is supplied by the medial pterygoid nerve, a branch of the mandibular nerve, itself a branch of the trigeminal nerve (V).\n\nThis also supplies the tensor tympani muscle and the tensor veli palatini muscle.\n\nThe medial pterygoid nerve is a main trunk from the mandibular nerve, before the division of the trigeminal nerve - this is unlike the lateral pterygoid muscle, and all other muscles of mastication which are supplied by the anterior division of the mandibular nerve.\n\n== Function ==\n\nThe medial pterygoid muscle has functions including elevating the mandible (closing the mouth), protruding the mandible, mastication (especially for when the maxillary teeth and the mandibular teeth are close together), and excursing the mandible (contralateral excursion occurs with unilateral contraction).\n\nhttps://en.wikipedia.org/wiki/Medial_pterygoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Medial pterygoid muscle"
+}
+},
+{
+"id": "mentalis_muscle_origin_left",
+"name": "Mentalis muscle — origin (left)",
+"base": "Mentalis muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The mentalis muscle is a paired central muscle of the lower lip, situated at the tip of the chin.\n\nIt originates from the mentum of the mandible, and inserts into the soft tissue of the chin.\n\nIt is sometimes referred to as the \"pouting muscle\" due to it raising the lower lip and causing chin wrinkles.\n\n== Structure ==\n\nThe mentalis muscle originates from the mental protuberance of the mandible near the midline.\n\nIt inserts into the soft tissue and skin of the chin.\n\n== Function ==\n\nThe mentalis muscle causes a weak upward-inward movement of the soft tissue complex of the chin.\n\nThis raises the central portion of the lower lip.\n\nIn the setting of lip incompetence (the upper and lower lips do not touch each other at rest), the mentalis muscle contraction can bring temporary but strained oral competence.\n\nIn conjunction with the orbicularis oris muscle (for the upper lip), the mentalis muscle allows the lips to \"pout\".\n\nExternally, the mentalis muscle contraction causes wrinkling and dimpling of the skin on the chin, as used in expressions of doubt or displeasure.\n\n== Clinical significance ==\n\nThe mentalis muscle can be easily assessed using ultrasound.\n\n=== Geniospasm ===\n\nGeniospasm is a genetic movement disorder of the mentalis muscle.\n\nIt involves repetitive contraction of the muscle, with episodes lasting between seconds and hours.\n\nCertain medications may be used to treat it, such as haloperidol and benzodiazepines.\n\nInjection of botulinum toxin (permanently paralysing the muscle) may be more effective.\n\n=== Cosmetics ===\n\nThe mentalis muscle may be partially paralysed using botulinum toxin to reduce wrinkling of the skin of the chin.\n\nThis may be done for cosmetic purposes.\n\nhttps://en.wikipedia.org/wiki/Mentalis",
+"attach": {
+"kind": "origin",
+"muscle": "Mentalis muscle"
+}
+},
+{
+"id": "mentalis_muscle_origin_right",
+"name": "Mentalis muscle — origin (right)",
+"base": "Mentalis muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The mentalis muscle is a paired central muscle of the lower lip, situated at the tip of the chin.\n\nIt originates from the mentum of the mandible, and inserts into the soft tissue of the chin.\n\nIt is sometimes referred to as the \"pouting muscle\" due to it raising the lower lip and causing chin wrinkles.\n\n== Structure ==\n\nThe mentalis muscle originates from the mental protuberance of the mandible near the midline.\n\nIt inserts into the soft tissue and skin of the chin.\n\n== Function ==\n\nThe mentalis muscle causes a weak upward-inward movement of the soft tissue complex of the chin.\n\nThis raises the central portion of the lower lip.\n\nIn the setting of lip incompetence (the upper and lower lips do not touch each other at rest), the mentalis muscle contraction can bring temporary but strained oral competence.\n\nIn conjunction with the orbicularis oris muscle (for the upper lip), the mentalis muscle allows the lips to \"pout\".\n\nExternally, the mentalis muscle contraction causes wrinkling and dimpling of the skin on the chin, as used in expressions of doubt or displeasure.\n\n== Clinical significance ==\n\nThe mentalis muscle can be easily assessed using ultrasound.\n\n=== Geniospasm ===\n\nGeniospasm is a genetic movement disorder of the mentalis muscle.\n\nIt involves repetitive contraction of the muscle, with episodes lasting between seconds and hours.\n\nCertain medications may be used to treat it, such as haloperidol and benzodiazepines.\n\nInjection of botulinum toxin (permanently paralysing the muscle) may be more effective.\n\n=== Cosmetics ===\n\nThe mentalis muscle may be partially paralysed using botulinum toxin to reduce wrinkling of the skin of the chin.\n\nThis may be done for cosmetic purposes.\n\nhttps://en.wikipedia.org/wiki/Mentalis",
+"attach": {
+"kind": "origin",
+"muscle": "Mentalis muscle"
+}
+},
+{
+"id": "mylohyoid_muscle_origin_left",
+"name": "Mylohyoid muscle — origin (left)",
+"base": "Mylohyoid muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The mylohyoid muscle or diaphragma oris is a paired muscle of the neck.\n\nIt runs from the mandible to the hyoid bone, forming the floor of the oral cavity of the mouth.\n\nIt is named after its two attachments near the molar teeth.\n\nIt forms the floor of the submental triangle.\n\nIt elevates the hyoid bone and the tongue, important during swallowing and speaking.\n\n== Structure ==\n\nThe mylohyoid muscle is flat and triangular, and is situated immediately superior to the anterior belly of the digastric muscle.\n\nIt is a pharyngeal muscle (derived from the first pharyngeal arch) and classified as one of the suprahyoid muscles.\n\nTogether, the paired mylohyoid muscles form a muscular floor for the oral cavity of the mouth.\n\nThe two mylohyoid muscles arise from the mandible at the mylohyoid line, which extends from the mandibular symphysis in front to the last molar tooth behind.\n\nThe posterior fibers pass inferomedially and insert at anterior surface of the hyoid bone.\n\nThe medial fibres of the two mylohyoid muscles unite in a midline raphe (where the two muscles intermesh).\n\nThe mylohyoid muscle separates the sublingual space from the submandibular space, which communicate via a lateral gap between the mylohyoid and hyoglossus muscles at the posterior free margin of mylohyoid muscle.\n\nThe submandibular gland wraps around the edges of the mylohyoid, and is divided into superficial and deep lobes above and below the muscle.\n\n=== Nerve supply ===\n\nThe mylohyoid muscle is supplied by a branch of the mandibular nerve, the inferior alveolar nerve.\n\nThe mylohyoid nerve is a branch of the inferior alveolar nerve.\n\nThe mylohyoid nerve emerges to give motor supply to the mylohyoid muscle.\n\n=== Development ===\n\nThe mylohyoid muscles are derived from embryonic mesoderm, specifically the first pharyngeal arch.\n\n=== Variations ===\n\nThe mylohyoid muscle may be united to or replaced by the anterior belly of the digastric muscle; accessory slips to other hyoid muscles are frequent.\n\nThis median raphé is sometimes absent; the fibers of the two muscles are then continuous.\n\nVariations in the mylohyoid muscle itself are not common.\n\nAccessory mylohyoid muscles have been seen in some people, which have the same attachments, nerve supply, and function.\n\nThe mylohyoid muscle may also be split into an anterior portion and a posterior portion, with the sublingual gland occupying the space between these portions.\n\nAn area of herniation of the sublingual gland, blood vessels, or fat, may be present, with studies reporting this in 10-50% of people.\n\n== Function ==\n\nThe mylohyoid muscle elevates the hyoid bone and the tongue.\n\nThis is particularly important during swallowing and speaking.\n\nAlternatively, if other muscles are used to keep the position of the hyoid bone fixed, then the mylohyoid muscle depresses the mandible.\n\nIt also functions as reinforcing the floor of mouth.\n\n== Clinical significance ==\n\nThe mylohyoid muscle may be imaged by CT or MRI.\n\nThe mylohyoid separates the submandibular space below from the sublingual space above.\n\nAround the posterior border of the mylohoid muscle, these spaces communicate.\n\nInfections, especially odontogenic infections can spread from one space to the other via this communication, or alternatively penetrate the mylohyoid muscle, which is a poor barrier to the spread of infection.\n\nBecause the attachment of the mylohyoid muscle (the mylohoid line of the mandible) becomes more superior towards the posterior of the mandible, posterior infected teeth are more likely to drain into the submandibular space, and infected anterior teeth are more likely to drain into the sublingual space, since the apices of the teeth are more likely to be below and above the mylohoid line respectively (see diagram).\n\n== History ==\n\nThe myloyoid muscle may also be known as the diaphragma oris muscle.\n\nIt is named after its two attachments near the molar teeth (\"mylo\" comes from the Greek word for \"molar\").\n\nhttps://en.wikipedia.org/wiki/Mylohyoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Mylohyoid muscle"
+}
+},
+{
+"id": "mylohyoid_muscle_origin_right",
+"name": "Mylohyoid muscle — origin (right)",
+"base": "Mylohyoid muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The mylohyoid muscle or diaphragma oris is a paired muscle of the neck.\n\nIt runs from the mandible to the hyoid bone, forming the floor of the oral cavity of the mouth.\n\nIt is named after its two attachments near the molar teeth.\n\nIt forms the floor of the submental triangle.\n\nIt elevates the hyoid bone and the tongue, important during swallowing and speaking.\n\n== Structure ==\n\nThe mylohyoid muscle is flat and triangular, and is situated immediately superior to the anterior belly of the digastric muscle.\n\nIt is a pharyngeal muscle (derived from the first pharyngeal arch) and classified as one of the suprahyoid muscles.\n\nTogether, the paired mylohyoid muscles form a muscular floor for the oral cavity of the mouth.\n\nThe two mylohyoid muscles arise from the mandible at the mylohyoid line, which extends from the mandibular symphysis in front to the last molar tooth behind.\n\nThe posterior fibers pass inferomedially and insert at anterior surface of the hyoid bone.\n\nThe medial fibres of the two mylohyoid muscles unite in a midline raphe (where the two muscles intermesh).\n\nThe mylohyoid muscle separates the sublingual space from the submandibular space, which communicate via a lateral gap between the mylohyoid and hyoglossus muscles at the posterior free margin of mylohyoid muscle.\n\nThe submandibular gland wraps around the edges of the mylohyoid, and is divided into superficial and deep lobes above and below the muscle.\n\n=== Nerve supply ===\n\nThe mylohyoid muscle is supplied by a branch of the mandibular nerve, the inferior alveolar nerve.\n\nThe mylohyoid nerve is a branch of the inferior alveolar nerve.\n\nThe mylohyoid nerve emerges to give motor supply to the mylohyoid muscle.\n\n=== Development ===\n\nThe mylohyoid muscles are derived from embryonic mesoderm, specifically the first pharyngeal arch.\n\n=== Variations ===\n\nThe mylohyoid muscle may be united to or replaced by the anterior belly of the digastric muscle; accessory slips to other hyoid muscles are frequent.\n\nThis median raphé is sometimes absent; the fibers of the two muscles are then continuous.\n\nVariations in the mylohyoid muscle itself are not common.\n\nAccessory mylohyoid muscles have been seen in some people, which have the same attachments, nerve supply, and function.\n\nThe mylohyoid muscle may also be split into an anterior portion and a posterior portion, with the sublingual gland occupying the space between these portions.\n\nAn area of herniation of the sublingual gland, blood vessels, or fat, may be present, with studies reporting this in 10-50% of people.\n\n== Function ==\n\nThe mylohyoid muscle elevates the hyoid bone and the tongue.\n\nThis is particularly important during swallowing and speaking.\n\nAlternatively, if other muscles are used to keep the position of the hyoid bone fixed, then the mylohyoid muscle depresses the mandible.\n\nIt also functions as reinforcing the floor of mouth.\n\n== Clinical significance ==\n\nThe mylohyoid muscle may be imaged by CT or MRI.\n\nThe mylohyoid separates the submandibular space below from the sublingual space above.\n\nAround the posterior border of the mylohoid muscle, these spaces communicate.\n\nInfections, especially odontogenic infections can spread from one space to the other via this communication, or alternatively penetrate the mylohyoid muscle, which is a poor barrier to the spread of infection.\n\nBecause the attachment of the mylohyoid muscle (the mylohoid line of the mandible) becomes more superior towards the posterior of the mandible, posterior infected teeth are more likely to drain into the submandibular space, and infected anterior teeth are more likely to drain into the sublingual space, since the apices of the teeth are more likely to be below and above the mylohoid line respectively (see diagram).\n\n== History ==\n\nThe myloyoid muscle may also be known as the diaphragma oris muscle.\n\nIt is named after its two attachments near the molar teeth (\"mylo\" comes from the Greek word for \"molar\").\n\nhttps://en.wikipedia.org/wiki/Mylohyoid_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Mylohyoid muscle"
+}
+},
+{
+"id": "orbicularis_oris_muscle_origin_left",
+"name": "Orbicularis oris muscle — origin (left)",
+"base": "Orbicularis oris muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "In human anatomy, the orbicularis oris muscle is a complex of muscles in the lips that encircles the mouth.\n\nIt is a sphincter, or circular muscle, but it is actually composed of four independent quadrants that interlace and give only an appearance of circularity.\n\nIt is also one of the muscles used in the playing of all brass instruments and some woodwind instruments.\n\nThis muscle closes the mouth and puckers the lips when it contracts.\n\n== Anatomy ==\n\nThe orbicularis oris is not a simple sphincter muscle like the orbicularis oculi; it consists of numerous strata of muscular fibers surrounding the orifice of the mouth, but having different direction.\n\nIt consists partly of fibers derived from the other facial muscles which are inserted into the lips, and partly of fibers proper to the lips.\n\nOf the former, a considerable number are derived from the buccinator and form the deeper stratum of the orbicularis.\n\nSome of the buccinator fibers—namely, those near the middle of the muscle—decussate at the angle of the mouth, those arising from the maxilla passing to the lower lip, and those from the mandible to the upper lip.\n\nThe uppermost and lowermost fibers of the buccinator pass across the lips from side to side without decussation.\n\nSuperficial to this stratum is a second, formed on either side by the caninus and triangularis, which cross each other at the angle of the mouth; those from the caninus passing to the lower lip, and those from the triangularis to the upper lip, along which they run, to be inserted into the skin near the median line.\n\nIn addition to these, fibers from the quadratus labii superioris, the zygomaticus, and the quadratus labii inferioris intermingle with the transverse fibers above described, and have principally an oblique direction.\n\nThe proper fibers of the lips are oblique, and pass from the under surface of the skin to the mucous membrane, through the thickness of the lip.\n\nFinally, fibers occur by which the muscle is connected with the maxilla and the septum of the nose above and with the mandible below.\n\nIn the upper lip, these consist of two bands, lateral and medial, on either side of the middle line; the lateral band m. incisivus labii superioris arises from the alveolar border of the maxilla, opposite the lateral incisor tooth, and arching lateralward is continuous with the other muscles at the angle of the mouth; the medial band m. nasolabialis connects the upper lip to the back of the septum of the nose.\n\nThe interval between the two medial bands corresponds with the depression, called the philtrum, seen on the lip beneath the septum of the nose.\n\nThe additional fibers for the lower lip constitute a slip m. incisivus labii inferioris on either side of the middle line; this arises from the mandible, lateral to the Mentalis, and intermingles with the other muscles at the angle of the mouth.\n\n== Clinical significance ==\n\nBabies are occasionally born without one or both sides of this particular muscle, resulting in a slight droop to the affected side of the face.\n\nhttps://en.wikipedia.org/wiki/Orbicularis_oris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Orbicularis oris muscle"
+}
+},
+{
+"id": "orbicularis_oris_muscle_origin_right",
+"name": "Orbicularis oris muscle — origin (right)",
+"base": "Orbicularis oris muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "In human anatomy, the orbicularis oris muscle is a complex of muscles in the lips that encircles the mouth.\n\nIt is a sphincter, or circular muscle, but it is actually composed of four independent quadrants that interlace and give only an appearance of circularity.\n\nIt is also one of the muscles used in the playing of all brass instruments and some woodwind instruments.\n\nThis muscle closes the mouth and puckers the lips when it contracts.\n\n== Anatomy ==\n\nThe orbicularis oris is not a simple sphincter muscle like the orbicularis oculi; it consists of numerous strata of muscular fibers surrounding the orifice of the mouth, but having different direction.\n\nIt consists partly of fibers derived from the other facial muscles which are inserted into the lips, and partly of fibers proper to the lips.\n\nOf the former, a considerable number are derived from the buccinator and form the deeper stratum of the orbicularis.\n\nSome of the buccinator fibers—namely, those near the middle of the muscle—decussate at the angle of the mouth, those arising from the maxilla passing to the lower lip, and those from the mandible to the upper lip.\n\nThe uppermost and lowermost fibers of the buccinator pass across the lips from side to side without decussation.\n\nSuperficial to this stratum is a second, formed on either side by the caninus and triangularis, which cross each other at the angle of the mouth; those from the caninus passing to the lower lip, and those from the triangularis to the upper lip, along which they run, to be inserted into the skin near the median line.\n\nIn addition to these, fibers from the quadratus labii superioris, the zygomaticus, and the quadratus labii inferioris intermingle with the transverse fibers above described, and have principally an oblique direction.\n\nThe proper fibers of the lips are oblique, and pass from the under surface of the skin to the mucous membrane, through the thickness of the lip.\n\nFinally, fibers occur by which the muscle is connected with the maxilla and the septum of the nose above and with the mandible below.\n\nIn the upper lip, these consist of two bands, lateral and medial, on either side of the middle line; the lateral band m. incisivus labii superioris arises from the alveolar border of the maxilla, opposite the lateral incisor tooth, and arching lateralward is continuous with the other muscles at the angle of the mouth; the medial band m. nasolabialis connects the upper lip to the back of the septum of the nose.\n\nThe interval between the two medial bands corresponds with the depression, called the philtrum, seen on the lip beneath the septum of the nose.\n\nThe additional fibers for the lower lip constitute a slip m. incisivus labii inferioris on either side of the middle line; this arises from the mandible, lateral to the Mentalis, and intermingles with the other muscles at the angle of the mouth.\n\n== Clinical significance ==\n\nBabies are occasionally born without one or both sides of this particular muscle, resulting in a slight droop to the affected side of the face.\n\nhttps://en.wikipedia.org/wiki/Orbicularis_oris_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Orbicularis oris muscle"
+}
+},
+{
+"id": "sternocleidomastoid_muscle_insertion_left",
+"name": "Sternocleidomastoid muscle — insertion (left)",
+"base": "Sternocleidomastoid muscle — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "The sternocleidomastoid muscle is one of the largest and most superficial cervical muscles.\n\nThe primary actions of the muscle are rotation of the head to the opposite side and flexion of the neck.\n\nThe sternocleidomastoid is innervated by the accessory nerve.\n\nIt is given the name sternocleidomastoid because it originates at the manubrium of the sternum (sterno-) and the clavicle (cleido-) and has an insertion at the mastoid process of the temporal bone of the skull.\n\n== Structure ==\n\nThe sternocleidomastoid muscle originates from two locations: the manubrium of the sternum and the clavicle.\n\nIt travels obliquely across the side of the neck and inserts at the mastoid process of the temporal bone of the skull by a thin aponeurosis.\n\nThe sternocleidomastoid is thick and narrow at its centre, and broader and thinner at either end.\n\nThe sternal head is a round fasciculus, tendinous in front, fleshy behind, arising from the upper part of the front of the manubrium sterni.\n\nIt travels superiorly, laterally, and posteriorly.\n\nThe clavicular head is composed of fleshy and aponeurotic fibers, arises from the upper, frontal surface of the medial third of the clavicle; it is directed almost vertically upward.\n\nThe two heads are separated from one another at their origins by a triangular interval (lesser supraclavicular fossa) but gradually blend, below the middle of the neck, into a thick, rounded muscle which is inserted, by a strong tendon, into the lateral surface of the mastoid process, from its apex to its superior border, and by a thin aponeurosis into the lateral half of the superior nuchal line of the occipital bone.\n\n=== Nerve supply ===\n\nThe sternocleidomastoid is innervated by accessory nerve of the same side.\n\nIt supplies only motor fibres.\n\nThe cervical plexus supplies sensation, including proprioception, from the ventral primary rami of C2 and C3.\n\n=== Variation ===\n\nThe clavicular origin of the sternocleidomastoid varies greatly: in some cases the clavicular head may be as narrow as the sternal; in others it may be as much as 7.5 millimetres (0.30 in) in breadth.\n\nWhen the clavicular origin is broad, it is occasionally subdivided into several slips, separated by narrow intervals.\n\nMore rarely, the adjoining margins of the sternocleidomastoid and trapezius are in contact.\n\nThis would leave no posterior triangle.\n\nThe supraclavicularis muscle arises from the manubrium behind the sternocleidomastoid and passes behind the sternocleidomastoid to the upper surface of the clavicle.\n\n== Function ==\n\nThe function of this muscle is to rotate the head to the opposite side or obliquely rotate the head.\n\nIt also flexes the neck.\n\nWhen both sides of the muscle act together, it flexes the neck and extends the head.\n\nWhen one side acts alone, it causes the head to rotate to the opposite side and flexes laterally to the same side (ipsilaterally).\n\nIt also acts as an accessory muscle of respiration, along with the scalene muscles of the neck.\n\n=== Contraction ===\n\nThe signaling process to contract or relax the sternocleidomastoid begins in Cranial Nerve XI, the accessory nerve.\n\nThe accessory nerve nucleus is in the anterior horn of the spinal cord around C1-C3, where lower motor neuron fibers mark its origin.\n\nThe fibers from the accessory nerve nucleus travel upward to enter the cranium via the foramen magnum.\n\nThe internal carotid artery to reach both the sternocleidomastoid muscles and the trapezius.\n\nAfter a signal reaches the accessory nerve nucleus in the anterior horn of the spinal cord, the signal is conveyed to motor endplates on the muscle fibers located at the clavicle.\n\nAcetylcholine (ACH) is released from vesicles and is sent over the synaptic cleft to receptors on the postsynaptic bulb.\n\nThe ACH causes the resting potential to increase above -55mV, thus initiating an action potential which travels along the muscle fiber.\n\nAlong the muscle fibers are t-tubule openings which facilitate the spread of the action potential into the muscle fibers.\n\nThe t-tubule meets with the sarcoplasmic reticulum at locations throughout the muscle fiber, at these locations the sarcoplasmic reticulum releases calcium ions that results in the movement of troponin and tropomyosin on thin filaments.\n\nThe movement of troponin and tropomyosin is key in facilitating the myosin head to move along the thin filament, resulting in a contraction of the sternocleidomastoid muscle.\n\n=== Anatomical landmark ===\n\nThe sternocleidomastoid is within the investing fascia of the neck, along with the trapezius muscle, with which it shares its nerve supply (the accessory nerve).\n\nIt is thick and thus serves as a primary landmark of the neck, as it divides the neck into anterior and posterior cervical triangles (in front and behind the muscle, respectively) which helps define the location of structures, such as the lymph nodes for the head and neck.Many important structures relate to the sternocleidomastoid, including the common carotid artery, accessory nerve, and brachial plexus.\n\n== Clinical significance ==\n\nExamination of the sternocleidomastoid muscle forms part of the examination of the cranial nerves.\n\nIt can be felt on each side of the neck when a person moves their head to the opposite side.The triangle formed by the clavicle and the sternal and clavicular heads of the sternocleidomastoid muscle is used as a landmark in identifying the correct location for central venous catheterization.Contraction of the muscle gives rise to a condition called torticollis or wry neck, and this can have a number of causes.\n\nTorticollis gives the appearance of a tilted head on the side involved.\n\nTreatment involves physiotherapy exercises to stretch the involved muscle and strengthen the muscle on the opposite side of the neck.\n\nCongenital torticollis can have an unknown cause or result from birth trauma that gives rise to a mass or tumor that can be palpated within the muscle.\n\n== History ==\n\n=== Etymology ===\n\nIt is given the name sternocleidomastoid because it originates at the manubrium of the sternum (sterno-) and the clavicle (cleido-), and has an insertion at the mastoid process of the temporal bone of the skull.\n\nhttps://en.wikipedia.org/wiki/Sternocleidomastoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Sternocleidomastoid muscle"
+}
+},
+{
+"id": "sternocleidomastoid_muscle_insertion_right",
+"name": "Sternocleidomastoid muscle — insertion (right)",
+"base": "Sternocleidomastoid muscle — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "The sternocleidomastoid muscle is one of the largest and most superficial cervical muscles.\n\nThe primary actions of the muscle are rotation of the head to the opposite side and flexion of the neck.\n\nThe sternocleidomastoid is innervated by the accessory nerve.\n\nIt is given the name sternocleidomastoid because it originates at the manubrium of the sternum (sterno-) and the clavicle (cleido-) and has an insertion at the mastoid process of the temporal bone of the skull.\n\n== Structure ==\n\nThe sternocleidomastoid muscle originates from two locations: the manubrium of the sternum and the clavicle.\n\nIt travels obliquely across the side of the neck and inserts at the mastoid process of the temporal bone of the skull by a thin aponeurosis.\n\nThe sternocleidomastoid is thick and narrow at its centre, and broader and thinner at either end.\n\nThe sternal head is a round fasciculus, tendinous in front, fleshy behind, arising from the upper part of the front of the manubrium sterni.\n\nIt travels superiorly, laterally, and posteriorly.\n\nThe clavicular head is composed of fleshy and aponeurotic fibers, arises from the upper, frontal surface of the medial third of the clavicle; it is directed almost vertically upward.\n\nThe two heads are separated from one another at their origins by a triangular interval (lesser supraclavicular fossa) but gradually blend, below the middle of the neck, into a thick, rounded muscle which is inserted, by a strong tendon, into the lateral surface of the mastoid process, from its apex to its superior border, and by a thin aponeurosis into the lateral half of the superior nuchal line of the occipital bone.\n\n=== Nerve supply ===\n\nThe sternocleidomastoid is innervated by accessory nerve of the same side.\n\nIt supplies only motor fibres.\n\nThe cervical plexus supplies sensation, including proprioception, from the ventral primary rami of C2 and C3.\n\n=== Variation ===\n\nThe clavicular origin of the sternocleidomastoid varies greatly: in some cases the clavicular head may be as narrow as the sternal; in others it may be as much as 7.5 millimetres (0.30 in) in breadth.\n\nWhen the clavicular origin is broad, it is occasionally subdivided into several slips, separated by narrow intervals.\n\nMore rarely, the adjoining margins of the sternocleidomastoid and trapezius are in contact.\n\nThis would leave no posterior triangle.\n\nThe supraclavicularis muscle arises from the manubrium behind the sternocleidomastoid and passes behind the sternocleidomastoid to the upper surface of the clavicle.\n\n== Function ==\n\nThe function of this muscle is to rotate the head to the opposite side or obliquely rotate the head.\n\nIt also flexes the neck.\n\nWhen both sides of the muscle act together, it flexes the neck and extends the head.\n\nWhen one side acts alone, it causes the head to rotate to the opposite side and flexes laterally to the same side (ipsilaterally).\n\nIt also acts as an accessory muscle of respiration, along with the scalene muscles of the neck.\n\n=== Contraction ===\n\nThe signaling process to contract or relax the sternocleidomastoid begins in Cranial Nerve XI, the accessory nerve.\n\nThe accessory nerve nucleus is in the anterior horn of the spinal cord around C1-C3, where lower motor neuron fibers mark its origin.\n\nThe fibers from the accessory nerve nucleus travel upward to enter the cranium via the foramen magnum.\n\nThe internal carotid artery to reach both the sternocleidomastoid muscles and the trapezius.\n\nAfter a signal reaches the accessory nerve nucleus in the anterior horn of the spinal cord, the signal is conveyed to motor endplates on the muscle fibers located at the clavicle.\n\nAcetylcholine (ACH) is released from vesicles and is sent over the synaptic cleft to receptors on the postsynaptic bulb.\n\nThe ACH causes the resting potential to increase above -55mV, thus initiating an action potential which travels along the muscle fiber.\n\nAlong the muscle fibers are t-tubule openings which facilitate the spread of the action potential into the muscle fibers.\n\nThe t-tubule meets with the sarcoplasmic reticulum at locations throughout the muscle fiber, at these locations the sarcoplasmic reticulum releases calcium ions that results in the movement of troponin and tropomyosin on thin filaments.\n\nThe movement of troponin and tropomyosin is key in facilitating the myosin head to move along the thin filament, resulting in a contraction of the sternocleidomastoid muscle.\n\n=== Anatomical landmark ===\n\nThe sternocleidomastoid is within the investing fascia of the neck, along with the trapezius muscle, with which it shares its nerve supply (the accessory nerve).\n\nIt is thick and thus serves as a primary landmark of the neck, as it divides the neck into anterior and posterior cervical triangles (in front and behind the muscle, respectively) which helps define the location of structures, such as the lymph nodes for the head and neck.Many important structures relate to the sternocleidomastoid, including the common carotid artery, accessory nerve, and brachial plexus.\n\n== Clinical significance ==\n\nExamination of the sternocleidomastoid muscle forms part of the examination of the cranial nerves.\n\nIt can be felt on each side of the neck when a person moves their head to the opposite side.The triangle formed by the clavicle and the sternal and clavicular heads of the sternocleidomastoid muscle is used as a landmark in identifying the correct location for central venous catheterization.Contraction of the muscle gives rise to a condition called torticollis or wry neck, and this can have a number of causes.\n\nTorticollis gives the appearance of a tilted head on the side involved.\n\nTreatment involves physiotherapy exercises to stretch the involved muscle and strengthen the muscle on the opposite side of the neck.\n\nCongenital torticollis can have an unknown cause or result from birth trauma that gives rise to a mass or tumor that can be palpated within the muscle.\n\n== History ==\n\n=== Etymology ===\n\nIt is given the name sternocleidomastoid because it originates at the manubrium of the sternum (sterno-) and the clavicle (cleido-), and has an insertion at the mastoid process of the temporal bone of the skull.\n\nhttps://en.wikipedia.org/wiki/Sternocleidomastoid_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Sternocleidomastoid muscle"
+}
+},
+{
+"id": "temporalis_muscle_insertion_left",
+"name": "Temporalis muscle — insertion (left)",
+"base": "Temporalis muscle — insertion",
+"system": "attachments",
+"side": "left",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_insertion_right",
+"name": "Temporalis muscle — insertion (right)",
+"base": "Temporalis muscle — insertion",
+"system": "attachments",
+"side": "right",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "insertion",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_2_left",
+"name": "Temporalis muscle — origin 2 (left)",
+"base": "Temporalis muscle — origin 2",
+"system": "attachments",
+"side": "left",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_2_right",
+"name": "Temporalis muscle — origin 2 (right)",
+"base": "Temporalis muscle — origin 2",
+"system": "attachments",
+"side": "right",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_3_left",
+"name": "Temporalis muscle — origin 3 (left)",
+"base": "Temporalis muscle — origin 3",
+"system": "attachments",
+"side": "left",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_3_right",
+"name": "Temporalis muscle — origin 3 (right)",
+"base": "Temporalis muscle — origin 3",
+"system": "attachments",
+"side": "right",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_4_left",
+"name": "Temporalis muscle — origin 4 (left)",
+"base": "Temporalis muscle — origin 4",
+"system": "attachments",
+"side": "left",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_4_right",
+"name": "Temporalis muscle — origin 4 (right)",
+"base": "Temporalis muscle — origin 4",
+"system": "attachments",
+"side": "right",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_5_left",
+"name": "Temporalis muscle — origin 5 (left)",
+"base": "Temporalis muscle — origin 5",
+"system": "attachments",
+"side": "left",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "temporalis_muscle_origin_5_right",
+"name": "Temporalis muscle — origin 5 (right)",
+"base": "Temporalis muscle — origin 5",
+"system": "attachments",
+"side": "right",
+"definition": "In anatomy, the temporal muscle, also known as the temporalis, is one of the muscles of mastication.\n\nIt is a broad, fan-shaped convergent muscle on each side of the head that fills the temporal fossa, superior to the zygomatic arch so it covers much of the temporal bone.Temporal refers to the head's temples.\n\n== Structure ==\n\nIn humans, it arises from the temporal fossa and the deep part of temporal fascia.\n\nIt passes medial to the zygomatic arch and forms a tendon which inserts onto the coronoid process of the mandible, with its insertion extending into the retromolar fossa posterior to the most distal mandibular molar.\n\nIn other mammals, the muscle usually spans the dorsal part of the skull all the way up to the medial line.\n\nThere, it may be attached to a sagittal crest, as can be seen in early hominins such as Paranthropus aethiopicus.\n\nThe temporal muscle is covered by the temporal fascia, also known as the temporal aponeurosis.\n\nThis fascia is commonly used in tympanoplasty, or surgical reconstruction of the eardrum.\n\nThe muscle is accessible on the temples, and can be seen and felt contracting while the jaw is clenching and unclenching.\n\n=== Development ===\n\nThe temporalis is derived from the first pharyngeal arch in development.\n\n=== Innervation ===\n\nAs with the other muscles of mastication, control of the temporal muscle comes from the third (mandibular) branch of the trigeminal nerve.\n\nSpecifically, the muscle is innervated by the deep temporal nerves.\n\n=== Blood supply ===\n\nThe muscle receives its blood supply from the deep temporal arteries which anastomose with the middle temporal artery.\n\n== Function ==\n\nThe temporal muscle is the most powerful muscle of the temporomandibular joint.\n\nThe temporal muscle can be divided into two functional parts; anterior and posterior.\n\nThe anterior portion runs vertically and its contraction results in elevation of the mandible (closing the mouth).\n\nThe posterior portion has fibers which run horizontally and contraction of this portion results in retrusion of the mandible.\n\nThe middle portion which fibers run in an oblique direction towards inferior and anterior are used for both elevation and retraction of the mandible and in a unilateral contraction provoque lateral movement of the mandible.\n\nWhen lower dentures are fitted, they should not extend into the retromolar fossa to prevent trauma of the mucosa due to the contraction of the temporalis muscle.\n\n== Pathology ==\n\nThe temporalis is likely to be involved in jaw pain and headaches.\n\nBruxism, the habitual grinding of teeth typically while sleeping, and clenching of the jaw while stressed can lead to overwork of the temporalis and results in pain.\n\nA myotendinous rupture of the temporalis can occur during a seizure due to extreme clenching of the jaw.\n\nDuring a seizure the contralateral temporalis muscle can enter spastic paralysis, this clenching in extreme cases can lead to a rupture specifically on the myotendinous insertion at the coronoid process of the mandible.\n\nhttps://en.wikipedia.org/wiki/Temporal_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Temporalis muscle"
+}
+},
+{
+"id": "zygomaticus_major_muscle_origin_left",
+"name": "Zygomaticus major muscle — origin (left)",
+"base": "Zygomaticus major muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The zygomaticus major muscle is a muscle of the human body. It extends from each zygomatic arch (cheekbone) to the corners of the mouth.\n\nIt is a muscle of facial expression which draws the angle of the mouth superiorly and posteriorly to allow one to smile.\n\nBifid zygomaticus major muscle is a notable variant, and may cause cheek dimples.\n\n== Structure ==\n\nThe zygomaticus major muscle originates from the upper margin of the temporal process, part of the lateral surface of the zygomatic bone.\n\nIt inserts into tissue at the corner of the mouth.\n\n=== Nerve supply ===\n\nThe zygomaticus major muscle is supplied by a buccal branch and a zygomatic branch of the facial nerve (VII).\n\n=== Variation ===\n\nThe zygomaticus major muscle may occur in a bifid form, with two fascicles that are partially or completely separate from each other but adjacent.\n\nUsually a single unit, dimples are caused by variations in form. It is thought that cheek dimples are caused by bifid zygomaticus major muscle.\n\n== Function ==\n\nThe zygomaticus major muscle raises the corners of the mouth and draws them posteriorly when a person smiles.\n\nThe average muscle can contract with a force of 200 g.\n\n== Clinical significance ==\n\nThe zygomaticus major muscle may be used in reconstructive surgery to replace lost tissue, such as with injuries to the lips.\n\nhttps://en.wikipedia.org/wiki/Zygomaticus_major_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Zygomaticus major muscle"
+}
+},
+{
+"id": "zygomaticus_major_muscle_origin_right",
+"name": "Zygomaticus major muscle — origin (right)",
+"base": "Zygomaticus major muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The zygomaticus major muscle is a muscle of the human body. It extends from each zygomatic arch (cheekbone) to the corners of the mouth.\n\nIt is a muscle of facial expression which draws the angle of the mouth superiorly and posteriorly to allow one to smile.\n\nBifid zygomaticus major muscle is a notable variant, and may cause cheek dimples.\n\n== Structure ==\n\nThe zygomaticus major muscle originates from the upper margin of the temporal process, part of the lateral surface of the zygomatic bone.\n\nIt inserts into tissue at the corner of the mouth.\n\n=== Nerve supply ===\n\nThe zygomaticus major muscle is supplied by a buccal branch and a zygomatic branch of the facial nerve (VII).\n\n=== Variation ===\n\nThe zygomaticus major muscle may occur in a bifid form, with two fascicles that are partially or completely separate from each other but adjacent.\n\nUsually a single unit, dimples are caused by variations in form. It is thought that cheek dimples are caused by bifid zygomaticus major muscle.\n\n== Function ==\n\nThe zygomaticus major muscle raises the corners of the mouth and draws them posteriorly when a person smiles.\n\nThe average muscle can contract with a force of 200 g.\n\n== Clinical significance ==\n\nThe zygomaticus major muscle may be used in reconstructive surgery to replace lost tissue, such as with injuries to the lips.\n\nhttps://en.wikipedia.org/wiki/Zygomaticus_major_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Zygomaticus major muscle"
+}
+},
+{
+"id": "zygomaticus_minor_muscle_origin_left",
+"name": "Zygomaticus minor muscle — origin (left)",
+"base": "Zygomaticus minor muscle — origin",
+"system": "attachments",
+"side": "left",
+"definition": "The zygomaticus minor muscle is a muscle of facial expression. It originates from the zygomatic bone, lateral to the rest of the levator labii superioris muscle, and inserts into the outer part of the upper lip.\n\nIt draws the upper lip backward, upward, and outward and is used in smiling. It is innervated by the facial nerve (VII).\n\n== Structure ==\n\nThe zygomaticus minor muscle originates from the zygomatic bone.\n\nIt inserts into the tissue around the upper lip, particularly blending its fibres with orbicularis oris muscle.\n\nIt lies lateral to the rest of levator labii superioris muscle, and medial to its stronger synergist zygomaticus major muscle.\n\nIt travels at an angle of approximately 30°.\n\nIt has a mean width of around 0.5 cm.\n\n=== Nerve supply ===\n\nThe zygomaticus minor muscle is supplied by the buccal branch of the facial nerve (VII).\n\n=== Variation ===\n\nThe zygomaticus minor muscle may have either a straight or a curved course along its length.\n\nIt may attach to both the upper lip and the lateral alar region.\n\nIt may be underdeveloped in some people, with its role taken over by nearby synergists.\n\nThese synergists rarely change shape or position, but any difference in smile is usually imperceptible.\n\n== Function ==\n\nThe zygomaticus minor muscle draws the upper lip up, back, and out, such as during smiling.\n\n== History ==\n\nThe zygomaticus minor muscle is sometimes referred to as the \"zygomatic head\" of the levator labii superioris muscle.\n\nhttps://en.wikipedia.org/wiki/Zygomaticus_minor_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Zygomaticus minor muscle"
+}
+},
+{
+"id": "zygomaticus_minor_muscle_origin_right",
+"name": "Zygomaticus minor muscle — origin (right)",
+"base": "Zygomaticus minor muscle — origin",
+"system": "attachments",
+"side": "right",
+"definition": "The zygomaticus minor muscle is a muscle of facial expression. It originates from the zygomatic bone, lateral to the rest of the levator labii superioris muscle, and inserts into the outer part of the upper lip.\n\nIt draws the upper lip backward, upward, and outward and is used in smiling. It is innervated by the facial nerve (VII).\n\n== Structure ==\n\nThe zygomaticus minor muscle originates from the zygomatic bone.\n\nIt inserts into the tissue around the upper lip, particularly blending its fibres with orbicularis oris muscle.\n\nIt lies lateral to the rest of levator labii superioris muscle, and medial to its stronger synergist zygomaticus major muscle.\n\nIt travels at an angle of approximately 30°.\n\nIt has a mean width of around 0.5 cm.\n\n=== Nerve supply ===\n\nThe zygomaticus minor muscle is supplied by the buccal branch of the facial nerve (VII).\n\n=== Variation ===\n\nThe zygomaticus minor muscle may have either a straight or a curved course along its length.\n\nIt may attach to both the upper lip and the lateral alar region.\n\nIt may be underdeveloped in some people, with its role taken over by nearby synergists.\n\nThese synergists rarely change shape or position, but any difference in smile is usually imperceptible.\n\n== Function ==\n\nThe zygomaticus minor muscle draws the upper lip up, back, and out, such as during smiling.\n\n== History ==\n\nThe zygomaticus minor muscle is sometimes referred to as the \"zygomatic head\" of the levator labii superioris muscle.\n\nhttps://en.wikipedia.org/wiki/Zygomaticus_minor_muscle",
+"attach": {
+"kind": "origin",
+"muscle": "Zygomaticus minor muscle"
+}
+},
+{
 "id": "ethmoid_bone",
 "name": "Ethmoid bone",
 "base": "Ethmoid bone",
@@ -1775,6 +2447,214 @@
 "system": "nerves",
 "side": "right",
 "definition": ""
+},
+{
+"id": "buccal_region_left",
+"name": "Buccal region (left)",
+"base": "Buccal region",
+"system": "regions",
+"side": "left",
+"definition": "The cheeks are referred to as the buccal region."
+},
+{
+"id": "buccal_region_right",
+"name": "Buccal region (right)",
+"base": "Buccal region",
+"system": "regions",
+"side": "right",
+"definition": "The cheeks are referred to as the buccal region."
+},
+{
+"id": "carotid_triangle_left",
+"name": "Carotid triangle (left)",
+"base": "Carotid triangle",
+"system": "regions",
+"side": "left",
+"definition": "The carotid triangle (or superior carotid triangle) is a portion of the anterior triangle of the neck.\n\n== Coverings and boundaries ==\n\nIt is bounded:\n\nPosteriorly by the anterior border of the Sternocleidomastoid;\n\nAnteroinferiorly, by the superior belly of the Omohyoid muscle.\n\nSuperiorly by the posterior belly of the digastric muscle.It is (covered) by the integument, superficial fascia, Platysma and deep fascia; ramifying in which are branches of the facial and cutaneous cervical nerves.\n\nIts floor is formed by parts of the\n\nThyrohyoid membrane,Hyoglossus, and theConstrictores pharyngis medius and inferior.\n\n== Arteries ==\n\nThe external and internal carotids lie side by side, the external being the more anterior of the two.\n\nThe following branches of the external carotid are also met with in this space:\n\nthe superior thyroid artery, running forward and downward;\n\nthe lingual artery, directly forward;\n\nthe facial artery, forward and upward;\n\nthe occipital artery, backward and upward;\n\nthe ascending pharyngeal artery, directly upward on the medial side of the internal carotid.\n\n== Veins ==\n\nThe veins met with are:\n\nthe internal jugular vein, which lies on the lateral side of the common and internal carotid arteries;\n\nand veins corresponding to the above-mentioned branches of the external carotid—viz.,\n\nthe superior thyroid vein,\n\nthe lingual veins,\n\ncommon facial vein draining into the internal jugular vein,\n\nascending pharyngeal usually ending in the internal jugular vein,\n\nand sometimes the occipital vein...all of which end in the internal jugular vein.\n\n== Nerves ==\n\nSuperficial to the carotid sheath lies the hypoglossal nerve and ansa cervicalis of the cervical plexus.\n\nThe hypoglossal nerve crosses both the internal and external carotids, curving around the origin of the occipital artery.\n\nWithin the sheath, between the artery and vein, and behind both, is the vagus nerve; behind the sheath, the sympathetic trunk.\n\nOn the lateral side of the vessels, the accessory nerve runs for a short distance before it pierces the Sternocleidomastoideus; and on the medial side of the external carotid, just below the hyoid bone, the internal branch of the superior laryngeal nerve may be seen; and, still more inferiorly, the external branch of the same nerve.\n\n== Other contents ==\n\nThe upper portion of the larynx and lower portion of the pharynx are also found in the front part of this space.\n\nhttps://en.wikipedia.org/wiki/Carotid_triangle"
+},
+{
+"id": "carotid_triangle_right",
+"name": "Carotid triangle (right)",
+"base": "Carotid triangle",
+"system": "regions",
+"side": "right",
+"definition": "The carotid triangle (or superior carotid triangle) is a portion of the anterior triangle of the neck.\n\n== Coverings and boundaries ==\n\nIt is bounded:\n\nPosteriorly by the anterior border of the Sternocleidomastoid;\n\nAnteroinferiorly, by the superior belly of the Omohyoid muscle.\n\nSuperiorly by the posterior belly of the digastric muscle.It is (covered) by the integument, superficial fascia, Platysma and deep fascia; ramifying in which are branches of the facial and cutaneous cervical nerves.\n\nIts floor is formed by parts of the\n\nThyrohyoid membrane,Hyoglossus, and theConstrictores pharyngis medius and inferior.\n\n== Arteries ==\n\nThe external and internal carotids lie side by side, the external being the more anterior of the two.\n\nThe following branches of the external carotid are also met with in this space:\n\nthe superior thyroid artery, running forward and downward;\n\nthe lingual artery, directly forward;\n\nthe facial artery, forward and upward;\n\nthe occipital artery, backward and upward;\n\nthe ascending pharyngeal artery, directly upward on the medial side of the internal carotid.\n\n== Veins ==\n\nThe veins met with are:\n\nthe internal jugular vein, which lies on the lateral side of the common and internal carotid arteries;\n\nand veins corresponding to the above-mentioned branches of the external carotid—viz.,\n\nthe superior thyroid vein,\n\nthe lingual veins,\n\ncommon facial vein draining into the internal jugular vein,\n\nascending pharyngeal usually ending in the internal jugular vein,\n\nand sometimes the occipital vein...all of which end in the internal jugular vein.\n\n== Nerves ==\n\nSuperficial to the carotid sheath lies the hypoglossal nerve and ansa cervicalis of the cervical plexus.\n\nThe hypoglossal nerve crosses both the internal and external carotids, curving around the origin of the occipital artery.\n\nWithin the sheath, between the artery and vein, and behind both, is the vagus nerve; behind the sheath, the sympathetic trunk.\n\nOn the lateral side of the vessels, the accessory nerve runs for a short distance before it pierces the Sternocleidomastoideus; and on the medial side of the external carotid, just below the hyoid bone, the internal branch of the superior laryngeal nerve may be seen; and, still more inferiorly, the external branch of the same nerve.\n\n== Other contents ==\n\nThe upper portion of the larynx and lower portion of the pharynx are also found in the front part of this space.\n\nhttps://en.wikipedia.org/wiki/Carotid_triangle"
+},
+{
+"id": "infra_orbital_region_left",
+"name": "Infra-orbital region (left)",
+"base": "Infra-orbital region",
+"system": "regions",
+"side": "left",
+"definition": ""
+},
+{
+"id": "infra_orbital_region_right",
+"name": "Infra-orbital region (right)",
+"base": "Infra-orbital region",
+"system": "regions",
+"side": "right",
+"definition": ""
+},
+{
+"id": "mental_region_left",
+"name": "Mental region (left)",
+"base": "Mental region",
+"system": "regions",
+"side": "left",
+"definition": "The chin is referred to as the mental region.\n\nSee: Mental protuberance, Mandible, Gnathion"
+},
+{
+"id": "mental_region_right",
+"name": "Mental region (right)",
+"base": "Mental region",
+"system": "regions",
+"side": "right",
+"definition": "The chin is referred to as the mental region.\n\nSee: Mental protuberance, Mandible, Gnathion"
+},
+{
+"id": "muscular_triangle_left",
+"name": "Muscular triangle (left)",
+"base": "Muscular triangle",
+"system": "regions",
+"side": "left",
+"definition": "The inferior carotid triangle (or muscular triangle), is bounded, in front, by the median line of the neck from the hyoid bone to the sternum; behind, by the anterior margin of the sternocleidomastoid; above, by the superior belly of the omohyoid.\n\nIt is covered by the integument, superficial fascia, platysma, and deep fascia, ramifying in which are some of the branches of the supraclavicular nerves.\n\nBeneath these superficial structures are the sternohyoid and sternothyroid, which, together with the anterior margin of the sternocleidomastoid, conceal the lower part of the common carotid artery.\n\nThis vessel is enclosed within its sheath, together with the internal jugular vein and vagus nerve; the vein lies lateral to the artery on the right side of the neck, but overlaps it below on the left side; the nerve lies between the artery and vein, on a plane posterior to both.\n\nIn front of the sheath are a few descending filaments from the ansa cervicalis; behind the sheath are the inferior thyroid artery, the recurrent nerve, and the sympathetic trunk; and on its medial side, the esophagus, the trachea, the thyroid gland, and the lower part of the larynx.\n\nBy cutting into the upper part of this space, and slightly displacing the sternocleidomastoid, the common carotid artery may be tied below the omohyoid.\n\n== Gallery ==\n\nhttps://en.wikipedia.org/wiki/Muscular_triangle"
+},
+{
+"id": "muscular_triangle_right",
+"name": "Muscular triangle (right)",
+"base": "Muscular triangle",
+"system": "regions",
+"side": "right",
+"definition": "The inferior carotid triangle (or muscular triangle), is bounded, in front, by the median line of the neck from the hyoid bone to the sternum; behind, by the anterior margin of the sternocleidomastoid; above, by the superior belly of the omohyoid.\n\nIt is covered by the integument, superficial fascia, platysma, and deep fascia, ramifying in which are some of the branches of the supraclavicular nerves.\n\nBeneath these superficial structures are the sternohyoid and sternothyroid, which, together with the anterior margin of the sternocleidomastoid, conceal the lower part of the common carotid artery.\n\nThis vessel is enclosed within its sheath, together with the internal jugular vein and vagus nerve; the vein lies lateral to the artery on the right side of the neck, but overlaps it below on the left side; the nerve lies between the artery and vein, on a plane posterior to both.\n\nIn front of the sheath are a few descending filaments from the ansa cervicalis; behind the sheath are the inferior thyroid artery, the recurrent nerve, and the sympathetic trunk; and on its medial side, the esophagus, the trachea, the thyroid gland, and the lower part of the larynx.\n\nBy cutting into the upper part of this space, and slightly displacing the sternocleidomastoid, the common carotid artery may be tied below the omohyoid.\n\n== Gallery ==\n\nhttps://en.wikipedia.org/wiki/Muscular_triangle"
+},
+{
+"id": "nasal_region_left",
+"name": "Nasal region (left)",
+"base": "Nasal region",
+"system": "regions",
+"side": "left",
+"definition": "The nose is referred to as the nasal region."
+},
+{
+"id": "nasal_region_right",
+"name": "Nasal region (right)",
+"base": "Nasal region",
+"system": "regions",
+"side": "right",
+"definition": "The nose is referred to as the nasal region."
+},
+{
+"id": "oral_region_left",
+"name": "Oral region (left)",
+"base": "Oral region",
+"system": "regions",
+"side": "left",
+"definition": "The mouth is referred to as the oral region; it is one of the regions of the face.\n\nSeveral structures are parts of the oral region:\n\n-Philtrum\n\n-Tubercle of upper lip\n\n-Labial commissure\n\n-Angle of mouth"
+},
+{
+"id": "oral_region_right",
+"name": "Oral region (right)",
+"base": "Oral region",
+"system": "regions",
+"side": "right",
+"definition": "The mouth is referred to as the oral region; it is one of the regions of the face.\n\nSeveral structures are parts of the oral region:\n\n-Philtrum\n\n-Tubercle of upper lip\n\n-Labial commissure\n\n-Angle of mouth"
+},
+{
+"id": "orbital_region_left",
+"name": "Orbital region (left)",
+"base": "Orbital region",
+"system": "regions",
+"side": "left",
+"definition": "The eyes are referred to as the orbital region (or ocular region)\n\nSee: Orbit"
+},
+{
+"id": "orbital_region_right",
+"name": "Orbital region (right)",
+"base": "Orbital region",
+"system": "regions",
+"side": "right",
+"definition": "The eyes are referred to as the orbital region (or ocular region)\n\nSee: Orbit"
+},
+{
+"id": "parotideomasseteric_region_left",
+"name": "Parotideomasseteric region (left)",
+"base": "Parotideomasseteric region",
+"system": "regions",
+"side": "left",
+"definition": ""
+},
+{
+"id": "parotideomasseteric_region_right",
+"name": "Parotideomasseteric region (right)",
+"base": "Parotideomasseteric region",
+"system": "regions",
+"side": "right",
+"definition": ""
+},
+{
+"id": "submandibular_triangle_left",
+"name": "Submandibular triangle (left)",
+"base": "Submandibular triangle",
+"system": "regions",
+"side": "left",
+"definition": "The submandibular triangle (or submaxillary or digastric triangle) corresponds to the region of the neck immediately beneath the body of the mandible.\n\n== Boundaries and coverings ==\n\nIt is bounded:\n\nabove, by the lower border of the body of the mandible, and a line drawn from its angle to the mastoid process;\n\nbelow, by the posterior belly of the Digastricus; in front, by the anterior belly of the Digastricus.It is covered by the integument, superficial fascia, Platysma, and deep fascia, ramifying in which are branches of the facial nerve and ascending filaments of the cutaneous cervical nerve.\n\nIts floor is formed by the Mylohyoideus anteriorly, and by the hyoglossus posteriorly.\n\n== Triangles ==\n\nBeclard Triangle\n\nLesser Triangle\n\nPirogoff Triangle\n\n== Divisions ==\n\nIt is divided into an anterior and a posterior part by the stylomandibular ligament.\n\n=== Anterior part ===\n\nThe anterior part contains the submandibular gland, superficial to which is the anterior facial vein, while imbedded in the gland is the facial artery and its glandular branches.\n\nBeneath the gland, on the surface of the Mylohyoideus, are the submental artery and the mylohyoid artery and nerve.\n\n=== Posterior part ===\n\nThe posterior part of this triangle contains the external carotid artery, ascending deeply in the substance of the parotid gland\n\nThis vessel lies here in front of, and superficial to, the external carotid, being crossed by the facial nerve, and gives off in its course the posterior auricular, superficial temporal, and internal maxillary branches: more deeply are the internal carotid, the internal jugular vein, and the vagus nerve, separated from the external carotid by the Styloglossus and Stylopharyngeus, and the hypoglossal nerve\n\n== Summary of contents ==\n\nThe following summarizes the important structures found in the submandibular triangle:\n\n1.\n\nThe external and internal carotid artery\n\n2.\n\nThe internal jugular vein\n\n3.\n\nThe deep cervical lymph nodes\n\n4.\n\nThe 10th cranial nerve ( Vagus Nerve )\n\n5.\n\nThe submandibular gland\n\n6.\n\nThe submandibular lymph nodes\n\n7.\n\nThe Facial artery and vein\n\n8.\n\nThe 12th cranial nerve ( Hypoglossal Nerve )\n\nhttps://en.wikipedia.org/wiki/Submandibular_triangle"
+},
+{
+"id": "submandibular_triangle_right",
+"name": "Submandibular triangle (right)",
+"base": "Submandibular triangle",
+"system": "regions",
+"side": "right",
+"definition": "The submandibular triangle (or submaxillary or digastric triangle) corresponds to the region of the neck immediately beneath the body of the mandible.\n\n== Boundaries and coverings ==\n\nIt is bounded:\n\nabove, by the lower border of the body of the mandible, and a line drawn from its angle to the mastoid process;\n\nbelow, by the posterior belly of the Digastricus; in front, by the anterior belly of the Digastricus.It is covered by the integument, superficial fascia, Platysma, and deep fascia, ramifying in which are branches of the facial nerve and ascending filaments of the cutaneous cervical nerve.\n\nIts floor is formed by the Mylohyoideus anteriorly, and by the hyoglossus posteriorly.\n\n== Triangles ==\n\nBeclard Triangle\n\nLesser Triangle\n\nPirogoff Triangle\n\n== Divisions ==\n\nIt is divided into an anterior and a posterior part by the stylomandibular ligament.\n\n=== Anterior part ===\n\nThe anterior part contains the submandibular gland, superficial to which is the anterior facial vein, while imbedded in the gland is the facial artery and its glandular branches.\n\nBeneath the gland, on the surface of the Mylohyoideus, are the submental artery and the mylohyoid artery and nerve.\n\n=== Posterior part ===\n\nThe posterior part of this triangle contains the external carotid artery, ascending deeply in the substance of the parotid gland\n\nThis vessel lies here in front of, and superficial to, the external carotid, being crossed by the facial nerve, and gives off in its course the posterior auricular, superficial temporal, and internal maxillary branches: more deeply are the internal carotid, the internal jugular vein, and the vagus nerve, separated from the external carotid by the Styloglossus and Stylopharyngeus, and the hypoglossal nerve\n\n== Summary of contents ==\n\nThe following summarizes the important structures found in the submandibular triangle:\n\n1.\n\nThe external and internal carotid artery\n\n2.\n\nThe internal jugular vein\n\n3.\n\nThe deep cervical lymph nodes\n\n4.\n\nThe 10th cranial nerve ( Vagus Nerve )\n\n5.\n\nThe submandibular gland\n\n6.\n\nThe submandibular lymph nodes\n\n7.\n\nThe Facial artery and vein\n\n8.\n\nThe 12th cranial nerve ( Hypoglossal Nerve )\n\nhttps://en.wikipedia.org/wiki/Submandibular_triangle"
+},
+{
+"id": "submental_triangle_left",
+"name": "Submental triangle (left)",
+"base": "Submental triangle",
+"system": "regions",
+"side": "left",
+"definition": "The submental triangle (or suprahyoid triangle) is a division of the anterior triangle of the neck.\n\n== Boundaries ==\n\nIt is limited to:\n\nLateral (away from the midline), formed by the anterior belly of the digastricus\n\nMedial (towards the midline), formed by the midline of the neck between the mandible and the hyoid bone\n\nInferior (below), formed by the body of the hyoid bone\n\nFloor is formed by the mylohyoideus\n\nRoof is formed by Investing layer of deep cervical fascia\n\n== Contents ==\n\nIt contains one or two lymph glands, the submental lymph nodes (three or four in number) and Submental veins and commencement of anterior jugular veins.\n\n(The contents of the triangle actually lie in the superficial fascia over the roof of submental triangle)\n\nhttps://en.wikipedia.org/wiki/Submental_triangle"
+},
+{
+"id": "submental_triangle_right",
+"name": "Submental triangle (right)",
+"base": "Submental triangle",
+"system": "regions",
+"side": "right",
+"definition": "The submental triangle (or suprahyoid triangle) is a division of the anterior triangle of the neck.\n\n== Boundaries ==\n\nIt is limited to:\n\nLateral (away from the midline), formed by the anterior belly of the digastricus\n\nMedial (towards the midline), formed by the midline of the neck between the mandible and the hyoid bone\n\nInferior (below), formed by the body of the hyoid bone\n\nFloor is formed by the mylohyoideus\n\nRoof is formed by Investing layer of deep cervical fascia\n\n== Contents ==\n\nIt contains one or two lymph glands, the submental lymph nodes (three or four in number) and Submental veins and commencement of anterior jugular veins.\n\n(The contents of the triangle actually lie in the superficial fascia over the roof of submental triangle)\n\nhttps://en.wikipedia.org/wiki/Submental_triangle"
+},
+{
+"id": "superficial_investing_cervical_fascia_left",
+"name": "Superficial investing cervical fascia (left)",
+"base": "Superficial investing cervical fascia",
+"system": "regions",
+"side": "left",
+"definition": "Superficial cervical fascia is a thin layer of subcutaneous connective tissue that lies between the dermis of the skin and the deep cervical fascia.\n\nIt contains the platysma, cutaneous nerves, blood, and lymphatic vessels. It also contains a varying amount of fat, which is its distinguishing characteristic.\n\nIt is considered by some to be a part of the panniculus adiposus, and not true fascia."
+},
+{
+"id": "superficial_investing_cervical_fascia_right",
+"name": "Superficial investing cervical fascia (right)",
+"base": "Superficial investing cervical fascia",
+"system": "regions",
+"side": "right",
+"definition": "Superficial cervical fascia is a thin layer of subcutaneous connective tissue that lies between the dermis of the skin and the deep cervical fascia.\n\nIt contains the platysma, cutaneous nerves, blood, and lymphatic vessels. It also contains a varying amount of fat, which is its distinguishing characteristic.\n\nIt is considered by some to be a part of the panniculus adiposus, and not true fascia."
+},
+{
+"id": "zygomatic_region_left",
+"name": "Zygomatic region (left)",
+"base": "Zygomatic region",
+"system": "regions",
+"side": "left",
+"definition": "Above the buccal region and the parotid region.\n\nIt corresponds to the zygomatic bone and the zygomatic arch."
+},
+{
+"id": "zygomatic_region_right",
+"name": "Zygomatic region (right)",
+"base": "Zygomatic region",
+"system": "regions",
+"side": "right",
+"definition": "Above the buccal region and the parotid region.\n\nIt corresponds to the zygomatic bone and the zygomatic arch."
 },
 {
 "id": "accessory_parotid_gland_left",

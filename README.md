@@ -2,7 +2,7 @@
 
 An interactive 3D atlas of the head and jaws for dental students — free, non-commercial, in the browser.
 
-- **351 structures**: 28 teeth (FDI-numbered), 21 skull bones, 62 nerves, 96 muscles, 84 vessels, 32 lymph-node groups, TMJ & ligaments, salivary glands and ducts, tongue, soft palate, gingiva.
+- **433 structures**: 28 teeth (FDI-numbered), 21 skull bones, 62 nerves, 96 muscles, 60 muscle attachment areas (origins/insertions), 84 vessels, 32 lymph-node groups, 26 facial regions & neck triangles (+ investing fascia), TMJ & ligaments, salivary glands and ducts, tongue, soft palate, gingiva.
 - Nerves include everything used in dental anaesthesia: IAN, incisive, lingual, mental, buccal, mylohyoid; maxillary → infra-orbital, PSA, MSA*, ASA*, greater & lesser* palatine, nasopalatine; facial nerve with its 5 branches; IX, X, XI, XII. (*schematic course, labelled in the app.)
 - **61 bony landmarks**, incl. computed dental landmarks: mandibular foramen, lingula, coronoid, condyle, mandibular notch, gonion, retromolar triangle, infra-orbital / greater palatine / incisive foramina, maxillary tuberosity, ANS.
 - Content scope follows the Anatomical Society *Core Anatomy Syllabus for Dental Undergraduates* (Matthan et al., J Anat 2020). Not yet included: maxillary sinus, third molars, fascial spaces, tensor/levator veli palatini.

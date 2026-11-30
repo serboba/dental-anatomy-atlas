@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useAtlas, type ViewName } from './store';
-import { colorOf } from './systems';
+import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -120,17 +120,23 @@ const Structure = memo(function Structure({
         metalness: 0,
         side: THREE.DoubleSide,
         transparent: false,
+        // attachment patches lie on the bone surface: draw them on top without z-fighting
+        polygonOffset: entry.system === 'attachments',
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
       }),
     [entry],
   );
+  // the investing fascia wraps the whole neck: keep it faint so it doesn't hide the regions
+  const maxOpacity = /fascia/i.test(entry.base) && entry.system === 'regions' ? 0.22 : MAX_OPACITY[entry.system] ?? 1;
 
   useFrame((_, dt) => {
     const m = mesh.current;
     if (!m) return;
-    const target = vis === 'on' ? 1 : vis === 'ghost' ? (state.isolate ? 0.07 : 0.14) : 0;
+    const target = (vis === 'on' ? 1 : vis === 'ghost' ? (state.isolate ? 0.07 : 0.14) : 0) * maxOpacity;
     mat.opacity += (target - mat.opacity) * (1 - Math.exp(-dt * 10));
     if (Math.abs(mat.opacity - target) < 0.004) mat.opacity = target;
-    const transparent = mat.opacity < 0.995;
+    const transparent = mat.opacity < 0.995 * maxOpacity || maxOpacity < 1;
     if (transparent !== mat.transparent) {
       mat.transparent = transparent;
       mat.depthWrite = !transparent;

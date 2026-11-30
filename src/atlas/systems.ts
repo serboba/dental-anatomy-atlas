@@ -13,11 +13,19 @@ export const SYSTEMS: SystemMeta[] = [
   { id: 'teeth', label: 'Teeth', color: '#f7f2e6', defaultVis: 'on' },
   { id: 'nerves', label: 'Nerves', color: '#f0c232', defaultVis: 'on' },
   { id: 'muscles', label: 'Muscles', color: '#c4554c', defaultVis: 'off' },
+  { id: 'attachments', label: 'Muscle attachments', color: '#e0675c', defaultVis: 'off' },
   { id: 'vessels', label: 'Vessels', color: '#cf3a3f', defaultVis: 'off' },
   { id: 'lymph', label: 'Lymph nodes', color: '#7bae63', defaultVis: 'off' },
   { id: 'joints', label: 'TMJ & ligaments', color: '#9db8cc', defaultVis: 'off' },
   { id: 'soft', label: 'Glands & soft tissue', color: '#e29a95', defaultVis: 'off' },
+  { id: 'regions', label: 'Regions & triangles', color: '#4fb0a5', defaultVis: 'off' },
 ];
+
+/** Max opacity per system — surface regions are drawn translucent over the anatomy. */
+export const MAX_OPACITY: Partial<Record<SystemId, number>> = { regions: 0.5 };
+
+// Distinguishable translucent colours for neighbouring regions.
+const REGION_COLORS = ['#4fb0a5', '#d08bd0', '#e4b04a', '#6f9be0', '#e07a66', '#8cc063', '#c99a72'];
 
 export const SYSTEM_BY_ID = Object.fromEntries(SYSTEMS.map((s) => [s.id, s])) as Record<SystemId, SystemMeta>;
 
@@ -26,6 +34,13 @@ const VEIN = '#3f6fcf';
 /** Per-structure colour: veins blue, arteries red, everything else by system. */
 export function colorOf(s: StructureEntry): string {
   if (s.system === 'vessels' && /vein|jugular|plexus/i.test(s.base)) return VEIN;
+  if (s.attach) return s.attach.kind === 'origin' ? '#e0675c' : '#4f7fd6';
+  if (s.system === 'regions' && /fascia/i.test(s.base)) return '#9aaebf';
+  if (s.system === 'regions') {
+    let h = 0;
+    for (const c of s.base) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return REGION_COLORS[h % REGION_COLORS.length];
+  }
   return SYSTEM_BY_ID[s.system]?.color ?? '#b8b8b8'; // unknown system: neutral, never crash
 }
 
@@ -50,4 +65,10 @@ export const SYNONYMS: Record<string, string[]> = {
   saliva: ['parotid', 'submandibular gland', 'sublingual gland'],
   incisor: ['incisor'],
   wisdom: ['molar'],
+  origin: ['origin'],
+  insertion: ['insertion'],
+  attachment: ['origin', 'insertion'],
+  space: ['triangle', 'fascia'],
+  'fascial space': ['triangle', 'fascia'],
+  ludwig: ['submandibular triangle', 'submental triangle'],
 };

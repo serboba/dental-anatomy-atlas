@@ -21,13 +21,17 @@ function groupRows(list: StructureEntry[]): Row[] {
   return [...map.entries()].map(([base, items]) => ({ base, items: items.sort((a) => (a.side === 'left' ? -1 : 1)) }));
 }
 
+const norm = (t: string) => t.toLowerCase().replace(/[—–-]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Every word of the query must match the name (or one of its synonyms). */
 function matches(s: StructureEntry, q: string) {
-  const hay = `${s.name} ${s.fdi ?? ''} ${s.fdi ? 'fdi ' + s.fdi : ''}`.toLowerCase();
-  if (hay.includes(q)) return true;
-  for (const [k, terms] of Object.entries(SYNONYMS)) {
-    if (k.startsWith(q) || q === k) if (terms.some((t) => hay.includes(t))) return true;
-  }
-  return false;
+  const hay = norm(`${s.name} ${s.system} ${s.fdi ?? ''} ${s.fdi ? 'fdi ' + s.fdi : ''}`);
+  const nq = norm(q);
+  if (hay.includes(nq)) return true;
+  const synHit = (word: string) =>
+    Object.entries(SYNONYMS).some(([k, terms]) => (k === word || (word.length > 2 && k.startsWith(word))) && terms.some((t) => hay.includes(t)));
+  for (const [k, terms] of Object.entries(SYNONYMS)) if (k === nq && terms.some((t) => hay.includes(t))) return true;
+  return nq.split(' ').every((w) => hay.includes(w) || synHit(w));
 }
 
 function orderTeeth(a: StructureEntry, b: StructureEntry) {

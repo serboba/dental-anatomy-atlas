@@ -115,6 +115,32 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Soft palate': 'Movable back part of the palate; the posterior limit of an upper denture lies at the vibrating line where hard and soft palate meet.',
   'Platysma': 'Thin muscle of the neck supplied by the cervical branch of the facial nerve.',
   'Sternocleidomastoid muscle': 'Key landmark dividing the anterior and posterior triangles of the neck; deep cervical lymph nodes lie along it.',
+  // --- muscles referenced by attachment areas ---
+  Masseter:
+    'Arises from the zygomatic arch and inserts on the lateral ramus and angle. Its attachment explains why angle fractures are displaced (or held) by muscle pull, and why infections of lower molars can spread to the masseteric (submasseteric) space and cause trismus.',
+  'Lateral pterygoid muscle':
+    'Arises from the lateral pterygoid plate and greater wing of the sphenoid; inserts into the condylar neck (pterygoid fovea) and TMJ disc. Pulls a fractured condyle forward and medially.',
+  'Geniohyoid muscle': 'Arises from the inferior genial tubercle; elevates the hyoid and helps open the mouth.',
+  'Anterior belly of digastric muscle': 'Attaches in the digastric fossa of the mandible; with the posterior belly it bounds the submandibular triangle. Depresses the mandible.',
+
+  // --- regions & triangles (stand-ins for fascial spaces) ---
+  'Submandibular triangle':
+    'Bounded by the mandible and the two bellies of digastric; contains the submandibular gland, facial vessels and lymph nodes. The submandibular space lies here — infections from lower molars whose apices are below the mylohyoid line spread into it.',
+  'Submental triangle':
+    'Between the anterior bellies of digastric and the hyoid; contains submental nodes (drain the lower lip, chin and lower incisors). Bilateral submandibular + submental + sublingual involvement is Ludwig’s angina — an airway emergency.',
+  'Carotid triangle': 'Contains the carotid bifurcation, internal jugular vein and the hypoglossal and vagus nerves; deep cervical (jugulodigastric) nodes are palpated here.',
+  'Muscular triangle': 'Lower part of the anterior triangle, containing the infrahyoid muscles over the thyroid gland and larynx.',
+  'Superficial investing cervical fascia':
+    'Outermost deep fascia of the neck, enclosing sternocleidomastoid, trapezius, the submandibular and parotid glands. Its layers define the fascial spaces through which odontogenic infections spread.',
+  'Buccal region': 'Cheek region over the buccinator. A buccal-space infection (from upper or lower molars, apices outside the buccinator attachment) causes cheek swelling.',
+  'Infra-orbital region': 'Below the orbit; a canine-space infection from the upper canine causes swelling here and can obliterate the nasolabial fold.',
+  'Mental region': 'Chin region; mental nerve emerges here. Infections of lower incisors can spread to the submental space.',
+  'Oral region': 'Lips and surrounding area — the entrance of the mouth.',
+  'Parotideomasseteric region': 'Over the parotid gland and masseter. Swelling here suggests parotitis or a masseteric-space infection.',
+  'Nasal region': 'External nose.',
+  'Zygomatic region': 'Over the zygomatic bone; zygomatic (cheekbone) fractures cause flattening here and may numb the infra-orbital nerve area.',
+  'Orbital region': 'Around the eye; periorbital swelling can follow spread of upper canine or premolar infections (risk of cavernous sinus thrombosis).',
+
   'Superior pharyngeal constrictor': 'Arises partly from the pterygomandibular raphe, which it shares with buccinator — the medial landmark for the IAN block.',
 };
 

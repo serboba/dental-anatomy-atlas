@@ -14,7 +14,7 @@ from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from head_selection import wanted, wanted_label  # noqa: E402
+from head_selection import wanted, wanted_label, ATTACH  # noqa: E402
 import derived  # noqa: E402
 
 out_dir = sys.argv[sys.argv.index('--') + 1]
@@ -151,9 +151,17 @@ for ob, s in selected:
     if len(me.vertices) == 0:
         continue
     base, side = split_side(ob.name)
-    defs, note = [base, ob.name], None
+    defs, note, attach = [base, ob.name], None, None
     if ob.name in override:
         base, defs, note = override[ob.name]
+    if s == 'attachments':
+        m = ATTACH.match(ob.name)
+        muscle, kind, idx, sd = m.group(1), m.group(2), m.group(3), m.group(4)
+        side = SIDE.get(sd)
+        kind = 'origin' if kind == 'o' else 'insertion'
+        base = f'{muscle} — {kind}' + (f' {int(idx) + 1}' if idx else '')
+        defs = [muscle]
+        attach = {'kind': kind, 'muscle': muscle}
     sid = slug(base + (f' {side}' if side else ''))
     me.name = sid
     new = bpy.data.objects.new(sid, me)
@@ -174,6 +182,8 @@ for ob, s in selected:
     }
     if note:
         entry['note'] = note
+    if attach:
+        entry['attach'] = attach
     if s == 'teeth' and side:
         entry['fdi'] = fdi(base, side)
     manifest['structures'].append(entry)

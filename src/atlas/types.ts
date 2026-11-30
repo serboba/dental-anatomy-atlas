@@ -1,4 +1,14 @@
-export type SystemId = 'bones' | 'teeth' | 'nerves' | 'muscles' | 'vessels' | 'lymph' | 'joints' | 'soft';
+export type SystemId =
+  | 'bones'
+  | 'teeth'
+  | 'nerves'
+  | 'muscles'
+  | 'attachments'
+  | 'vessels'
+  | 'lymph'
+  | 'joints'
+  | 'soft'
+  | 'regions';
 export type Visibility = 'on' | 'ghost' | 'off';
 
 export interface StructureEntry {
@@ -11,6 +21,8 @@ export interface StructureEntry {
   fdi?: number;
   /** 'schematic' = drawn for this atlas (not modelled from data); position is indicative. */
   note?: 'schematic';
+  /** Muscle origin / insertion area on bone. */
+  attach?: { kind: 'origin' | 'insertion'; muscle: string };
 }
 
 export interface LandmarkEntry {

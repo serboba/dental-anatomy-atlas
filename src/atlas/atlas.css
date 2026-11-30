@@ -904,3 +904,11 @@ button.atlas-row {
   background: var(--warning-tint);
   color: var(--warning);
 }
+.atlas-chip.is-origin {
+  background: color-mix(in oklch, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+}
+.atlas-chip.is-insertion {
+  background: color-mix(in oklch, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+}

@@ -43,6 +43,15 @@ SOFT_KEEP = re.compile(r'^(tongue|gingiva|parotid gland|submandibular gland|subl
 LYMPH_KEEP = re.compile(r'(submental|submandibular|bucinator|mandibular|nasolabial|parotid|pre-auricular|infra-auricular|'
                         r'mastoid|occipital|retropharyngeal|jugulodigastric|jugulo-omohyoid|jugular|deep lateral cervical|'
                         r'superficial lateral cervical|facial) (nodes?|lymph)', re.I)
+# Muscle origin (.o) / insertion (.e) patches for the jaw, floor of mouth and facial muscles.
+ATTACH = re.compile(r'^(.*)\.(o|e)(\d*)([lr]?)$')
+ATTACH_KEEP = re.compile(r'masseter|temporalis|pterygoid|bucinator|mylohyoid|digastric|geniohyoid|genioglossus|'
+                         r'hyoglossus|stylohyoid|mentalis|orbicularis oris|depressor anguli|depressor labii|'
+                         r'levator labii|levator anguli|levator nasolabialis|zygomaticus|risorius|platysma|'
+                         r'sternocleidomastoid|stylopharyngeus|pharyngeal constrictor', re.I)
+# Surface regions of the face and the triangles of the neck (stand-ins for fascial spaces).
+REGION_KEEP = re.compile(r'^((buccal|infra-orbital|mental|oral|parotideomasseteric|nasal|zygomatic|orbital) region|'
+                         r'(submandibular|submental|carotid|muscular) triangle|superficial investing cervical fascia)', re.I)
 JOINT_KEEP = re.compile(r'temporomandibular|sphenomandibular|stylomandibular|pterygomandibular', re.I)
 LANDMARK_KEEP = re.compile(r'mandib|mental|genion|gnathion|mylohyoid|digastric|coronoid|condyl|ramus|angle of|'
                            r'oblique line|lingula|retromolar|alveolar|maxill|palat|incisive|infra-?orbital|zygom|'
@@ -67,6 +76,11 @@ def wanted(name: str, typ: str, verts: int, collection: str):
         return None
     if typ == 'MESH' and verts <= 2:
         return None
+    m = ATTACH.match(name)
+    if m and ATTACH_KEEP.search(m.group(1)) and re.match(r'\s*[24]:', collection):
+        return 'attachments'
+    if REGION_KEEP.search(name):
+        return 'regions'
     if SOFT_KEEP.search(name):
         return 'soft'
     if JOINT_KEEP.search(name):
