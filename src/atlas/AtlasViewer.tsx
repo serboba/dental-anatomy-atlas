@@ -14,15 +14,35 @@ const ACCENT = new THREE.Color('#2a8fb8');
 const BLACK = new THREE.Color('#000');
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
 
+// Touch devices: cap the pixel ratio — fill-rate is the bottleneck in X-ray on phones.
+const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
 export default function AtlasViewer() {
   const { dispatch } = useAtlas();
   const down = useRef<[number, number]>([0, 0]);
+  const [lost, setLost] = useState(false);
+  if (lost)
+    return (
+      <div className="atlas-status" role="alert">
+        <h2>The 3D view was reset by your browser</h2>
+        <p>This can happen on devices with limited graphics memory. Reloading usually fixes it.</p>
+        <button className="atlas-btn-primary" onClick={() => location.reload()}>
+          Reload
+        </button>
+      </div>
+    );
   return (
     <Canvas
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          setLost(true);
+        });
+      }}
       className="atlas-canvas"
       camera={{ fov: 32, near: 0.5, far: 400, position: [30, 8, 40] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
-      dpr={[1, 2]}
+      dpr={[1, IS_TOUCH ? 1.5 : 2]}
       onPointerDown={(e) => (down.current = [e.clientX, e.clientY])}
       onPointerMissed={(e) => {
         // ignore the click that ends an orbit drag
@@ -119,6 +139,9 @@ const Structure = memo(function Structure({
         roughness: entry.system === 'teeth' ? 0.32 : entry.system === 'nerves' ? 0.45 : 0.7,
         metalness: 0,
         side: THREE.DoubleSide,
+        // three.js draws transparent double-sided materials in TWO passes by default; in X-ray mode
+        // hundreds of overlapping see-through surfaces then overload weaker (mobile) GPUs.
+        forceSinglePass: true,
         transparent: false,
         // attachment patches lie on the bone surface: draw them on top without z-fighting
         polygonOffset: entry.system === 'attachments',
@@ -158,6 +181,7 @@ const Structure = memo(function Structure({
         opacity: entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' ? 0.16 : 0.55,
         depthTest: false,
         depthWrite: false,
+        forceSinglePass: true,
       }),
     [entry.system],
   );
