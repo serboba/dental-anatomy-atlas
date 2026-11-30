@@ -779,9 +779,12 @@ button.atlas-row {
     height: 100vh;
     height: 100dvh;
   }
-  .atlas-root.sheet-expanded {
+  .atlas-root.sheet-full {
     --sheet-h: 84vh;
     --sheet-h: 84dvh;
+  }
+  .atlas-root.sheet-peek {
+    --sheet-h: calc(64px + env(safe-area-inset-bottom));
   }
   .atlas-brand {
     right: auto;
@@ -804,7 +807,7 @@ button.atlas-row {
     overflow: visible;
     transition: bottom 260ms var(--ease-out);
   }
-  .atlas-root.sheet-expanded .atlas-toolbar {
+  .atlas-root.sheet-full .atlas-toolbar {
     opacity: 0;
     pointer-events: none;
   }
@@ -836,6 +839,7 @@ button.atlas-row {
   .atlas-tabs {
     bottom: calc(var(--sheet-h) - 64px);
     height: 64px;
+    touch-action: none; /* swipe up/down on the bar resizes the sheet */
     padding: 16px 12px 4px;
     transition: bottom 260ms var(--ease-out);
   }

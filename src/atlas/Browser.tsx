@@ -27,11 +27,23 @@ const norm = (t: string) => t.toLowerCase().replace(/[—–-]/g, ' ').replace(/
 function matches(s: StructureEntry, q: string) {
   const hay = norm(`${s.name} ${s.system} ${s.fdi ?? ''} ${s.fdi ? 'fdi ' + s.fdi : ''}`);
   const nq = norm(q);
-  if (hay.includes(nq)) return true;
+  if (nq.length > 3 && hay.includes(nq)) return true;
   const synHit = (word: string) =>
     Object.entries(SYNONYMS).some(([k, terms]) => (k === word || (word.length > 2 && k.startsWith(word))) && terms.some((t) => hay.includes(t)));
   for (const [k, terms] of Object.entries(SYNONYMS)) if (k === nq && terms.some((t) => hay.includes(t))) return true;
-  return nq.split(' ').every((w) => hay.includes(w) || synHit(w));
+  // short words (≤3 letters, e.g. "ian", "36") must match at a word start: "ian" ≠ "triangle"
+  const wordHit = (w: string) => (w.length <= 3 ? new RegExp(`(^|[^a-z0-9])${w.replace(/[^a-z0-9]/g, '')}`).test(hay) : hay.includes(w));
+  return nq.split(' ').every((w) => wordHit(w) || synHit(w));
+}
+
+/** Lower is better: name starts with the query, then synonym/phrase hits, then the rest. */
+function rank(s: StructureEntry, q: string) {
+  const n = norm(s.name);
+  const nq = norm(q);
+  if (n.startsWith(nq)) return 0;
+  if (new RegExp(`(^|\\s)${nq.replace(/[^a-z0-9 ]/g, '')}`).test(n)) return 1;
+  if (SYNONYMS[nq]?.some((t) => n.includes(t))) return 0.5;
+  return 2;
 }
 
 function orderTeeth(a: StructureEntry, b: StructureEntry) {
@@ -57,17 +69,50 @@ export function Browser() {
 
   const results = useMemo(() => {
     if (!q) return null;
-    const hits = manifest.structures.filter((s) => matches(s, q));
-    const lms = manifest.landmarks.filter((l) => l.name.toLowerCase().includes(q));
-    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20) };
+    const hits = manifest.structures
+      .filter((s) => matches(s, q))
+      .sort((a, b) => rank(a, q) - rank(b, q) || a.name.localeCompare(b.name));
+    const nq = norm(q);
+    const lms = manifest.landmarks.filter((l) =>
+      nq.length <= 3 ? new RegExp(`(^|[^a-z0-9])${nq.replace(/[^a-z0-9]/g, '')}`).test(norm(l.name)) : norm(l.name).includes(nq),
+    );
+    const lmsFirst = lms.some((l) => norm(l.name).startsWith(norm(q))) && !hits.some((h) => rank(h, q) === 0);
+    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20), lmsFirst };
   }, [q, manifest]);
 
   const pick = (s: StructureEntry) => {
     if (state.systems[s.system] === 'off') dispatch({ type: 'setSystem', system: s.system, vis: 'on' });
     dispatch({ type: 'select', id: s.id, focus: true });
-    dispatch({ type: 'sheet', expanded: false }); // phone: show the 3D result
+    dispatch({ type: 'sheet', pos: 'half' }); // phone: show the 3D result
     input.current?.blur();
   };
+
+  const LandmarkHits =
+    results && results.lms.length > 0 ? (
+
+            <>
+              <h3 className="atlas-subhead">Bony landmarks</h3>
+              <ul className="atlas-list">
+                {results.lms.map((l) => (
+                  <li key={l.id}>
+                    <button
+                      className="atlas-row"
+                      aria-current={state.selected === l.id}
+                      onClick={() => {
+                        dispatch({ type: 'landmarks', on: true });
+                        dispatch({ type: 'select', id: l.id, focus: true });
+                        dispatch({ type: 'sheet', pos: 'half' }); // phone: show the 3D result
+                        input.current?.blur();
+                      }}
+                    >
+                      <span className="atlas-dot is-landmark" />
+                      <span className="atlas-row-name">{l.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+    ) : null;
 
   return (
     <div className="atlas-browser">
@@ -95,33 +140,13 @@ export function Browser() {
               No structure matches “{query}”. Try another name, an FDI number (e.g. 46) or an abbreviation like IAN.
             </p>
           )}
+          {results.lmsFirst && LandmarkHits}
           <ul className="atlas-list">
             {results.rows.map((r) => (
               <StructureRow key={r.base} row={r} onPick={pick} showSystem />
             ))}
           </ul>
-          {results.lms.length > 0 && (
-            <>
-              <h3 className="atlas-subhead">Bony landmarks</h3>
-              <ul className="atlas-list">
-                {results.lms.map((l) => (
-                  <li key={l.id}>
-                    <button
-                      className="atlas-row"
-                      aria-current={state.selected === l.id}
-                      onClick={() => {
-                        dispatch({ type: 'landmarks', on: true });
-                        dispatch({ type: 'select', id: l.id, focus: true });
-                      }}
-                    >
-                      <span className="atlas-dot is-landmark" />
-                      <span className="atlas-row-name">{l.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          {!results.lmsFirst && LandmarkHits}
         </div>
       ) : (
         <div className="atlas-scroll">

@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo, useReducer, type ReactNode } from '
 import { SYSTEMS } from './systems';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } from './types';
 
+/** Phone bottom sheet: peek = only the tab bar, half = default, full = reading/searching. */
+export type SheetPos = 'peek' | 'half' | 'full';
 export type ViewName = 'front' | 'left' | 'right' | 'top' | 'bottom' | 'home';
 export type CameraCmd = { kind: 'view'; view: ViewName; n: number } | { kind: 'focus'; id: string; n: number };
 
@@ -14,7 +16,7 @@ export interface AtlasState {
   xray: boolean;
   camera: CameraCmd;
   panel: 'browse' | 'details'; // mobile sheet tab
-  sheetExpanded: boolean; // mobile sheet height
+  sheet: SheetPos; // phone bottom-sheet position
   searchNonce: number; // bump to focus the search field
 }
 
@@ -28,7 +30,7 @@ type Action =
   | { type: 'view'; view: ViewName }
   | { type: 'focus'; id: string }
   | { type: 'panel'; panel: 'browse' | 'details' }
-  | { type: 'sheet'; expanded: boolean }
+  | { type: 'sheet'; pos: SheetPos }
   | { type: 'openSearch' }
   | { type: 'reset' };
 
@@ -41,7 +43,7 @@ const initial = (): AtlasState => ({
   xray: false,
   camera: { kind: 'view', view: 'home', n: 0 },
   panel: 'browse',
-  sheetExpanded: false,
+  sheet: 'half',
   searchNonce: 0,
 });
 
@@ -80,9 +82,9 @@ function reducer(s: AtlasState, a: Action): AtlasState {
     case 'panel':
       return { ...s, panel: a.panel };
     case 'sheet':
-      return { ...s, sheetExpanded: a.expanded };
+      return { ...s, sheet: a.pos };
     case 'openSearch':
-      return { ...s, panel: 'browse', sheetExpanded: true, searchNonce: s.searchNonce + 1 };
+      return { ...s, panel: 'browse', sheet: 'full', searchNonce: s.searchNonce + 1 };
     case 'reset':
       return { ...initial(), searchNonce: s.searchNonce, camera: { kind: 'view', view: 'home', n } };
   }

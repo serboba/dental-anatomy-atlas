@@ -18,7 +18,7 @@ const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 export default function AtlasViewer() {
-  const { dispatch } = useAtlas();
+  const { state, dispatch } = useAtlas();
   const down = useRef<[number, number]>([0, 0]);
   const [lost, setLost] = useState(false);
   if (lost)
@@ -43,7 +43,11 @@ export default function AtlasViewer() {
       camera={{ fov: 32, near: 0.5, far: 400, position: [30, 8, 40] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       dpr={[1, IS_TOUCH ? 1.5 : 2]}
-      onPointerDown={(e) => (down.current = [e.clientX, e.clientY])}
+      onPointerDown={(e) => {
+        down.current = [e.clientX, e.clientY];
+        // phone: touching the 3D view collapses an expanded panel
+        if (state.sheet === 'full') dispatch({ type: 'sheet', pos: 'half' });
+      }}
       onPointerMissed={(e) => {
         // ignore the click that ends an orbit drag
         if (Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) < 4) dispatch({ type: 'select', id: null });

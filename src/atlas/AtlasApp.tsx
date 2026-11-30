@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { IconSearch } from './icons';
 import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
@@ -78,8 +78,20 @@ function Layout() {
     return () => window.removeEventListener('keydown', onKey);
   }, [dispatch, state.selected]);
 
+  // Phone sheet: swipe the tab bar up/down between peek / half / full; tapping a tab opens a peeked sheet.
+  const ORDER = ['peek', 'half', 'full'] as const;
+  const swipeStart = useRef<number | null>(null);
+  const moveSheet = (dir: 1 | -1) => {
+    const i = ORDER.indexOf(state.sheet) + dir;
+    dispatch({ type: 'sheet', pos: ORDER[Math.max(0, Math.min(2, i))] });
+  };
+  const openTab = (panel: 'browse' | 'details') => {
+    dispatch({ type: 'panel', panel });
+    if (state.sheet === 'peek') dispatch({ type: 'sheet', pos: 'half' });
+  };
+
   return (
-    <div className={`atlas-root ${state.sheetExpanded ? 'sheet-expanded' : ''}`}>
+    <div className={`atlas-root sheet-${state.sheet}`}>
       <div className="atlas-stage">
         <Suspense
           fallback={
@@ -111,19 +123,29 @@ function Layout() {
       </button>
 
       {/* Desktop: two floating panels. Mobile: one bottom sheet with tabs. */}
-      <nav className="atlas-tabs" aria-label="Panels">
+      <nav
+        className="atlas-tabs"
+        aria-label="Panels"
+        onPointerDown={(e) => (swipeStart.current = e.clientY)}
+        onPointerUp={(e) => {
+          if (swipeStart.current === null) return;
+          const dy = e.clientY - swipeStart.current;
+          swipeStart.current = null;
+          if (Math.abs(dy) > 28) moveSheet(dy < 0 ? 1 : -1);
+        }}
+      >
         <button
           className="atlas-grabber"
-          aria-label={state.sheetExpanded ? 'Collapse panel' : 'Expand panel'}
-          aria-expanded={state.sheetExpanded}
-          onClick={() => dispatch({ type: 'sheet', expanded: !state.sheetExpanded })}
+          aria-label={state.sheet === 'full' ? 'Shrink panel' : 'Enlarge panel'}
+          title="Tap to resize · swipe up/down"
+          onClick={() => dispatch({ type: 'sheet', pos: state.sheet === 'peek' ? 'half' : state.sheet === 'half' ? 'full' : 'peek' })}
         >
           <span />
         </button>
-        <button aria-pressed={state.panel === 'browse'} onClick={() => dispatch({ type: 'panel', panel: 'browse' })}>
+        <button aria-pressed={state.panel === 'browse'} onClick={() => openTab('browse')}>
           Browse
         </button>
-        <button aria-pressed={state.panel === 'details'} onClick={() => dispatch({ type: 'panel', panel: 'details' })}>
+        <button aria-pressed={state.panel === 'details'} onClick={() => openTab('details')}>
           Details
         </button>
       </nav>
