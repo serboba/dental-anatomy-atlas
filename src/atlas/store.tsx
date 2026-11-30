@@ -12,6 +12,8 @@ export interface AtlasState {
   systems: Record<SystemId, Visibility>;
   hidden: Record<string, true>;
   selected: string | null; // structure id or landmark id
+  /** Previously selected ids, for the Back button (most recent last). */
+  history: string[];
   isolate: boolean;
   /** Isolate keeps the selection's neighbours visible too. */
   withNeighbours: boolean;
@@ -28,6 +30,7 @@ type Action =
   | { type: 'setSystem'; system: SystemId; vis: Visibility }
   | { type: 'toggleHidden'; ids: string[] }
   | { type: 'select'; id: string | null; focus?: boolean }
+  | { type: 'back' }
   | { type: 'isolate'; on: boolean }
   | { type: 'neighbours'; data: Neighbours }
   | { type: 'showNeighbours'; on: boolean }
@@ -44,6 +47,7 @@ const initial = (): AtlasState => ({
   systems: Object.fromEntries(SYSTEMS.map((s) => [s.id, s.defaultVis])) as Record<SystemId, Visibility>,
   hidden: {},
   selected: null,
+  history: [],
   isolate: false,
   withNeighbours: false,
   neighbours: null,
@@ -73,12 +77,28 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return {
         ...s,
         selected: a.id,
+        // remember where we came from (closing the panel clears the trail)
+        history: !a.id ? [] : s.selected && s.selected !== a.id ? [...s.history, s.selected].slice(-20) : s.history,
         isolate: a.id ? s.isolate && !s.withNeighbours : false,
         withNeighbours: false,
         neighbours: a.id === s.selected ? s.neighbours : null,
         panel: a.id ? 'details' : s.panel,
         camera: a.id && a.focus ? { kind: 'focus', id: a.id, n } : s.camera,
       };
+    case 'back': {
+      const prev = s.history[s.history.length - 1];
+      if (!prev) return s;
+      return {
+        ...s,
+        selected: prev,
+        history: s.history.slice(0, -1),
+        isolate: false,
+        withNeighbours: false,
+        neighbours: null,
+        panel: 'details',
+        camera: { kind: 'focus', id: prev, n },
+      };
+    }
     case 'isolate':
       return { ...s, isolate: a.on, withNeighbours: false };
     case 'neighbours':

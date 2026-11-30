@@ -42,3 +42,8 @@ export const IconReset = () => (
     <path d="M4 4v4h4" />
   </svg>
 );
+export const IconBack = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+);

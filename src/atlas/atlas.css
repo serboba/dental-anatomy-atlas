@@ -1236,3 +1236,51 @@ button.atlas-row {
     min-height: 40px;
   }
 }
+/* back link + collapsible neighbours */
+.atlas-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 32px;
+  margin: -6px 0 6px -6px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--radius-pill);
+  color: var(--primary);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.atlas-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .atlas-back:hover {
+    background: var(--primary-tint);
+  }
+}
+.atlas-nb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-left: -4px;
+  padding: 0 6px 0 2px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+.atlas-nb-toggle h3 {
+  color: var(--ink);
+}
+.atlas-nb h4 .atlas-count {
+  margin-left: 4px;
+}
+@media (pointer: coarse) {
+  .atlas-back {
+    min-height: 44px;
+  }
+  .atlas-nb-toggle {
+    min-height: 44px;
+  }
+}

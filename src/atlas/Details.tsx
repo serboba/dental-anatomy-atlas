@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DENTAL_NOTES, fdiLabel, landmarkNote, toothFacts } from './dental';
-import { IconClose, IconFocus, IconIsolate } from './icons';
+import { IconBack, IconChevron, IconClose, IconFocus, IconIsolate } from './icons';
 import { useAtlas } from './store';
 import { SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry } from './types';
@@ -111,9 +111,17 @@ export function Details() {
   const tooth = s ? toothFacts(s) : null;
   const chip = s ? SYSTEM_BY_ID[s.system].label : 'Bony landmark';
   const fdi = s ? fdiLabel(s) : null;
+  const prevId = state.history[state.history.length - 1];
+  const prevName = prevId ? (byId[prevId]?.name ?? landmarkById[prevId]?.name) : undefined;
 
   return (
     <div className="atlas-details">
+      {prevName && (
+        <button className="atlas-back" onClick={() => dispatch({ type: 'back' })} title={`Back to ${prevName}`}>
+          <IconBack />
+          <span>Back to {prevName}</span>
+        </button>
+      )}
       <div className="atlas-details-head">
         <div className="atlas-chips">
           <span className="atlas-chip">{chip}</span>
@@ -156,7 +164,7 @@ export function Details() {
         )}
       </div>
 
-      {s && <NeighbourList entry={s} />}
+      {s && <NeighbourList key={s.id} entry={s} />}
 
       {tooth && (
         <dl className="atlas-facts">
@@ -226,17 +234,40 @@ export function Details() {
   );
 }
 
+const NB_OPEN_KEY = 'atlas-neighbours-open';
+function readOpen() {
+  try {
+    return localStorage.getItem(NB_OPEN_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
 /** What the selected structure runs inside / touches / lies close to, measured on the 3D model. */
 function NeighbourList({ entry }: { entry: StructureEntry }) {
   const { state, dispatch, byId } = useAtlas();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const LIMIT = 8;
+  // The whole box can be collapsed; the choice is remembered for the next structures.
+  const [open, setOpen] = useState(readOpen);
+  const toggleOpen = () => {
+    setOpen((o) => {
+      try {
+        localStorage.setItem(NB_OPEN_KEY, o ? '0' : '1');
+      } catch {
+        /* storage blocked: still works for this visit */
+      }
+      return !o;
+    });
+  };
+  const LIMIT = 3;
   const n = state.neighbours?.forId === entry.id ? state.neighbours : null;
   const pick = (id: string) => dispatch({ type: 'select', id });
   const group = (label: string, ids: string[]) =>
     ids.length > 0 && (
       <div className="atlas-nb-group">
-        <h4>{label}</h4>
+        <h4>
+          {label} <span className="atlas-count">{ids.length}</span>
+        </h4>
         <div className="atlas-nb-chips">
           {(expanded[label] ? ids : ids.slice(0, LIMIT)).map((id) => {
             const o = byId[id];
@@ -248,9 +279,13 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
               </button>
             );
           })}
-          {ids.length > LIMIT && !expanded[label] && (
-            <button className="atlas-nb-more" onClick={() => setExpanded((e) => ({ ...e, [label]: true }))}>
-              +{ids.length - LIMIT} more
+          {ids.length > LIMIT && (
+            <button
+              className="atlas-nb-more"
+              aria-expanded={!!expanded[label]}
+              onClick={() => setExpanded((e) => ({ ...e, [label]: !e[label] }))}
+            >
+              {expanded[label] ? 'Show less' : `+${ids.length - LIMIT} more`}
             </button>
           )}
         </div>
@@ -260,29 +295,34 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
   return (
     <section className="atlas-nb">
       <div className="atlas-nb-head">
-        <h3>Neighbours</h3>
-        {n && total > 0 && (
+        <button className="atlas-nb-toggle" aria-expanded={open} onClick={toggleOpen}>
+          <IconChevron open={open} />
+          <h3>Neighbours</h3>
+          {n && <span className="atlas-count">{total}</span>}
+        </button>
+        {open && n && total > 0 && (
           <button
             className="atlas-btn-tonal is-small"
             aria-pressed={state.withNeighbours}
             onClick={() => dispatch({ type: 'showNeighbours', on: !state.withNeighbours })}
           >
-            {state.withNeighbours ? 'Show all' : 'Show neighbours'}
+            {state.withNeighbours ? 'Show all' : 'Show in 3D'}
           </button>
         )}
       </div>
-      {!n ? (
-        <p className="atlas-nb-status">Measuring in the 3D model…</p>
-      ) : total === 0 ? (
-        <p className="atlas-nb-status">No neighbouring structures found within 4 mm.</p>
-      ) : (
-        <>
-          {group('Runs inside', n.inside)}
-          {group('Touches', n.touches)}
-          {group('Close by (under 4 mm)', n.near)}
-          <p className="atlas-nb-note">Measured on the 3D model — an average anatomy, so treat it as a guide.</p>
-        </>
-      )}
+      {open &&
+        (!n ? (
+          <p className="atlas-nb-status">Measuring in the 3D model…</p>
+        ) : total === 0 ? (
+          <p className="atlas-nb-status">No neighbouring structures found within 4 mm.</p>
+        ) : (
+          <>
+            {group('Runs inside', n.inside)}
+            {group('Touches', n.touches)}
+            {group('Close by (under 4 mm)', n.near)}
+            <p className="atlas-nb-note">Measured on the 3D model — an average anatomy, so treat it as a guide.</p>
+          </>
+        ))}
     </section>
   );
 }
