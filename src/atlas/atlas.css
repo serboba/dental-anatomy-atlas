@@ -912,3 +912,221 @@ button.atlas-row {
   background: color-mix(in oklch, var(--primary) 14%, var(--surface));
   color: var(--primary);
 }
+
+/* ---------- About button, dialog, first-visit notice ---------- */
+.atlas-about-btn {
+  position: absolute;
+  top: 16px;
+  left: 452px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 8px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--surface) 84%, transparent);
+  backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: var(--shadow-tile);
+  font-weight: 500;
+  font-size: 14px;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+.atlas-about-btn:active {
+  transform: scale(0.97);
+}
+.atlas-about-btn > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--muted);
+  font-weight: 600;
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+.atlas-credit-link {
+  font-size: inherit;
+  color: inherit;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.atlas-about {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(86vh, 860px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.atlas-about::backdrop {
+  background: color-mix(in oklch, var(--ink) 35%, transparent);
+  backdrop-filter: blur(3px);
+}
+.atlas-about-inner {
+  max-height: min(86vh, 860px);
+  overflow-y: auto;
+  padding: 22px 26px 24px;
+}
+.atlas-about-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.atlas-about h2 {
+  font-size: 24px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.atlas-about h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 18px 0 6px;
+}
+.atlas-about p,
+.atlas-about li,
+.atlas-about dd {
+  line-height: 1.6;
+  font-size: 15px;
+  margin: 0;
+}
+.atlas-about ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.atlas-about a {
+  color: var(--primary);
+}
+.atlas-about-warn {
+  margin-top: 16px;
+  padding: 4px 16px 14px;
+  border-radius: var(--radius-tile);
+  background: var(--warning-tint);
+}
+.atlas-about-warn h3 {
+  color: var(--warning);
+}
+.atlas-about-sources {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0 0 10px;
+}
+.atlas-about-sources dt {
+  font-size: 13px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.atlas-about-small {
+  font-size: 13.5px !important;
+  color: var(--muted);
+}
+.atlas-about-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.atlas-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: var(--shadow-card);
+  font-size: 13.5px;
+}
+.atlas-notice p {
+  margin: 0;
+}
+.atlas-notice .atlas-icon-btn {
+  color: inherit;
+  opacity: 0.8;
+}
+.atlas-notice-link {
+  white-space: nowrap;
+  font-weight: 600;
+  text-decoration: underline;
+  min-height: 36px;
+  padding: 0 4px;
+}
+
+@media (max-width: 860px) {
+  .atlas-about-btn {
+    top: 12px;
+    left: auto;
+    right: 124px;
+    padding: 0 8px;
+  }
+  .atlas-about-btn-label {
+    display: none;
+  }
+  .atlas-brand h1 {
+    font-size: 14px;
+  }
+  .atlas-notice {
+    bottom: calc(var(--sheet-h) + 70px);
+    border-radius: 18px;
+    align-items: flex-start;
+    padding: 10px 6px 10px 14px;
+  }
+  .atlas-notice {
+    flex-wrap: wrap;
+  }
+  .atlas-about-sources {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .atlas-about-sources dd {
+    margin-bottom: 8px;
+  }
+  .atlas-about-inner {
+    padding: 18px 18px 20px;
+  }
+}
+@media (max-width: 400px) {
+  .atlas-brand .atlas-logo {
+    display: none;
+  }
+  .atlas-brand {
+    padding: 6px 14px;
+  }
+}
+@media (max-width: 860px) {
+  .atlas-notice {
+    left: 12px;
+    right: 12px;
+    transform: none;
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    padding: 8px 6px 8px 14px;
+  }
+  .atlas-notice p {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 860px) {
+  .atlas-notice-link {
+    justify-self: start;
+  }
+}

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { IconSearch } from './icons';
+import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
 import { Details } from './Details';
 import { AtlasProvider, useAtlas } from './store';
@@ -52,6 +53,16 @@ export default function AtlasApp() {
 
 function Layout() {
   const { state, dispatch } = useAtlas();
+  // About page is a dialog; #about links straight to it.
+  const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#about');
+  const openAbout = () => {
+    setAboutOpen(true);
+    history.replaceState(null, '', '#about');
+  };
+  const closeAbout = () => {
+    setAboutOpen(false);
+    if (window.location.hash === '#about') history.replaceState(null, '', window.location.pathname + window.location.search);
+  };
 
   // Desktop: "/" focuses search (unless already typing somewhere).
   useEffect(() => {
@@ -94,6 +105,10 @@ function Layout() {
         <span>Search</span>
         <kbd>/</kbd>
       </button>
+      <button className="atlas-about-btn" onClick={openAbout} aria-label="About, disclaimer and sources">
+        <span aria-hidden>i</span>
+        <span className="atlas-about-btn-label">About</span>
+      </button>
 
       {/* Desktop: two floating panels. Mobile: one bottom sheet with tabs. */}
       <nav className="atlas-tabs" aria-label="Panels">
@@ -124,8 +139,13 @@ function Layout() {
       <footer className="atlas-credit">
         3D: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" target="_blank" rel="noreferrer">Z-Anatomy</a> (CC BY-SA 4.0) based on{' '}
         <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a> © DBCLS (CC BY 4.0) ·
-        For learning, not clinical use
+        Free & non-profit · not medical advice ·{' '}
+        <button className="atlas-credit-link" onClick={openAbout}>
+          About &amp; licences
+        </button>
       </footer>
+      <FirstVisitNotice onAbout={openAbout} />
+      <About open={aboutOpen} onClose={closeAbout} />
     </div>
   );
 }
