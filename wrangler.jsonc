@@ -3,6 +3,9 @@
 {
   "name": "dental-anatomy-atlas",
   "compatibility_date": "2025-11-01",
+  // public address: https://dental-anatomy-atlas.<account-subdomain>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist"
   }
