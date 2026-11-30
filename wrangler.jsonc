@@ -1,0 +1,9 @@
+// Cloudflare deploy config: a static-assets-only Worker serving the Vite build in dist/.
+// Having this file stops Cloudflare's Vite auto-configuration (which needs Vite 6+).
+{
+  "name": "dental-anatomy-atlas",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
