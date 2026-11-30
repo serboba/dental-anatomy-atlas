@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { IconSearch } from './icons';
 import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
 import { AtlasProvider, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
@@ -45,9 +46,11 @@ export default function AtlasApp() {
     );
 
   return (
-    <AtlasProvider manifest={manifest}>
-      <Layout />
-    </AtlasProvider>
+    <ErrorBoundary>
+      <AtlasProvider manifest={manifest}>
+        <Layout />
+      </AtlasProvider>
+    </ErrorBoundary>
   );
 }
 

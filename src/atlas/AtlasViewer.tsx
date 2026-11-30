@@ -11,6 +11,8 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
 const DRACO_URL = `${import.meta.env.BASE_URL}draco/`;
 
 const ACCENT = new THREE.Color('#2a8fb8');
+/** Thin, branching structures that get a focus mode when one of them is selected. */
+const LINE_SYSTEMS = new Set(['nerves', 'vessels']);
 const BLACK = new THREE.Color('#000');
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3));
 
@@ -130,7 +132,10 @@ const Structure = memo(function Structure({
   geometry: THREE.BufferGeometry;
   onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void;
 }) {
-  const { state, dispatch, visOf } = useAtlas();
+  const { state, dispatch, visOf, byId } = useAtlas();
+  // When a nerve/vessel is selected, the other "lines" fade so its course is easy to follow.
+  const selEntry = state.selected ? byId[state.selected] : undefined;
+  const dimForFocus = !!selEntry && selEntry.id !== entry.id && LINE_SYSTEMS.has(selEntry.system) && LINE_SYSTEMS.has(entry.system);
   const vis: Visibility = visOf(entry);
   const selected = state.selected === entry.id;
   const mesh = useRef<THREE.Mesh>(null);
@@ -157,10 +162,10 @@ const Structure = memo(function Structure({
   // the investing fascia wraps the whole neck: keep it faint so it doesn't hide the regions
   const maxOpacity = /fascia/i.test(entry.base) && entry.system === 'regions' ? 0.22 : MAX_OPACITY[entry.system] ?? 1;
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     const m = mesh.current;
     if (!m) return;
-    const target = (vis === 'on' ? 1 : vis === 'ghost' ? (state.isolate ? 0.07 : 0.14) : 0) * maxOpacity;
+    const target = (vis === 'on' ? (dimForFocus ? 0.3 : 1) : vis === 'ghost' ? (state.isolate ? 0.07 : 0.14) : 0) * maxOpacity;
     mat.opacity += (target - mat.opacity) * (1 - Math.exp(-dt * 10));
     if (Math.abs(mat.opacity - target) < 0.004) mat.opacity = target;
     const transparent = mat.opacity < 0.995 * maxOpacity || maxOpacity < 1;
@@ -170,19 +175,23 @@ const Structure = memo(function Structure({
       mat.needsUpdate = true;
     }
     m.visible = mat.opacity > 0.01;
-    const glow = selected ? 0.45 : hovered.current ? 0.22 : 0;
+    // selected: soft pulse so the structure is easy to spot; hover: light tint
+    const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 3);
+    const glow = selected ? 0.4 + 0.25 * pulse : hovered.current ? 0.22 : 0;
+    if (selected) overlay.opacity = overlayBase * (0.75 + 0.25 * pulse);
     mat.emissive.copy(glow ? ACCENT : BLACK);
     mat.emissiveIntensity = glow;
   });
 
+  const overlayBase = LINE_SYSTEMS.has(entry.system) ? 0.8 : entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' || entry.system === 'regions' ? 0.16 : 0.55;
   // Selected structures also draw a soft silhouette through everything in front of them,
   // so a nerve inside the mandible is still visible when picked.
   const overlay = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: '#2a8fb8',
+        color: LINE_SYSTEMS.has(entry.system) ? '#3fd6ff' : '#2a8fb8',
         transparent: true,
-        opacity: entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' ? 0.16 : 0.55,
+        opacity: overlayBase,
         depthTest: false,
         depthWrite: false,
         forceSinglePass: true,

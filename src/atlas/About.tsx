@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IconClose } from './icons';
 import { SITE } from './site';
 
@@ -145,13 +145,14 @@ const NOTICE_KEY = 'atlas-notice-dismissed-v1';
 
 /** One-time notice for first visits. Storage may be unavailable (private mode): then it just shows again. */
 export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
-  let dismissed = false;
-  try {
-    dismissed = localStorage.getItem(NOTICE_KEY) === '1';
-  } catch {
-    /* storage blocked */
-  }
-  const ref = useRef<HTMLDivElement>(null);
+  // React owns the element: hide it through state (removing the DOM node by hand crashed React).
+  const [dismissed, setDismissed] = useState(() => {
+    try {
+      return localStorage.getItem(NOTICE_KEY) === '1';
+    } catch {
+      return false; // storage blocked
+    }
+  });
   if (dismissed) return null;
   const close = () => {
     try {
@@ -159,18 +160,18 @@ export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
     } catch {
       /* ignore */
     }
-    ref.current?.remove();
+    setDismissed(true);
   };
   return (
-    <div ref={ref} className="atlas-notice" role="note">
+    <div className="atlas-notice" role="note">
       <p>
         <strong>Free educational tool — not medical advice.</strong> 3D data from Z-Anatomy / BodyParts3D.
       </p>
       <button
         className="atlas-notice-link"
         onClick={() => {
-          onAbout();
           close();
+          onAbout();
         }}
       >
         About & sources
