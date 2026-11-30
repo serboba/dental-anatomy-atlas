@@ -3,16 +3,56 @@ import { IconClose, IconFocus, IconIsolate } from './icons';
 import { useAtlas } from './store';
 import { SYSTEM_BY_ID } from './systems';
 
-/** Split an imported definition into a summary and titled sections ("== Structure =="). */
+type Block = { kind: 'h'; text: string } | { kind: 'p'; lines: string[] };
+interface Section {
+  title: string;
+  blocks: Block[];
+}
+
+// Encyclopedia sections that are off-topic for dental students.
+const DROP_SECTION = /^(history|other animals|other mammals|other vertebrates|mammal evolution|etymology|external links|references|additional images|see also|society and culture|cosmetics|in animals|evolution)$/i;
+const DROP_SUB = /^(tribosphenic|quadrate|bunodont|hypsodont|brachydont|zalambdodont|dilambdodont|lophodont|selenodont|secodont|other animals|other mammals|etymology|cosmetics|history)$/i;
+
+/**
+ * Parse an imported definition (wiki-style "== Heading ==", "=== Sub-heading ===")
+ * into a summary and collapsible sections. Headings may be glued to the end of a
+ * paragraph in the source, so they are first moved onto their own line.
+ */
 function parseDefinition(text: string) {
-  const parts = text.split(/\n*==\s*([^=]+?)\s*==\n*/);
-  const summary = (parts[0] ?? '').split(/\n\n+/).filter(Boolean);
-  const sections: { title: string; paras: string[] }[] = [];
-  for (let i = 1; i < parts.length; i += 2) {
-    const paras = (parts[i + 1] ?? '').split(/\n\n+/).filter((p) => p.trim() && !/^=+/.test(p));
-    if (paras.length) sections.push({ title: parts[i], paras });
+  const norm = text.replace(/(={2,})\s*([^=\n]{1,80}?)\s*\1/g, '\n$1 $2 $1\n');
+  const summary: string[] = [];
+  const sections: Section[] = [];
+  let cur: Section | null = null;
+  let skipSection = false;
+  let skipSub = false;
+  for (const raw of norm.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const h = line.match(/^(={2,})\s*(.+?)\s*\1$/);
+    if (h) {
+      const level = h[1].length;
+      const title = h[2];
+      if (level === 2) {
+        skipSection = DROP_SECTION.test(title);
+        skipSub = false;
+        cur = skipSection ? null : { title, blocks: [] };
+        if (cur) sections.push(cur);
+      } else {
+        skipSub = DROP_SUB.test(title);
+        if (cur && !skipSection && !skipSub) cur.blocks.push({ kind: 'h', text: title });
+      }
+      continue;
+    }
+    if (skipSection || skipSub) continue;
+    if (!cur) {
+      summary.push(line);
+      continue;
+    }
+    const last = cur.blocks[cur.blocks.length - 1];
+    if (last && last.kind === 'p') last.lines.push(line);
+    else cur.blocks.push({ kind: 'p', lines: [line] });
   }
-  return { summary, sections };
+  return { summary, sections: sections.filter((s) => s.blocks.some((b) => b.kind === 'p')) };
 }
 
 /** Merge one-sentence lines into readable paragraphs (the source has one sentence per line). */
@@ -149,13 +189,18 @@ export function Details() {
         !note && <p className="atlas-empty">No description available yet for this structure.</p>
       )}
 
-      {sections.slice(0, 6).map((sec) => (
-        <details key={sec.title} className="atlas-section">
+      {sections.slice(0, 8).map((sec) => (
+        // key includes the structure id so sections start closed for each new structure
+        <details key={`${id}:${sec.title}`} className="atlas-section">
           <summary>{sec.title}</summary>
           <div className="atlas-prose">
-            {paragraphs(sec.paras).map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {sec.blocks.map((b, i) =>
+              b.kind === 'h' ? (
+                <h4 key={i}>{b.text}</h4>
+              ) : (
+                paragraphs(b.lines).map((p, j) => <p key={`${i}-${j}`}>{p}</p>)
+              ),
+            )}
           </div>
         </details>
       ))}

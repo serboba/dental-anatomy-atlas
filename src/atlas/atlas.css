@@ -1134,3 +1134,15 @@ button.atlas-row {
     justify-self: start;
   }
 }
+.atlas-prose h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+.atlas-section summary {
+  min-height: 44px;
+}
+.atlas-section .atlas-prose {
+  padding-bottom: 8px;
+}
