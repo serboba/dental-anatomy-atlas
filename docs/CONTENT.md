@@ -1,0 +1,45 @@
+# Content, sources & licensing
+
+## Where the text comes from
+| Content | Source | Licence | Status |
+|---|---|---|---|
+| 3D models | Z-Anatomy (Gauthier Kervyn, Marcin Zielinski) ← BodyParts3D © DBCLS | CC BY-SA 4.0 (BodyParts3D: CC BY 4.0) | in use, attributed in app/README/About |
+| Structure definitions (summary + sections) | Z-Anatomy text blocks, based on Wikipedia | CC BY-SA | shortened; off-topic sections dropped in `Details.tsx` (`DROP_SECTION`/`DROP_SUB`) |
+| "For dentists" notes, tooth facts, landmark notes | written by Claude from standard dental anatomy | ours (shared CC BY-SA with the rest) | **needs review by the user** |
+| Surgery prototype text (`src/content/procedures/thirdMolar.ts`) | paraphrased from RCS England 2020 *Parameters of care for M3M surgery* + open-access PMC papers (list in that file) | several sources are NC/ND → paraphrase only | **needs review**; items marked `[verify]` |
+| Scope of the atlas | Anatomical Society *Core Anatomy Syllabus for Dental Undergraduates* (Matthan et al., J Anat 2020, PMC7083558) | — | used to pick structures |
+
+Because of share-alike, the generated `head.glb`/`head.manifest.json` are CC BY-SA 4.0. Code licence: not
+decided by the user yet.
+
+## Review checklist for the user (medical accuracy)
+`src/atlas/dental.ts`:
+- `TEETH` — roots, cusps, eruption ages, notes for all 14 permanent tooth types (no third molars in the model)
+- `DENTAL_NOTES` — 72 notes (bones, V2/V3 nerves incl. PSA/MSA/ASA/greater & lesser palatine/nasopalatine/
+  incisive, facial branches, muscles, glands & ducts, vessels, regions & neck triangles / infection spread)
+- `LANDMARK_NOTES` — mandibular foramen, lingula, coronoid, condyle, notch, gonion, retromolar triangle,
+  infra-orbital / greater palatine / incisive foramina, tuberosity, ANS, mental foramen, mylohyoid line, oblique line
+- Schematic nerve courses (MSA, ASA, lesser palatine) and computed landmark positions (labelled in the UI)
+Search synonyms (`SYNONYMS` in `systems.ts`) are also worth a dentist's eye.
+
+## Known gaps (from the syllabus comparison; none exist in free 3D data)
+MUST: superior alveolar nerves are only drawn (not modelled) · maxillary sinus · third molars · fascial
+spaces as volumes (pterygomandibular, submandibular, sublingual, submental, buccal, canine, masticator,
+parapharyngeal) — neck triangles are stand-ins · pterygomandibular raphe (could be drawn hamulus →
+mylohyoid line) · hard-palate landmarks.
+SHOULD: tensor/levator veli palatini, palatoglossus, styloglossus · lingual artery · pterygoid venous plexus ·
+auriculotemporal nerve · pterygopalatine/otic/submandibular ganglia.
+Available in Z-Anatomy but not added: thyroid gland/cartilage, epiglottis, inferior nasal concha, frontal/
+sphenoid sinuses, more cervical nodes, lacrimal gland, ear/eye structures.
+
+## Data quirks
+- Left parotid "touches" `Lateral temporomandibular ligament (right)` in neighbour results → left/right mix-up
+  in the source data.
+- The IAN shows the mandible under "Touches", not "Runs inside": the mandible mesh has a hollow canal.
+- Some definitions are generic (e.g. molar text about mammals); tooth facts in `dental.ts` compensate.
+
+## Other free/paid atlases (researched 2026-11)
+BioDigital Human (freemium; free plan reportedly incl. head & neck), Zygote Body (free basic), Kenhub
+(freemium, mostly 2D), Open Anatomy Project (free prototype), eHuman Head & Neck 3 (iPad, IAP);
+paid/institutional: Complete Anatomy, Primal Pictures Dentistry (~$225), 3D Organon. None combines free +
+phone browser + dental focus (FDI, anaesthesia nerves/landmarks, dental notes) + open licence.

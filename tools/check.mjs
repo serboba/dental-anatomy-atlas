@@ -1,0 +1,138 @@
+// Real-browser check of the atlas: desktop + iPhone 17 Pro Max layout.
+// Drives the actual UI (search, select, neighbours, Back, X-ray, About) and audits the layout.
+//
+//   npm run build && npx vite preview --port 4173 --host 127.0.0.1   # in another terminal
+//   npm run check                         # http://127.0.0.1:4173
+//   npm run check -- https://odont.app    # the live site
+//
+// Options (env):  CHROME=/path/to/chrome   OUT=dir-for-screenshots (default: tools/out)
+//                 GPU=0 → software WebGL (slow but works without a GPU)
+// Exit code 1 if anything failed. Screenshots are written to OUT; LOOK at them —
+// passing checks say nothing about how it looks.
+import fs from 'node:fs';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+
+const BASE = process.argv[2] || 'http://127.0.0.1:4173/';
+const OUT = process.env.OUT || path.join(path.dirname(new URL(import.meta.url).pathname), 'out');
+fs.mkdirSync(OUT, { recursive: true });
+
+const CHROME =
+  process.env.CHROME ||
+  ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => fs.existsSync(p));
+if (!CHROME) {
+  console.error('No Chrome found. Set CHROME=/path/to/chrome');
+  process.exit(2);
+}
+// GPU rendering (~60 fps). SwiftShader fallback is ~6 fps but works on machines without a GPU.
+const GPU_ARGS = process.env.GPU === '0'
+  ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+  : ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'];
+
+const VIEWPORTS = {
+  desktop: { width: 1440, height: 900 },
+  // iPhone 17 Pro Max: 440 x 956 CSS px at 3x (the user's phone). 2x is enough for screenshots.
+  iphone: { width: 440, height: 956, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+};
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let failures = 0;
+const ok = (cond, label, extra = '') => {
+  console.log(`${cond ? '  ✓' : '  ✗'} ${label}${extra ? ' — ' + extra : ''}`);
+  if (!cond) failures++;
+};
+
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', ...GPU_ARGS] });
+
+for (const [name, vp] of Object.entries(VIEWPORTS)) {
+  console.log(`\n== ${name} (${vp.width}x${vp.height}) ${BASE}`);
+  const ctx = await browser.createBrowserContext(); // fresh storage: first-visit notice shows
+  const p = await ctx.newPage();
+  const errors = [], failed = [], hosts = new Set();
+  p.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
+  p.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
+  p.on('request', (r) => { try { hosts.add(new URL(r.url()).host); } catch { /* data: urls */ } });
+  p.on('response', (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
+  await p.setViewport(vp);
+
+  const t0 = Date.now();
+  await p.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await p.waitForFunction(
+    () => document.querySelector('.atlas-canvas canvas') && !document.querySelector('.atlas-stage .atlas-status'),
+    { timeout: 60000 },
+  );
+  ok(true, `3D view ready in ${Date.now() - t0} ms`);
+  await wait(2500);
+  await p.screenshot({ path: `${OUT}/${name}-1-home.png` });
+
+  // First-visit notice → About (this path once crashed the whole app)
+  ok(await p.evaluate(() => !!document.querySelector('.atlas-notice')), 'first-visit notice shown');
+  await p.evaluate(() => document.querySelector('.atlas-notice-link')?.click());
+  await wait(600);
+  ok((await p.evaluate(() => document.querySelector('dialog[open] h2')?.textContent)) === 'About this atlas', 'About opens from notice');
+  await p.screenshot({ path: `${OUT}/${name}-2-about.png` });
+  await p.evaluate(() => document.querySelector('.atlas-about-foot button')?.click());
+  await wait(300);
+
+  // Search → select → neighbours
+  await p.evaluate(() => document.querySelector('.atlas-search-fab').click());
+  await wait(400);
+  await p.keyboard.type('IAN');
+  await wait(500);
+  const results = await p.evaluate(() => [...document.querySelectorAll('.atlas-row-name')].map((e) => e.textContent));
+  ok(results[0]?.startsWith('Inferior alveolar nerve'), 'search "IAN" ranks the IAN first', results.slice(0, 3).join(' | '));
+  ok(!results.some((r) => /triangle/i.test(r)), 'short query matches word starts only (no "triangle")');
+  await p.evaluate(() => document.querySelector('.atlas-list .atlas-row-main').click());
+  await p.waitForFunction(() => document.querySelector('.atlas-nb-group'), { timeout: 20000 }).catch(() => {});
+  const chips = await p.evaluate(() => [...document.querySelectorAll('.atlas-nb-group')].map((g) => g.querySelectorAll('.atlas-nb-chip').length));
+  ok(chips.length > 0 && chips.every((n) => n <= 3), 'neighbours listed, max 3 per group', JSON.stringify(chips));
+  await p.screenshot({ path: `${OUT}/${name}-3-selected.png` });
+
+  // Jump to a neighbour, then Back
+  await p.evaluate(() => document.querySelector('.atlas-nb-chip')?.click());
+  await wait(1200);
+  const back = await p.evaluate(() => document.querySelector('.atlas-back')?.textContent);
+  ok(!!back && back.includes('Inferior alveolar nerve'), 'Back link after jumping', back);
+  await p.evaluate(() => document.querySelector('.atlas-back')?.click());
+  await wait(1000);
+  ok((await p.evaluate(() => document.querySelector('.atlas-details .atlas-title')?.textContent))?.startsWith('Inferior alveolar'), 'Back returns to the IAN');
+
+  // Expandable description sections
+  const sec = await p.evaluate(() => {
+    const d = document.querySelector('.atlas-section');
+    if (!d) return 'none';
+    d.querySelector('summary').click();
+    const open = d.open;
+    d.querySelector('summary').click();
+    return `${d.querySelector('summary').textContent.length} chars, open=${open}, closed=${!d.open}`;
+  });
+  ok(sec === 'none' || /open=true, closed=true/.test(sec), 'description sections open & close', sec);
+
+  // X-ray must not kill the WebGL context
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'X-ray')?.click());
+  await wait(1500);
+  ok(await p.evaluate(() => !!document.querySelector('.atlas-canvas canvas')), 'X-ray: 3D view still alive');
+  await p.screenshot({ path: `${OUT}/${name}-4-xray.png` });
+
+  // Layout audit
+  ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no sideways scrolling');
+  if (vp.hasTouch) {
+    const small = await p.evaluate(() =>
+      [...document.querySelectorAll('button, [role=radio], summary')]
+        .map((el) => ({ el, r: el.getBoundingClientRect() }))
+        .filter(({ el, r }) => r.width && r.height && getComputedStyle(el).visibility !== 'hidden' && (r.height < 32 || r.width < 32))
+        .map(({ el, r }) => `${(el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 16)} ${Math.round(r.width)}x${Math.round(r.height)}`),
+    );
+    ok(small.length === 0, 'touch targets ≥ 32 px (aim for 44)', small.slice(0, 6).join(', '));
+  }
+  ok(errors.length === 0, 'no page/console errors', errors.slice(0, 3).join(' | '));
+  ok(failed.length === 0, 'no failed requests', failed.slice(0, 3).join(' | '));
+  const foreign = [...hosts].filter((h) => h && h !== new URL(BASE).host);
+  ok(foreign.length === 0, 'no third-party requests (About page promises no tracking)', foreign.join(', '));
+  await ctx.close();
+}
+
+await browser.close();
+console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'} — screenshots in ${OUT}`);
+process.exit(failures === 0 ? 0 : 1);

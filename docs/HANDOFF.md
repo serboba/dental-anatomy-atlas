@@ -1,0 +1,83 @@
+# Handoff — state of the project (last updated 2026-12-04)
+
+## The user and how to work with them
+- Dental student; owner of the project and the medical expert. Not a programmer, but technically curious.
+- Messages are short, informal, sometimes typed on a phone (remote control). Infer intent generously,
+  pick sensible defaults, ask only when it really changes the outcome (use concise multiple-choice).
+- Explain results in plain language, without jargon; lead with the outcome. Show screenshots or videos —
+  the user evaluates visually and often spots bugs on their own iPhone.
+- Be honest about what was not verified (e.g. "tested in Chrome emulation, not on a real iPhone").
+- They care about: professional look, phone experience, accuracy for dentists, free & non-profit, low cost.
+- The old machine had little disk space (~16 GB free); still be frugal and clean up temp files.
+
+## Product
+- **Odont** — https://odont.app (domain bought by the user at Cloudflare Registrar, Dec 2026).
+  Note: the in-app name is still "Dental Anatomy Atlas" (`src/atlas/AtlasApp.tsx`, `src/atlas/site.ts`,
+  `index.html`). Renaming to "Odont" was proposed and is waiting for the user's OK.
+- 433 structures (teeth FDI-numbered, bones, nerves incl. dental-anaesthesia branches, muscles,
+  muscle attachments, vessels, lymph nodes, TMJ, glands/soft tissue, facial regions & neck triangles),
+  61 bony landmarks (15 computed dental landmarks).
+- Features: search (word-start matching, synonyms like IAN/TMJ/V3, FDI numbers), per-system
+  Show/See-through/Hide, per-structure hide + L/R pickers, isolate, X-ray, view presets, landmarks,
+  details with imported definition + "For dentists" notes, tooth facts, neighbours (touches / runs inside /
+  close by, measured on the model, 3 per group, collapsible, "Show in 3D"), Back history (20 steps),
+  pulsing highlight + fading of other nerves/vessels on selection, About & disclaimer page, first-visit
+  notice, error boundary, WebGL context-loss recovery, phone bottom sheet (peek/half/full, swipe).
+- Surgery prototype (impacted lower third molar, 9 animated steps) at `/#/surgery` — not linked; its
+  clinical text needs review before it goes public.
+
+## History (short)
+1. 2026-11-29: research + surgery prototype (BodyParts3D jaw, wisdom-tooth removal animation), walkthrough video.
+2. User redirected: launch an **anatomy-only atlas** first. Switched to Z-Anatomy data (Blender 3.6 pipeline),
+   redesigned UI (soft-clean-ui), GitHub repo, Cloudflare.
+3. Dental-syllabus research (Anatomical Society Core Syllabus for Dental Undergraduates, 2020) → added V2/V3
+   anaesthesia nerves, computed landmarks, lymph nodes, ducts, neck muscles, attachments, regions.
+4. Phone pass (iPhone sizes, touch targets, bottom sheet), About page, neighbours, Back, many bug fixes
+   reported by the user (stuck hover label, X-ray crash hardening, details "+" parsing, About crash).
+5. Instagram videos: 60 s story (1080×1920) and 30 s teaser (1320×2868), recorders in `pipeline/`.
+6. 2026-12-01: odont.app live and verified with `tools/check.mjs`-equivalent run.
+
+## Decisions & why
+| Decision | Why |
+|---|---|
+| Z-Anatomy (CC BY-SA) as 3D source | Only free model with real V3/facial nerves + masticatory muscles; derived assets must stay CC BY-SA |
+| Missing nerves drawn along companion arteries / schematically, labelled in UI | No free model has PSA/MSA/ASA/palatine/nasopalatine nerves |
+| Landmarks computed (nerve entry points, mesh extremes) and labelled "Computed position" | Z-Anatomy lacks mandibular foramen, lingula, coronoid… anchors |
+| Cloudflare **Worker with static assets** (not Pages) + `wrangler.jsonc` | The user's project was created as a Worker; auto-config needed Vite 6, config file avoids it |
+| No analytics/cookies/third-party requests | Promised on About page; keeps it simple and private |
+| Self-hosted Inter + Draco decoder | No third-party requests |
+| Neighbours measured at runtime (three-mesh-bvh, ~50–250 ms) | No anatomical relations data available; geometric proximity is a useful guide |
+| Videos at iPhone 17 Pro Max resolution | User's phone; asked explicitly |
+
+## Backlog (ordered)
+1. **Waiting for the user:** rename UI to "Odont" (+subtitle), Open Graph/link-preview image, teaser end
+   card with "odont.app", corrections contact for About (`SITE.contact` in `src/atlas/site.ts`; suggest
+   Cloudflare Email Routing e.g. hello@odont.app → their inbox).
+2. **Medical review** of `src/atlas/dental.ts` (notes, tooth facts, landmark notes) — by the user, ideally a lecturer.
+3. `www.odont.app` has no DNS/custom domain yet (Worker → Settings → Domains & Routes → add custom domain).
+4. Content gaps (not in any free model): maxillary sinus, third molars, fascial spaces as volumes,
+   tensor/levator veli palatini, palatoglossus, styloglossus, lingual artery, pterygoid venous plexus,
+   auriculotemporal nerve, pterygopalatine/otic/submandibular ganglia. See `docs/CONTENT.md`.
+5. Ideas offered, not started: quiz mode ("click the mental foramen"), "Other resources" section in About,
+   phone back-gesture integration with the Back history, mouth open/close (TMJ movement),
+   bring back the surgery walkthroughs.
+6. Known data issue: left parotid "touches" a *right* TMJ ligament — left/right naming mix-up in source data.
+
+## Setting up a new machine
+```bash
+# 1. Tools: git, gh (logged in as serboba), Node 20, Google Chrome (for tests/videos), ffmpeg (videos only)
+gh auth login
+gh repo clone serboba/dental-anatomy-atlas && cd dental-anatomy-atlas
+npm ci && npm run build
+
+# 2. Design skills used for all UI work (private repo, same account)
+gh repo clone serboba/design-skills ~/design-skills && ~/design-skills/install.sh
+# Account-synced skills (docs, pptx, xlsx, …) arrive automatically with the Claude account.
+# Optional, not needed here: security-audit (github.com/cloudflare/security-audit-skill).
+
+# 3. Smoke test (two terminals)
+npm run preview:local
+npm run check            # expect "ALL CHECKS PASSED", then look at tools/out/*.png
+```
+Nothing else is needed to deploy: Cloudflare builds from GitHub. Blender is only needed to rebuild the
+3D model (`docs/MODEL_PIPELINE.md`). The project skills in `.claude/skills/` load automatically.

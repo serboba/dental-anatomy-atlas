@@ -1,4 +1,4 @@
-# Dental Anatomy Atlas
+# Odont — Dental Anatomy Atlas
 
 An interactive 3D atlas of the head and jaws for dental students — free, non-commercial, in the browser.
 
@@ -19,18 +19,16 @@ npm run dev      # http://localhost:5173
 npm run build    # static site in dist/
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy
 
-Connect the GitHub repo in Cloudflare → Workers & Pages → Create → Pages → *Connect to Git*:
+Live at **https://odont.app**. Cloudflare (Worker with static assets, `wrangler.jsonc`) builds and deploys
+automatically on every push to `main`. Details, domain, rollback: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-| Setting | Value |
-|---|---|
-| Framework preset | Vite (or None) |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION = 20` |
+## For agents / new contributors
 
-Every push to `main` redeploys.
+Start with [`CLAUDE.md`](CLAUDE.md), then [`docs/HANDOFF.md`](docs/HANDOFF.md) (status, backlog, how to set up a
+new machine). Testing: `npm run preview:local` + `npm run check` ([`docs/TESTING.md`](docs/TESTING.md)).
+Project skills for Claude Code live in `.claude/skills/`.
 
 ## Code map
 
