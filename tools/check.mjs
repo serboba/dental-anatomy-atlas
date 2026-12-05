@@ -115,6 +115,30 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   ok(await p.evaluate(() => !!document.querySelector('.atlas-canvas canvas')), 'X-ray: 3D view still alive');
   await p.screenshot({ path: `${OUT}/${name}-4-xray.png` });
 
+  // Visual guides: open the list, start the first guide, step forward, close
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'X-ray')?.click());
+  await p.evaluate(() => {
+    const btn = getComputedStyle(document.querySelector('.atlas-guides-btn')).display !== 'none'
+      ? document.querySelector('.atlas-guides-btn')
+      : [...document.querySelectorAll('.atlas-tabs button')].find((b) => b.textContent.trim() === 'Guides');
+    btn?.click();
+  });
+  await wait(400);
+  ok(await p.evaluate(() => document.querySelector('.atlas-guides-menu')?.open === true), 'guides: list opens');
+  await p.evaluate(() => document.querySelector('.atlas-guide-item')?.click());
+  await wait(1500);
+  const g1 = await p.evaluate(() => ({ card: !!document.querySelector('.atlas-guide'), hash: location.hash, panelsHidden: getComputedStyle(document.querySelector('.atlas-panel-left')).display === 'none' }));
+  ok(g1.card && /^#g=[\w-]+\/1$/.test(g1.hash) && g1.panelsHidden, 'guides: step card shown, URL #g=…/1, panels hidden', JSON.stringify(g1));
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-guide-nav button')].find((b) => b.textContent === 'Next')?.click());
+  await wait(1500);
+  ok(await p.evaluate(() => /\/2$/.test(location.hash) && document.querySelector('.atlas-guide-num')?.textContent === '2'), 'guides: Next goes to step 2');
+  const card = await p.evaluate(() => { const r = document.querySelector('.atlas-guide').getBoundingClientRect(); return { b: r.bottom, h: innerHeight, w: r.width, vw: innerWidth }; });
+  ok(card.b <= card.h + 1 && card.w <= card.vw, 'guides: card fits on screen', JSON.stringify(card));
+  await p.screenshot({ path: `${OUT}/${name}-5-guide.png` });
+  await p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
+  await wait(600);
+  ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && location.hash === ''), 'guides: close returns to the atlas');
+
   // Layout audit
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no sideways scrolling');
   if (vp.hasTouch) {

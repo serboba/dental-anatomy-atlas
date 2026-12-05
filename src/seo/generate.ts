@@ -4,6 +4,7 @@
 import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS } from '../atlas/dental';
 import { paragraphs, parseDefinition } from '../atlas/definition';
 import { SITE } from '../atlas/site';
+import { resolveGuides, type Guide } from '../atlas/guides';
 import { NEIGHBOUR_UNRELIABLE, SYSTEMS } from '../atlas/systems';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId } from '../atlas/types';
 import { SITE_URL, landmarkBase, pagePath, toothDisplayName } from './slug';
@@ -20,6 +21,8 @@ export interface GenerateInput {
   shots: Set<string>;
   /** ISO date for sitemap lastmod */
   date: string;
+  /** "<guide>-<step>" that have a picture at /shots/guides/<guide>-<step>.jpg */
+  guideShots: Set<string>;
 }
 
 // ---------------------------------------------------------------- page model
@@ -113,7 +116,7 @@ function cleanText(t: string) {
     .filter((l) => !/^\s*Feneis\b/.test(l))
     .join('\n')
     .replace(/\s*<(?=[.\s,;]|$)/gm, '')
-    .replace(/([a-z\)])\.([A-Z])/g, '$1. $2')
+    .replace(/([a-z)])\.([A-Z])/g, '$1. $2')
     .replace(/\(\s*(English:\s*)?\)/g, '')
     .replace(/ {2,}/g, ' ')
     .replace(/ ([.,;])/g, '$1');
@@ -230,7 +233,7 @@ ${o.bare ? '' : `<script type="application/ld+json">${JSON.stringify(ld.length =
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span><strong>Odont</strong><small>3D dental anatomy atlas</small></span></a>
-  <nav aria-label="Main"><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="/">Open 3D atlas</a></nav>
+  <nav aria-label="Main"><a href="/guides/">Guides</a><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="/">Open 3D atlas</a></nav>
 </header>
 <main>
 <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
@@ -239,7 +242,7 @@ ${o.body}
 <footer class="foot">
   <p><strong>Odont</strong> is a free, non-profit 3D atlas of the head and jaws for dental students. No ads, no tracking, no sign-up.</p>
   <p>Educational use only — not medical advice. 3D models: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0), based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" rel="noopener">BodyParts3D</a> © DBCLS (CC BY 4.0). Anatomy text adapted from Wikipedia (CC BY-SA 4.0). Pictures on this site: CC BY-SA 4.0.</p>
-  <nav aria-label="Site"><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
+  <nav aria-label="Site"><a href="/guides/">Visual guides</a><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
 </footer>
 </body>
 </html>
@@ -257,6 +260,7 @@ interface Ctx {
   input: GenerateInput;
   /** pages whose imported text is identical to another page's → that page */
   dupText: Map<string, Page>;
+  guides: Guide[];
 }
 
 function renderPage(p: Page, ctx: Ctx) {
@@ -400,6 +404,12 @@ ${sections
 </section>`
     : '';
 
+  const inGuides = ctx.guides
+    .map((g) => ({ g, n: g.steps.findIndex((st) => p.entries.some((e) => st.colorOf[e.id] || st.landmarkColor[e.id])) }))
+    .filter((x) => x.n >= 0);
+  const guideBlock = inGuides.length
+    ? `<section><h2>See it in a visual guide</h2><ul class="links">${inGuides.map(({ g, n }) => `<li><a href="/guides/${g.id}/#step-${n + 1}">${esc(g.title)}</a></li>`).join('')}</ul></section>`
+    : '';
   const related = ctx.pages.filter((q) => q.system === p.system && q !== p);
   // Nearby in alphabetical order keeps links stable and spreads link equity across the hub.
   const i = related.findIndex((q) => q.name.localeCompare(p.name) > 0);
@@ -421,6 +431,7 @@ ${toothTable}
 ${noteBlock}
 ${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
 ${ctx.dupText.has(p.path) ? `<section class="lead"><p class="small">For the general description see <a href="${ctx.dupText.get(p.path)!.path}">${esc(ctx.dupText.get(p.path)!.name)}</a>.</p></section>` : ''}
+${guideBlock}
 ${nbBlock}
 ${secBlock}
 ${relBlock}
@@ -600,6 +611,99 @@ ${eruptionRows('Lower')}
   };
 }
 
+// ---------------------------------------------------------------- visual guides (picture books)
+
+const guideShot = (g: Guide, n: number) => `/shots/guides/${g.id}-${n}.jpg`;
+
+function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
+  const path = `/guides/${g.id}/`;
+  const steps = g.steps
+    .map((st, i) => {
+      const n = i + 1;
+      const legend = st.groups
+        .map((gr) => {
+          // link a colour key entry to the structure's page when it is a single structure
+          const pages = [...new Set(gr.ids.map((id) => byId.get(id)).filter((q): q is Page => !!q && q.kind !== 'tooth'))];
+          const label = esc(gr.label);
+          const inner = `<span class="key-dot" style="background:${gr.color}"></span>${label}`;
+          return `<li>${pages.length === 1 ? `<a href="${pages[0].path}">${inner}</a>` : `<span>${inner}</span>`}</li>`;
+        })
+        .join('');
+      const img = input.guideShots.has(`${g.id}-${n}`)
+        ? `<a href="/#g=${g.id}/${n}" aria-label="Open step ${n} in 3D"><img src="${guideShot(g, n)}" width="1200" height="630" alt="${esc(`${st.title}: ${st.groups.map((gr) => gr.label).join(', ')} highlighted in colour on a 3D skull`)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`
+        : '';
+      return `<li class="step" id="step-${n}">
+<h2><span class="num">${n}</span>${esc(st.title)}</h2>
+<figure class="shot">${img}</figure>
+<p class="caption">${esc(st.caption)}</p>
+<ul class="key">${legend}</ul>
+<p class="small"><a href="/#g=${g.id}/${n}">Turn it in 3D →</a></p>
+</li>`;
+    })
+    .join('\n');
+  const body = `<header class="page-head"><div class="chips"><a class="chip" href="/guides/">Visual guide</a><span class="chip quiet">${g.steps.length} steps</span></div>
+<h1>${esc(g.title)}</h1><p class="alt">${esc(g.blurb)}</p></header>
+<div class="cta"><a class="btn big" href="/#g=${g.id}/1">Start in 3D</a><span>Swipe through the steps · colours link the names to the picture</span></div>
+<ol class="steps">${steps}</ol>
+<section class="note"><p class="small">Written for Odont from standard dental anatomy and local anaesthesia texts and under review by a dental student. Paths marked schematic are drawn, not scanned. Not clinical advice.</p></section>
+<section><h2>More visual guides</h2>${`<ul class="links">${resolvedOthers(g)}</ul>`}</section>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: `${g.title} – Visual Guide in 3D | Odont`.replace(/ – Visual Guide in 3D \| Odont$/, (m) => (g.title.length > 44 ? ' | Odont' : m)),
+      description: sentences(`${g.blurb} ${g.steps.length} pictures, free, for dental students.`, 158),
+      image: input.guideShots.has(`${g.id}-1`) ? guideShot(g, 1) : undefined,
+      imageAlt: g.title,
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Guides', path: '/guides/' }, { name: g.title, path }],
+      body,
+      jsonld: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          name: g.title,
+          description: g.blurb,
+          url: SITE_URL + path,
+          learningResourceType: 'Visual guide',
+          educationalLevel: 'Undergraduate dental students',
+          isAccessibleForFree: true,
+          inLanguage: 'en',
+          license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          hasPart: g.steps.map((st, i) => ({ '@type': 'CreativeWork', position: i + 1, name: st.title, text: st.caption, ...(input.guideShots.has(`${g.id}-${i + 1}`) ? { image: SITE_URL + guideShot(g, i + 1) } : {}) })),
+        },
+      ],
+    }),
+  };
+}
+let ALL_GUIDES: Guide[] = [];
+const resolvedOthers = (g: Guide) =>
+  ALL_GUIDES.filter((x) => x.id !== g.id)
+    .map((x) => `<li><a href="/guides/${x.id}/">${esc(x.title)}</a></li>`)
+    .join('');
+
+function guidesHub(guides: Guide[], input: GenerateInput) {
+  const path = '/guides/';
+  const body = `<header class="page-head"><h1>Visual guides</h1><p class="alt">Dental anatomy as picture stories — one picture and one sentence per step</p></header>
+<section class="lead"><p>Each guide lights up a few structures in matching colours: a nerve and the teeth it supplies share one colour, closing muscles are orange and opening muscles blue. Open any step in the 3D atlas to turn it around.</p></section>
+<ul class="guide-cards">${guides
+    .map(
+      (g) => `<li><a href="/guides/${g.id}/">${input.guideShots.has(`${g.id}-1`) ? `<img src="${guideShot(g, 1)}" width="1200" height="630" alt="" loading="lazy">` : ''}<strong>${esc(g.title)}</strong><span>${g.steps.length} steps · ${esc(g.blurb)}</span></a></li>`,
+    )
+    .join('')}</ul>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: 'Visual Guides to Dental Anatomy in 3D | Odont',
+      description: 'Dental anatomy as picture stories: which nerve supplies which tooth, the IAN block, jaw muscles and salivary glands — colour-coded 3D, free.',
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Guides', path }],
+      body,
+      type: 'website',
+      jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Visual guides', url: SITE_URL + path, isPartOf: { '@type': 'WebSite', name: 'Odont', url: SITE_URL + '/' } }],
+    }),
+  };
+}
+
 function notFound() {
   return layout({
     path: '/404',
@@ -631,6 +735,8 @@ export function generateSite(input: GenerateInput): Record<string, string> {
     else firstByText.set(key, p);
   }
 
+  const guides = resolveGuides(input.manifest);
+  ALL_GUIDES = guides;
   const files: Record<string, string> = {};
   const add = (path: string, html: string) => {
     const file = path.replace(/^\//, '') + 'index.html';
@@ -640,12 +746,14 @@ export function generateSite(input: GenerateInput): Record<string, string> {
 
   const indexable = new Set<string>();
   for (const p of pages) {
-    const r = renderPage(p, { pages, byId, input, dupText });
+    const r = renderPage(p, { pages, byId, input, dupText, guides });
     if (r.indexable) indexable.add(p.path);
     add(p.path, r.html);
   }
   const hubs = [anatomyIndex(pages), teethHub(pages)];
   for (const sys of Object.keys(HUBS) as (SystemId | 'landmarks')[]) if (sys !== 'attachments' && sys !== 'teeth') hubs.push(hubPage(sys, pages));
+  hubs.push(guidesHub(guides, input));
+  for (const g of guides) hubs.push(guidePage(g, input, byId));
   for (const h of hubs) add(h.path, h.html);
   files['404.html'] = notFound();
 

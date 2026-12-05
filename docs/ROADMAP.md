@@ -14,6 +14,21 @@ mandibular movements & occlusion, and turning tooth-morphology drawings into 3-D
 Legend — **Data**: ✅ have it · 🟡 can compute/draw from what we have · 🔴 needs new models or the owner's input.
 **Clinical**: anything marked ⚕ must be reviewed by the owner (goes into `dental.ts` + `docs/CONTENT.md`).
 
+## Done
+- **Visual guides** (2026-12-05): colour-coded step-by-step 3D picture stories (`src/atlas/guides.ts`,
+  `src/atlas/GuideCard.tsx`), deep links `#g=<guide>/<step>`, picture-book pages `/guides/<id>/`.
+  Adding a guide = adding an entry to `GUIDES` (names from the manifest, teeth by FDI), then
+  `node pipeline/seo_snapshots.mjs --only=none --guides` for its pictures.
+  The owner asked (2026-12-05) for *less text, more pictures* — "like a children's book" — and for the same
+  step format for surgeries and for diagnosis/symptoms (highlight the linked nerves, teeth, areas together).
+
+## Next guide ideas (same engine, content needs the owner's review)
+- Symptom → structures: "Numb lower lip after an extraction" (IAN/mental), "Can't close the eye after an injection"
+  (facial nerve in parotid), "Swelling under the jaw" (submandibular space, glands, nodes), "Referred toothache".
+- Lymph drainage: which nodes drain which teeth (submental, submandibular, deep cervical).
+- Every anaesthetic block (PSA, infra-orbital, greater palatine, nasopalatine, mental, Gow-Gates, Vazirani-Akinosi).
+- Surgery as steps: bring the third-molar prototype (`#/surgery`) into the guide format once reviewed.
+
 ## Tier 1 — biggest value, buildable now
 | # | Feature | Book | What the student sees | Data | Effort |
 |---|---|---|---|---|---|

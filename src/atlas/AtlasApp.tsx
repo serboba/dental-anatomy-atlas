@@ -1,10 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { IconSearch } from './icons';
+import { IconGuides, IconSearch } from './icons';
 import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
-import { AtlasProvider, SHOT_MODE, readDeepLink, useAtlas } from './store';
+import { GuideCard, GuidesMenu } from './GuideCard';
+import { AtlasProvider, SHOT_MODE, readDeepLink, readGuideLink, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
 import type { Manifest } from './types';
 import './atlas.css';
@@ -67,18 +68,32 @@ function Layout() {
     if (window.location.hash === '#about') history.replaceState(null, '', window.location.pathname + window.location.search);
   };
 
-  // Keep the address bar in step with the selection, so the URL can be shared or bookmarked.
+  const [guidesOpen, setGuidesOpen] = useState(false);
+  const { guides } = useAtlas();
+  // read by pipeline/seo_snapshots.mjs to take one picture per guide step
+  if (SHOT_MODE) (window as unknown as { __odontGuides?: unknown }).__odontGuides = guides.map((g) => ({ id: g.id, steps: g.steps.length }));
+
+  // Keep the address bar in step with the selection / guide step, so the URL can be shared or bookmarked.
   useEffect(() => {
     if (aboutOpen) return;
-    const want = state.selected ? `#s=${encodeURIComponent(state.selected)}` : '';
+    const want = state.guide
+      ? `#g=${state.guide.id}/${state.guide.step + 1}`
+      : state.selected
+        ? `#s=${encodeURIComponent(state.selected)}`
+        : '';
     if (window.location.hash !== want && !window.location.hash.startsWith('#about'))
       history.replaceState(null, '', window.location.pathname + window.location.search + want);
-  }, [state.selected, aboutOpen]);
+  }, [state.selected, state.guide, aboutOpen]);
 
   // Follow hash changes made outside the app (hand-edited URL, a link opened in the same tab).
   useEffect(() => {
     const onHash = () => {
       if (window.location.hash === '#about') return setAboutOpen(true);
+      const g = readGuideLink();
+      if (g) {
+        if (g.id !== state.guide?.id || g.step !== state.guide?.step) dispatch({ type: 'guide', id: g.id, step: g.step });
+        return;
+      }
       const id = readDeepLink();
       if (id && id !== state.selected && (byId[id] || landmarkById[id])) {
         if (landmarkById[id]) dispatch({ type: 'landmarks', on: true });
@@ -87,7 +102,7 @@ function Layout() {
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
-  }, [state.selected, byId, landmarkById, dispatch]);
+  }, [state.selected, state.guide, byId, landmarkById, dispatch]);
 
   // Desktop: "/" focuses search (unless already typing somewhere).
   useEffect(() => {
@@ -98,11 +113,11 @@ function Layout() {
         dispatch({ type: 'openSearch' });
       }
       // Escape closes the About dialog first (its own handler); only then does it clear the selection.
-      if (e.key === 'Escape' && state.selected && !aboutOpen) dispatch({ type: 'select', id: null });
+      if (e.key === 'Escape' && state.selected && !aboutOpen && !guidesOpen) dispatch({ type: 'select', id: null });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, state.selected, aboutOpen]);
+  }, [dispatch, state.selected, aboutOpen, guidesOpen]);
 
   // Phone sheet: swipe the tab bar up/down between peek / half / full; tapping a tab opens a peeked sheet.
   const ORDER = ['peek', 'half', 'full'] as const;
@@ -117,7 +132,7 @@ function Layout() {
   };
 
   return (
-    <div className={`atlas-root sheet-${state.sheet}${SHOT_MODE ? ' is-shot' : ''}`}>
+    <div className={`atlas-root sheet-${state.sheet}${SHOT_MODE ? ' is-shot' : ''}${state.guide ? ' is-guide' : ''}`}>
       <div className="atlas-stage">
         <Suspense
           fallback={
@@ -142,6 +157,10 @@ function Layout() {
         <IconSearch />
         <span>Search</span>
         <kbd>/</kbd>
+      </button>
+      <button className="atlas-guides-btn" onClick={() => setGuidesOpen(true)}>
+        <IconGuides />
+        <span>Guides</span>
       </button>
       <button className="atlas-about-btn" onClick={openAbout} aria-label="About, disclaimer and sources">
         <span aria-hidden>i</span>
@@ -174,6 +193,9 @@ function Layout() {
         <button aria-pressed={state.panel === 'details'} onClick={() => openTab('details')}>
           Details
         </button>
+        <button aria-pressed={false} onClick={() => setGuidesOpen(true)}>
+          Guides
+        </button>
       </nav>
       <aside className={`atlas-panel atlas-panel-left ${state.panel === 'browse' ? 'is-active' : ''}`} aria-label="Structures">
         <Browser />
@@ -192,6 +214,8 @@ function Layout() {
           About &amp; licences
         </button>
       </footer>
+      <GuideCard />
+      <GuidesMenu open={guidesOpen} onClose={() => setGuidesOpen(false)} />
       <FirstVisitNotice onAbout={openAbout} />
       <About open={aboutOpen} onClose={closeAbout} />
     </div>

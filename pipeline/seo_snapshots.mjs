@@ -69,4 +69,27 @@ for (const id of todo) {
 }
 fs.writeFileSync(NB_FILE, JSON.stringify(nb));
 console.log(`finished: ${done} new pictures, ${Object.keys(nb).length} neighbour sets`);
+
+// Visual guides: one picture per step → public/shots/guides/<guide>-<step>.jpg
+if (!ONLY || args.includes('--guides')) {
+  const GDIR = path.join(SHOTS, 'guides');
+  fs.mkdirSync(GDIR, { recursive: true });
+  await page.goto(`${BASE}?shot`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.__odontGuides, { timeout: 60000 });
+  const guides = await page.evaluate(() => window.__odontGuides);
+  let g = 0;
+  for (const { id, steps } of guides) {
+    for (let n = 1; n <= steps; n++) {
+      const file = path.join(GDIR, `${id}-${n}.jpg`);
+      if (!FORCE && fs.existsSync(file)) continue;
+      await page.goto('about:blank');
+      await page.goto(`${BASE}?shot#g=${id}/${n}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('canvas', { timeout: 60000 });
+      await wait(3000);
+      await page.screenshot({ path: file, type: 'jpeg', quality: 80 });
+      g++;
+    }
+  }
+  console.log(`guides: ${g} new step pictures`);
+}
 await browser.close();

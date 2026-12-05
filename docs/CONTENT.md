@@ -71,3 +71,18 @@ longer show the Wikipedia text (tooth-class articles about mammals, and a wrong 
 cusps); they use our own facts instead.
 Neighbour lists skip meshes that gave implausible results (`NEIGHBOUR_UNRELIABLE` in `systems.ts`), and tooth
 pages only list teeth, bones, nerves and gingiva as neighbours.
+
+## Visual guides (added 2026-12-05) — please review
+`src/atlas/guides.ts`: four picture stories, one short caption per step, colour groups (a nerve and the teeth it
+supplies share one colour). All written by Claude from standard texts — **not yet reviewed**:
+- *Which nerve supplies which tooth?* (9 steps): V2/V3 split; PSA → upper molars (MB root of 6 sometimes MSA);
+  MSA → premolars (~1 in 3 people; schematic); ASA → canine/incisors (schematic); greater palatine / nasopalatine
+  palate areas; IAN → all lower teeth; mental → lip & chin; lingual → tongue & lingual gingiva; buccal → buccal
+  gingiva of lower molars (not covered by IANB).
+- *IAN block* (5 steps): target just above the mandibular foramen; coronoid notch, retromolar area, needle lateral to
+  medial pterygoid, insertion above the occlusal plane; what goes numb / not; too deep & posterior → parotid → facial palsy.
+- *Jaw muscles* (4 steps): closers masseter/temporalis/medial pterygoid; openers lateral pterygoid (inferior head),
+  anterior digastric, mylohyoid, geniohyoid.
+- *Salivary glands* (5 steps): parotid duct opposite upper 7; facial nerve branches in the parotid; submandibular duct
+  under the tongue crossed by the lingual nerve, most stones; sublingual above mylohyoid.
+The guides show only the left side; teeth are highlighted by FDI number (e.g. 26, 27).

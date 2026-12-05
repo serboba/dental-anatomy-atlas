@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
+import { GUIDES, resolveGuides, type Guide, type GuideStep } from './guides';
 import { SYSTEMS } from './systems';
 import type { Neighbours } from './neighbours';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } from './types';
@@ -6,7 +7,11 @@ import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } fr
 /** Phone bottom sheet: peek = only the tab bar, half = default, full = reading/searching. */
 export type SheetPos = 'peek' | 'half' | 'full';
 export type ViewName = 'front' | 'left' | 'right' | 'top' | 'bottom' | 'home';
-export type CameraCmd = { kind: 'view'; view: ViewName; n: number } | { kind: 'focus'; id: string; n: number };
+export type CameraCmd =
+  | { kind: 'view'; view: ViewName; n: number }
+  | { kind: 'focus'; id: string; n: number }
+  /** frame the active guide step (or one of its colour groups) */
+  | { kind: 'guide'; group?: number; n: number };
 
 export interface AtlasState {
   systems: Record<SystemId, Visibility>;
@@ -24,6 +29,8 @@ export interface AtlasState {
   panel: 'browse' | 'details'; // mobile sheet tab
   sheet: SheetPos; // phone bottom-sheet position
   searchNonce: number; // bump to focus the search field
+  /** Visual guide being shown (step is 0-based). */
+  guide: { id: string; step: number } | null;
 }
 
 type Action =
@@ -41,6 +48,8 @@ type Action =
   | { type: 'panel'; panel: 'browse' | 'details' }
   | { type: 'sheet'; pos: SheetPos }
   | { type: 'openSearch' }
+  | { type: 'guide'; id: string | null; step?: number }
+  | { type: 'guideFocus'; group: number }
   | { type: 'reset' };
 
 const initial = (): AtlasState => ({
@@ -57,6 +66,7 @@ const initial = (): AtlasState => ({
   panel: 'browse',
   sheet: 'half',
   searchNonce: 0,
+  guide: null,
 });
 
 function reducer(s: AtlasState, a: Action): AtlasState {
@@ -76,6 +86,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
     case 'select':
       return {
         ...s,
+        // tapping a structure during a guide leaves the guide and shows its details
+        guide: a.id ? null : s.guide,
         selected: a.id,
         // remember where we came from (closing the panel clears the trail)
         history: !a.id ? [] : s.selected && s.selected !== a.id ? [...s.history, s.selected].slice(-20) : s.history,
@@ -117,6 +129,11 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return { ...s, panel: a.panel };
     case 'sheet':
       return { ...s, sheet: a.pos };
+    case 'guide':
+      if (!a.id) return { ...s, guide: null, camera: { kind: 'view', view: 'home', n } };
+      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, selected: null, history: [], isolate: false, withNeighbours: false, neighbours: null, camera: { kind: 'guide', n } };
+    case 'guideFocus':
+      return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;
     case 'openSearch':
       return { ...s, panel: 'browse', sheet: 'full', searchNonce: s.searchNonce + 1 };
     case 'reset':
@@ -132,9 +149,14 @@ interface AtlasCtx {
   landmarkById: Record<string, LandmarkEntry>;
   /** Effective visibility of one structure after system, hidden, isolate and x-ray rules. */
   visOf: (s: StructureEntry) => Visibility;
+  guides: Guide[];
+  /** The visual-guide step on screen, if any. */
+  guideStep: GuideStep | null;
 }
 
 const Ctx = createContext<AtlasCtx | null>(null);
+
+const GUIDE_IDS = new Set(GUIDES.map((g) => g.id));
 
 export const SHOT_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shot');
 
@@ -144,8 +166,16 @@ export function readDeepLink(): string | null {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
+/** `#g=<guide id>/<step, 1-based>` opens a visual guide. */
+export function readGuideLink(): { id: string; step: number } | null {
+  const m = window.location.hash.match(/^#g=([\w-]+)(?:\/(\d+))?/);
+  return m ? { id: m[1], step: Math.max(0, Number(m[2] ?? 1) - 1) } : null;
+}
+
 function initialFor(manifest: Manifest): AtlasState {
   const s = initial();
+  const g = readGuideLink();
+  if (g && GUIDE_IDS.has(g.id)) return { ...s, guide: g, camera: { kind: 'guide', n: 1 } };
   const id = readDeepLink();
   if (!id) return s;
   const isStructure = manifest.structures.some((x) => x.id === id);
@@ -164,8 +194,16 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
     () => new Set(state.neighbours ? [...state.neighbours.inside, ...state.neighbours.touches, ...state.neighbours.near] : []),
     [state.neighbours],
   );
+  const guides = useMemo(() => resolveGuides(manifest), [manifest]);
+  const guideStep = useMemo(() => {
+    if (!state.guide) return null;
+    const g = guides.find((x) => x.id === state.guide!.id);
+    return g?.steps[Math.min(state.guide.step, g.steps.length - 1)] ?? null;
+  }, [guides, state.guide]);
   const visOf = useMemo(() => {
     return (s: StructureEntry): Visibility => {
+      // Visual guide: only the step's colour groups, plus faint context (bones/teeth)
+      if (guideStep) return guideStep.colorOf[s.id] ? 'on' : guideStep.context[s.system] ?? 'off';
       if (state.hidden[s.id] && s.id !== state.selected) return 'off';
       if (state.isolate && state.selected) {
         if (s.id === state.selected) return 'on';
@@ -179,9 +217,12 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
       if (v === 'on' && state.xray && (s.system === 'bones' || s.system === 'soft' || s.system === 'muscles')) return 'ghost';
       return v;
     };
-  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.withNeighbours, neighbourSet]);
+  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.withNeighbours, neighbourSet, guideStep]);
 
-  const value = useMemo(() => ({ state, dispatch, manifest, byId, landmarkById, visOf }), [state, manifest, byId, landmarkById, visOf]);
+  const value = useMemo(
+    () => ({ state, dispatch, manifest, byId, landmarkById, visOf, guides, guideStep }),
+    [state, manifest, byId, landmarkById, visOf, guides, guideStep],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

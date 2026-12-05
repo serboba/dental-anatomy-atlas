@@ -43,6 +43,11 @@
    fixed: broken tooth links, thin pages now noindex + out of sitemap (175 of 265 indexed), honest titles,
    sentence-based descriptions, wrong Wikipedia passages corrected, own text on tooth pages, note
    corrections (listed in docs/CONTENT.md for the user), hashchange/Escape bugs, Browse → page links.
+   Deployed to main. Cloudflare had started injecting its Web Analytics beacon (breaks the no-tracking
+   promise): blocked with `Cache-Control: no-transform` in `_headers`; the owner should also switch Web
+   Analytics off in the Cloudflare dashboard.
+8. 2026-12-05: user asked for "visual instead of text, like a children's book" + step-by-step explanations
+   with linked highlighting → **Visual guides** (4 guides, app + picture-book pages). See docs/ROADMAP.md.
 
 ## Decisions & why
 | Decision | Why |

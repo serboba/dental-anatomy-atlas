@@ -1,0 +1,352 @@
+// Visual guides: short picture stories. Each step lights up a few structures in matching colours
+// (e.g. a nerve and the teeth it supplies share one colour) with one short caption.
+// Clinical content written for Odont — needs the owner's review (listed in docs/CONTENT.md).
+import type { Manifest, SystemId, Visibility } from './types';
+
+// Okabe–Ito palette (colour-blind safe). Always shown together with a label, never colour alone.
+// WebGL + legend dots read these directly (like the system colours in systems.ts).
+export const GUIDE_COLORS = {
+  orange: '#e69f00',
+  sky: '#56b4e9',
+  green: '#009e73',
+  yellow: '#f0e442',
+  blue: '#0072b2',
+  red: '#d55e00',
+  pink: '#cc79a7',
+  grey: '#8a9aa5',
+  /** bone shown solid as the backdrop of a step (same as the bone colour in systems.ts) */
+  bone: '#e8dcc2',
+} as const;
+type ColorName = keyof typeof GUIDE_COLORS;
+
+export type GuideView = 'front' | 'frontLeft' | 'left' | 'below' | 'belowLeft' | 'inside' | 'top';
+/** Camera directions (from the target towards the camera). The patient's left is +x. */
+export const GUIDE_DIRS: Record<GuideView, [number, number, number]> = {
+  front: [0, 0.1, 1],
+  frontLeft: [0.62, 0.2, 0.76],
+  left: [1, 0.12, 0.2],
+  below: [0.45, -0.75, 0.5],
+  belowLeft: [0.85, -0.45, 0.35],
+  // looking at the inner (medial) side of the left ramus, through the see-through skull
+  inside: [-0.85, 0.1, 0.5],
+  top: [0.2, 1, 0.35],
+};
+
+interface GroupDef {
+  label: string;
+  color: ColorName;
+  /** structure names (manifest `base`) */
+  bases?: string[];
+  /** teeth by FDI number */
+  fdi?: number[];
+  /** landmark ids */
+  landmarks?: string[];
+  /** which side of paired structures (default: left, the side the camera looks at) */
+  side?: 'left' | 'right' | 'both';
+}
+interface StepDef {
+  title: string;
+  /** one short sentence — the picture does the explaining */
+  caption: string;
+  groups: GroupDef[];
+  view: GuideView;
+  /** what else stays visible as faint context (default: bones + teeth see-through) */
+  context?: Partial<Record<SystemId, Visibility>>;
+  /** frame the camera on these groups only (default: all) */
+  frameOn?: number[];
+}
+export interface GuideDef {
+  id: string;
+  title: string;
+  /** one line for the list and the page description */
+  blurb: string;
+  steps: StepDef[];
+}
+
+const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27];
+const LOWER_LEFT_ALL = [31, 32, 33, 34, 35, 36, 37];
+
+export const GUIDES: GuideDef[] = [
+  {
+    id: 'nerve-supply-of-the-teeth',
+    title: 'Which nerve supplies which tooth?',
+    blurb: 'Each nerve and the teeth it supplies share one colour — upper teeth from V2, lower teeth from V3.',
+    steps: [
+      {
+        title: 'Two nerves for all the teeth',
+        caption: 'Upper teeth: maxillary nerve (V2). Lower teeth: mandibular nerve (V3). Both come from the trigeminal nerve.',
+        view: 'frontLeft',
+        groups: [
+          { label: 'Trigeminal nerve (V)', color: 'pink', bases: ['Trigeminal nerve (V)', 'Sensory root of trigeminal nerve'] },
+          { label: 'V2 → upper teeth', color: 'sky', bases: ['Maxillary nerve', 'Posterior superior alveolar nerve', 'Middle superior alveolar nerve', 'Anterior superior alveolar nerve', 'Infra-orbital nerve'], fdi: UPPER_LEFT_ALL },
+          { label: 'V3 → lower teeth', color: 'orange', bases: ['Posterior division of mandibular nerve', 'Inferior alveolar nerve', 'Incisive nerve', 'Mental nerve'], fdi: LOWER_LEFT_ALL },
+        ],
+      },
+      {
+        title: 'Upper molars',
+        caption: 'Posterior superior alveolar nerve (PSA). The mesiobuccal root of the first molar is sometimes supplied by the MSA instead.',
+        view: 'left',
+        groups: [{ label: 'PSA → upper molars', color: 'sky', bases: ['Posterior superior alveolar nerve', 'Maxillary nerve'], fdi: [26, 27] }],
+      },
+      {
+        title: 'Upper premolars',
+        caption: 'Middle superior alveolar nerve (MSA) — only about one in three people have it; otherwise the PSA or ASA takes over.',
+        view: 'left',
+        groups: [{ label: 'MSA → upper premolars (schematic path)', color: 'green', bases: ['Middle superior alveolar nerve', 'Infra-orbital nerve'], fdi: [24, 25] }],
+      },
+      {
+        title: 'Upper canine and incisors',
+        caption: 'Anterior superior alveolar nerve (ASA), a branch of the infra-orbital nerve.',
+        view: 'frontLeft',
+        groups: [
+          { label: 'ASA → upper canine & incisors (schematic path)', color: 'blue', bases: ['Anterior superior alveolar nerve'], fdi: [21, 22, 23] },
+          { label: 'Infra-orbital nerve', color: 'grey', bases: ['Infra-orbital nerve'] },
+        ],
+      },
+      {
+        title: 'The palate',
+        caption: 'Greater palatine nerve: palate from the canine backwards. Nasopalatine nerve: palate behind the front teeth.',
+        view: 'below',
+        groups: [
+          { label: 'Greater palatine nerve', color: 'green', bases: ['Greater palatine nerve'], side: 'both' },
+          { label: 'Nasopalatine nerve', color: 'pink', bases: ['Nasopalatine nerve'], side: 'both' },
+        ],
+      },
+      {
+        title: 'All lower teeth',
+        caption: 'Inferior alveolar nerve (IAN) runs inside the mandible and supplies every lower tooth on its side.',
+        view: 'left',
+        groups: [{ label: 'IAN → all lower teeth', color: 'orange', bases: ['Inferior alveolar nerve', 'Incisive nerve'], fdi: LOWER_LEFT_ALL }],
+      },
+      {
+        title: 'Lower lip and chin',
+        caption: 'Mental nerve — leaves the bone at the mental foramen, below the premolars.',
+        view: 'frontLeft',
+        groups: [
+          { label: 'Mental nerve', color: 'orange', bases: ['Mental nerve', 'Incisive nerve'] },
+          { label: 'Chin & lower lip', color: 'yellow', bases: ['Mental region'] },
+        ],
+      },
+      {
+        title: 'Tongue',
+        caption: 'Lingual nerve — front two thirds of the tongue and the gum on the tongue side.',
+        view: 'below',
+        groups: [
+          { label: 'Lingual nerve', color: 'green', bases: ['Lingual nerve'] },
+          { label: 'Tongue', color: 'yellow', bases: ['Tongue'] },
+        ],
+      },
+      {
+        title: 'Cheek-side gum of lower molars',
+        caption: 'Buccal nerve — not reached by the IAN block, so it needs its own injection.',
+        view: 'left',
+        groups: [
+          { label: 'Buccal nerve', color: 'red', bases: ['Buccal nerve'] },
+          { label: 'Lower molars (gum on the cheek side)', color: 'yellow', fdi: [36, 37] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'inferior-alveolar-nerve-block',
+    title: 'IAN block: where, and what goes numb?',
+    blurb: 'The inferior alveolar nerve block in five pictures: target, landmarks, what goes numb, what does not, and what to avoid.',
+    steps: [
+      {
+        title: 'The target',
+        caption: 'Inside of the ramus: the needle tip goes just above the mandibular foramen, where the IAN enters the bone.',
+        view: 'inside',
+        groups: [
+          { label: 'Inferior alveolar nerve', color: 'orange', bases: ['Inferior alveolar nerve'] },
+          { label: 'Mandibular foramen & lingula', color: 'red', landmarks: ['lm_mandibular_foramen_left', 'lm_lingula_of_mandible_left'] },
+          { label: 'Lingual nerve (nearby)', color: 'green', bases: ['Lingual nerve'] },
+          { label: 'Mandible (inner side of the ramus)', color: 'bone', bases: ['Mandible'] },
+        ],
+        frameOn: [0, 1],
+      },
+      {
+        title: 'What you feel with your thumb',
+        caption: 'Coronoid notch on the front of the ramus; the needle enters behind the last molar, above the occlusal plane.',
+        view: 'front',
+        groups: [
+          { label: 'Coronoid process', color: 'sky', landmarks: ['lm_coronoid_process_left'] },
+          { label: 'Retromolar area', color: 'yellow', landmarks: ['lm_retromolar_triangle_left'] },
+          { label: 'Medial pterygoid (needle passes lateral to it)', color: 'pink', bases: ['Medial pterygoid muscle'] },
+          { label: 'Mandible', color: 'bone', bases: ['Mandible'] },
+        ],
+        frameOn: [0, 1, 2],
+      },
+      {
+        title: 'What goes numb',
+        caption: 'All lower teeth on that side, the lower lip and chin, and the front of the tongue.',
+        view: 'frontLeft',
+        groups: [
+          { label: 'IAN → lower teeth', color: 'orange', bases: ['Inferior alveolar nerve', 'Incisive nerve'], fdi: LOWER_LEFT_ALL },
+          { label: 'Mental nerve → lip & chin', color: 'yellow', bases: ['Mental nerve', 'Mental region'] },
+          { label: 'Lingual nerve → tongue', color: 'green', bases: ['Lingual nerve', 'Tongue'] },
+        ],
+      },
+      {
+        title: 'What does NOT go numb',
+        caption: 'The cheek-side gum of the lower molars (buccal nerve) — give a separate buccal injection.',
+        view: 'left',
+        groups: [
+          { label: 'Buccal nerve', color: 'red', bases: ['Buccal nerve'] },
+          { label: 'Lower molars', color: 'yellow', fdi: [36, 37] },
+        ],
+      },
+      {
+        title: 'Too deep and too far back',
+        caption: 'Anaesthetic in the parotid gland reaches the facial nerve: temporary facial palsy (cannot close the eye).',
+        view: 'left',
+        groups: [
+          { label: 'Parotid gland', color: 'pink', bases: ['Parotid gland'] },
+          { label: 'Facial nerve and branches', color: 'red', bases: ['Facial nerve (VII)', 'Temporal branches of facial nerve', 'Zygomatic branches of facial nerve', 'Buccal branches of facial nerve', 'Marginal mandibular branch of facial nerve'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'muscles-that-open-and-close-the-jaw',
+    title: 'Which muscles open and close the jaw?',
+    blurb: 'Closing muscles in orange, opening muscles in blue — masseter, temporalis, pterygoids and the muscles under the chin.',
+    steps: [
+      {
+        title: 'Closing: three strong muscles',
+        caption: 'Masseter, temporalis and medial pterygoid lift the mandible.',
+        view: 'left',
+        context: { bones: 'on', teeth: 'on' },
+        groups: [{ label: 'Close the jaw', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] }],
+      },
+      {
+        title: 'Hidden behind the ramus',
+        caption: 'Medial pterygoid lifts; lateral pterygoid pulls the condyle forward.',
+        view: 'inside',
+        groups: [
+          { label: 'Medial pterygoid — closes', color: 'orange', bases: ['Medial pterygoid muscle'] },
+          { label: 'Lateral pterygoid — pulls forward', color: 'sky', bases: ['Superior head of lateral pterygoid muscle', 'Inferior head of lateral pterygoid muscle'] },
+        ],
+      },
+      {
+        title: 'Opening',
+        caption: 'Lateral pterygoid slides the condyle forward; the muscles under the chin pull the mandible down.',
+        view: 'below',
+        groups: [{ label: 'Open the jaw', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'], side: 'both' }],
+      },
+      {
+        title: 'All together',
+        caption: 'Orange closes, blue opens.',
+        view: 'belowLeft',
+        groups: [
+          { label: 'Close', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] },
+          { label: 'Open', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'salivary-glands',
+    title: 'Salivary glands: three glands, three exits',
+    blurb: 'Parotid, submandibular and sublingual glands, where their ducts open in the mouth, and the nerves that run with them.',
+    steps: [
+      {
+        title: 'Parotid gland',
+        caption: 'The largest gland. Its duct crosses the masseter and opens in the cheek opposite the upper second molar.',
+        view: 'left',
+        groups: [
+          { label: 'Parotid gland & duct', color: 'pink', bases: ['Parotid gland', 'Parotid duct'] },
+          { label: 'Upper second molar (duct opens here)', color: 'yellow', fdi: [27] },
+        ],
+      },
+      {
+        title: 'A nerve runs through it',
+        caption: 'The facial nerve branches inside the parotid gland.',
+        view: 'left',
+        groups: [
+          { label: 'Parotid gland', color: 'pink', bases: ['Parotid gland'] },
+          { label: 'Facial nerve', color: 'red', bases: ['Facial nerve (VII)', 'Temporal branches of facial nerve', 'Zygomatic branches of facial nerve', 'Buccal branches of facial nerve', 'Marginal mandibular branch of facial nerve', 'Cervical branch of facial nerve'] },
+        ],
+      },
+      {
+        title: 'Submandibular gland',
+        caption: 'Under the mandible. Its duct runs forward under the tongue — most salivary stones form here. The lingual nerve crosses the duct.',
+        view: 'below',
+        groups: [
+          { label: 'Submandibular gland & duct', color: 'green', bases: ['Submandibular gland', 'Submandibular duct'] },
+          { label: 'Lingual nerve', color: 'orange', bases: ['Lingual nerve'] },
+        ],
+      },
+      {
+        title: 'Sublingual gland',
+        caption: 'The smallest, in the floor of the mouth above the mylohyoid muscle.',
+        view: 'below',
+        groups: [
+          { label: 'Sublingual gland', color: 'blue', bases: ['Sublingual gland'] },
+          { label: 'Mylohyoid (floor of the mouth)', color: 'grey', bases: ['Mylohyoid muscle'] },
+        ],
+      },
+      {
+        title: 'All three',
+        caption: 'Parotid in front of the ear, submandibular under the jaw, sublingual under the tongue.',
+        view: 'frontLeft',
+        groups: [
+          { label: 'Parotid', color: 'pink', bases: ['Parotid gland', 'Parotid duct'] },
+          { label: 'Submandibular', color: 'green', bases: ['Submandibular gland', 'Submandibular duct'] },
+          { label: 'Sublingual', color: 'blue', bases: ['Sublingual gland'] },
+        ],
+      },
+    ],
+  },
+];
+
+// ---------------------------------------------------------------- resolved form
+
+export interface GuideGroup {
+  label: string;
+  color: string;
+  ids: string[];
+  landmarks: string[];
+}
+export interface GuideStep {
+  title: string;
+  caption: string;
+  view: GuideView;
+  context: Partial<Record<SystemId, Visibility>>;
+  groups: GuideGroup[];
+  frameOn?: number[];
+  /** id → colour for every highlighted structure */
+  colorOf: Record<string, string>;
+  /** id → colour for highlighted landmarks */
+  landmarkColor: Record<string, string>;
+}
+export interface Guide {
+  id: string;
+  title: string;
+  blurb: string;
+  steps: GuideStep[];
+}
+
+/** Turn names / FDI numbers into model ids. Unknown names are reported in dev and skipped. */
+export function resolveGuides(m: Manifest): Guide[] {
+  return GUIDES.map((g) => ({
+    id: g.id,
+    title: g.title,
+    blurb: g.blurb,
+    steps: g.steps.map((st) => {
+      const colorOf: Record<string, string> = {};
+      const landmarkColor: Record<string, string> = {};
+      const groups = st.groups.map((gr) => {
+        const color = GUIDE_COLORS[gr.color];
+        const side = gr.side ?? 'left';
+        const ids = m.structures
+          .filter((s) => (gr.bases?.includes(s.base) && (side === 'both' || !s.side || s.side === side)) || (s.fdi && gr.fdi?.includes(s.fdi)))
+          .map((s) => s.id);
+        const lms = (gr.landmarks ?? []).filter((id) => m.landmarks.some((l) => l.id === id));
+        for (const id of ids) colorOf[id] ??= color;
+        for (const id of lms) landmarkColor[id] ??= color;
+        return { label: gr.label, color, ids, landmarks: lms };
+      });
+      return { title: st.title, caption: st.caption, view: st.view, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
+    }),
+  }));
+}

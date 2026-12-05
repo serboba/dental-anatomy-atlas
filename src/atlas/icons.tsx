@@ -47,3 +47,13 @@ export const IconBack = () => (
     <path d="M15 6l-6 6 6 6" />
   </svg>
 );
+
+export function IconGuides() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4" width="18" height="14" rx="3" />
+      <path d="M10 8.5v5l4-2.5-4-2.5Z" fill="currentColor" stroke="none" />
+      <path d="M8 21h8" />
+    </svg>
+  );
+}

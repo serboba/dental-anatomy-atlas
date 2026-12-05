@@ -1,0 +1,122 @@
+import { useEffect, useRef } from 'react';
+import { IconClose } from './icons';
+import { useAtlas } from './store';
+
+/** List of visual guides (a dialog). */
+export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { guides, dispatch } = useAtlas();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="atlas-guides-menu" aria-labelledby="guides-title" onClose={onClose} onCancel={onClose}>
+      <div className="atlas-guides-menu-head">
+        <h2 id="guides-title">Visual guides</h2>
+        <button className="atlas-icon-btn" onClick={onClose} aria-label="Close">
+          <IconClose />
+        </button>
+      </div>
+      <p className="atlas-guides-menu-lede">Short picture stories. Colours link each nerve or muscle to what it does.</p>
+      <ul>
+        {guides.map((g) => (
+          <li key={g.id}>
+            <button
+              className="atlas-guide-item"
+              onClick={() => {
+                dispatch({ type: 'guide', id: g.id, step: 0 });
+                onClose();
+              }}
+            >
+              <img src={`/shots/guides/${g.id}-1.jpg`} alt="" width={120} height={63} loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+              <span>
+                <strong>{g.title}</strong>
+                <small>{g.steps.length} steps</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="atlas-guides-menu-note">Written for Odont and under review by a dental student. Paths marked schematic are drawn, not scanned.</p>
+    </dialog>
+  );
+}
+
+/** The step card shown while a guide is running. */
+export function GuideCard() {
+  const { state, dispatch, guides } = useAtlas();
+  const swipe = useRef<number | null>(null);
+  const g = state.guide ? guides.find((x) => x.id === state.guide!.id) : undefined;
+  const stepIndex = g && state.guide ? Math.min(state.guide.step, g.steps.length - 1) : 0;
+  const go = (i: number) => g && dispatch({ type: 'guide', id: g.id, step: Math.max(0, Math.min(g.steps.length - 1, i)) });
+
+  useEffect(() => {
+    if (!g) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      if (e.key === 'ArrowRight') go(stepIndex + 1);
+      if (e.key === 'ArrowLeft') go(stepIndex - 1);
+      if (e.key === 'Escape') dispatch({ type: 'guide', id: null });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  if (!g) return null;
+  const step = g.steps[stepIndex];
+  const last = stepIndex === g.steps.length - 1;
+  return (
+    <section
+      className="atlas-guide"
+      aria-label={`Guide: ${g.title}`}
+      aria-live="polite"
+      onPointerDown={(e) => (swipe.current = e.clientX)}
+      onPointerUp={(e) => {
+        if (swipe.current === null) return;
+        const dx = e.clientX - swipe.current;
+        swipe.current = null;
+        if (Math.abs(dx) > 60) go(stepIndex + (dx < 0 ? 1 : -1));
+      }}
+    >
+      <div className="atlas-guide-top">
+        <span className="atlas-guide-name">{g.title}</span>
+        <button className="atlas-icon-btn" onClick={() => dispatch({ type: 'guide', id: null })} aria-label="Close guide">
+          <IconClose />
+        </button>
+      </div>
+      <div className="atlas-guide-dots" aria-label={`Step ${stepIndex + 1} of ${g.steps.length}`}>
+        {g.steps.map((_, i) => (
+          <button key={i} aria-current={i === stepIndex} aria-label={`Step ${i + 1}`} onClick={() => go(i)}>
+            <span />
+          </button>
+        ))}
+      </div>
+      <h2 className="atlas-guide-title">
+        <span className="atlas-guide-num">{stepIndex + 1}</span>
+        {step.title}
+      </h2>
+      <p className="atlas-guide-caption">{step.caption}</p>
+      <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
+        {step.groups.map((gr, i) => (
+          <li key={gr.label}>
+            <button onClick={() => dispatch({ type: 'guideFocus', group: i })}>
+              <span className="atlas-dot" style={{ background: gr.color }} />
+              {gr.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="atlas-guide-nav">
+        <button className="atlas-btn-tonal" onClick={() => go(stepIndex - 1)} disabled={stepIndex === 0}>
+          Back
+        </button>
+        <button className="atlas-btn-primary" onClick={() => (last ? dispatch({ type: 'guide', id: null }) : go(stepIndex + 1))}>
+          {last ? 'Done' : 'Next'}
+        </button>
+      </div>
+    </section>
+  );
+}

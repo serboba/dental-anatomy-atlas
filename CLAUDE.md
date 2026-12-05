@@ -36,6 +36,7 @@ Details and recovery: `docs/DEPLOY.md`.
 | Design tokens / rules | `src/styles/tokens.css`, `DESIGN.md` |
 | SEO: static pages, sitemap, robots, 404 (built by a Vite plugin) | `vite.config.ts`, `src/seo/` (`generate.ts`, `slug.ts`, `static.css`, `neighbours.json`), `public/shots/` — see `docs/SEO.md` |
 | Page pictures + neighbours / link-preview image | `pipeline/seo_snapshots.mjs`, `pipeline/og_image.mjs` |
+| Visual guides (colour-coded step stories) | `src/atlas/guides.ts` (content), `src/atlas/GuideCard.tsx` (UI), pages in `src/seo/generate.ts` |
 | Feature roadmap | `docs/ROADMAP.md` |
 | 3D data (generated, CC BY-SA) | `public/models/head.glb` (Draco) + `head.manifest.json` |
 | Model build pipeline | `pipeline/` (Blender 3.6 + Z-Anatomy) — see `docs/MODEL_PIPELINE.md` |
