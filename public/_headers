@@ -1,6 +1,6 @@
 # Cloudflare static-assets headers
+# no-transform: Cloudflare must not inject scripts (e.g. its Web Analytics beacon) — privacy promise on About
 /*
-  # no-transform: Cloudflare must not inject scripts (e.g. Web Analytics beacon) — privacy promise on About
   Cache-Control: no-transform
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
