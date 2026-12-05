@@ -1284,3 +1284,12 @@ button.atlas-row {
     min-height: 44px;
   }
 }
+
+/* ?shot: clean 3D render for the static pages' pictures — no interface, full-bleed canvas. */
+.atlas-root.is-shot > :not(.atlas-stage) { display: none !important; }
+.atlas-root.is-shot .atlas-stage { position: fixed; inset: 0; }
+.atlas-attrib a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

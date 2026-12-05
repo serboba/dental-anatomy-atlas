@@ -136,8 +136,27 @@ interface AtlasCtx {
 
 const Ctx = createContext<AtlasCtx | null>(null);
 
+export const SHOT_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shot');
+
+/** Deep link: `#s=<structure or landmark id>` opens the atlas on that structure (used by the static pages and Share). */
+export function readDeepLink(): string | null {
+  const m = window.location.hash.match(/^#s=([\w-]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+function initialFor(manifest: Manifest): AtlasState {
+  const s = initial();
+  const id = readDeepLink();
+  if (!id) return s;
+  const isStructure = manifest.structures.some((x) => x.id === id);
+  const isLandmark = !isStructure && manifest.landmarks.some((x) => x.id === id);
+  if (!isStructure && !isLandmark) return s;
+  // ?shot = clean render for the static pages' pictures (pipeline/seo_snapshots.mjs): selection isolated.
+  return { ...s, selected: id, panel: 'details', landmarks: isLandmark, isolate: SHOT_MODE && !isLandmark, xray: SHOT_MODE && isLandmark, camera: { kind: 'focus', id, n: 1 } };
+}
+
 export function AtlasProvider({ manifest, children }: { manifest: Manifest; children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, initial);
+  const [state, dispatch] = useReducer(reducer, manifest, initialFor);
   const byId = useMemo(() => Object.fromEntries(manifest.structures.map((s) => [s.id, s])), [manifest]);
   const landmarkById = useMemo(() => Object.fromEntries(manifest.landmarks.map((l) => [l.id, l])), [manifest]);
 

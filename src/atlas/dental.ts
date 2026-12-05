@@ -11,7 +11,7 @@ interface ToothFacts {
 }
 
 // Key: "upper|lower" + tooth type
-const TEETH: Record<string, ToothFacts> = {
+export const TEETH_FACTS: Record<string, ToothFacts> = {
   'upper medial incisor': { roots: '1 conical root', cusps: 'Incisal edge with mamelons when newly erupted', eruption: '7–8 years', note: 'Largest incisor; often the first tooth injured in facial trauma.' },
   'upper lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '8–9 years', note: 'Most variable tooth in shape — peg-shaped or congenitally missing laterals are common anomalies.' },
   'upper canine': { roots: '1 root — the longest in the mouth', cusps: '1 cusp', eruption: '11–12 years', note: 'Cornerstone of the arch; frequently impacted palatally, second only to third molars.' },
@@ -34,7 +34,7 @@ function toothKey(base: string) {
 
 export function toothFacts(s: StructureEntry): ToothFacts | null {
   if (s.system !== 'teeth') return null;
-  return TEETH[toothKey(s.base)] ?? null;
+  return TEETH_FACTS[toothKey(s.base)] ?? null;
 }
 
 export function fdiLabel(s: StructureEntry) {

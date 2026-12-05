@@ -4,7 +4,7 @@ import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
-import { AtlasProvider, useAtlas } from './store';
+import { AtlasProvider, SHOT_MODE, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
 import type { Manifest } from './types';
 import './atlas.css';
@@ -67,6 +67,14 @@ function Layout() {
     if (window.location.hash === '#about') history.replaceState(null, '', window.location.pathname + window.location.search);
   };
 
+  // Keep the address bar in step with the selection, so the URL can be shared or bookmarked.
+  useEffect(() => {
+    if (aboutOpen) return;
+    const want = state.selected ? `#s=${encodeURIComponent(state.selected)}` : '';
+    if (window.location.hash !== want && !window.location.hash.startsWith('#about'))
+      history.replaceState(null, '', window.location.pathname + window.location.search + want);
+  }, [state.selected, aboutOpen]);
+
   // Desktop: "/" focuses search (unless already typing somewhere).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -94,7 +102,7 @@ function Layout() {
   };
 
   return (
-    <div className={`atlas-root sheet-${state.sheet}`}>
+    <div className={`atlas-root sheet-${state.sheet}${SHOT_MODE ? ' is-shot' : ''}`}>
       <div className="atlas-stage">
         <Suspense
           fallback={
@@ -111,8 +119,8 @@ function Layout() {
       <header className="atlas-brand">
         <span className="atlas-logo" aria-hidden />
         <div>
-          <h1>Dental Anatomy Atlas</h1>
-          <p>Head &amp; jaws in 3D, for dental students</p>
+          <h1>Odont</h1>
+          <p>3D dental anatomy atlas</p>
         </div>
       </header>
       <button className="atlas-search-fab" onClick={() => dispatch({ type: 'openSearch' })} aria-label="Search structures">

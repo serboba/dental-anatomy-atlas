@@ -1,0 +1,14 @@
+{
+  "name": "Odont – 3D Dental Anatomy Atlas",
+  "short_name": "Odont",
+  "description": "Free interactive 3D anatomy of the head and jaws for dental students.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6f8",
+  "theme_color": "#1f6f8b",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

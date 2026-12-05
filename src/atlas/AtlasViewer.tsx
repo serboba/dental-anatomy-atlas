@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { useAtlas, type ViewName } from './store';
+import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { computeNeighbours } from './neighbours';
 import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
@@ -249,13 +249,18 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
   const { manifest, state, dispatch } = useAtlas();
   const geom = useMemo(() => new THREE.SphereGeometry(0.16, 16, 12), []);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1f8fb5', roughness: 0.3, emissive: '#0b4a60', emissiveIntensity: 0.4 }), []);
-  const matSel = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#2a8fb8', emissiveIntensity: 1 }), []);
+  const matSel = useMemo(
+    // shot mode: a larger marker drawn on top, so landmarks on the inner side of the bone are visible
+    () => new THREE.MeshStandardMaterial({ color: SHOT_MODE ? '#1f8fb5' : '#ffffff', emissive: '#2a8fb8', emissiveIntensity: SHOT_MODE ? 0.6 : 1, depthTest: !SHOT_MODE }),
+    [],
+  );
   return (
     <>
-      {manifest.landmarks.map((l) => (
+      {manifest.landmarks.filter((l) => !SHOT_MODE || l.id === state.selected).map((l) => (
         <mesh
           key={l.id}
           position={l.position}
+          scale={SHOT_MODE ? 2.2 : 1}
           geometry={geom}
           material={state.selected === l.id ? matSel : mat}
           renderOrder={5}
@@ -289,6 +294,8 @@ function NeighbourFinder({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
     const t = setTimeout(() => {
       try {
         const data = computeNeighbours(sel, manifest.structures, (id) => nodes[id]?.geometry);
+        // read by pipeline/seo_snapshots.mjs to list neighbours on the static pages
+        (window as unknown as { __odontNeighbours?: unknown }).__odontNeighbours = data;
         dispatch({ type: 'neighbours', data });
       } catch (e) {
         console.error('neighbour search failed', e);
@@ -308,6 +315,8 @@ const DIRS: Record<Exclude<ViewName, 'home'>, THREE.Vector3> = {
   bottom: new THREE.Vector3(0, -1, 0.35),
 };
 const HOME_DIR = new THREE.Vector3(0.62, 0.2, 0.76);
+/** Shot mode: small structures get more surrounding context, large ones (mandible, skull bones) less. */
+const shotZoom = (radius: number) => 1.15 + 0.75 * THREE.MathUtils.clamp((4.5 - radius) / 2.9, 0, 1);
 
 function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } }) {
   const { state } = useAtlas();
@@ -322,7 +331,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
   const insets = useMemo(() => {
     const l = document.querySelector('.atlas-panel-left')?.getBoundingClientRect();
     const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
-    if (!l || !r || window.innerWidth <= 860) return { left: 0, right: 0 };
+    if (!l || !r || window.innerWidth <= 860 || SHOT_MODE) return { left: 0, right: 0 };
     return { left: l.right, right: size.width - r.left };
   }, [size.width, size.height]);
   useEffect(() => {
@@ -368,9 +377,12 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
         centre = new THREE.Vector3(...lm.position);
         radius = 2.5;
       } else return;
-      const dir = camera.position.clone().sub(c.target).normalize();
+      let dir = camera.position.clone().sub(c.target).normalize();
+      // Shot mode: look from the structure's own side (left/right, front/back), so it isn't hidden behind the skull.
+      if (SHOT_MODE)
+        dir = new THREE.Vector3(Math.abs(centre.x) < 0.5 ? 0.3 : Math.sign(centre.x) * 0.8, 0.15, centre.z < -2 ? -0.6 : 0.75).normalize();
       target = centre;
-      pos = centre.clone().addScaledVector(dir, fitDistance(radius) * 1.15);
+      pos = centre.clone().addScaledVector(dir, fitDistance(radius) * (SHOT_MODE ? shotZoom(radius) : 1.15));
     }
     anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
     // eslint-disable-next-line react-hooks/exhaustive-deps

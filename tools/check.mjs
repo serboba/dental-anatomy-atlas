@@ -133,6 +133,41 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   await ctx.close();
 }
 
+// ---- SEO: static pages, sitemap, robots, deep link (plain HTTP, no browser needed)
+console.log(`\n== SEO pages ${BASE}`);
+{
+  const get = async (p) => {
+    const r = await fetch(new URL(p, BASE), { redirect: 'follow' });
+    return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || '' };
+  };
+  const home = await get('/');
+  ok(/<title>Odont/.test(home.text), 'home: title starts with Odont');
+  ok(/rel="canonical" href="https:\/\/odont\.app\/"/.test(home.text), 'home: canonical');
+  ok(/og:image/.test(home.text) && /application\/ld\+json/.test(home.text), 'home: Open Graph + JSON-LD');
+  ok(/href="\/anatomy\/"/.test(home.text), 'home: crawlable links to the static pages');
+  const robots = await get('/robots.txt');
+  ok(robots.status === 200 && /Sitemap: https:\/\/odont\.app\/sitemap\.xml/.test(robots.text), 'robots.txt with sitemap');
+  const sm = await get('/sitemap.xml');
+  const locs = [...sm.text.matchAll(/<loc>https:\/\/odont\.app([^<]*)<\/loc>/g)].map((m) => m[1]);
+  ok(sm.status === 200 && locs.length > 200, 'sitemap.xml lists > 200 URLs', String(locs.length));
+  // sample pages: every hub + a spread of structure pages
+  const sample = locs.filter((l, i) => !l.includes('/shots/') && (l.split('/').length <= 4 || i % 15 === 0));
+  const bad = [];
+  const titles = new Set();
+  for (const l of sample) {
+    const pg = await get(l);
+    const title = pg.text.match(/<title>([^<]*)<\/title>/)?.[1];
+    if (pg.status !== 200 || !title || !pg.text.includes(`href="https://odont.app${l}"`) || !/<h1>/.test(pg.text)) bad.push(`${pg.status} ${l}`);
+    if (title && titles.has(title)) bad.push(`duplicate title ${title}`);
+    titles.add(title);
+    const img = pg.text.match(/<img src="([^"]+)"/)?.[1];
+    if (img && (await fetch(new URL(img, BASE))).status !== 200) bad.push(`image ${img}`);
+  }
+  ok(bad.length === 0, `${sample.length} sampled pages: 200, unique title, canonical, h1, picture loads`, bad.slice(0, 4).join(' | '));
+  const nf = await get('/404.html');
+  ok(/noindex/.test(nf.text), '404 page exists and is noindex');
+}
+
 await browser.close();
 console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'} — screenshots in ${OUT}`);
 process.exit(failures === 0 ? 0 : 1);

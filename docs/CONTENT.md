@@ -22,6 +22,15 @@ decided by the user yet.
 - Schematic nerve courses (MSA, ASA, lesser palatine) and computed landmark positions (labelled in the UI)
 Search synonyms (`SYNONYMS` in `systems.ts`) are also worth a dentist's eye.
 
+Static SEO pages (`src/seo/generate.ts`, added 2026-12-05) reuse the notes above and add — **please review**:
+- system hub intros (`HUBS`) and the tooth-numbering explanation on `/teeth/` (FDI quadrants, Universal 1–32, Palmer brackets);
+- FDI → Universal / Palmer conversion (computed; check a few, e.g. 36 = #19, 11 = #8);
+- "Neighbouring structures" lists are measured on the model, labelled as indicative.
+
+Landmark data quirk spotted while making pictures: some Z-Anatomy landmarks are not where the name says
+(e.g. `lm_genion` sits at the back of the skull, `lm_inferior_mental_spine` is far behind the chin). Their pages
+and pictures show the source position — worth checking the bony-landmark pictures in `public/shots/lm_*.jpg`.
+
 ## Known gaps (from the syllabus comparison; none exist in free 3D data)
 MUST: superior alveolar nerves are only drawn (not modelled) · maxillary sinus · third molars · fascial
 spaces as volumes (pterygomandibular, submandibular, sublingual, submental, buccal, canine, masticator,

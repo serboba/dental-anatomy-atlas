@@ -1,4 +1,4 @@
-# Handoff — state of the project (last updated 2026-12-04)
+# Handoff — state of the project (last updated 2026-12-05)
 
 ## The user and how to work with them
 - Dental student; owner of the project and the medical expert. Not a programmer, but technically curious.
@@ -12,8 +12,7 @@
 
 ## Product
 - **Odont** — https://odont.app (domain bought by the user at Cloudflare Registrar, Dec 2026).
-  Note: the in-app name is still "Dental Anatomy Atlas" (`src/atlas/AtlasApp.tsx`, `src/atlas/site.ts`,
-  `index.html`). Renaming to "Odont" was proposed and is waiting for the user's OK.
+  In-app name is now "Odont" with subtitle "3D dental anatomy atlas" (renamed 2026-12-05 as part of SEO).
 - 433 structures (teeth FDI-numbered, bones, nerves incl. dental-anaesthesia branches, muscles,
   muscle attachments, vessels, lymph nodes, TMJ, glands/soft tissue, facial regions & neck triangles),
   61 bony landmarks (15 computed dental landmarks).
@@ -36,6 +35,10 @@
    reported by the user (stuck hover label, X-ray crash hardening, details "+" parsing, About crash).
 5. Instagram videos: 60 s story (1080×1920) and 30 s teaser (1320×2868), recorders in `pipeline/`.
 6. 2026-12-01: odont.app live and verified with `tools/check.mjs`-equivalent run.
+7. 2026-12-05: SEO overhaul (user: "double our findability on Google") — ~265 static pages with pictures,
+   tooth numbering chart, sitemap, structured data, link preview, deep links `#s=<id>`, rename to Odont.
+   Feature roadmap proposed in `docs/ROADMAP.md` (user asked for "the go-to app" for textbook visuals).
+   See `docs/SEO.md` for the owner's to-dos (Search Console, Bing, www).
 
 ## Decisions & why
 | Decision | Why |
@@ -50,8 +53,8 @@
 | Videos at iPhone 17 Pro Max resolution | User's phone; asked explicitly |
 
 ## Backlog (ordered)
-1. **Waiting for the user:** rename UI to "Odont" (+subtitle), Open Graph/link-preview image, teaser end
-   card with "odont.app", corrections contact for About (`SITE.contact` in `src/atlas/site.ts`; suggest
+1. **Waiting for the user:** Search Console + Bing verification (`docs/SEO.md`), pick the first roadmap
+   feature (`docs/ROADMAP.md`), teaser end card with "odont.app", corrections contact for About (`SITE.contact` in `src/atlas/site.ts`; suggest
    Cloudflare Email Routing e.g. hello@odont.app → their inbox).
 2. **Medical review** of `src/atlas/dental.ts` (notes, tooth facts, landmark notes) — by the user, ideally a lecturer.
 3. `www.odont.app` has no DNS/custom domain yet (Worker → Settings → Domains & Routes → add custom domain).

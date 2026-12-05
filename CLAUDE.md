@@ -6,7 +6,7 @@ Free, non-profit 3D atlas of the head & jaws for dental students. **Live at http
 Read in this order before doing anything substantial:
 1. This file (rules + map)
 2. `docs/HANDOFF.md` — who the user is, how they like to work, current status, backlog, open questions
-3. The doc for your task: `docs/DEPLOY.md`, `docs/MODEL_PIPELINE.md`, `docs/TESTING.md`, `docs/CONTENT.md`, `docs/LESSONS.md`
+3. The doc for your task: `docs/SEO.md`, `docs/ROADMAP.md`, `docs/DEPLOY.md`, `docs/MODEL_PIPELINE.md`, `docs/TESTING.md`, `docs/CONTENT.md`, `docs/LESSONS.md`
 
 ## The user
 A dental student (domain expert, not a programmer). Writes short, informal messages, often from a phone
@@ -34,6 +34,9 @@ Details and recovery: `docs/DEPLOY.md`.
 | Systems, 3D colours, search synonyms | `src/atlas/systems.ts` |
 | Neighbour measurement (BVH) | `src/atlas/neighbours.ts` |
 | Design tokens / rules | `src/styles/tokens.css`, `DESIGN.md` |
+| SEO: static pages, sitemap, robots, 404 (built by a Vite plugin) | `vite.config.ts`, `src/seo/` (`generate.ts`, `slug.ts`, `static.css`, `neighbours.json`), `public/shots/` — see `docs/SEO.md` |
+| Page pictures + neighbours / link-preview image | `pipeline/seo_snapshots.mjs`, `pipeline/og_image.mjs` |
+| Feature roadmap | `docs/ROADMAP.md` |
 | 3D data (generated, CC BY-SA) | `public/models/head.glb` (Draco) + `head.manifest.json` |
 | Model build pipeline | `pipeline/` (Blender 3.6 + Z-Anatomy) — see `docs/MODEL_PIPELINE.md` |
 | Surgery prototype (hidden, `#/surgery`) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |

@@ -44,6 +44,15 @@ export function About({ open, onClose }: { open: boolean; onClose: () => void })
           </p>
         </section>
 
+        <section>
+          <h3>Read as pages</h3>
+          <p>
+            Every structure also has its own page to read, print or share: <a href="/anatomy/">all structures A–Z</a>,{' '}
+            <a href="/teeth/">tooth numbering chart (FDI, Universal, Palmer)</a> and{' '}
+            <a href="/anatomy/landmarks/">bony landmarks</a>.
+          </p>
+        </section>
+
         <section className="atlas-about-warn">
           <h3>Not medical advice</h3>
           <p>
