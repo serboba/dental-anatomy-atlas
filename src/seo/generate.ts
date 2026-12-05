@@ -199,7 +199,8 @@ function renderPage(p: Page, ctx: { pages: Page[]; byId: Map<string, Page>; inpu
   const lm = isLm ? (rep as LandmarkEntry) : null;
   const { text, url: wikiUrl } = splitSource(rep.definition ?? '');
   const { summary, sections } = parseDefinition(text);
-  const lead = paragraphs(summary, 3);
+  // Some imported texts drift into comparative anatomy (e.g. molars "in mammals") — not useful here.
+  const lead = paragraphs(summary.filter((l) => !/mammal|vertebrate|animals|species/i.test(l)), 3);
   const note = noteFor(p);
   const hub = HUBS[p.system];
   const sysLabel = p.system === 'landmarks' ? 'Bony landmark' : SYSTEM_LABEL[p.system];
@@ -329,8 +330,8 @@ ${altName ? `<p class="alt">${esc(altName)} · tooth ${fdis.join(' / ')}</p>` : 
 </header>
 ${figure}
 <div class="cta"><a class="btn big" href="${deep}">Explore in 3D</a><span>Free · works on phones · no sign-up</span></div>
-${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
 ${toothTable}
+${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
 ${noteBlock}
 ${nbBlock}
 ${secBlock}
