@@ -52,3 +52,22 @@ BioDigital Human (freemium; free plan reportedly incl. head & neck), Zygote Body
 (freemium, mostly 2D), Open Anatomy Project (free prototype), eHuman Head & Neck 3 (iPad, IAP);
 paid/institutional: Complete Anatomy, Primal Pictures Dentistry (~$225), 3D Organon. None combines free +
 phone browser + dental focus (FDI, anaesthesia nerves/landmarks, dental notes) + open licence.
+
+## Changed after the independent review (2026-12-05) — please check
+An independent AI review (not a person) flagged these; they were changed in `dental.ts` and need your OK:
+- Upper lateral incisor: "most variable tooth" → "most variable after the third molars" (Wheeler).
+- Lower canine: no longer "landmark for incisive anaesthesia"; incisive block is at the mental foramen.
+- Lower first molar: "first permanent tooth to erupt" → "usually among the first, with the lower central incisors".
+- Lingual nerve: "lies just under the mucosa" → "often lies close under… (position varies)".
+- Tongue: taste of the front two thirds via chorda tympani; palatoglossus supplied by the vagus.
+- Soft palate: vibrating line "just behind" the hard/soft palate junction.
+- PSA: MB root of the first molar supplied by the MSA in roughly a quarter of people (Malamed).
+- Mandibular notch: removed "Vazirani-Akinosi block is directed toward this level" (not the standard description).
+
+Imported Wikipedia text corrected or dropped on the static pages (`WIKI_FIXES` in `src/seo/generate.ts`):
+buccal nerve (does not supply the teeth), nasopalatine nerve (anterior hard palate only), incisive foramen
+(garbled section removed), mandibular notch (palpation claim removed), PSA (self-contradiction). Tooth pages no
+longer show the Wikipedia text (tooth-class articles about mammals, and a wrong claim about lower second premolar
+cusps); they use our own facts instead.
+Neighbour lists skip meshes that gave implausible results (`NEIGHBOUR_UNRELIABLE` in `systems.ts`), and tooth
+pages only list teeth, bones, nerves and gingiva as neighbours.

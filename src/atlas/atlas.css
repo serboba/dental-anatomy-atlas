@@ -1293,3 +1293,29 @@ button.atlas-row {
   align-items: center;
   min-height: 44px;
 }
+
+/* Links to the static pages, at the end of the Browse list */
+.atlas-pages-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 4px 8px;
+}
+.atlas-pages-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .atlas-pages-links a:hover {
+    background: var(--primary-tint);
+    color: var(--on-primary-tint);
+  }
+}

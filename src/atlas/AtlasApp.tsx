@@ -4,7 +4,7 @@ import { About, FirstVisitNotice } from './About';
 import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
-import { AtlasProvider, SHOT_MODE, useAtlas } from './store';
+import { AtlasProvider, SHOT_MODE, readDeepLink, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
 import type { Manifest } from './types';
 import './atlas.css';
@@ -55,7 +55,7 @@ export default function AtlasApp() {
 }
 
 function Layout() {
-  const { state, dispatch } = useAtlas();
+  const { state, dispatch, byId, landmarkById } = useAtlas();
   // About page is a dialog; #about links straight to it.
   const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#about');
   const openAbout = () => {
@@ -75,6 +75,20 @@ function Layout() {
       history.replaceState(null, '', window.location.pathname + window.location.search + want);
   }, [state.selected, aboutOpen]);
 
+  // Follow hash changes made outside the app (hand-edited URL, a link opened in the same tab).
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === '#about') return setAboutOpen(true);
+      const id = readDeepLink();
+      if (id && id !== state.selected && (byId[id] || landmarkById[id])) {
+        if (landmarkById[id]) dispatch({ type: 'landmarks', on: true });
+        dispatch({ type: 'select', id, focus: true });
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [state.selected, byId, landmarkById, dispatch]);
+
   // Desktop: "/" focuses search (unless already typing somewhere).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,11 +97,12 @@ function Layout() {
         e.preventDefault();
         dispatch({ type: 'openSearch' });
       }
-      if (e.key === 'Escape' && state.selected) dispatch({ type: 'select', id: null });
+      // Escape closes the About dialog first (its own handler); only then does it clear the selection.
+      if (e.key === 'Escape' && state.selected && !aboutOpen) dispatch({ type: 'select', id: null });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dispatch, state.selected]);
+  }, [dispatch, state.selected, aboutOpen]);
 
   // Phone sheet: swipe the tab bar up/down between peek / half / full; tapping a tab opens a peeked sheet.
   const ORDER = ['peek', 'half', 'full'] as const;

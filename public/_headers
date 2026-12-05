@@ -10,8 +10,8 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 /shots/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=86400
 /fonts/*
-  Cache-Control: public, max-age=31536000
+  Cache-Control: public, max-age=2592000
 /static.css
   Cache-Control: public, max-age=3600

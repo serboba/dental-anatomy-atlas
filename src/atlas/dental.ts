@@ -13,7 +13,7 @@ interface ToothFacts {
 // Key: "upper|lower" + tooth type
 export const TEETH_FACTS: Record<string, ToothFacts> = {
   'upper medial incisor': { roots: '1 conical root', cusps: 'Incisal edge with mamelons when newly erupted', eruption: '7–8 years', note: 'Largest incisor; often the first tooth injured in facial trauma.' },
-  'upper lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '8–9 years', note: 'Most variable tooth in shape — peg-shaped or congenitally missing laterals are common anomalies.' },
+  'upper lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '8–9 years', note: 'Most variable tooth in shape after the third molars — peg-shaped or congenitally missing laterals are common anomalies.' },
   'upper canine': { roots: '1 root — the longest in the mouth', cusps: '1 cusp', eruption: '11–12 years', note: 'Cornerstone of the arch; frequently impacted palatally, second only to third molars.' },
   'upper first premolar': { roots: 'Usually 2 roots (buccal and palatal)', cusps: '2 cusps (buccal larger)', eruption: '10–11 years', note: 'Commonly extracted for orthodontic space; two canals in most cases.' },
   'upper second premolar': { roots: 'Usually 1 root', cusps: '2 cusps of similar height', eruption: '10–12 years', note: 'Roots lie close to the floor of the maxillary sinus.' },
@@ -21,10 +21,10 @@ export const TEETH_FACTS: Record<string, ToothFacts> = {
   'upper second molar': { roots: '3 roots, often closer together or fused', cusps: '4 cusps (distolingual often small)', eruption: '12–13 years', note: 'Parotid duct opens in the cheek opposite this tooth.' },
   'lower medial incisor': { roots: '1 root, flattened mesiodistally', cusps: 'Incisal edge', eruption: '6–7 years', note: 'Smallest permanent tooth; may have a second (lingual) canal.' },
   'lower lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '7–8 years', note: 'Slightly larger than the central incisor.' },
-  'lower canine': { roots: '1 long root (occasionally bifid)', cusps: '1 cusp', eruption: '9–10 years', note: 'Lies close to the mental region; key landmark for incisive nerve anaesthesia.' },
+  'lower canine': { roots: '1 long root (occasionally bifid)', cusps: '1 cusp', eruption: '9–10 years', note: 'Long root raises the canine eminence on the labial bone. Supplied by the incisive nerve, which is anaesthetised by the incisive block at the mental foramen.' },
   'lower first premolar': { roots: '1 root', cusps: '2 cusps (lingual cusp very small)', eruption: '10–12 years', note: 'The mental foramen usually lies near the apices of the premolars.' },
   'lower second premolar': { roots: '1 root', cusps: '2 or 3 cusps', eruption: '11–12 years', note: 'Mental foramen most often lies below or just in front of this tooth.' },
-  'lower first molar': { roots: '2 roots (mesial and distal)', cusps: '5 cusps', eruption: '6–7 years', note: 'First permanent tooth to erupt; mesial root usually has two canals. Commonly needs root canal treatment.' },
+  'lower first molar': { roots: '2 roots (mesial and distal)', cusps: '5 cusps', eruption: '6–7 years', note: 'Usually among the first permanent teeth to erupt (with the lower central incisors); mesial root usually has two canals. Commonly needs root canal treatment.' },
   'lower second molar': { roots: '2 roots, closer together', cusps: '4 cusps', eruption: '11–13 years', note: 'Distal surface is at risk from a mesioangular impacted third molar.' },
 };
 
@@ -54,7 +54,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Inferior alveolar nerve':
     'Supplies all lower teeth on its side and, through the mental nerve, the lower lip and chin. Blocked for lower tooth anaesthesia (IANB). Close to lower third molar roots — injury causes lip/chin numbness.',
   'Lingual nerve':
-    'Sensation (and taste, via chorda tympani) to the front two thirds of the tongue and lingual gingiva. Lies just under the mucosa on the lingual side of the lower third molar — at risk in third molar surgery and lingual incisions.',
+    'Sensation (and taste, via chorda tympani) to the front two thirds of the tongue and lingual gingiva. Often lies close under the mucosa on the lingual side of the lower third molar (position varies) — at risk in third molar surgery and lingual incisions.',
   'Mental nerve': 'Exits the mental foramen, usually below the second premolar, to supply lower lip and chin. Avoid it with incisions and implants in the premolar region.',
   'Buccal nerve': 'Supplies buccal gingiva of the lower molars; not covered by the IAN block, so it needs a separate long buccal injection.',
   'Maxillary nerve': 'V2: supplies the upper teeth, palate, upper lip and cheek through its superior alveolar, palatine and infra-orbital branches.',
@@ -78,7 +78,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Submandibular gland': 'Its duct opens beside the lingual frenum. Most salivary stones form here.',
   'Sublingual gland': 'Lies in the floor of the mouth above the mylohyoid; source of ranula.',
   Gingiva: 'Gum tissue around the teeth: attached gingiva is firmly bound to bone; marginal gingiva forms the sulcus.',
-  Tongue: 'Sensation of the front two thirds via the lingual nerve; taste via chorda tympani; motor via hypoglossal nerve.',
+  Tongue: 'Sensation of the front two thirds via the lingual nerve; taste of the front two thirds via chorda tympani; motor via the hypoglossal nerve (except palatoglossus — vagus).',
   'Inferior alveolar artery': 'Runs with the IAN in the mandibular canal; aspiration before an IAN block avoids intravascular injection.',
   'Maxillary artery': 'Main arterial supply to the teeth and jaws (inferior and posterior superior alveolar, palatine branches).',
   'Posterior superior alveolar artery': 'Supplies upper molars and the maxillary sinus; the pterygoid venous plexus nearby can cause haematoma after a PSA block.',
@@ -87,7 +87,7 @@ export const DENTAL_NOTES: Record<string, string> = {
 
   // --- nerves added from the dental syllabus ---
   'Posterior superior alveolar nerve':
-    'Supplies the upper molars (often except the mesiobuccal root of the first molar) and their buccal gingiva. Blocked with the PSA injection behind the maxillary tuberosity — beware the pterygoid venous plexus (haematoma).',
+    'Supplies the upper molars and their buccal gingiva; in some people (roughly a quarter) the mesiobuccal root of the first molar is supplied by the MSA instead. Blocked with the PSA injection behind the maxillary tuberosity — beware the pterygoid venous plexus (haematoma).',
   'Middle superior alveolar nerve':
     'Supplies the upper premolars and often the mesiobuccal root of the first molar. Present in only about a third of people; when absent, the ASA or PSA takes over. Path drawn schematically.',
   'Anterior superior alveolar nerve':
@@ -112,7 +112,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   // --- other additions ---
   'Parotid duct': 'Crosses the masseter and pierces the buccinator to open at the parotid papilla opposite the upper second molar.',
   'Submandibular duct': 'Runs forward in the floor of the mouth, crossed by the lingual nerve, to open at the sublingual caruncle beside the lingual frenum. Common site of salivary stones.',
-  'Soft palate': 'Movable back part of the palate; the posterior limit of an upper denture lies at the vibrating line where hard and soft palate meet.',
+  'Soft palate': 'Movable back part of the palate; the posterior limit of an upper denture lies at the vibrating line, just behind the junction of hard and soft palate.',
   'Platysma': 'Thin muscle of the neck supplied by the cervical branch of the facial nerve.',
   'Sternocleidomastoid muscle': 'Key landmark dividing the anterior and posterior triangles of the neck; deep cervical lymph nodes lie along it.',
   // --- muscles referenced by attachment areas ---
@@ -150,7 +150,7 @@ export const LANDMARK_NOTES: Record<string, string> = {
   'Lingula of mandible': 'Bony tongue in front of the mandibular foramen; the sphenomandibular ligament attaches to it.',
   'Coronoid process': 'Front upward projection of the ramus where temporalis inserts. Its anterior border (coronoid notch) is palpated with the thumb during an IAN block.',
   'Condylar process — head of mandible': 'Articulates with the temporal bone at the TMJ; the lateral pterygoid inserts on its neck. Condylar neck fractures are common after a blow to the chin.',
-  'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it. The Vazirani-Akinosi closed-mouth block is directed toward this level.',
+  'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it.',
   'Angle of mandible — gonion': 'Junction of body and ramus; masseter and medial pterygoid attach here. A weak point for fractures, especially with an impacted lower third molar.',
   'Retromolar triangle': 'Area behind the last lower molar. The distal incision for third molar surgery crosses it; the lingual nerve lies close on its lingual side.',
   'Infra-orbital foramen': 'About 1 cm below the orbital rim in line with the pupil; site of the infra-orbital block.',

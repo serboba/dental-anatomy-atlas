@@ -1,11 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { generateSite, homeLinks } from './src/seo/generate';
 import type { Manifest } from './src/atlas/types';
 
-const root = path.dirname(new URL(import.meta.url).pathname);
+const root = path.dirname(fileURLToPath(import.meta.url));
 const readManifest = () => JSON.parse(fs.readFileSync(path.join(root, 'public/models/head.manifest.json'), 'utf8')) as Manifest;
 
 /**
@@ -23,11 +24,12 @@ function seoPages(): Plugin {
     // Home page: real text + links inside #root, replaced by the app once JavaScript runs.
     transformIndexHtml(html) {
       const { count, popular } = homeLinks(readManifest());
-      const links = popular.map((p) => `<li><a href="${p.path}">${p.name}</a></li>`).join('');
+      const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const links = popular.map((p) => `<li><a href="${p.path}">${esc(p.name)}</a></li>`).join('');
       return html.replace(
         '<!--seo-home-->',
         `<div class="seo-home"><h1>Odont — free 3D dental anatomy atlas</h1>
-<p>Interactive 3D anatomy of the head and jaws for dental students: ${count} teeth, nerves, muscles, vessels and bony landmarks, with dental notes and FDI tooth numbers. Free, no sign-up, works on phones.</p>
+<p>Interactive 3D anatomy of the head and jaws for dental students: ${count} structures — teeth, nerves, muscles, vessels and bony landmarks — with dental notes and FDI tooth numbers. Free, no sign-up, works on phones.</p>
 <p class="seo-loading">Loading the 3D model…</p>
 <nav aria-label="Browse"><a href="/anatomy/">All structures A–Z</a> · <a href="/teeth/">Tooth numbering chart</a> · <a href="/anatomy/nerves/">Nerves</a> · <a href="/anatomy/muscles/">Muscles</a> · <a href="/anatomy/landmarks/">Landmarks</a></nav>
 <ul>${links}</ul></div>`,

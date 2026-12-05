@@ -209,6 +209,11 @@ export function Browser() {
               </div>
             </div>
           </section>
+          {/* Real links to the static pages: also what search engines follow from the app. */}
+          <nav className="atlas-pages-links" aria-label="Read as pages">
+            <a href="/anatomy/">All structures A–Z</a>
+            <a href="/teeth/">Tooth numbering chart</a>
+          </nav>
         </div>
       )}
     </div>

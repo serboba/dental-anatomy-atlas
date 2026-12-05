@@ -9,9 +9,10 @@
 // Re-run after changing the 3D model. Existing pictures are skipped unless --force.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
 const ONLY = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');

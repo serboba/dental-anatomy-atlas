@@ -72,3 +72,15 @@ export const SYNONYMS: Record<string, string[]> = {
   'fascial space': ['triangle', 'fascia'],
   ludwig: ['submandibular triangle', 'submental triangle'],
 };
+
+/**
+ * Meshes whose measured "neighbours" are anatomically implausible (oversized or misplaced in the source
+ * model — found in an independent review, 2026-12-05). They are left out of neighbour lists.
+ */
+export const NEIGHBOUR_UNRELIABLE = new Set([
+  'Ascending pharyngeal artery',
+  'Lingual vein',
+  'Palatine tonsil',
+  'Inferior labial artery',
+  'Inferior labial veins',
+]);

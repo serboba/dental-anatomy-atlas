@@ -4,7 +4,7 @@
 import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS } from '../atlas/dental';
 import { paragraphs, parseDefinition } from '../atlas/definition';
 import { SITE } from '../atlas/site';
-import { SYSTEMS } from '../atlas/systems';
+import { NEIGHBOUR_UNRELIABLE, SYSTEMS } from '../atlas/systems';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId } from '../atlas/types';
 import { SITE_URL, landmarkBase, pagePath, toothDisplayName } from './slug';
 
@@ -59,7 +59,7 @@ function buildPages(m: Manifest): Page[] {
     if (!path) continue;
     let p = pages.get(path);
     if (!p) {
-      p = { path, kind: s.system === 'teeth' ? 'tooth' : 'structure', name: s.system === 'teeth' ? toothDisplayName(s.base) : s.base, base: s.base, system: s.system, entries: [], rep: s };
+      p = { path, kind: s.system === 'teeth' ? 'tooth' : 'structure', name: s.system === 'teeth' ? toothDisplayName(s.base) : s.base.replace(/[.\s]+$/, ''), base: s.base, system: s.system, entries: [], rep: s };
       pages.set(path, p);
     }
     p.entries.push(s);
@@ -90,12 +90,69 @@ function clip(s: string, n: number) {
   const cut = s.slice(0, n - 1);
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), n - 20)).replace(/[,;:.\s]+$/, '') + '…';
 }
-const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim();
+
+/**
+ * Corrections to imported Wikipedia text, found in an independent dental review (2026-12-05).
+ * [base name, line pattern, replacement (null = drop the line)]. Listed in docs/CONTENT.md.
+ */
+const WIKI_FIXES: [string, RegExp, string | null][] = [
+  ['Buccal nerve', /and from the second and third molar teeth\./, 'and from the buccal gingiva and mucosa of the lower molars (it does not supply the teeth themselves).'],
+  ['Nasopalatine nerve', /surgery on the hard palate or the soft palate/, 'surgery on the anterior hard palate (behind the incisors and canines)'],
+  ['Nasopalatine nerve', /\bperforms\b/, 'perform'],
+  ['Incisive foramen', /infratrochlear|pterygoopalatine/i, null],
+  ['Mandibular notch', /may be palpated to locate the parotid duct/, null],
+  ['Posterior superior alveolar nerve', /\(all but the mesiobuccal root\)/, '(the mesiobuccal root is supplied by the middle superior alveolar nerve in some people)'],
+];
+/** Sections of imported text that are wrong or garbled for a page (dropped entirely). */
+const WIKI_DROP_SECTIONS = new Set(['Incisive foramen']);
+
+/** Tidy imported text: stripped citations leave "teeth.Anteriorly", "()", stray "<" and catalogue numbers. */
+function cleanText(t: string) {
+  return t
+    .split('\n')
+    .filter((l) => !/^\s*Feneis\b/.test(l))
+    .join('\n')
+    .replace(/\s*<(?=[.\s,;]|$)/gm, '')
+    .replace(/([a-z\)])\.([A-Z])/g, '$1. $2')
+    .replace(/\(\s*(English:\s*)?\)/g, '')
+    .replace(/ {2,}/g, ' ')
+    .replace(/ ([.,;])/g, '$1');
+}
+
+function fixLines(base: string, lines: string[]) {
+  const fixes = WIKI_FIXES.filter((f) => f[0] === base);
+  if (!fixes.length) return lines;
+  const out: string[] = [];
+  for (let l of lines) {
+    let drop = false;
+    for (const [, re, to] of fixes) {
+      if (!re.test(l)) continue;
+      if (to === null) drop = true;
+      else l = l.replace(re, to);
+    }
+    if (!drop) out.push(l);
+  }
+  return out;
+}
+
+/** Whole sentences up to n characters (never cut mid-sentence; falls back to a word cut). */
+function sentences(s: string, n: number) {
+  // whole sentences, or clauses ending in ";" (turned into a full stop)
+  const parts = (s.match(/[^.!?;]+[.!?;]+(\s|$)/g) ?? [s]).map((x) => x.replace(/;(\s|$)/, '.$1'));
+  let out = '';
+  for (const p of parts) {
+    if ((out + p).trim().length > n) break;
+    out += p;
+  }
+  return out.trim() || clip(s, n);
+}
+
+const PLURAL: Record<string, string> = { 'Bony landmark': 'bony landmarks', 'TMJ & ligaments': 'TMJ structures', 'Glands & soft tissue': 'glands & soft tissues', 'Regions & triangles': 'regions & triangles', 'Lymph nodes': 'lymph nodes' };
 
 /** Split an imported definition into text + its Wikipedia source URL. */
 function splitSource(def: string) {
   const url = def.match(/https?:\/\/[a-z]+\.wikipedia\.org\/wiki\/\S+/)?.[0];
-  return { text: def.replace(/https?:\/\/\S+/g, '').trim(), url };
+  return { text: cleanText(def.replace(/https?:\/\/\S+/g, '').trim()), url };
 }
 
 // FDI → Universal (US) and Palmer notation (permanent teeth).
@@ -128,6 +185,10 @@ interface LayoutOpts {
   body: string;
   jsonld?: object[];
   type?: 'article' | 'website';
+  /** thin pages: noindex,follow (kept for visitors, left out of the sitemap) */
+  noindex?: boolean;
+  /** 404 page: no canonical / og:url / JSON-LD */
+  bare?: boolean;
 }
 
 function layout(o: LayoutOpts) {
@@ -149,7 +210,7 @@ function layout(o: LayoutOpts) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(o.title)}</title>
 <meta name="description" content="${esc(o.description)}">
-<link rel="canonical" href="${url}">
+${o.noindex || o.bare ? '<meta name="robots" content="noindex,follow">\n' : ''}${o.bare ? '' : `<link rel="canonical" href="${url}">\n`}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -158,14 +219,13 @@ function layout(o: LayoutOpts) {
 <meta property="og:site_name" content="Odont">
 <meta property="og:title" content="${esc(o.title.replace(/ \| Odont$/, ''))}">
 <meta property="og:description" content="${esc(o.description)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${img}">
+${o.bare ? '' : `<meta property="og:url" content="${url}">\n`}<meta property="og:image" content="${img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 ${o.imageAlt ? `<meta property="og:image:alt" content="${esc(o.imageAlt)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static.css">
-<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, '\\u003c')}</script>
+${o.bare ? '' : `<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, '\\u003c')}</script>`}
 </head>
 <body>
 <header class="top">
@@ -191,22 +251,35 @@ const linkList = (pages: Page[]) =>
 
 // ---------------------------------------------------------------- structure / tooth / landmark page
 
-function renderPage(p: Page, ctx: { pages: Page[]; byId: Map<string, Page>; input: GenerateInput }) {
+interface Ctx {
+  pages: Page[];
+  byId: Map<string, Page>;
+  input: GenerateInput;
+  /** pages whose imported text is identical to another page's → that page */
+  dupText: Map<string, Page>;
+}
+
+function renderPage(p: Page, ctx: Ctx) {
   const { input } = ctx;
   const rep = p.rep;
   const isLm = p.kind === 'landmark';
   const s = isLm ? null : (rep as StructureEntry);
   const lm = isLm ? (rep as LandmarkEntry) : null;
   const { text, url: wikiUrl } = splitSource(rep.definition ?? '');
-  const { summary, sections } = parseDefinition(text);
-  // Some imported texts drift into comparative anatomy (e.g. molars "in mammals") — not useful here.
+  const parsed = parseDefinition(text);
+  // Tooth pages: the imported texts are about tooth classes in mammals (and partly wrong) — we use our own.
+  const useWiki = p.kind !== 'tooth' && !ctx.dupText.has(p.path);
+  const summary = useWiki ? fixLines(p.base, parsed.summary) : [];
+  const sections = useWiki && !WIKI_DROP_SECTIONS.has(p.base) ? parsed.sections.map((sec) => ({ ...sec, blocks: sec.blocks.map((b) => (b.kind === 'p' ? { ...b, lines: fixLines(p.base, b.lines) } : b)) })) : [];
   const lead = paragraphs(summary.filter((l) => !/mammal|vertebrate|animals|species/i.test(l)), 3);
   const note = noteFor(p);
   const hub = HUBS[p.system];
   const sysLabel = p.system === 'landmarks' ? 'Bony landmark' : SYSTEM_LABEL[p.system];
   const hasShot = input.shots.has(rep.id);
   const image = hasShot ? `/shots/${rep.id}.jpg` : undefined;
-  const sides = p.entries.length > 1 ? 'Paired (left and right)' : s?.side ? `${cap(s.side)} side` : 'Midline / single';
+  // Landmarks often exist on one side only in the model although the structure is paired.
+  const sides =
+    p.entries.length > 1 ? 'Paired (left and right)' : s?.side ? `${cap(s.side)} side` : lm ? (Math.abs(lm.position[0]) < 0.3 ? 'Midline' : 'Paired (one side shown)') : 'Single';
   const deep = `/#s=${encodeURIComponent(rep.id)}`;
 
   // Tooth facts
@@ -222,7 +295,8 @@ function renderPage(p: Page, ctx: { pages: Page[]; byId: Map<string, Page>; inpu
     const out: Page[] = [];
     for (const id of ids ?? []) {
       const q = ctx.byId.get(id);
-      if (!q || q === p || seen.has(q.path)) continue;
+      if (!q || q === p || seen.has(q.path) || NEIGHBOUR_UNRELIABLE.has(q.base)) continue;
+      if (p.kind === 'tooth' && !['teeth', 'bones', 'nerves', 'soft', 'landmarks'].includes(q.system)) continue;
       seen.add(q.path);
       out.push(q);
     }
@@ -233,30 +307,37 @@ function renderPage(p: Page, ctx: { pages: Page[]; byId: Map<string, Page>; inpu
   const nTouch = group(nb?.touches, seen);
   const nNear = group(nb?.near, seen);
 
-  // ---- title & description (keep titles ≲ 65 chars)
+  // ---- title & description (titles ≲ 65 chars; "Dental Relevance" only when the page has a dental note)
+  const tName = titleCase(p.name).replace(/\s*—\s*/g, ' – ');
+  const dental = !!(note || facts);
   let title: string;
   let description: string;
+  const fill = ' Rotate, isolate and study it — free, no sign-up, works on phones.';
+  // prefix + as many whole sentences of our note (or the lead) as fit in ~155 characters
+  const withText = (prefix: string, text: string) => {
+    const room = 155 - prefix.length - 1;
+    let body = room > 30 ? sentences(text, room) : '';
+    if (body.endsWith('…')) body = '';
+    const d = `${prefix} ${body}`.trim();
+    return d.length < 90 && d.length + fill.length <= 158 ? d + fill : d;
+  };
   if (p.kind === 'tooth') {
     title = `${p.name} (FDI ${fdis.join(', ')}) – 3D Tooth Anatomy | Odont`;
-    description = clip(
-      `${p.name} in free interactive 3D: FDI ${fdis.join(' & ')} = Universal ${fdis.map((f) => '#' + universal(f)).join(' & ')}. ${facts ? `${facts.roots}; ${facts.cusps.toLowerCase()}; erupts at ${facts.eruption}.` : ''} For dental students.`,
-      158,
-    );
+    description = withText(`${p.name} in free 3D: FDI ${fdis.join(' & ')} = Universal ${fdis.map((f) => '#' + universal(f)).join(' & ')}.`, facts ? `${facts.roots}. Erupts at ${facts.eruption}.` : '');
   } else if (isLm) {
-    title = `${titleCase(p.name)} – Location in 3D & Dental Relevance | Odont`;
-    description = clip(`Where is the ${p.name.toLowerCase()}? See it in free interactive 3D on the skull. ${note ? firstSentence(note) : firstSentence(lead[0] ?? '')}`, 158);
-  } else if (p.system === 'muscles') {
-    title = `${titleCase(p.name)} – 3D Anatomy & Dental Relevance | Odont`;
-    description = clip(`${p.name} in free interactive 3D for dental students: position, neighbours and why it matters in dentistry. ${note ? firstSentence(note) : ''}`, 158);
+    title = `${tName} – ${dental ? 'Location & Dental Relevance' : 'Location in 3D'} | Odont`;
+    description = withText(`Where is the ${p.name.toLowerCase()}? See it on a free 3D skull.`, note ?? lead[0] ?? '');
   } else {
-    title = `${titleCase(p.name)} – 3D Anatomy & Dental Relevance | Odont`;
-    description = clip(`${p.name} in free interactive 3D for dental students${note ? ': ' + firstSentence(note) : '. ' + firstSentence(lead[0] ?? '')}`, 158);
+    title = `${tName} – 3D Anatomy${dental ? ' & Dental Relevance' : ''} | Odont`;
+    description = withText(`${p.name} in free 3D for dental students.`, note ?? lead[0] ?? '');
   }
-  if (title.length > 70) title = title.replace(' – 3D Anatomy & Dental Relevance', ' – 3D Anatomy').replace(' – Location in 3D & Dental Relevance', ' – 3D Location');
+  for (const [a, b] of [[' – Location & Dental Relevance', ' – Location in 3D'], [' & Dental Relevance', ''], [' – 3D Tooth Anatomy', ' – 3D'], [' – Location in 3D', ''], [' – 3D Anatomy', '']]) {
+    if (title.length > 66) title = title.replace(a, b);
+  }
 
   // ---- body
   const chips = [
-    `<a class="chip" href="/anatomy/${hub.slug}/">${esc(sysLabel)}</a>`,
+    `<a class="chip" href="${p.kind === 'tooth' ? '/teeth/' : `/anatomy/${hub.slug}/`}">${esc(sysLabel)}</a>`,
     ...(fdis.length ? [`<span class="chip quiet">FDI ${fdis.join(' · ')}</span>`] : []),
     `<span class="chip quiet">${sides}</span>`,
     ...(s?.note === 'schematic' ? ['<span class="chip warn" title="Drawn along its typical course; not taken from scan data">Schematic path</span>'] : []),
@@ -275,7 +356,7 @@ function renderPage(p: Page, ctx: { pages: Page[]; byId: Map<string, Page>; inpu
 ${p.entries
   .map((e) => {
     const f = (e as StructureEntry).fdi!;
-    return `<tr><th scope="row">${cap(QUADRANT[Math.floor(f / 10)])}</th><td>FDI <strong>${f}</strong> · Universal <strong>#${universal(f)}</strong> · Palmer <strong>${palmer(f)}</strong></td></tr>`;
+    return `<tr><th scope="row">${cap(QUADRANT[Math.floor(f / 10)])}</th><td><span class="nw">FDI <strong>${f}</strong></span> · <span class="nw">Universal <strong>#${universal(f)}</strong></span> · <span class="nw">Palmer <strong>${palmer(f)}</strong></span></td></tr>`;
   })
   .join('\n')}
 ${facts ? `<tr><th scope="row">Roots</th><td>${esc(facts.roots)}</td></tr>
@@ -284,6 +365,11 @@ ${facts ? `<tr><th scope="row">Roots</th><td>${esc(facts.roots)}</td></tr>
 <tr><th scope="row">Clinical note</th><td>${esc(facts.note)}</td></tr>` : ''}
 </tbody></table>
 <p class="small">Numbering converted from FDI. <a href="/teeth/">Full tooth numbering chart (FDI, Universal, Palmer) →</a></p></section>`
+      : '';
+
+  const toothLead =
+    p.kind === 'tooth'
+      ? `<section class="lead"><p>The ${esc(p.name.toLowerCase())} (${esc(altName.toLowerCase())}) is numbered ${fdis.map((f) => `${f} (${[2, 3].includes(Math.floor(f / 10)) ? 'left' : 'right'})`).join(' and ')} in FDI notation — ${fdis.map((f) => `#${universal(f)}`).join(' and ')} in the Universal system.${facts ? ` Roots: ${esc(facts.roots.charAt(0).toLowerCase() + facts.roots.slice(1))}. Crown: ${esc(facts.cusps.charAt(0).toLowerCase() + facts.cusps.slice(1))}. It usually erupts at ${esc(facts.eruption)}.` : ''} On the 3D model you can turn it, see it inside the jaw bone and find the nerves and teeth next to it.</p></section>`
       : '';
 
   const noteBlock = note
@@ -319,7 +405,7 @@ ${sections
   const i = related.findIndex((q) => q.name.localeCompare(p.name) > 0);
   const start = Math.max(0, Math.min(related.length - 10, (i < 0 ? related.length : i) - 5));
   const relBlock = related.length
-    ? `<section><h2>More ${esc(sysLabel.toLowerCase())}</h2>${linkList(related.slice(start, start + 10))}<p><a href="/anatomy/${hub.slug}/">All ${esc(sysLabel.toLowerCase())} →</a></p></section>`
+    ? `<section><h2>More ${esc(PLURAL[sysLabel] ?? sysLabel.toLowerCase())}</h2>${linkList(related.slice(start, start + 10))}<p><a href="${p.kind === 'tooth' ? '/teeth/' : `/anatomy/${hub.slug}/`}">All ${esc(PLURAL[sysLabel] ?? sysLabel.toLowerCase())} →</a></p></section>`
     : '';
 
   const body = `<article>
@@ -330,19 +416,25 @@ ${altName ? `<p class="alt">${esc(altName)} · tooth ${fdis.join(' / ')}</p>` : 
 </header>
 ${figure}
 <div class="cta"><a class="btn big" href="${deep}">Explore in 3D</a><span>Free · works on phones · no sign-up</span></div>
+${toothLead}
 ${toothTable}
-${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
 ${noteBlock}
+${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
+${ctx.dupText.has(p.path) ? `<section class="lead"><p class="small">For the general description see <a href="${ctx.dupText.get(p.path)!.path}">${esc(ctx.dupText.get(p.path)!.name)}</a>.</p></section>` : ''}
 ${nbBlock}
 ${secBlock}
 ${relBlock}
 </article>`;
 
   const about: Record<string, unknown> = {
-    '@type': p.kind === 'tooth' || p.system === 'bones' || isLm ? 'AnatomicalStructure' : p.system === 'nerves' ? 'Nerve' : p.system === 'muscles' ? 'Muscle' : p.system === 'vessels' ? (/vein|plexus/i.test(p.name) ? 'Vein' : 'Artery') : p.system === 'joints' ? 'Joint' : 'AnatomicalStructure',
+    '@type': p.system === 'bones' ? 'Bone' : p.system === 'nerves' ? 'Nerve' : p.system === 'muscles' ? 'Muscle' : p.system === 'vessels' ? (/vein|plexus/i.test(p.name) ? 'Vein' : 'Artery') : 'AnatomicalStructure',
     name: p.name,
   };
-  if (wikiUrl) about.sameAs = wikiUrl;
+  // sameAs only when the Wikipedia article is about exactly this structure (not e.g. "Molar (tooth)")
+  if (wikiUrl && useWiki) {
+    const art = decodeURIComponent(wikiUrl.split('/wiki/')[1] ?? '').replace(/_/g, ' ').replace(/ \(.*\)$/, '').toLowerCase();
+    if (art === p.name.toLowerCase().replace(/ \((left|right)\)$/, '')) about.sameAs = wikiUrl;
+  }
   const jsonld: object[] = [
     {
       '@context': 'https://schema.org',
@@ -381,7 +473,10 @@ ${relBlock}
     ...(p.kind === 'tooth' ? [] : [{ name: HUBS[p.system].title.split(' of ')[0].replace(/ for dentistry$/, ''), path: `/anatomy/${hub.slug}/` }]),
     { name: p.name, path: p.path },
   ];
-  return layout({ path: p.path, title, description, image, imageAlt: `${p.name} on a 3D skull model`, crumbs, body, jsonld });
+  // Thin pages (almost no prose of their own) stay for visitors but are not offered to search engines.
+  const words = [...lead, note ?? '', toothLead, toothTable].join(' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const indexable = words >= 40;
+  return { indexable, html: layout({ path: p.path, title, description, image, imageAlt: `${p.name} on a 3D skull model`, crumbs, body, jsonld, noindex: !indexable }) };
 }
 
 // ---------------------------------------------------------------- hubs
@@ -400,8 +495,8 @@ ${withNotes.length ? `<section><h2>Most relevant for dentistry</h2>${linkList(wi
     path,
     html: layout({
       path,
-      title: `${h.title} – Interactive 3D Atlas | Odont`,
-      description: clip(`${h.title} in free interactive 3D for dental students. ${h.intro}`, 158),
+      title: `${h.title.length > 45 ? h.title.replace(/ of the head and neck| for dentistry| and triangles of the neck/i, '') : h.title} – 3D Atlas | Odont`,
+      description: sentences(`${h.title} in free interactive 3D for dental students. ${h.intro}`, 158),
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Anatomy', path: '/anatomy/' }, { name: h.title, path }],
       body,
       type: 'website',
@@ -433,8 +528,8 @@ ${[...letters.entries()].map(([L, ps]) => `<h3 id="${L}">${L}</h3>${linkList(ps)
     path,
     html: layout({
       path,
-      title: 'Head & Jaw Anatomy A–Z – Free 3D Atlas for Dental Students | Odont',
-      description: `All ${pages.length} structures of the head and jaws in free interactive 3D: teeth, nerves for dental anaesthesia, muscles of mastication, vessels, TMJ, glands and bony landmarks.`,
+      title: 'Head & Jaw Anatomy A–Z – Free 3D Atlas | Odont',
+      description: `All ${pages.length} structures of the head and jaws in free 3D: teeth, nerves for dental anaesthesia, muscles of mastication, vessels, TMJ and landmarks.`,
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Anatomy', path }],
       body,
       type: 'website',
@@ -496,8 +591,8 @@ ${eruptionRows('Lower')}
     path,
     html: layout({
       path,
-      title: 'Tooth Numbering Chart (FDI, Universal, Palmer) & Teeth in 3D | Odont',
-      description: 'Free tooth numbering chart converting FDI, Universal and Palmer notation, with eruption ages and roots of every permanent tooth and an interactive 3D model.',
+      title: 'Tooth Numbering Chart: FDI, Universal & Palmer | Odont',
+      description: 'Free tooth numbering chart: FDI, Universal and Palmer notation, eruption ages and roots of the permanent teeth (third molars: numbering only), in 3D.',
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Teeth', path }],
       body,
       type: 'website',
@@ -513,7 +608,8 @@ function notFound() {
     crumbs: [{ name: 'Odont', path: '/' }, { name: 'Not found', path: '/404' }],
     body: `<header class="page-head"><h1>Page not found</h1></header><section class="lead"><p>The page you were looking for doesn’t exist or has moved.</p></section><div class="cta"><a class="btn big" href="/">Open the 3D atlas</a><span>or <a href="/anatomy/">browse all structures</a></span></div>`,
     type: 'website',
-  }).replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+    bare: true,
+  });
 }
 
 // ---------------------------------------------------------------- entry
@@ -523,6 +619,18 @@ export function generateSite(input: GenerateInput): Record<string, string> {
   const byId = new Map<string, Page>();
   for (const p of pages) for (const e of p.entries) byId.set(e.id, p);
 
+  // Identical imported text on several pages (e.g. parts of one muscle): show it on the first page only.
+  const dupText = new Map<string, Page>();
+  const firstByText = new Map<string, Page>();
+  for (const p of pages) {
+    if (p.kind === 'tooth') continue;
+    const key = parseDefinition(splitSource(p.rep.definition ?? '').text).summary.join(' ').slice(0, 200);
+    if (key.length < 80) continue;
+    const first = firstByText.get(key);
+    if (first) dupText.set(p.path, first);
+    else firstByText.set(key, p);
+  }
+
   const files: Record<string, string> = {};
   const add = (path: string, html: string) => {
     const file = path.replace(/^\//, '') + 'index.html';
@@ -530,7 +638,12 @@ export function generateSite(input: GenerateInput): Record<string, string> {
     files[file] = html;
   };
 
-  for (const p of pages) add(p.path, renderPage(p, { pages, byId, input }));
+  const indexable = new Set<string>();
+  for (const p of pages) {
+    const r = renderPage(p, { pages, byId, input, dupText });
+    if (r.indexable) indexable.add(p.path);
+    add(p.path, r.html);
+  }
   const hubs = [anatomyIndex(pages), teethHub(pages)];
   for (const sys of Object.keys(HUBS) as (SystemId | 'landmarks')[]) if (sys !== 'attachments' && sys !== 'teeth') hubs.push(hubPage(sys, pages));
   for (const h of hubs) add(h.path, h.html);
@@ -540,14 +653,14 @@ export function generateSite(input: GenerateInput): Record<string, string> {
   const urls: { loc: string; img?: string; cap?: string; pri: string }[] = [
     { loc: '/', pri: '1.0', img: '/og-image.jpg', cap: 'Odont 3D dental anatomy atlas' },
     ...hubs.map((h) => ({ loc: h.path, pri: '0.8' })),
-    ...pages.map((p) => ({ loc: p.path, pri: '0.6', img: input.shots.has(p.rep.id) ? `/shots/${p.rep.id}.jpg` : undefined, cap: `${p.name} on a 3D skull model` })),
+    ...pages.filter((p) => indexable.has(p.path)).map((p) => ({ loc: p.path, pri: '0.6', img: input.shots.has(p.rep.id) ? `/shots/${p.rep.id}.jpg` : undefined, cap: `${p.name} on a 3D skull model` })),
   ];
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls
   .map(
     (u) =>
-      `<url><loc>${SITE_URL}${u.loc}</loc><lastmod>${input.date}</lastmod><priority>${u.pri}</priority>${u.img ? `<image:image><image:loc>${SITE_URL}${u.img}</image:loc></image:image>` : ''}</url>`,
+      `<url><loc>${SITE_URL}${u.loc}</loc>${u.img ? `<image:image><image:loc>${SITE_URL}${u.img}</image:loc></image:image>` : ''}</url>`,
   )
   .join('\n')}
 </urlset>

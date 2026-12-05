@@ -149,9 +149,13 @@ console.log(`\n== SEO pages ${BASE}`);
   ok(robots.status === 200 && /Sitemap: https:\/\/odont\.app\/sitemap\.xml/.test(robots.text), 'robots.txt with sitemap');
   const sm = await get('/sitemap.xml');
   const locs = [...sm.text.matchAll(/<loc>https:\/\/odont\.app([^<]*)<\/loc>/g)].map((m) => m[1]);
-  ok(sm.status === 200 && locs.length > 200, 'sitemap.xml lists > 200 URLs', String(locs.length));
+  // thin pages are noindex and left out of the sitemap (see docs/SEO.md)
+  ok(sm.status === 200 && locs.length > 150, 'sitemap.xml lists > 150 URLs', String(locs.length));
+  const thin = await get('/anatomy/accessory-parotid-gland/');
+  ok(thin.status === 200 && /noindex,follow/.test(thin.text) && !locs.includes('/anatomy/accessory-parotid-gland/'), 'thin page: noindex and not in sitemap');
   // sample pages: every hub + a spread of structure pages
-  const sample = locs.filter((l, i) => !l.includes('/shots/') && (l.split('/').length <= 4 || i % 15 === 0));
+  const isHub = (l) => l === '/' || l === '/anatomy/' || l === '/teeth/' || /^\/anatomy\/(bones|nerves|muscles|vessels|lymph-nodes|tmj|glands-and-soft-tissue|regions|landmarks)\/$/.test(l);
+  const sample = locs.filter((l, i) => isHub(l) || i % 15 === 0);
   const bad = [];
   const titles = new Set();
   for (const l of sample) {

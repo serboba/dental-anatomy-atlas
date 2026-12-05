@@ -39,6 +39,10 @@
    tooth numbering chart, sitemap, structured data, link preview, deep links `#s=<id>`, rename to Odont.
    Feature roadmap proposed in `docs/ROADMAP.md` (user asked for "the go-to app" for textbook visuals).
    See `docs/SEO.md` for the owner's to-dos (Search Console, Bing, www).
+   Then three independent reviews (SEO audit, code review, dental-content check by separate agents) →
+   fixed: broken tooth links, thin pages now noindex + out of sitemap (175 of 265 indexed), honest titles,
+   sentence-based descriptions, wrong Wikipedia passages corrected, own text on tooth pages, note
+   corrections (listed in docs/CONTENT.md for the user), hashchange/Escape bugs, Browse → page links.
 
 ## Decisions & why
 | Decision | Why |

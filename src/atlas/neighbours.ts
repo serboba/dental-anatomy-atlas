@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
+import { NEIGHBOUR_UNRELIABLE } from './systems';
 import type { StructureEntry } from './types';
 
 /**
@@ -100,7 +101,7 @@ export function computeNeighbours(
 
   for (const s of structures) {
     // skip skin-surface regions and the small attachment patches (they only add clutter)
-    if (s.id === sel.id || s.system === 'regions' || s.system === 'attachments') continue;
+    if (s.id === sel.id || s.system === 'regions' || s.system === 'attachments' || NEIGHBOUR_UNRELIABLE.has(s.base)) continue;
     const h = geomOf(s.id);
     if (!h) continue;
     h.computeBoundingBox();
