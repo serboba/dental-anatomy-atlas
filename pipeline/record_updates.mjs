@@ -1,8 +1,8 @@
-// ~18 s Instagram teaser "What's new" (visual guides, nerve supply per tooth) at iPhone 17 Pro Max size
+// ~59 s Instagram story "What's new" (visual guides, nerve supply per tooth) at iPhone 17 Pro Max size
 // (440×956 @3x = 1320×2868). Needs puppeteer-core + the production preview on :4173.
 //   node pipeline/record_updates.mjs <frames_dir>
 //   ffmpeg -f concat -safe 0 -i <frames_dir>/list.ffconcat -f lavfi -i anullsrc=r=44100:cl=stereo \
-//     -vf "setpts=PTS/5,fps=30,format=yuv420p" -c:v libx264 -crf 19 -level 5.1 -c:a aac -shortest -t 20 media/odont_updates_teaser.mp4
+//     -vf "setpts=PTS/5,fps=30,format=yuv420p" -c:v libx264 -crf 19 -level 5.1 -c:a aac -shortest -t 59.5 media/odont_updates_60s.mp4
 //
 // Machines without a GPU render 3D at ~4 fps. Time is therefore SLOWED 5× while recording (JS clock,
 // requestAnimationFrame and CSS animations) and the video is sped up 5× when encoding → smooth motion.
@@ -112,62 +112,119 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
 });
 
-// ================= STORYBOARD (times are video seconds) =================
-await card(`<img src="/icon-512.png" alt=""><h1>What’s new<br>on Odont</h1><div>Free 3D dental anatomy</div>`);
+// ================= STORYBOARD (≈59 s; times are video seconds) =================
+// Calm pacing: one idea per scene, captions stay ~3–4 s, a pause on every result.
+const typeSlow = async (text) => p.keyboard.type(text, { delay: 140 * SLOW });
+const closeGuide = () => p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
+const sheetTo = async (pos) => {
+  for (let k = 0; k < 3; k++) {
+    const cur = await p.evaluate(() => (document.querySelector('.atlas-root').className.match(/sheet-(\w+)/) || [])[1]);
+    if (cur === pos) return;
+    await p.evaluate(() => document.querySelector('.atlas-grabber')?.click()); // peek → half → full → peek
+    await wait(350);
+  }
+};
+const searchFor = async (q) => {
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-tabs button')].find((b) => b.textContent.trim() === 'Browse')?.click());
+  await sheetTo('half');
+  await tapEl('#atlas-search-input');
+  await p.evaluate(() => { const i = document.querySelector('#atlas-search-input'); i.select(); });
+  await wait(300);
+  await typeSlow(q);
+};
+
+// 0–3.5 title
+await card(`<img src="/icon-512.png" alt=""><h1>What’s new<br>on Odont</h1><div>Free 3D dental anatomy<br>for dental students</div>`);
 await new Promise((r) => setTimeout(r, 1500));
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * DPR, maxHeight: H * DPR, everyNthFrame: 1 });
-await wait(1100);
+await wait(3000);
+await closeGuide();
 await card('');
+await wait(500);
 
-// captions fade after ~1.8 s so the 3D labels underneath are readable (no covered 3D)
-const flash = async (h, ms = 1800) => {
-  await caption(h);
-  await wait(ms);
-  await caption('');
-};
-// 1) visual guides — colours link nerves to teeth
-await flash('<span class="new">NEW</span>Visual guides<small>a nerve and its teeth share one colour</small>');
+// 3.5–10 the 1-minute tour
+await caption('<span class="new">NEW</span>A 1-minute tour<small>shows first-time visitors around</small>');
+await p.evaluate(() => window.dispatchEvent(new Event('odont:tour')));
+await wait(2300);
+await tapEl('.atlas-tour-next');
+await wait(2000);
+await tapEl('.atlas-tour-next');
+await wait(1800);
+await p.evaluate(() => document.querySelector('.atlas-tour-close')?.click());
+await caption('');
+await wait(400);
+
+// 10–24 visual guides
+await caption('<span class="new">NEW</span>Visual guides<small>short picture stories</small>');
+await tapEl('.atlas-tabs button', 'Guides');
+await wait(2200);
+await tapEl('.atlas-guide-item', 'Which nerve supplies');
+await wait(1200);
+await caption('A nerve and its teeth<br>share one colour');
+await wait(3000);
+await caption('');
+await wait(1000);
+await tapEl('.atlas-guide-nav button', 'Next');
+await caption('Upper molars ← PSA nerve');
+await wait(2600);
+await caption('');
 await wait(600);
 await tapEl('.atlas-guide-dots button[aria-label="Step 6"]');
-await wait(1700);
-
-// 2) tooth 36 → which nerve to numb
-await flash('<span class="new">NEW</span>Tap a tooth → which nerve to numb', 1400);
-await p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
-await wait(500);
-await p.evaluate(() => {
-  const i = document.querySelector('#atlas-search-input');
-  i.focus();
-});
-await p.keyboard.type('36', { delay: 60 * SLOW });
-await wait(300);
-await p.keyboard.press('Enter');
+await caption('All lower teeth ← IAN');
+await wait(2600);
+await caption('');
 await wait(700);
-await p.evaluate(() => [...document.querySelectorAll('.atlas-tabs button')].find((b) => b.textContent.trim() === 'Details')?.click());
-await wait(300);
-await p.evaluate(() => document.querySelector('.atlas-nerve-box')?.scrollIntoView({ block: 'center' }));
-await wait(1100);
 
-// 3) … and see it in 3D
-await flash('…and see it in 3D', 1200);
+// 24–37 tooth → which nerve to numb
+await closeGuide();
+await wait(500);
+await caption('<span class="new">NEW</span>Tap any tooth<small>→ which nerve to numb</small>');
+await searchFor('36');
+await wait(900);
+await p.keyboard.press('Enter');
+await wait(900);
+await p.evaluate(() => [...document.querySelectorAll('.atlas-tabs button')].find((b) => b.textContent.trim() === 'Details')?.click());
+await sheetTo('half');
+await p.evaluate(() => document.querySelector('.atlas-nerve-box')?.scrollIntoView({ block: 'center' }));
+await caption('Tooth 36<small>nerve supply for the tooth and both sides of the gum</small>');
+await wait(3400);
+await caption('…tap a nerve to see it in 3D');
 await tapEl('.atlas-nerve-box dd button', 'Inferior alveolar');
-await wait(600);
-await p.evaluate(() => { const r = document.querySelector('.atlas-root'); if (!r.classList.contains('sheet-peek')) document.querySelector('.atlas-grabber')?.click(); });
-await wait(120);
-await p.evaluate(() => { const r = document.querySelector('.atlas-root'); if (!r.classList.contains('sheet-peek')) document.querySelector('.atlas-grabber')?.click(); });
+await wait(500);
+await sheetTo('peek');
+await wait(1800);
+await caption('');
 await wait(1500);
 
-// 4) the IAN block in pictures
-await p.evaluate(() => { location.hash = '#g=inferior-alveolar-nerve-block/3'; });
-await flash('The IAN block in 5 pictures<small>what goes numb — and what doesn’t</small>', 1600);
-await wait(600);
+// 37–47 the IAN block
+await p.evaluate(() => { location.hash = '#g=inferior-alveolar-nerve-block/1'; });
+await caption('The IAN block<small>where the needle goes</small>');
+await wait(3200);
+await tapEl('.atlas-guide-dots button[aria-label="Step 3"]');
+await caption('What goes numb');
+await wait(3000);
+await tapEl('.atlas-guide-nav button', 'Next');
+await caption('…and what does NOT<small>the buccal nerve needs its own injection</small>');
+await wait(3200);
+await closeGuide();
+await caption('');
+await wait(500);
 
-// end card
+// 47–54 smarter search
+await caption('Search the way you think');
+await searchFor('wisdom tooth');
+await wait(2600);
+await p.evaluate(() => { const i = document.querySelector('#atlas-search-input'); i.select(); });
+await typeSlow('#30');
+await caption('US tooth numbers work too<small>#30 = FDI 46</small>');
+await wait(2400);
+
+// 54–59 end card
 await card(`<img src="/icon-512.png" alt=""><h1>odont.app</h1>
-  <ul><li>Visual guides</li><li>Nerve supply for every tooth</li><li>Search 36 · #30 · “numb”</li><li>A page for every structure</li></ul>
+  <ul><li>Visual guides</li><li>Nerve supply for every tooth</li><li>A 1-minute tour</li><li>A page for every structure</li></ul>
   <div class="pill">Free · no sign-up</div><div class="muted">made by a dental student · not medical advice</div>`);
 await caption('');
-await wait(2700);
+await wait(4600);
 
 await cdp.send('Page.stopScreencast');
 // ffconcat with real frame durations (video time = real time / SLOW, applied by setpts=PTS/SLOW)
