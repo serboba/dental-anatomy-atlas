@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { DENTAL_NOTES, fdiLabel, landmarkNote, palmerOf, toothFacts, toothNerves, universalOf } from './dental';
-import { IconBack, IconChevron, IconClose, IconFocus, IconIsolate, IconPage, IconShare } from './icons';
+import { IconBack, IconChevron, IconClose, IconEye, IconFocus, IconIsolate, IconNeighbours, IconPage, IconShare } from './icons';
 import { useAtlas } from './store';
 import { SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry } from './types';
@@ -30,6 +30,14 @@ export function Details() {
             ? 'Tap any structure in 3D, or search in Browse. Muscles, vessels, TMJ and glands can be switched on in the list.'
             : 'Click any structure in 3D, or search on the left. Double-click to zoom in. Muscles, vessels, TMJ and glands can be switched on in the list.'}
         </p>
+        {Object.keys(state.hidden).length > 0 && (
+          <p className="atlas-hidden-note">
+            {Object.keys(state.hidden).length === 1 ? '1 structure is hidden.' : `${Object.keys(state.hidden).length} structures are hidden.`}{' '}
+            <button className="atlas-link-btn" onClick={() => dispatch({ type: 'unhideAll' })}>
+              Show {Object.keys(state.hidden).length === 1 ? 'it' : 'them'} again
+            </button>
+          </p>
+        )}
         <ul className="atlas-tips">
           <li>
             {TOUCH ? (
@@ -55,6 +63,9 @@ export function Details() {
           </li>
           <li>
             <strong>Isolate</strong> fades everything except the selected structure
+          </li>
+          <li>
+            <strong>Highlight neighbours</strong> shows what touches it, see-through; point at a neighbour in the list to find it in 3D
           </li>
         </ul>
       </div>
@@ -163,10 +174,32 @@ export function Details() {
         {s && (
           <button
             className="atlas-btn-tonal"
-            aria-pressed={state.isolate && !state.withNeighbours}
-            onClick={() => dispatch({ type: 'isolate', on: !(state.isolate && !state.withNeighbours) })}
+            aria-pressed={state.isolate}
+            onClick={() => dispatch({ type: 'isolate', on: !state.isolate })}
           >
-            <IconIsolate /> {state.isolate && !state.withNeighbours ? 'Show all' : 'Isolate'}
+            <IconIsolate /> {state.isolate ? 'Show all' : 'Isolate'}
+          </button>
+        )}
+        {s && (
+          <button
+            className="atlas-btn-tonal"
+            aria-pressed={state.nb === 'highlight'}
+            title="Show what touches or lies close to it: see-through, with a soft blink"
+            onClick={() => dispatch({ type: 'nbMode', mode: state.nb === 'highlight' ? 'off' : 'highlight' })}
+          >
+            <IconNeighbours /> {state.nb === 'highlight' ? 'Stop highlighting' : 'Highlight neighbours'}
+          </button>
+        )}
+        {s && (
+          <button
+            className="atlas-btn-tonal"
+            title="Hide it in 3D (show it again from the list on Browse)"
+            onClick={() => {
+              dispatch({ type: 'toggleHidden', ids: [s.id] });
+              dispatch({ type: 'select', id: null });
+            }}
+          >
+            <IconEye off /> Hide
           </button>
         )}
         <button className="atlas-btn-tonal" onClick={share} aria-live="polite">
@@ -302,6 +335,8 @@ function readOpen() {
 /** What the selected structure runs inside / touches / lies close to, measured on the 3D model. */
 function NeighbourList({ entry }: { entry: StructureEntry }) {
   const { state, dispatch, byId } = useAtlas();
+  // desktop: the neighbour under the mouse is shown in 3D (warm outline + its name)
+  useEffect(() => () => dispatch({ type: 'peek', id: null }), [dispatch]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   // The whole box can be collapsed; the choice is remembered for the next structures.
   const [open, setOpen] = useState(readOpen);
@@ -329,7 +364,16 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
             const o = byId[id];
             if (!o) return null;
             return (
-              <button key={id} className="atlas-nb-chip" onClick={() => pick(id)} title={`Select ${o.name}`}>
+              <button
+                key={id}
+                className={`atlas-nb-chip${state.peek === id ? ' is-peek' : ''}`}
+                onClick={() => pick(id)}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && dispatch({ type: 'peek', id })}
+                onPointerLeave={() => dispatch({ type: 'peek', id: null })}
+                onFocus={() => dispatch({ type: 'peek', id })}
+                onBlur={() => dispatch({ type: 'peek', id: null })}
+                title={`Select ${o.name}`}
+              >
                 <span className="atlas-dot" style={{ background: colorOf(o) }} />
                 {o.name}
               </button>
@@ -357,13 +401,24 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
           {n && <span className="atlas-count">{total}</span>}
         </button>
         {open && n && total > 0 && (
-          <button
-            className="atlas-btn-tonal is-small"
-            aria-pressed={state.withNeighbours}
-            onClick={() => dispatch({ type: 'showNeighbours', on: !state.withNeighbours })}
-          >
-            {state.withNeighbours ? 'Show all' : 'Show in 3D'}
-          </button>
+          <span className="atlas-nb-modes" role="group" aria-label="Show neighbours in 3D">
+            <button
+              className="atlas-btn-tonal is-small"
+              aria-pressed={state.nb === 'highlight'}
+              title="Neighbours see-through and blinking softly; everything else stays"
+              onClick={() => dispatch({ type: 'nbMode', mode: state.nb === 'highlight' ? 'off' : 'highlight' })}
+            >
+              Highlight
+            </button>
+            <button
+              className="atlas-btn-tonal is-small"
+              aria-pressed={state.nb === 'isolate'}
+              title="Hide everything except this structure and its neighbours"
+              onClick={() => dispatch({ type: 'nbMode', mode: state.nb === 'isolate' ? 'off' : 'isolate' })}
+            >
+              Only these
+            </button>
+          </span>
         )}
       </div>
       {open &&

@@ -71,3 +71,12 @@ export const IconPage = () => (
     <path d="M13.5 3v4h4M8.5 12h7M8.5 15.5h7" />
   </svg>
 );
+export const IconNeighbours = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden {...P}>
+    <circle cx="12" cy="12" r="3.2" />
+    <circle cx="5" cy="6" r="1.8" />
+    <circle cx="19" cy="7" r="1.8" />
+    <circle cx="17.5" cy="18.5" r="1.8" />
+    <circle cx="5.5" cy="17.5" r="1.8" />
+  </svg>
+);

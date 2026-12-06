@@ -84,6 +84,27 @@ export function Browser() {
     }
   }, [state.searchNonce]);
 
+  // A structure picked in 3D (or from Neighbours): open its group in the list and scroll to its row,
+  // so it can be found — and hidden — there too.
+  const scroller = useRef<HTMLDivElement>(null);
+  const selSystem = state.selected ? manifest.structures.find((x) => x.id === state.selected)?.system : undefined;
+  useEffect(() => {
+    if (!selSystem) return;
+    setOpen((o) => (o[selSystem] ? o : { ...o, [selSystem]: true }));
+  }, [state.selected, selSystem]);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box || !state.selected || box.offsetParent === null) return; // list not on screen (phone: Details tab)
+    const t = setTimeout(() => {
+      const row = box.querySelector<HTMLElement>(`[data-sid~="${CSS.escape(state.selected!)}"]`);
+      if (!row) return;
+      const r = row.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      if (r.top < b.top + 8 || r.bottom > b.bottom - 8) box.scrollTo({ top: box.scrollTop + r.top - b.top - b.height / 3, behavior: 'smooth' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [state.selected, open]);
+
   const bySystem = useMemo(() => {
     const m = {} as Record<SystemId, StructureEntry[]>;
     for (const s of manifest.structures) (m[s.system] ??= []).push(s);
@@ -265,7 +286,7 @@ export function Browser() {
           {!results.guidesFirst && GuideHits}
         </div>
       ) : (
-        <div className="atlas-scroll">
+        <div className="atlas-scroll" ref={scroller}>
           {SYSTEMS.map((sys) => {
             const list = bySystem[sys.id] ?? [];
             const isOpen = !!open[sys.id];
@@ -339,11 +360,13 @@ export function Browser() {
 function StructureRow({ row, onPick, showSystem = false }: { row: Row; onPick: (s: StructureEntry) => void; showSystem?: boolean }) {
   const { state, dispatch } = useAtlas();
   const first = row.items[0];
-  const allHidden = row.items.every((s) => state.hidden[s.id]);
+  // one side hidden (e.g. from Details → Hide) counts as hidden here: the eye then shows it again
+  const hiddenIds = row.items.filter((s) => state.hidden[s.id]).map((s) => s.id);
+  const allHidden = hiddenIds.length > 0;
   const active = row.items.some((s) => s.id === state.selected);
   const label = first.system === 'teeth' ? `${first.fdi} · ${first.base.replace(' tooth', '')}` : row.base;
   return (
-    <li>
+    <li data-sid={row.items.map((s) => s.id).join(' ')}>
       <div className="atlas-row" aria-current={active}>
         <button className="atlas-row-main" onClick={() => onPick(row.items.find((s) => s.id === state.selected) ?? first)}>
           <span className="atlas-dot" style={{ background: colorOf(first) }} />
@@ -371,7 +394,7 @@ function StructureRow({ row, onPick, showSystem = false }: { row: Row; onPick: (
           className="atlas-icon-btn"
           aria-label={allHidden ? `Show ${row.base}` : `Hide ${row.base}`}
           aria-pressed={!allHidden}
-          onClick={() => dispatch({ type: 'toggleHidden', ids: row.items.map((s) => s.id) })}
+          onClick={() => dispatch({ type: 'toggleHidden', ids: allHidden ? hiddenIds : row.items.map((s) => s.id) })}
         >
           <IconEye off={allHidden} />
         </button>

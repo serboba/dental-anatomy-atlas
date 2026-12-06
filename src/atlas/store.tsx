@@ -23,8 +23,11 @@ export interface AtlasState {
   /** Previously selected ids, for the Back button (most recent last). */
   history: string[];
   isolate: boolean;
-  /** Isolate keeps the selection's neighbours visible too. */
-  withNeighbours: boolean;
+  /** Neighbours of the selection in 3D: 'highlight' = see-through + soft pulse, rest as is;
+   *  'isolate' = only the selection and its neighbours, everything else hidden. */
+  nb: 'off' | 'highlight' | 'isolate';
+  /** Structure whose neighbour chip is under the pointer (desktop): shown strongly in 3D. */
+  peek: string | null;
   neighbours: Neighbours | null;
   landmarks: boolean;
   /** landmarks were switched on only to show a selected landmark → switch off again afterwards */
@@ -43,11 +46,13 @@ export interface AtlasState {
 type Action =
   | { type: 'setSystem'; system: SystemId; vis: Visibility }
   | { type: 'toggleHidden'; ids: string[] }
+  | { type: 'unhideAll' }
   | { type: 'select'; id: string | null; focus?: boolean }
   | { type: 'back' }
   | { type: 'isolate'; on: boolean }
   | { type: 'neighbours'; data: Neighbours }
-  | { type: 'showNeighbours'; on: boolean }
+  | { type: 'nbMode'; mode: 'off' | 'highlight' | 'isolate' }
+  | { type: 'peek'; id: string | null }
   | { type: 'landmarks'; on: boolean; auto?: boolean }
   | { type: 'xray'; on: boolean }
   | { type: 'view'; view: ViewName }
@@ -65,7 +70,8 @@ const initial = (): AtlasState => ({
   selected: null,
   history: [],
   isolate: false,
-  withNeighbours: false,
+  nb: 'off',
+  peek: null,
   neighbours: null,
   landmarks: false,
   landmarksAuto: false,
@@ -92,6 +98,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       }
       return { ...s, hidden };
     }
+    case 'unhideAll':
+      return { ...s, hidden: {} };
     case 'select':
       return {
         ...s,
@@ -101,8 +109,10 @@ function reducer(s: AtlasState, a: Action): AtlasState {
         selected: a.id,
         // remember where we came from (closing the panel clears the trail)
         history: !a.id ? [] : s.selected && s.selected !== a.id ? [...s.history, s.selected].slice(-20) : s.history,
-        isolate: a.id ? s.isolate && !s.withNeighbours : false,
-        withNeighbours: false,
+        isolate: a.id ? s.isolate : false,
+        // neighbour view follows the new selection (its neighbours are measured again)
+        nb: a.id ? s.nb : 'off',
+        peek: null,
         neighbours: a.id === s.selected ? s.neighbours : null,
         panel: a.id ? 'details' : s.panel,
         camera: a.id && a.focus ? { kind: 'focus', id: a.id, n } : s.camera,
@@ -115,18 +125,21 @@ function reducer(s: AtlasState, a: Action): AtlasState {
         selected: prev,
         history: s.history.slice(0, -1),
         isolate: false,
-        withNeighbours: false,
+        nb: 'off',
+        peek: null,
         neighbours: null,
         panel: 'details',
         camera: { kind: 'focus', id: prev, n },
       };
     }
     case 'isolate':
-      return { ...s, isolate: a.on, withNeighbours: false };
+      return { ...s, isolate: a.on, nb: a.on && s.nb === 'isolate' ? 'off' : s.nb };
     case 'neighbours':
       return a.data.forId === s.selected ? { ...s, neighbours: a.data } : s;
-    case 'showNeighbours':
-      return { ...s, isolate: a.on, withNeighbours: a.on };
+    case 'nbMode':
+      return { ...s, nb: a.mode, isolate: a.mode === 'isolate' ? false : s.isolate };
+    case 'peek':
+      return s.peek === a.id ? s : { ...s, peek: a.id };
     case 'landmarks':
       // auto: turned on just to show a selected landmark (only if they were off)
       return { ...s, landmarks: a.on, landmarksAuto: a.on && !!a.auto && (!s.landmarks || s.landmarksAuto) };
@@ -151,7 +164,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
           camera: s.guideFrom ? { kind: 'focus', id: s.guideFrom, n } : { kind: 'view', view: 'home', n },
         };
       if (!GUIDE_IDS.has(a.id)) return s;
-      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, withNeighbours: false, neighbours: null, camera: { kind: 'guide', n } };
+      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, nb: 'off', peek: null, neighbours: null, camera: { kind: 'guide', n } };
     case 'guideFocus':
       return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;
     case 'openSearch':
@@ -172,6 +185,8 @@ interface AtlasCtx {
   guides: Guide[];
   /** The visual-guide step on screen, if any. */
   guideStep: GuideStep | null;
+  /** Measured neighbours of the selection (empty until measured). */
+  neighbourSet: Set<string>;
 }
 
 const Ctx = createContext<AtlasCtx | null>(null);
@@ -251,10 +266,15 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
     return (s: StructureEntry): Visibility => {
       // Visual guide: only the step's colour groups, plus faint context (bones/teeth)
       if (guideStep) return guideStep.colorOf[s.id] ? 'on' : guideStep.context[s.system] ?? 'off';
+      // the neighbour chip under the pointer is always shown
+      if (s.id === state.peek) return 'on';
       if (state.hidden[s.id] && s.id !== state.selected) return 'off';
+      if (state.selected && state.nb !== 'off' && state.neighbours?.forId === state.selected) {
+        if (s.id === state.selected || neighbourSet.has(s.id)) return 'on';
+        if (state.nb === 'isolate') return 'off';
+      }
       if (state.isolate && state.selected) {
         if (s.id === state.selected) return 'on';
-        if (state.withNeighbours && neighbourSet.has(s.id)) return 'on';
         // fade only what is currently shown; hidden systems stay hidden
         return state.systems[s.system] === 'off' ? 'off' : 'ghost';
       }
@@ -264,11 +284,11 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
       if (v === 'on' && state.xray && (s.system === 'bones' || s.system === 'soft' || s.system === 'muscles')) return 'ghost';
       return v;
     };
-  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.withNeighbours, neighbourSet, guideStep]);
+  }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.nb, state.peek, state.neighbours, neighbourSet, guideStep]);
 
   const value = useMemo(
-    () => ({ state, dispatch, manifest, byId, landmarkById, visOf, guides, guideStep }),
-    [state, manifest, byId, landmarkById, visOf, guides, guideStep],
+    () => ({ state, dispatch, manifest, byId, landmarkById, visOf, guides, guideStep, neighbourSet }),
+    [state, manifest, byId, landmarkById, visOf, guides, guideStep, neighbourSet],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

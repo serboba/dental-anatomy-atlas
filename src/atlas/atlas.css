@@ -2005,3 +2005,26 @@ dialog :focus-visible:not(input) {
     margin-bottom: calc(-14px - env(safe-area-inset-bottom));
   }
 }
+
+/* neighbour chip under the pointer: its 3D label has a warm marker (matches the warm outline in 3D) */
+.atlas-hover.is-peek {
+  border-left: 4px solid var(--warning);
+}
+/* neighbour view: Highlight / Only these */
+.atlas-nb-modes {
+  display: inline-flex;
+  gap: 6px;
+}
+.atlas-nb-chip.is-peek {
+  background: var(--warning-tint);
+}
+.atlas-nb-modes .atlas-btn-tonal {
+  white-space: nowrap;
+}
+.atlas-hidden-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  background: var(--warning-tint);
+  font-size: 14px;
+}

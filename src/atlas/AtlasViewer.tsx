@@ -14,6 +14,8 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
 const DRACO_URL = `${import.meta.env.BASE_URL}draco/`;
 
 const ACCENT = new THREE.Color('#2a8fb8');
+/** Neighbour chip under the pointer: warm, so it can't be confused with the (blue) selection. */
+const PEEK = new THREE.Color('#f08a00');
 /** Thin, branching structures that get a focus mode when one of them is selected. */
 const LINE_SYSTEMS = new Set(['nerves', 'vessels']);
 const BLACK = new THREE.Color('#000');
@@ -227,7 +229,7 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
 }
 
 function Scene() {
-  const { manifest, state, guideStep, landmarkById } = useAtlas();
+  const { manifest, state, guideStep, landmarkById, byId } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
   const { gl } = useThree();
@@ -299,11 +301,35 @@ function Scene() {
         />
       )}
 
+      {state.peek && nodes[state.peek] && <PeekLabel geometry={nodes[state.peek].geometry} name={byId[state.peek]?.name ?? ''} />}
       <CameraRig frames={frames} />
       <NeighbourFinder nodes={nodes} />
       {SHOT_MODE && <LandmarkSnapProbe nodes={nodes} />}
     </>
   );
+}
+
+/** Name of the neighbour whose chip is under the pointer, on a point of its surface. */
+function PeekLabel({ geometry, name }: { geometry: THREE.BufferGeometry; name: string }) {
+  const p = useMemo(() => {
+    geometry.computeBoundingSphere();
+    const c = geometry.boundingSphere!.center;
+    const pos = geometry.attributes.position as THREE.BufferAttribute;
+    const v = new THREE.Vector3();
+    let best = c.clone();
+    let bestD = Infinity;
+    const step = Math.max(1, Math.floor(pos.count / 500));
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i);
+      const d = v.distanceToSquared(c);
+      if (d < bestD) {
+        bestD = d;
+        best = v.clone();
+      }
+    }
+    return best;
+  }, [geometry]);
+  return <LabelLayer items={[{ key: 'peek', p, className: 'atlas-hover is-peek', content: name }]} />;
 }
 
 /** A nerve/vessel highlighted by a guide stays visible through bone, as a soft line in its group colour. */
@@ -325,7 +351,10 @@ const Structure = memo(function Structure({
   geometry: THREE.BufferGeometry;
   onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void;
 }) {
-  const { state, dispatch, visOf, byId, guideStep } = useAtlas();
+  const { state, dispatch, visOf, byId, guideStep, neighbourSet } = useAtlas();
+  // Neighbour view: neighbours are drawn see-through (and pulse softly) so the selection stays visible
+  const isNb = state.nb !== 'off' && state.selected !== entry.id && neighbourSet.has(entry.id) && state.neighbours?.forId === state.selected;
+  const peeked = state.peek === entry.id;
   // Visual guide: this structure's colour group, if it is highlighted in the current step
   const guideColor = guideStep?.colorOf[entry.id];
   const baseColor = useMemo(() => new THREE.Color(colorOf(entry)), [entry]);
@@ -362,7 +391,10 @@ const Structure = memo(function Structure({
   useFrame(({ clock }, dt) => {
     const m = mesh.current;
     if (!m) return;
-    const target = (vis === 'on' ? (dimForFocus ? 0.2 : 1) : vis === 'ghost' ? (state.isolate || guideStep ? 0.07 : 0.14) : 0) * (guideColor ? 1 : maxOpacity);
+    // see-through neighbours: dense, large shapes (muscles, glands, bone) fainter than thin nerves/vessels
+    // (muscles/soft tissue lie in several layers, so each one has to be very faint)
+    const nbOpacity = LINE_SYSTEMS.has(entry.system) || entry.system === 'teeth' ? 0.6 : entry.system === 'muscles' || entry.system === 'soft' || entry.system === 'regions' ? 0.14 : 0.3;
+    const target = (vis === 'on' ? (peeked ? 1 : isNb ? nbOpacity : dimForFocus ? 0.2 : 1) : vis === 'ghost' ? (state.isolate || guideStep ? 0.07 : 0.14) : 0) * (guideColor ? 1 : maxOpacity);
     if (!mat.color.equals(targetColor)) {
       mat.color.lerp(targetColor, 1 - Math.exp(-dt * 8));
       if (Math.abs(mat.color.r - targetColor.r) + Math.abs(mat.color.g - targetColor.g) + Math.abs(mat.color.b - targetColor.b) < 0.01) mat.color.copy(targetColor);
@@ -378,9 +410,13 @@ const Structure = memo(function Structure({
     m.visible = mat.opacity > 0.01;
     // selected: soft pulse so the structure is easy to spot; hover: light tint
     const pulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 3);
-    const glow = selected ? 0.4 + 0.25 * pulse : hovered.current ? 0.22 : 0;
-    if (selected) overlay.opacity = overlayBase * (0.75 + 0.25 * pulse);
-    mat.emissive.copy(glow ? ACCENT : BLACK);
+    // neighbours in "highlight" mode blink gently (slower, so they don't compete with the selection)
+    const nbPulse = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 2.2);
+    const glow = peeked ? 0.55 + 0.2 * pulse : selected ? 0.4 + 0.25 * pulse : hovered.current ? 0.22 : isNb && state.nb === 'highlight' ? 0.08 + 0.3 * nbPulse : 0;
+    // neighbour view: the selection shows through its (see-through) neighbours more strongly
+    if (selected) overlay.opacity = Math.min(1, overlayBase * (state.nb !== 'off' ? 2 : 1)) * (0.75 + 0.25 * pulse);
+    if (peeked) peekOverlay.opacity = (LINE_SYSTEMS.has(entry.system) ? 0.9 : 0.35) * (0.7 + 0.3 * pulse);
+    mat.emissive.copy(glow ? (peeked ? PEEK : ACCENT) : BLACK);
     mat.emissiveIntensity = glow;
   });
 
@@ -400,6 +436,13 @@ const Structure = memo(function Structure({
     [entry.system],
   );
 
+  // neighbour chip under the pointer: drawn through everything in front of it
+  const peekOverlay = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: PEEK, transparent: true, opacity: 0.4, depthTest: false, depthWrite: false, forceSinglePass: true }),
+    [],
+  );
+  useEffect(() => () => peekOverlay.dispose(), [peekOverlay]);
+
   const clickable = vis === 'on';
   // Hidden/faded structures never get a pointer-out event, so clear their hover state here
   // (otherwise the hover label and glow stay stuck on screen).
@@ -413,6 +456,7 @@ const Structure = memo(function Structure({
   return (
     <>
     {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
+    {peeked && <mesh geometry={geometry} material={peekOverlay} renderOrder={21} raycast={() => null} />}
     {guideColor && LINE_SYSTEMS.has(entry.system) && <GuideOutline geometry={geometry} color={guideColor} />}
     <mesh
       ref={mesh}
