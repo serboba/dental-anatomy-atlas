@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconClose } from './icons';
 import { SITE } from './site';
+import { useAtlas } from './store';
 
 const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer">
@@ -154,6 +155,7 @@ const NOTICE_KEY = 'atlas-notice-dismissed-v1';
 
 /** One-time notice for first visits. Storage may be unavailable (private mode): then it just shows again. */
 export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
+  const { state } = useAtlas();
   // React owns the element: hide it through state (removing the DOM node by hand crashed React).
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -162,15 +164,20 @@ export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
       return false; // storage blocked
     }
   });
+  // the notice has done its job once the visitor starts using the atlas (selects something or opens a guide)
+  useEffect(() => {
+    if (!dismissed && (state.selected || state.guide)) close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.selected, state.guide]);
   if (dismissed) return null;
-  const close = () => {
+  function close() {
     try {
       localStorage.setItem(NOTICE_KEY, '1');
     } catch {
       /* ignore */
     }
     setDismissed(true);
-  };
+  }
   return (
     <div className="atlas-notice" role="note">
       <p>

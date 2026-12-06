@@ -5,7 +5,10 @@ import { useAtlas } from './store';
 import { SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry } from './types';
 import { paragraphs, prepareDefinition } from './definition';
+import { shareView } from './share';
 import { pagePath } from '../seo/slug';
+
+const TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 export function Details() {
   const { state, dispatch, byId, landmarkById, manifest, guides } = useAtlas();
@@ -23,12 +26,24 @@ export function Details() {
       <div className="atlas-details is-empty">
         <h2 className="atlas-title">Explore the head & jaws</h2>
         <p className="atlas-lede">
-          Click any structure in 3D, or search on the left. Double-click to zoom in. Muscles, vessels, TMJ and glands
-          can be switched on in the list.
+          {TOUCH
+            ? 'Tap any structure in 3D, or search in Browse. Muscles, vessels, TMJ and glands can be switched on in the list.'
+            : 'Click any structure in 3D, or search on the left. Double-click to zoom in. Muscles, vessels, TMJ and glands can be switched on in the list.'}
         </p>
         <ul className="atlas-tips">
           <li>
-            <strong>Drag</strong> to rotate · <strong>scroll</strong> to zoom · <strong>right-drag</strong> to pan
+            {TOUCH ? (
+              <>
+                <strong>Drag</strong> to rotate · <strong>pinch</strong> to zoom · <strong>two fingers</strong> to move
+              </>
+            ) : (
+              <>
+                <strong>Drag</strong> to rotate · <strong>scroll</strong> to zoom · <strong>right-drag</strong> to pan
+              </>
+            )}
+          </li>
+          <li>
+            Or learn with pictures: <strong>Guides</strong> are short step-by-step stories
           </li>
           <li>
             Search by name, abbreviation (<em>IAN</em>, <em>TMJ</em>, <em>V3</em>) or FDI number (<em>36</em>)
@@ -60,16 +75,8 @@ export function Details() {
   const prevName = prevId ? (byId[prevId]?.name ?? landmarkById[prevId]?.name) : undefined;
 
   const share = async () => {
-    const url = window.location.href;
-    try {
-      if (navigator.share) await navigator.share({ title: `${name} – Odont 3D`, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        setShared('copied');
-      }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setShared('failed');
-    }
+    const r = await shareView(`${name} – Odont 3D`);
+    if (r === 'copied' || r === 'failed') setShared(r);
   };
   const nerves = s?.fdi ? toothNerves(s.fdi) : null;
   // the nerve entry on the same side as this structure (paired nerves), else any

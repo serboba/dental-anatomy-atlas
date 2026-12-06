@@ -1,4 +1,6 @@
-import { IconReset } from './icons';
+import { useState } from 'react';
+import { IconReset, IconShare } from './icons';
+import { shareView } from './share';
 import { useAtlas, type ViewName } from './store';
 
 const VIEWS: { id: ViewName; label: string }[] = [
@@ -11,6 +13,7 @@ const VIEWS: { id: ViewName; label: string }[] = [
 
 export function Toolbar() {
   const { state, dispatch } = useAtlas();
+  const [shared, setShared] = useState<'' | 'copied' | 'failed'>('');
   return (
     <div className="atlas-toolbar" role="toolbar" aria-label="View">
       {/* Phone: one compact picker instead of five buttons */}
@@ -57,6 +60,21 @@ export function Toolbar() {
         Landmarks
       </button>
       <span className="atlas-tb-sep" />
+      <button
+        onClick={async () => {
+          const r = await shareView('Odont – 3D dental anatomy');
+          if (r === 'copied' || r === 'failed') {
+            setShared(r);
+            setTimeout(() => setShared(''), 2200);
+          }
+        }}
+        title="Share a link to exactly this view"
+        aria-label="Share this view"
+        className="atlas-tb-share"
+      >
+        <IconShare />
+        <span className="atlas-tb-share-label">{shared === 'copied' ? 'Link copied' : shared === 'failed' ? 'Copy failed' : 'Share'}</span>
+      </button>
       <button onClick={() => dispatch({ type: 'reset' })} title="Reset view and layers" aria-label="Reset">
         <IconReset />
       </button>

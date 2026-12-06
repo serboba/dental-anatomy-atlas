@@ -1734,3 +1734,20 @@ a.atlas-btn-tonal {
 .atlas-actions .atlas-btn-tonal {
   white-space: nowrap;
 }
+
+/* toolbar Share: icon + word on desktop, icon only on phones */
+.atlas-tb-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 860px) {
+  .atlas-tb-share-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

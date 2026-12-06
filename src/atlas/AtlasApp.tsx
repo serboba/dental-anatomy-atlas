@@ -100,7 +100,7 @@ function Layout() {
       }
       const id = readDeepLink();
       if (id && id !== state.selected && (byId[id] || landmarkById[id])) {
-        if (landmarkById[id]) dispatch({ type: 'landmarks', on: true });
+        if (landmarkById[id]) dispatch({ type: 'landmarks', on: true, auto: true });
         dispatch({ type: 'select', id, focus: true });
       }
     };

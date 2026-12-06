@@ -73,7 +73,10 @@ export function Browser() {
   const q = normaliseToothQuery(query.trim().toLowerCase());
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (state.searchNonce) input.current?.focus();
+    if (state.searchNonce) {
+      input.current?.focus();
+      input.current?.select(); // an old query is selected, so typing replaces it
+    }
   }, [state.searchNonce]);
 
   const bySystem = useMemo(() => {
@@ -128,7 +131,7 @@ export function Browser() {
                       className="atlas-row"
                       aria-current={state.selected === l.id}
                       onClick={() => {
-                        dispatch({ type: 'landmarks', on: true });
+                        dispatch({ type: 'landmarks', on: true, auto: true });
                         dispatch({ type: 'select', id: l.id, focus: true });
                         dispatch({ type: 'sheet', pos: 'half' }); // phone: show the 3D result
                         input.current?.blur();
@@ -184,7 +187,7 @@ export function Browser() {
                       onClick={() => {
                         if (s) pick(s);
                         else {
-                          dispatch({ type: 'landmarks', on: true });
+                          dispatch({ type: 'landmarks', on: true, auto: true });
                           dispatch({ type: 'select', id, focus: true });
                         }
                       }}

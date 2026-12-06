@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
 import { GUIDES, resolveGuides, type Guide, type GuideStep } from './guides';
+import { readCameraLink } from './share';
 import { SYSTEMS } from './systems';
 import type { Neighbours } from './neighbours';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId, Visibility } from './types';
@@ -11,7 +12,9 @@ export type CameraCmd =
   | { kind: 'view'; view: ViewName; n: number }
   | { kind: 'focus'; id: string; n: number }
   /** frame the active guide step (or one of its colour groups) */
-  | { kind: 'guide'; group?: number; n: number };
+  | { kind: 'guide'; group?: number; n: number }
+  /** exact camera from a shared link */
+  | { kind: 'pose'; p: [number, number, number]; t: [number, number, number]; n: number };
 
 export interface AtlasState {
   systems: Record<SystemId, Visibility>;
@@ -24,6 +27,8 @@ export interface AtlasState {
   withNeighbours: boolean;
   neighbours: Neighbours | null;
   landmarks: boolean;
+  /** landmarks were switched on only to show a selected landmark → switch off again afterwards */
+  landmarksAuto: boolean;
   xray: boolean;
   camera: CameraCmd;
   panel: 'browse' | 'details'; // mobile sheet tab
@@ -43,7 +48,7 @@ type Action =
   | { type: 'isolate'; on: boolean }
   | { type: 'neighbours'; data: Neighbours }
   | { type: 'showNeighbours'; on: boolean }
-  | { type: 'landmarks'; on: boolean }
+  | { type: 'landmarks'; on: boolean; auto?: boolean }
   | { type: 'xray'; on: boolean }
   | { type: 'view'; view: ViewName }
   | { type: 'focus'; id: string }
@@ -63,6 +68,7 @@ const initial = (): AtlasState => ({
   withNeighbours: false,
   neighbours: null,
   landmarks: false,
+  landmarksAuto: false,
   xray: false,
   camera: { kind: 'view', view: 'home', n: 0 },
   panel: 'browse',
@@ -89,6 +95,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
     case 'select':
       return {
         ...s,
+        ...(s.landmarksAuto && !a.id?.startsWith('lm_') ? { landmarks: false, landmarksAuto: false } : {}),
         // tapping a structure during a guide leaves the guide and shows its details
         guide: a.id ? null : s.guide,
         selected: a.id,
@@ -121,7 +128,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
     case 'showNeighbours':
       return { ...s, isolate: a.on, withNeighbours: a.on };
     case 'landmarks':
-      return { ...s, landmarks: a.on };
+      // auto: turned on just to show a selected landmark (only if they were off)
+      return { ...s, landmarks: a.on, landmarksAuto: a.on && !!a.auto && (!s.landmarks || s.landmarksAuto) };
     case 'xray':
       return { ...s, xray: a.on };
     case 'view':
@@ -187,6 +195,7 @@ export function readGuideLink(): { id: string; step: number } | null {
 export function encodeView(st: AtlasState) {
   const parts = SYSTEMS.filter((x) => st.systems[x.id] !== x.defaultVis).map((x) => `${x.id}.${st.systems[x.id]}`);
   if (st.xray) parts.push('xray');
+  if (st.landmarks && !st.landmarksAuto) parts.push('lm');
   return parts.join(',');
 }
 function readView(s: AtlasState): AtlasState {
@@ -194,16 +203,23 @@ function readView(s: AtlasState): AtlasState {
   if (!m) return s;
   const systems = { ...s.systems };
   let xray = false;
+  let landmarks = false;
   for (const p of m[1].split(',')) {
     if (p === 'xray') xray = true;
+    if (p === 'lm') landmarks = true;
     const [id, vis] = p.split('.');
     if (id in systems && (vis === 'on' || vis === 'ghost' || vis === 'off')) systems[id as SystemId] = vis;
   }
-  return { ...s, systems, xray };
+  return { ...s, systems, xray, landmarks };
 }
 
 function initialFor(manifest: Manifest): AtlasState {
-  const s = readView(initial());
+  const st = initialSelection(manifest, readView(initial()));
+  const pose = readCameraLink();
+  return pose ? { ...st, camera: { kind: 'pose', p: pose.p, t: pose.t, n: 1 } } : st;
+}
+
+function initialSelection(manifest: Manifest, s: AtlasState): AtlasState {
   const g = readGuideLink();
   if (g && GUIDE_IDS.has(g.id)) return { ...s, guide: g, camera: { kind: 'guide', n: 1 } };
   const id = readDeepLink();
@@ -212,7 +228,7 @@ function initialFor(manifest: Manifest): AtlasState {
   const isLandmark = !isStructure && manifest.landmarks.some((x) => x.id === id);
   if (!isStructure && !isLandmark) return s;
   // ?shot = clean render for the static pages' pictures (pipeline/seo_snapshots.mjs): selection isolated.
-  return { ...s, selected: id, panel: 'details', landmarks: isLandmark, isolate: SHOT_MODE && !isLandmark, xray: SHOT_MODE && isLandmark, camera: { kind: 'focus', id, n: 1 } };
+  return { ...s, selected: id, panel: 'details', landmarks: isLandmark || s.landmarks, landmarksAuto: isLandmark && !s.landmarks, isolate: SHOT_MODE && !isLandmark, xray: SHOT_MODE && isLandmark, camera: { kind: 'focus', id, n: 1 } };
 }
 
 export function AtlasProvider({ manifest, children }: { manifest: Manifest; children: ReactNode }) {

@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
+import { cameraPose } from './share';
 import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
 
@@ -94,6 +95,66 @@ function LandmarkSnapProbe({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
   return null;
 }
 
+interface ScreenLabel {
+  key: string;
+  p: THREE.Vector3;
+  content: React.ReactNode;
+  className: string;
+}
+/**
+ * 3D-anchored labels laid out in screen space every frame: pushed apart when they would overlap and kept
+ * inside the visible canvas (a label near the edge is not cut off).
+ */
+function LabelLayer({ items }: { items: ScreenLabel[] }) {
+  const refs = useRef<Record<string, HTMLDivElement | null>>({});
+  const { camera, size } = useThree();
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame(() => {
+    const boxes: { key: string; x: number; y: number; w: number; h: number }[] = [];
+    for (const it of items) {
+      const el = refs.current[it.key];
+      if (!el) continue;
+      v.copy(it.p).project(camera);
+      const x = ((v.x + 1) / 2) * size.width;
+      const y = ((1 - v.y) / 2) * size.height;
+      boxes.push({ key: it.key, x, y, w: el.offsetWidth, h: el.offsetHeight });
+    }
+    // top to bottom; each label moves down until it no longer overlaps one already placed
+    boxes.sort((a, b) => a.y - b.y);
+    const placed: { l: number; r: number; t: number; b: number }[] = [];
+    for (const bx of boxes) {
+      let left = bx.x - bx.w / 2;
+      left = Math.max(8, Math.min(size.width - bx.w - 8, left));
+      let top = bx.y - bx.h / 2;
+      for (let guard = 0; guard < 8; guard++) {
+        const hit = placed.find((q) => left < q.r + 4 && left + bx.w > q.l - 4 && top < q.b + 4 && top + bx.h > q.t - 4);
+        if (!hit) break;
+        top = hit.b + 6;
+      }
+      top = Math.max(8, Math.min(size.height - bx.h - 8, top));
+      placed.push({ l: left, r: left + bx.w, t: top, b: top + bx.h });
+      const el = refs.current[bx.key];
+      if (el) el.style.transform = `translate(${left - bx.x}px, ${top - bx.y}px)`;
+    }
+  });
+  return (
+    <>
+      {items.map((it) => (
+        <Html key={it.key} position={it.p} style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
+          <div
+            ref={(el) => {
+              refs.current[it.key] = el;
+            }}
+            className={it.className}
+          >
+            {it.content}
+          </div>
+        </Html>
+      ))}
+    </>
+  );
+}
+
 /**
  * Name labels in the 3D view for each colour group of the current guide step, so the picture can be read
  * without relying on colour alone (colour-blind students, small screens).
@@ -133,20 +194,24 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
       return { p: best, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
     });
   }, [guideStep, nodes, landmarkById]);
-  return (
-    <>
-      {anchors.map((a, i) =>
-        a ? (
-          <Html key={`${a.label}-${i}`} position={a.p} center style={{ pointerEvents: 'none' }} zIndexRange={[15, 0]}>
-            <div className="atlas-guide-label">
-              <span className="atlas-dot" style={{ background: a.color }} />
-              {a.label}
-            </div>
-          </Html>
-        ) : null,
-      )}
-    </>
-  );
+  const items = anchors
+    .map((a, i): ScreenLabel | null =>
+      a
+        ? {
+            key: `${a.label}-${i}`,
+            p: a.p,
+            className: 'atlas-guide-label',
+            content: (
+              <>
+                <span className="atlas-dot" style={{ background: a.color }} />
+                {a.label}
+              </>
+            ),
+          }
+        : null,
+    )
+    .filter((x): x is ScreenLabel => !!x);
+  return <LabelLayer items={items} />;
 }
 
 function Scene() {
@@ -210,9 +275,16 @@ function Scene() {
       )}
       {/* the selected landmark always carries its name (dots all look alike otherwise) */}
       {state.landmarks && !guideStep && !SHOT_MODE && state.selected?.startsWith('lm_') && landmarkById[state.selected] && hover?.id !== state.selected && (
-        <Html position={landmarkById[state.selected].position} style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
-          <div className="atlas-hover is-selected">{landmarkById[state.selected].name}</div>
-        </Html>
+        <LabelLayer
+          items={[
+            {
+              key: state.selected,
+              p: new THREE.Vector3(...landmarkById[state.selected].position).add(new THREE.Vector3(0, 0.55, 0)),
+              className: 'atlas-hover is-selected',
+              content: landmarkById[state.selected].name,
+            },
+          ]}
+        />
       )}
 
       <CameraRig frames={frames} />
@@ -486,6 +558,9 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const dir = cmd.view === 'home' ? HOME_DIR : DIRS[cmd.view];
       target = centre;
       pos = centre.clone().addScaledVector(dir.clone().normalize(), fitDistance(radius));
+    } else if (cmd.kind === 'pose') {
+      target = new THREE.Vector3(...cmd.t);
+      pos = new THREE.Vector3(...cmd.p);
     } else if (cmd.kind === 'guide') {
       if (!guideStep) return;
       // frame the step's highlighted structures (or one colour group when its legend chip is tapped)
@@ -518,7 +593,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
         radius = Math.max(geo.boundingSphere!.radius, 1.6);
       } else if (lm) {
         centre = new THREE.Vector3(...lm.position);
-        radius = 2.5;
+        radius = 4.5; // enough jaw around the point to know where you are
       } else return;
       let dir = camera.position.clone().sub(c.target).normalize();
       // Shot mode: look from the structure's own side (left/right, front/back), so it isn't hidden behind the skull.
@@ -530,6 +605,16 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.camera.n]);
+
+  useEffect(() => {
+    cameraPose.get = () => {
+      const t = controls.current?.target ?? new THREE.Vector3();
+      return { p: camera.position.toArray() as [number, number, number], t: t.toArray() as [number, number, number] };
+    };
+    return () => {
+      cameraPose.get = undefined;
+    };
+  }, [camera]);
 
   // First frame: jump straight to home without animation.
   const first = useRef(true);
