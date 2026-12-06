@@ -2,7 +2,7 @@
 // (440×956 @3x = 1320×2868). Needs puppeteer-core + the production preview on :4173.
 //   node pipeline/record_updates.mjs <frames_dir>
 //   ffmpeg -f concat -safe 0 -i <frames_dir>/list.ffconcat -f lavfi -i anullsrc=r=44100:cl=stereo \
-//     -vf "setpts=PTS/5,fps=30,format=yuv420p" -c:v libx264 -crf 19 -level 5.1 -c:a aac -shortest -t 18.5 media/odont_updates_teaser.mp4
+//     -vf "setpts=PTS/5,fps=30,format=yuv420p" -c:v libx264 -crf 19 -level 5.1 -c:a aac -shortest -t 20 media/odont_updates_teaser.mp4
 //
 // Machines without a GPU render 3D at ~4 fps. Time is therefore SLOWED 5× while recording (JS clock,
 // requestAnimationFrame and CSS animations) and the video is sped up 5× when encoding → smooth motion.
@@ -116,17 +116,23 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
 await card(`<img src="/icon-512.png" alt=""><h1>What’s new<br>on Odont</h1><div>Free 3D dental anatomy</div>`);
 await new Promise((r) => setTimeout(r, 1500));
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * DPR, maxHeight: H * DPR, everyNthFrame: 1 });
-await wait(1800);
+await wait(1100);
 await card('');
 
+// captions fade after ~1.8 s so the 3D labels underneath are readable (no covered 3D)
+const flash = async (h, ms = 1800) => {
+  await caption(h);
+  await wait(ms);
+  await caption('');
+};
 // 1) visual guides — colours link nerves to teeth
-await caption('<span class="new">NEW</span>Visual guides<small>a nerve and its teeth share one colour</small>');
-await wait(2400);
+await flash('<span class="new">NEW</span>Visual guides<small>a nerve and its teeth share one colour</small>');
+await wait(600);
 await tapEl('.atlas-guide-dots button[aria-label="Step 6"]');
-await wait(2200);
+await wait(1700);
 
 // 2) tooth 36 → which nerve to numb
-await caption('<span class="new">NEW</span>Tap a tooth → which nerve to numb');
+await flash('<span class="new">NEW</span>Tap a tooth → which nerve to numb', 1400);
 await p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
 await wait(500);
 await p.evaluate(() => {
@@ -140,21 +146,21 @@ await wait(700);
 await p.evaluate(() => [...document.querySelectorAll('.atlas-tabs button')].find((b) => b.textContent.trim() === 'Details')?.click());
 await wait(300);
 await p.evaluate(() => document.querySelector('.atlas-nerve-box')?.scrollIntoView({ block: 'center' }));
-await wait(1800);
+await wait(1100);
 
 // 3) … and see it in 3D
-await caption('…and see it in 3D');
+await flash('…and see it in 3D', 1200);
 await tapEl('.atlas-nerve-box dd button', 'Inferior alveolar');
 await wait(600);
 await p.evaluate(() => { const r = document.querySelector('.atlas-root'); if (!r.classList.contains('sheet-peek')) document.querySelector('.atlas-grabber')?.click(); });
 await wait(120);
 await p.evaluate(() => { const r = document.querySelector('.atlas-root'); if (!r.classList.contains('sheet-peek')) document.querySelector('.atlas-grabber')?.click(); });
-await wait(2300);
+await wait(1500);
 
 // 4) the IAN block in pictures
-await caption('The IAN block in 5 pictures<small>what goes numb — and what doesn’t</small>');
 await p.evaluate(() => { location.hash = '#g=inferior-alveolar-nerve-block/3'; });
-await wait(2600);
+await flash('The IAN block in 5 pictures<small>what goes numb — and what doesn’t</small>', 1600);
+await wait(600);
 
 // end card
 await card(`<img src="/icon-512.png" alt=""><h1>odont.app</h1>
