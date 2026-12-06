@@ -113,7 +113,7 @@ def build(F):
         # ---------- third molars (missing from the source data): approximate copies ----------
         # A scaled copy of the second molar, set one tooth further back along the arch. Shape, size and
         # position are approximate (labelled in the app); real third molars vary most of all teeth.
-        for jaw, shift in (('Lower', (0.7, 0.0, -1.05)), ('Upper', (0.05, 0.25, -0.8))):
+        for jaw, shift in (('Lower', (0.45, -0.1, -1.05)), ('Upper', (0.05, 0.25, -0.8))):
             m7 = O.get(f'{jaw} second molar tooth' + sfx)
             if m7:
                 ob = copy_tooth(m7, f'{jaw} third molar tooth' + sfx, S(shift), 0.9, F, coll)
