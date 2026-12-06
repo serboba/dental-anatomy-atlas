@@ -100,7 +100,7 @@ export const NEIGHBOUR_FIXES: { a: string; b: string; fix: 'remove' | 'near' | '
   { a: 'Upper first molar tooth', b: 'Maxillary artery', fix: 'remove' },
   { a: 'Submandibular gland', b: 'Gingiva', fix: 'remove' },
   { a: 'Lower first molar tooth', b: 'Tongue', fix: 'near' },
-  { a: 'Lingual nerve', b: 'Lower third molar tooth', fix: 'touches' },
+  { a: 'Lingual nerve', b: 'Lower third molar tooth', fix: 'near' }, // soft tissue, a few mm away (sources: docs/CONTENT.md)
   { a: 'Lingual nerve', b: 'Lower second molar tooth', fix: 'near' },
   { a: 'Lingual nerve', b: 'Lower first molar tooth', fix: 'near' },
   { a: 'Lingual nerve', b: 'Submandibular duct', fix: 'touches' },

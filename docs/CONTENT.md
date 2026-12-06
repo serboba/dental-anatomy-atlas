@@ -179,9 +179,22 @@ Wording changed — please check:
   surface, syringe over the opposite premolars" — the raphe is now highlighted instead of the retromolar area.
 - IAN block guide, step 3: numb area now includes floor of mouth and tongue-side gum (lingual nerve).
 
-NOT changed — your call (section 3 of the audit, "check with your textbook"):
-- D1 incisive nerve also supplying the first premolar (34/44)? D2 cross-over fibres to lower central incisors?
-- D3 palatal gum of the upper canine shared by nasopalatine + greater palatine? D5 "often" a cusp of Carabelli?
-- D6 lingual nerve ↔ lower third molar: "touches" or "close by"? D7 distal incision "angled buccally"?
-- D9 submandibular vs submental lymph node meshes may be swapped/misplaced in the source data.
-- Upper third molar: the source maxilla ends just behind 27, so the added 28 sticks out slightly behind the bone.
+Resolved with sources (2026-12-06, web fact-check — no owner input needed):
+- D1 incisive nerve supplies the first premolar, canine and incisors (often the second premolar) → tooth panels
+  for 34/44 now list IAN + incisive; 35/45 note. StatPearls "Mental Nerve".
+- D2 cross-over fibres to lower incisors: added as a *minor* reason a one-sided IANB misses them (labial
+  infiltration helps). Yonchak et al.; AAE Colleagues for Excellence 2009.
+- D3 canine palatal gum = nasopalatine/greater palatine overlap → note on 13/23. StatPearls "Nasopalatine Nerve".
+- D4 superior head of lateral pterygoid: mainly condylar neck; function "classically described as" closing/power
+  stroke. Kılıç et al. 2010; PubMed 8135209.
+- D5 cusp of Carabelli ≈ half to two-thirds of people (meta-analysis ~59%). Ann Hum Biol 2021.
+- D6 lingual nerve ↔ lower third molar: "close by" (soft tissue, 2–4 mm; at/above crest in ~10–18%).
+  Behnia et al. 2000; PMC6624336.
+- D7 distal relieving incision runs back and buccally, never lingually. La Monaca et al. 2017.
+- D8 aspiration "reduces the risk" (10–20% positive aspirations). Taghavi Zenouz et al. 2008.
+- D9 lymph-node meshes: measured — the source puts both node groups too close to the midline → marked
+  "Position not reliable" with the textbook position explained, and left out of neighbour lists.
+- D10 upper third molar develops high in the maxillary tuberosity; the model's added 28 sticks out slightly behind
+  the source maxilla (stated in the app).
+- The wording changes above (IANB entry point, numb area, TMJ disc, submandibular gland, buccal space, investing
+  fascia) were all confirmed (Malamed, Okeson, Gray's, Peterson's, StatPearls).

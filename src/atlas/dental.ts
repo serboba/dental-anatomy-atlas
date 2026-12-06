@@ -18,7 +18,7 @@ export const TEETH_FACTS: Record<string, ToothFacts> = {
   'upper canine': { roots: '1 root — the longest in the mouth', cusps: '1 cusp', eruption: '11–12 years', note: 'Cornerstone of the arch; frequently impacted palatally, second only to third molars.' },
   'upper first premolar': { roots: 'Usually 2 roots (buccal and palatal)', cusps: '2 cusps (buccal larger)', eruption: '10–11 years', note: 'Commonly extracted for orthodontic space; two canals in most cases.' },
   'upper second premolar': { roots: 'Usually 1 root', cusps: '2 cusps of similar height', eruption: '10–12 years', note: 'Roots lie close to the floor of the maxillary sinus.' },
-  'upper first molar': { roots: '3 roots (mesiobuccal, distobuccal, palatal)', cusps: '4 cusps, often a cusp of Carabelli', eruption: '6–7 years', note: 'Mesiobuccal root frequently has a second canal (MB2). Roots can project into the maxillary sinus.' },
+  'upper first molar': { roots: '3 roots (mesiobuccal, distobuccal, palatal)', cusps: '4 main cusps; a fifth cusp of Carabelli (palatal) in many people — roughly half to two-thirds, depending on ancestry', eruption: '6–7 years', note: 'Mesiobuccal root frequently has a second canal (MB2). Roots can project into the maxillary sinus.' },
   'upper second molar': { roots: '3 roots, often closer together or fused', cusps: '4 cusps (distolingual often small)', eruption: '12–13 years', note: 'Parotid duct opens in the cheek opposite this tooth.' },
   'lower medial incisor': { roots: '1 root, flattened mesiodistally', cusps: 'Incisal edge', eruption: '6–7 years', note: 'Smallest permanent tooth; may have a second (lingual) canal.' },
   'lower lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '7–8 years', note: 'Slightly larger than the central incisor.' },
@@ -26,7 +26,7 @@ export const TEETH_FACTS: Record<string, ToothFacts> = {
   'lower first premolar': { roots: '1 root', cusps: '2 cusps (lingual cusp very small)', eruption: '10–12 years', note: 'The mental foramen usually lies near the apices of the premolars.' },
   'lower second premolar': { roots: '1 root', cusps: '2 or 3 cusps', eruption: '11–12 years', note: 'Mental foramen most often lies below or just in front of this tooth.' },
   'lower first molar': { roots: '2 roots (mesial and distal)', cusps: '5 cusps', eruption: '6–7 years', note: 'Usually among the first permanent teeth to erupt (with the lower central incisors); mesial root usually has two canals. Commonly needs root canal treatment.' },
-  'lower third molar': { roots: 'Usually 2 roots, often fused or curved', cusps: 'Variable, usually 4–5', eruption: '17–21 years (often impacted)', note: 'The tooth most often impacted. Its roots can lie close to the inferior alveolar canal, and the lingual nerve often runs close on its tongue side — both are at risk in third molar surgery.' },
+  'lower third molar': { roots: 'Usually 2 roots, often fused or curved', cusps: 'Variable, usually 4–5', eruption: '17–21 years (often impacted)', note: 'The tooth most often impacted. Its roots can lie close to the inferior alveolar canal, and the lingual nerve runs in the soft tissue just inside the lingual bone plate, a few millimetres away (at or above the bone crest in about 10–18% of people) — both are at risk in third molar surgery.' },
   'lower second molar': { roots: '2 roots, closer together', cusps: '4 cusps', eruption: '11–13 years', note: 'Distal surface is at risk from a mesioangular impacted third molar.' },
 };
 
@@ -71,7 +71,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Deep part of masseter': 'Deep layer of the masseter, inserted higher on the ramus; elevates the mandible.',
   'Temporalis muscle': 'Elevates and retracts the mandible; inserts on the coronoid process. Tender in temporomandibular disorders and bruxism.',
   'Medial pterygoid muscle': 'Elevates the mandible; lies on the inner ramus. The IAN block needle passes through the pterygomandibular space just lateral to it — injection into it can cause trismus.',
-  'Superior head of lateral pterygoid muscle': 'Inserts mainly into the condylar neck (pterygoid fovea), with some fibres into the TMJ disc and capsule; steadies the condyle and disc during closing.',
+  'Superior head of lateral pterygoid muscle': 'Inserts mainly into the condylar neck (pterygoid fovea), with some fibres into the TMJ capsule and disc. Classically described as steadying the condyle and disc during closing and the chewing power stroke; the two heads probably work together with graded activity.',
   'Inferior head of lateral pterygoid muscle': 'Protrudes the mandible and opens the mouth; acts on the condyle.',
   'Mylohyoid muscle': 'Forms the floor of the mouth. Its attachment (mylohyoid line) divides sublingual and submandibular spaces — important for the spread of dental infections.',
   Buccinator: 'Muscle of the cheek; keeps food between the teeth. Pierced by the parotid duct opposite the upper second molar. Its attachment influences spread of molar infections.',
@@ -104,7 +104,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Lesser palatine nerve': 'Supplies the soft palate and tonsil region; touching it can trigger the gag reflex. Path drawn schematically.',
   'Nasopalatine nerve':
     'Runs down the nasal septum to the incisive foramen and supplies the palatal mucosa behind the upper incisors and canines. Nasopalatine block at the incisive papilla is one of the most painful dental injections.',
-  'Incisive nerve': 'Continuation of the inferior alveolar nerve beyond the mental foramen, supplying the lower canine and incisors. Incisive block is given at the mental foramen.',
+  'Incisive nerve': 'Continuation of the inferior alveolar nerve beyond the mental foramen, supplying the first premolar, canine and incisors (often the second premolar too). Incisive block is given at the mental foramen. Its fibres can cross the midline to the other side’s incisors.',
   'Temporal branches of facial nerve': 'Supply the frontalis and upper orbicularis oculi. A misplaced IAN block in the parotid can paralyse them temporarily (cannot raise the eyebrow).',
   'Zygomatic branches of facial nerve': 'Supply orbicularis oculi — temporary inability to close the eye after an anaesthetic diffuses into the parotid requires eye protection.',
   'Buccal branches of facial nerve': 'Supply buccinator, upper lip and nose muscles; at risk with cheek and parotid surgery.',
@@ -158,7 +158,7 @@ export const LANDMARK_NOTES: Record<string, string> = {
   'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it.',
   'Angle of mandible — gonion': 'Junction of body and ramus; masseter and medial pterygoid attach here. A weak point for fractures, especially with an impacted lower third molar.',
   'Pterygoid hamulus': 'Hook at the lower end of the medial pterygoid plate, just behind and inside the maxillary tuberosity; the pterygomandibular raphe hangs from it. Palpable in the mouth; the posterior edge of an upper denture should not press on it.',
-  'Retromolar triangle': 'Area behind the last lower molar. The distal incision for third molar surgery crosses it; the lingual nerve lies close on its lingual side.',
+  'Retromolar triangle': 'Area behind the last lower molar. The distal relieving incision for third molar surgery runs from the back of the second molar back and outwards, towards the cheek (external oblique ridge) — never towards the tongue, because the lingual nerve lies close on the lingual side.',
   'Infra-orbital foramen': 'About 1 cm below the orbital rim in line with the pupil; site of the infra-orbital block.',
   'Greater palatine foramen': 'Usually opposite the upper second/third molar, about 1 cm from the gingival margin toward the midline — site of the greater palatine block.',
   'Incisive foramen': 'Lies under the incisive papilla behind the upper central incisors; transmits the nasopalatine nerves — site of the nasopalatine block.',
@@ -202,7 +202,14 @@ export function toothNerves(fdi: number): ToothNerves {
   const n = fdi % 10;
   if (q === 3 || q === 4) {
     return {
-      tooth: n <= 3 ? ['Inferior alveolar nerve', 'Incisive nerve'] : ['Inferior alveolar nerve'],
+      // in front of the mental foramen the IAN continues as the incisive nerve (first premolar forwards)
+      tooth: n <= 4 ? ['Inferior alveolar nerve', 'Incisive nerve'] : ['Inferior alveolar nerve'],
+      toothNote:
+        n <= 2
+          ? 'Incisive nerve fibres from the other side can cross the midline, so these incisors may also have some supply from the opposite side — one reason (besides the block not reaching them) a one-sided IAN block can leave them sensitive; a labial infiltration helps.'
+          : n === 5
+            ? 'The mental foramen usually lies below this tooth, so it is often supplied by the incisive nerve too.'
+            : undefined,
       outer: n >= 6 ? ['Buccal nerve'] : ['Mental nerve'],
       inner: ['Lingual nerve'],
       innerLabel: 'Gum, tongue side',
@@ -229,6 +236,7 @@ export function toothNerves(fdi: number): ToothNerves {
     };
   return {
     tooth: ['Anterior superior alveolar nerve'],
+    toothNote: n === 3 ? 'The palatal gum around the canine is where the nasopalatine (front) and greater palatine (back) nerve areas overlap, so both may need anaesthetising.' : undefined,
     outer: ['Anterior superior alveolar nerve'],
     inner: ['Nasopalatine nerve'],
     innerLabel: 'Gum, palate side',
