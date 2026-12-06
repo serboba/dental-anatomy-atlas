@@ -125,17 +125,15 @@ export const GUIDES: GuideDef[] = [
         caption: 'Mental nerve — leaves the bone at the mental foramen, below the premolars.',
         view: 'frontLeft',
         groups: [
-          { label: 'Mental nerve', color: 'orange', bases: ['Mental nerve', 'Incisive nerve'] },
-          { label: 'Chin & lower lip', color: 'sky', bases: ['Mental region'] },
+          { label: 'Mental nerve → lower lip & chin', color: 'yellow', bases: ['Mental nerve', 'Mental region'] },
         ],
       },
       {
         title: 'Tongue',
-        caption: 'Lingual nerve — front two thirds of the tongue and the gum on the tongue side.',
+        caption: 'Lingual nerve — feeling in the front two thirds of the tongue (whole tongue shown) and the gum on the tongue side.',
         view: 'below',
         groups: [
-          { label: 'Lingual nerve', color: 'green', bases: ['Lingual nerve'] },
-          { label: 'Tongue', color: 'yellow', bases: ['Tongue'] },
+          { label: 'Lingual nerve → front ⅔ of tongue', color: 'green', bases: ['Lingual nerve', 'Tongue'] },
         ],
       },
       {
@@ -183,7 +181,7 @@ export const GUIDES: GuideDef[] = [
         groups: [
           { label: 'IAN → lower teeth', color: 'orange', bases: ['Inferior alveolar nerve', 'Incisive nerve'], fdi: LOWER_LEFT_ALL },
           { label: 'Mental nerve → lip & chin', color: 'yellow', bases: ['Mental nerve', 'Mental region'] },
-          { label: 'Lingual nerve → tongue', color: 'green', bases: ['Lingual nerve', 'Tongue'] },
+          { label: 'Lingual nerve → front ⅔ of tongue', color: 'green', bases: ['Lingual nerve', 'Tongue'] },
         ],
       },
       {
@@ -213,7 +211,11 @@ export const GUIDES: GuideDef[] = [
         caption: 'Masseter, temporalis and medial pterygoid lift the mandible.',
         view: 'left',
         context: { bones: 'on', teeth: 'on' },
-        groups: [{ label: 'Close the jaw', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] }],
+        groups: [
+          { label: 'Masseter', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter'] },
+          { label: 'Temporalis', color: 'orange', bases: ['Temporalis muscle'] },
+          { label: 'Medial pterygoid', color: 'orange', bases: ['Medial pterygoid muscle'] },
+        ],
       },
       {
         title: 'Hidden behind the ramus',
@@ -228,15 +230,20 @@ export const GUIDES: GuideDef[] = [
         title: 'Opening',
         caption: 'Lateral pterygoid slides the condyle forward; the muscles under the chin pull the mandible down.',
         view: 'below',
-        groups: [{ label: 'Open the jaw', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'], side: 'both' }],
+        groups: [
+          { label: 'Lateral pterygoid (lower head)', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle'] },
+          { label: 'Digastric (front belly)', color: 'sky', bases: ['Anterior belly of digastric muscle'] },
+          { label: 'Mylohyoid', color: 'sky', bases: ['Mylohyoid muscle'] },
+          { label: 'Geniohyoid', color: 'sky', bases: ['Geniohyoid muscle'] },
+        ],
       },
       {
         title: 'All together',
         caption: 'Orange closes, blue opens.',
         view: 'belowLeft',
         groups: [
-          { label: 'Close', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] },
-          { label: 'Open', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'] },
+          { label: 'Close: masseter, temporalis, medial pterygoid', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] },
+          { label: 'Open: lateral pterygoid, digastric, mylohyoid, geniohyoid', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'] },
         ],
       },
     ],
@@ -269,8 +276,8 @@ export const GUIDES: GuideDef[] = [
         caption: 'Under the mandible. Its duct runs forward under the tongue — most salivary stones form here. The lingual nerve crosses the duct.',
         view: 'below',
         groups: [
-          { label: 'Submandibular gland & duct', color: 'green', bases: ['Submandibular gland', 'Submandibular duct'] },
-          { label: 'Lingual nerve', color: 'orange', bases: ['Lingual nerve'] },
+          { label: 'Submandibular gland & duct', color: 'sky', bases: ['Submandibular gland', 'Submandibular duct'] },
+          { label: 'Lingual nerve', color: 'green', bases: ['Lingual nerve'] },
         ],
       },
       {
@@ -288,7 +295,7 @@ export const GUIDES: GuideDef[] = [
         view: 'frontLeft',
         groups: [
           { label: 'Parotid', color: 'pink', bases: ['Parotid gland', 'Parotid duct'] },
-          { label: 'Submandibular', color: 'green', bases: ['Submandibular gland', 'Submandibular duct'] },
+          { label: 'Submandibular', color: 'sky', bases: ['Submandibular gland', 'Submandibular duct'] },
           { label: 'Sublingual', color: 'blue', bases: ['Sublingual gland'] },
         ],
       },

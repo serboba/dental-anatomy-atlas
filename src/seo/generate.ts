@@ -134,6 +134,8 @@ interface LayoutOpts {
   noindex?: boolean;
   /** 404 page: no canonical / og:url / JSON-LD */
   bare?: boolean;
+  /** where "Open 3D atlas" goes (this structure / guide in 3D) */
+  appLink?: string;
 }
 
 function layout(o: LayoutOpts) {
@@ -175,7 +177,7 @@ ${o.bare ? '' : `<script type="application/ld+json">${JSON.stringify(ld.length =
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span><strong>Odont</strong><small>3D dental anatomy atlas</small></span></a>
-  <nav aria-label="Main"><a href="/guides/">Guides</a><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="/">Open 3D atlas</a></nav>
+  <nav aria-label="Main"><a href="/guides/">Guides</a><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="${o.appLink ?? '/'}">Open 3D atlas</a></nav>
 </header>
 <main>
 <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
@@ -430,7 +432,7 @@ ${relBlock}
   // Thin pages (almost no prose of their own) stay for visitors but are not offered to search engines.
   const words = [...lead, note ?? '', toothLead, toothTable].join(' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   const indexable = words >= 40;
-  return { indexable, html: layout({ path: p.path, title, description, image, imageAlt: `${p.name} on a 3D skull model`, crumbs, body, jsonld, noindex: !indexable }) };
+  return { indexable, html: layout({ path: p.path, title, description, image, imageAlt: `${p.name} on a 3D skull model`, crumbs, body, jsonld, noindex: !indexable, appLink: deep }) };
 }
 
 // ---------------------------------------------------------------- hubs
@@ -600,6 +602,7 @@ function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
       imageAlt: g.title,
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Guides', path: '/guides/' }, { name: g.title, path }],
       body,
+      appLink: `/#g=${g.id}/1`,
       jsonld: [
         {
           '@context': 'https://schema.org',

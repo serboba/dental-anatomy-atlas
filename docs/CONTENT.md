@@ -98,3 +98,11 @@ The guides show only the left side; teeth are highlighted by FDI number (e.g. 26
   mental spines are **hidden** — their source positions are far behind the chin; they need placing by hand.
 - Spelling: Z-Anatomy's "Bucinator" is shown as "Buccinator" (display only; ids unchanged).
 - Neighbour lists skip structures whose left/right label contradicts where their mesh lies (source mix-ups).
+
+## After the second user tests (2026-12-06)
+- Guides: one colour per structure across guides (IAN orange, mental nerve yellow, lingual green, submandibular
+  gland sky); muscles labelled one by one; tongue step says the whole tongue is shown (lingual = front ⅔).
+- Neighbours: for a nerve/vessel running in the mandible or maxilla, muscles, skin regions and soft tissue are not
+  listed (they lie outside the bone but touched the canal surface in the measurement).
+- Lecturer feedback (AI persona, not a real person): would recommend after these fixes, but asks for a **named
+  faculty reviewer and a last-reviewed date** on the About page, and references for the "For dentists" notes.

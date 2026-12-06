@@ -123,9 +123,11 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
     boxes.sort((a, b) => a.y - b.y);
     const placed: { l: number; r: number; t: number; b: number }[] = [];
     for (const bx of boxes) {
-      let left = bx.x - bx.w / 2;
+      // up and to the right of its point, so the label never covers what it names
+      let left = bx.x + 10;
+      if (left + bx.w > size.width - 8) left = bx.x - 10 - bx.w; // flip to the left near the right edge
       left = Math.max(8, Math.min(size.width - bx.w - 8, left));
-      let top = bx.y - bx.h / 2;
+      let top = bx.y - bx.h - 6;
       for (let guard = 0; guard < 8; guard++) {
         const hit = placed.find((q) => left < q.r + 4 && left + bx.w > q.l - 4 && top < q.b + 4 && top + bx.h > q.t - 4);
         if (!hit) break;
@@ -279,7 +281,7 @@ function Scene() {
           items={[
             {
               key: state.selected,
-              p: new THREE.Vector3(...landmarkById[state.selected].position).add(new THREE.Vector3(0, 0.55, 0)),
+              p: new THREE.Vector3(...landmarkById[state.selected].position),
               className: 'atlas-hover is-selected',
               content: landmarkById[state.selected].name,
             },

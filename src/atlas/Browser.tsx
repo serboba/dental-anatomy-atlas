@@ -36,13 +36,14 @@ function matches(s: StructureEntry, q: string) {
   return nq.split(' ').every((w) => wordHit(w) || synHit(w));
 }
 
-/** Lower is better: name starts with the query, then synonym/phrase hits, then the rest. */
+/** Lower is better: name starts with the query, then synonym hits (in the synonym list's order), then the rest. */
 function rank(s: StructureEntry, q: string) {
   const n = norm(s.name);
   const nq = norm(q);
   if (n.startsWith(nq)) return 0;
+  const syn = SYNONYMS[nq]?.findIndex((t) => n.includes(t)) ?? -1;
+  if (syn >= 0) return 0.1 + syn * 0.01; // e.g. "numb": inferior alveolar nerve first
   if (new RegExp(`(^|\\s)${nq.replace(/[^a-z0-9 ]/g, '')}`).test(n)) return 1;
-  if (SYNONYMS[nq]?.some((t) => n.includes(t))) return 0.5;
   return 2;
 }
 
@@ -60,6 +61,8 @@ function normaliseToothQuery(q: string) {
   const f = m ? universalToFdi(Number(m[1])) : null;
   return f ? String(f) : q;
 }
+/** Queries about local anaesthesia: show the picture stories first. */
+const ANAESTHESIA = /^(numb|anaesthe|anesthe|injection|block|ianb|local)/i;
 const WISDOM = /wisdom|third molar|3rd molar|^\s*(18|28|38|48)\s*$|^\s*eights?\s*$/i;
 
 function orderTeeth(a: StructureEntry, b: StructureEntry) {
@@ -103,7 +106,7 @@ export function Browser() {
       const hay = norm(`${g.title} ${g.blurb} ${g.steps.map((st) => `${st.title} ${st.caption} ${st.groups.map((x) => x.label).join(' ')}`).join(' ')}`);
       return words.length > 0 && words.every((w) => hay.includes(w) || Object.entries(SYNONYMS).some(([k, t]) => k === w && t.some((x) => hay.includes(x))));
     });
-    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20), lmsFirst, guideHits, wisdom: WISDOM.test(q) };
+    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20), lmsFirst, guideHits, wisdom: WISDOM.test(q), guidesFirst: ANAESTHESIA.test(q) };
   }, [q, manifest, guides]);
 
   const startGuide = (id: string) => {
@@ -111,6 +114,7 @@ export function Browser() {
     input.current?.blur();
   };
   const first = results?.rows[0]?.items[0];
+  const firstLandmark = !first ? results?.lms[0] : undefined;
 
   const pick = (s: StructureEntry) => {
     if (state.systems[s.system] === 'off') dispatch({ type: 'setSystem', system: s.system, vis: 'on' });
@@ -118,6 +122,23 @@ export function Browser() {
     dispatch({ type: 'sheet', pos: 'half' }); // phone: show the 3D result
     input.current?.blur();
   };
+
+  const GuideHits =
+    results && results.guideHits.length > 0 ? (
+            <>
+              <h3 className="atlas-subhead">Visual guides</h3>
+              <ul className="atlas-list">
+                {results.guideHits.map((g) => (
+                  <li key={g.id}>
+                    <button className="atlas-row atlas-guide-hit" onClick={() => startGuide(g.id)}>
+                      <span className="atlas-guide-hit-icon" aria-hidden>▶</span>
+                      <span className="atlas-row-name">{g.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+    ) : null;
 
   const LandmarkHits =
     results && results.lms.length > 0 ? (
@@ -159,7 +180,14 @@ export function Browser() {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             // Enter opens the first result
-            if (e.key === 'Enter' && first) pick(first);
+            if (e.key !== 'Enter') return;
+            if (first) pick(first);
+            else if (firstLandmark) {
+              dispatch({ type: 'landmarks', on: true, auto: true });
+              dispatch({ type: 'select', id: firstLandmark.id, focus: true });
+              dispatch({ type: 'sheet', pos: 'half' });
+              input.current?.blur();
+            }
           }}
           aria-label="Search structures"
         />
@@ -217,6 +245,7 @@ export function Browser() {
               )}
             </div>
           )}
+          {results.guidesFirst && GuideHits}
           {results.lmsFirst && LandmarkHits}
           <ul className="atlas-list">
             {results.rows.map((r) => (
@@ -224,21 +253,7 @@ export function Browser() {
             ))}
           </ul>
           {!results.lmsFirst && LandmarkHits}
-          {results.guideHits.length > 0 && (
-            <>
-              <h3 className="atlas-subhead">Visual guides</h3>
-              <ul className="atlas-list">
-                {results.guideHits.map((g) => (
-                  <li key={g.id}>
-                    <button className="atlas-row atlas-guide-hit" onClick={() => startGuide(g.id)}>
-                      <span className="atlas-guide-hit-icon" aria-hidden>▶</span>
-                      <span className="atlas-row-name">{g.title}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          {!results.guidesFirst && GuideHits}
         </div>
       ) : (
         <div className="atlas-scroll">

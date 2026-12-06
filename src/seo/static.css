@@ -154,6 +154,9 @@ main {
 }
 .crumbs a {
   color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .crumbs .sep {
   opacity: 0.6;

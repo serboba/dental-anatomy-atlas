@@ -126,8 +126,16 @@ export function computeNeighbours(
     if (d <= NEAR) near.push({ id: s.id, d });
   }
   near.sort((a, b) => a.d - b.d);
-  out.touches = near.filter((n) => n.d <= TOUCH).map((n) => n.id);
-  out.near = near.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
+  let list = near;
+  // A nerve or vessel running in a bony canal (IAN in the mandible) is measured against its whole surface,
+  // so muscles and skin regions just outside the bone show up as "touching". Leave out soft tissue there.
+  const byId = new Map(structures.map((x) => [x.id, x]));
+  const inJawBone =
+    (sel.system === 'nerves' || sel.system === 'vessels') &&
+    near.some((n) => n.d <= TOUCH && /^(Mandible|Maxilla)$/.test(byId.get(n.id)?.base ?? ''));
+  if (inJawBone) list = near.filter((n) => !['muscles', 'regions', 'soft', 'attachments'].includes(byId.get(n.id)?.system ?? ''));
+  out.touches = list.filter((n) => n.d <= TOUCH).map((n) => n.id);
+  out.near = list.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
   return out;
 }
 

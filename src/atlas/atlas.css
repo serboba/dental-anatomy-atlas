@@ -1463,12 +1463,12 @@ button.atlas-row {
 .atlas-guide-dots {
   display: flex;
   flex-wrap: wrap;
-  margin: -4px -10px -2px;
+  margin: -4px -14px -2px;
 }
 .atlas-guide-dots button {
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 44px;
   height: 44px;
 }
 .atlas-guide-dots span {
@@ -1750,4 +1750,11 @@ a.atlas-btn-tonal {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+}
+
+/* keyboard focus: always clearly visible (2026-12-06 accessibility review) */
+.atlas-root :focus-visible,
+dialog :focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
