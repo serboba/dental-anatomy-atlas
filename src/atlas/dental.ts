@@ -12,6 +12,7 @@ interface ToothFacts {
 
 // Key: "upper|lower" + tooth type
 export const TEETH_FACTS: Record<string, ToothFacts> = {
+  'upper third molar': { roots: 'Very variable — often 3 roots fused into one cone', cusps: 'Variable, usually 3–4 (often small)', eruption: '17–21 years (often impacted or missing)', note: 'Most variable tooth in the mouth; often missing or impacted. Sits against the maxillary tuberosity — extraction can fracture the tuberosity or open into the maxillary sinus.' },
   'upper medial incisor': { roots: '1 conical root', cusps: 'Incisal edge with mamelons when newly erupted', eruption: '7–8 years', note: 'Largest incisor; often the first tooth injured in facial trauma.' },
   'upper lateral incisor': { roots: '1 root', cusps: 'Incisal edge', eruption: '8–9 years', note: 'Most variable tooth in shape after the third molars — peg-shaped or congenitally missing laterals are common anomalies.' },
   'upper canine': { roots: '1 root — the longest in the mouth', cusps: '1 cusp', eruption: '11–12 years', note: 'Cornerstone of the arch; frequently impacted palatally, second only to third molars.' },
@@ -25,6 +26,7 @@ export const TEETH_FACTS: Record<string, ToothFacts> = {
   'lower first premolar': { roots: '1 root', cusps: '2 cusps (lingual cusp very small)', eruption: '10–12 years', note: 'The mental foramen usually lies near the apices of the premolars.' },
   'lower second premolar': { roots: '1 root', cusps: '2 or 3 cusps', eruption: '11–12 years', note: 'Mental foramen most often lies below or just in front of this tooth.' },
   'lower first molar': { roots: '2 roots (mesial and distal)', cusps: '5 cusps', eruption: '6–7 years', note: 'Usually among the first permanent teeth to erupt (with the lower central incisors); mesial root usually has two canals. Commonly needs root canal treatment.' },
+  'lower third molar': { roots: 'Usually 2 roots, often fused or curved', cusps: 'Variable, usually 4–5', eruption: '17–21 years (often impacted)', note: 'The tooth most often impacted. Its roots can lie close to the inferior alveolar canal, and the lingual nerve often runs close on its tongue side — both are at risk in third molar surgery.' },
   'lower second molar': { roots: '2 roots, closer together', cusps: '4 cusps', eruption: '11–13 years', note: 'Distal surface is at risk from a mesioangular impacted third molar.' },
 };
 
@@ -75,7 +77,10 @@ export const DENTAL_NOTES: Record<string, string> = {
   Buccinator: 'Muscle of the cheek; keeps food between the teeth. Pierced by the parotid duct opposite the upper second molar. Its attachment influences spread of molar infections.',
   'Articular disc of temporomandibular joint': 'Fibrocartilage disc between condyle and articular eminence. Anterior disc displacement causes clicking and locking in temporomandibular disorders.',
   'Parotid gland': 'Largest salivary gland; its duct opens opposite the upper second molar. The facial nerve runs through it.',
-  'Submandibular gland': 'Its duct opens beside the lingual frenum. Most salivary stones form here.',
+  'Submandibular gland':
+    'Lies in the floor of the mouth, wrapped around the back edge of the mylohyoid; feel it bimanually (one finger in the mouth, the other under the jaw). Its duct opens beside the lingual frenum and is crossed by the lingual nerve; the facial artery grooves the gland. Most salivary stones form here. Infection from lower molars can spread into the submandibular space.',
+  'Pterygomandibular raphe':
+    'Tendinous band from the pterygoid hamulus to the back end of the mylohyoid line, behind the last lower molar; buccinator attaches in front, superior pharyngeal constrictor behind. Seen in the mouth as a fold when the mouth is wide open — the medial landmark for the IAN block needle.',
   'Sublingual gland': 'Lies in the floor of the mouth above the mylohyoid; source of ranula.',
   Gingiva: 'Gum tissue around the teeth: attached gingiva is firmly bound to bone; marginal gingiva forms the sulcus.',
   Tongue: 'Sensation of the front two thirds via the lingual nerve; taste of the front two thirds via chorda tympani; motor via the hypoglossal nerve (except palatoglossus — vagus).',
@@ -83,7 +88,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Maxillary artery': 'Main arterial supply to the teeth and jaws (inferior and posterior superior alveolar, palatine branches).',
   'Posterior superior alveolar artery': 'Supplies upper molars and the maxillary sinus; the pterygoid venous plexus nearby can cause haematoma after a PSA block.',
   'Greater palatine artery': 'Runs forward in the palate from the greater palatine foramen — avoid it when harvesting palatal grafts.',
-  'Facial artery': 'Crosses the lower border of the mandible just in front of the masseter, where its pulse can be felt.',
+  'Facial artery': 'Arches over (or through) the back of the submandibular gland, then crosses the lower border of the mandible just in front of the masseter, where its pulse can be felt. Can bleed in surgery near the submandibular gland.',
 
   // --- nerves added from the dental syllabus ---
   'Posterior superior alveolar nerve':
@@ -152,6 +157,7 @@ export const LANDMARK_NOTES: Record<string, string> = {
   'Condylar process — head of mandible': 'Articulates with the temporal bone at the TMJ; the lateral pterygoid inserts on its neck. Condylar neck fractures are common after a blow to the chin.',
   'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it.',
   'Angle of mandible — gonion': 'Junction of body and ramus; masseter and medial pterygoid attach here. A weak point for fractures, especially with an impacted lower third molar.',
+  'Pterygoid hamulus': 'Hook at the lower end of the medial pterygoid plate, just behind and inside the maxillary tuberosity; the pterygomandibular raphe hangs from it. Palpable in the mouth; the posterior edge of an upper denture should not press on it.',
   'Retromolar triangle': 'Area behind the last lower molar. The distal incision for third molar surgery crosses it; the lingual nerve lies close on its lingual side.',
   'Infra-orbital foramen': 'About 1 cm below the orbital rim in line with the pupil; site of the infra-orbital block.',
   'Greater palatine foramen': 'Usually opposite the upper second/third molar, about 1 cm from the gingival margin toward the midline — site of the greater palatine block.',

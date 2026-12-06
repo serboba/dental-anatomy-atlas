@@ -65,8 +65,8 @@ export interface GuideDef {
   steps: StepDef[];
 }
 
-const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27];
-const LOWER_LEFT_ALL = [31, 32, 33, 34, 35, 36, 37];
+const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27, 28];
+const LOWER_LEFT_ALL = [31, 32, 33, 34, 35, 36, 37, 38];
 
 export const GUIDES: GuideDef[] = [
   {
@@ -88,7 +88,7 @@ export const GUIDES: GuideDef[] = [
         title: 'Upper molars',
         caption: 'Posterior superior alveolar nerve (PSA). The mesiobuccal root of the first molar is sometimes supplied by the MSA instead.',
         view: 'left',
-        groups: [{ label: 'PSA → upper molars', color: 'sky', bases: ['Posterior superior alveolar nerve', 'Maxillary nerve'], fdi: [26, 27] }],
+        groups: [{ label: 'PSA → upper molars', color: 'sky', bases: ['Posterior superior alveolar nerve', 'Maxillary nerve'], fdi: [26, 27, 28] }],
       },
       {
         title: 'Upper premolars',

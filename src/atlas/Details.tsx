@@ -134,6 +134,11 @@ export function Details() {
               Schematic path
             </span>
           )}
+          {s?.note === 'added' && (
+            <span className="atlas-chip is-warn" title="Not in the source 3D data: a copy of the neighbouring tooth, placed approximately">
+              Approximate model
+            </span>
+          )}
           {lm?.computed && (
             <span className="atlas-chip is-warn" title="Position computed from the 3D model (nerve entry points and bone shape)">
               Computed position
@@ -263,11 +268,13 @@ export function Details() {
         </details>
       ))}
 
-      {(s?.note === 'schematic' || lm?.computed || lm?.approx) && (
+      {(s?.note || lm?.computed || lm?.approx) && (
         <p className="atlas-attrib">
           {s?.note === 'schematic'
-            ? 'This nerve is not in the source 3D data; its course is drawn schematically to the real tooth apices / companion artery.'
-            : lm?.computed
+            ? 'Drawn for this atlas along its typical course (to the real tooth roots or beside its companion artery), not taken from the scan data — the exact position is approximate.'
+            : s?.note === 'added'
+              ? 'Third molars are missing from the free scan data. This is a copy of the second molar, slightly smaller, placed one tooth further back — real wisdom teeth vary a lot in shape, size and position.'
+              : lm?.computed
               ? 'This landmark is placed by computation (e.g. where the nerve enters the bone) and is approximate.'
               : 'The source data placed this point off the bone; it was moved to the nearest bone surface, so its exact position is approximate.'}
         </p>

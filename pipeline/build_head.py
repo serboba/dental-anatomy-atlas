@@ -52,7 +52,7 @@ def split_side(name):
 
 # FDI tooth numbers: quadrant 1 upper right, 2 upper left, 3 lower left, 4 lower right.
 TOOTH_INDEX = [('medial incisor', 1), ('lateral incisor', 2), ('canine', 3), ('first premolar', 4),
-               ('second premolar', 5), ('first molar', 6), ('second molar', 7)]
+               ('second premolar', 5), ('first molar', 6), ('second molar', 7), ('third molar', 8)]
 
 
 def fdi(base, side):
@@ -213,12 +213,17 @@ for ob in labels:
     base = ob.name[:-2].strip('() ').strip()
     if base in ('Condylar fossa', 'Condylar canal'):
         base += ' (occipital bone)'  # not the TMJ — avoid confusion with the mandibular condyle
-    manifest['landmarks'].append({
+    entry = {
         'id': 'lm_' + slug(base),
         'name': base,
         'position': [round(pos.x, 3), round(pos.z, 3), round(-pos.y, 3)],  # Z-up -> Y-up
         'definition': definition(base, ob.name[:-2]),
-    })
+    }
+    if base in derived.PLACED:  # anchor far off in the source: use the computed position
+        a = derived.PLACED[base]
+        entry['position'] = [round(a.x, 3), round(a.y, 3), round(a.z, 3)]
+        entry['computed'] = True
+    manifest['landmarks'].append(entry)
 
 for name, pos, defs in derived_landmarks:
     manifest['landmarks'].append({

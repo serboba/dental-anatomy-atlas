@@ -19,8 +19,9 @@ export interface StructureEntry {
   side: 'left' | 'right' | null;
   definition: string;
   fdi?: number;
-  /** 'schematic' = drawn for this atlas (not modelled from data); position is indicative. */
-  note?: 'schematic';
+  /** 'schematic' = drawn for this atlas (not modelled from data); position is indicative.
+   *  'added' = a tooth missing from the source, approximated from its neighbour. */
+  note?: 'schematic' | 'added';
   /** Muscle origin / insertion area on bone. */
   attach?: { kind: 'origin' | 'insertion'; muscle: string };
 }

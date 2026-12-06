@@ -74,10 +74,14 @@ export function About({ open, onClose, onTour }: { open: boolean; onClose: () =>
               <strong>BodyParts3D</strong> (models built from a scanned human body).
             </li>
             <li>
-              Some nerves are missing from that data and were added for this atlas: the posterior superior alveolar,
-              greater palatine and nasopalatine nerves follow their companion arteries; the middle and anterior superior
-              alveolar and the lesser palatine nerves are drawn <strong>schematically</strong>. These are marked “Schematic
-              path” in the app.
+              Some nerves are missing from that data and were added for this atlas: the greater palatine and nasopalatine
+              nerves follow their companion arteries; the posterior, middle and anterior superior alveolar and the lesser
+              palatine nerves and the pterygomandibular raphe are drawn <strong>schematically</strong>, and the lingual
+              nerve was redrawn in front of the inferior alveolar nerve. These are marked “Schematic path” in the app.
+            </li>
+            <li>
+              Wisdom teeth (third molars) are not in the data either: they are scaled copies of the second molars placed
+              one tooth further back, marked “Approximate model”.
             </li>
             <li>
               Some dental landmarks (e.g. mandibular foramen, coronoid process, greater palatine foramen) were placed by

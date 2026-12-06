@@ -1707,6 +1707,24 @@
 "definition": "The procerus muscle (or pyramidalis nasi) is a small pyramidal slip of muscle deep to the superior orbital nerve, artery and vein. Procerus is Latin, meaning tall or extended.\n\n== Structure ==\n\nThe procerus muscle arises by tendinous fibers from the fascia covering the lower part of the nasal bone and upper part of the lateral nasal cartilage. It is inserted into the skin over the lower part of the forehead between the two eyebrows on either side of the midline, its fibers merging with those of the frontalis muscle.\n\n=== Nerve supply ===\n\nThe procerus muscle is supplied by the temporal branch of the facial nerve (VII). It may also be supplied by other branches of the facial nerve, which can be varied.\n\n== Function ==\n\nThe procerus muscle helps to pull that part of the skin between the eyebrows downwards, which assists in flaring the nostrils. It can also contribute to an expression of anger.\n\nProcerus is supplied by temporal and lower zygomatic branches from the facial nerve. A supply from its buccal branch has also been described. Its contraction can produce transverse wrinkles.\n\n== Clinical significance ==\n\n=== Procerus sign ===\n\nDystonia of the procerus muscle is involved in the procerus sign, which is indicative of progressive supranuclear palsy (PSP).\n\n=== Denervation ===\n\nThe procerus muscle may be denervated to reduce furrow lines around the glabella caused by frowning. This may be for cosmetic purposes. Surgery can be used to transect the temporal branch of the facial nerve, although other branches of the facial nerve may also need to be cut.\n\n== References ==\n\nThis article incorporates text in the public domain from page 382 of the 20th edition of Gray's Anatomy (1918)\n\n== Additional Images ==\n\nhttps://en.wikipedia.org/wiki/Procerus_muscle"
 },
 {
+"id": "pterygomandibular_raphe_left",
+"name": "Pterygomandibular raphe (left)",
+"base": "Pterygomandibular raphe",
+"system": "muscles",
+"side": "left",
+"definition": "",
+"note": "schematic"
+},
+{
+"id": "pterygomandibular_raphe_right",
+"name": "Pterygomandibular raphe (right)",
+"base": "Pterygomandibular raphe",
+"system": "muscles",
+"side": "right",
+"definition": "",
+"note": "schematic"
+},
+{
 "id": "risorius_muscle_left",
 "name": "Risorius muscle (left)",
 "base": "Risorius muscle",
@@ -2196,7 +2214,8 @@
 "base": "Lingual nerve",
 "system": "nerves",
 "side": "left",
-"definition": "The lingual nerve carries sensory innervation from the anterior two-thirds of the tongue.\n\nIt contains fibres from both the mandibular division of the trigeminal nerve (CN V3) and from the facial nerve (CN VII).\n\nThe fibres from the trigeminal nerve are for touch, pain and temperature (general sensation), and the ones from the facial nerve are for taste (special sensation).\n\n== Structure ==\n\nThe lingual nerve lies at first beneath the lateral pterygoid muscle, medial to and in front of the inferior alveolar nerve, and is occasionally joined to this nerve by a branch which may cross the internal maxillary artery.\n\nThe chorda tympani (a branch of the facial nerve, CN VII) joins it at an acute angle here, carrying taste fibers from the anterior two-thirds of the tongue and parasympathetic fibers to the submandibular ganglion.\n\nThe nerve then passes between the medial pterygoid muscle and the ramus of the mandible, and crosses obliquely to the side of the tongue beneath the constrictor pharyngis superior and styloglossus, and then between the hyoglossus and deep part of the submandibular gland; it finally runs from laterally to medially inferiorly crossing the duct of the submandibular gland, and along the tongue to its tip becoming the sublingual nerve, lying immediately beneath the mucous membrane.\n\nA well known rhyme has been used by anatomy students for many years to remember some features of the lingual nerve anatomy mentioned above:\n\n\"The Lingual Nerve, Describes a Curve, Across the Hyoglossus...\n\n== Function ==\n\nThe lingual nerve supplies general somatic afferent innervation from the mucous membrane of the anterior two-thirds (body) of the tongue, while the posterior one-third (root) is innervated by the glossopharyngeal.\n\nIt also carries nerve fibers that are not part of the trigeminal nerve, including the chorda tympani nerve of the facial nerve, which provides special sensation (taste) to the anterior 2/3 part of the tongue as well as parasympathetic and sympathetic fibers.\n\nThe submandibular ganglion is suspended by two nerve filaments from the lingual nerve.\n\n== Clinical significance ==\n\n=== Lingual nerve injuries ===\n\nThe most common cause of lingual nerve injuries is third molar (wisdom tooth) surgery, less commonly the lingual nerve can be injured by local anaesthetic dental injections (particularly inferior dental block injections) and sublingual or submandibular surgery.Any injury to sensory nerves can result in pain, altered sensation and/or numbness, but usually a combination of all three symptoms arises.\n\nThis can have a significant negative effect on the patient's quality of life affecting their daily function and psychological health.Patients should be routinely warned about lingual nerve injuries prior to wisdom tooth and floor of mouth surgery.\n\nThe risk associated with wisdom tooth surgery is commonly accepted to be 2% temporary and 0.2% permanent.Warning patients of nerve injury prior to administration of deep dental injections has a risk of injury in approximately 1:14,000 with 25% of these remaining persistent.\n\nPreoperative warning about these injuries is routinely undertaken in the US and Germany.\n\nThis reflects good practice recommended by the Royal College of Anaesthetists (prior warning of potential nerve injury in relation to spinal and epidural blocks 1 on 24–57,000 risk) and NHS patient.uk.com.Infiltration dentistry is a technique that may reduce the possibility of lingual nerve injuries by avoiding deep injections.Avoiding lingual access when undertaking wisdom tooth surgery will also avoid unnecessary lingual nerve injury\n\nhttps://en.wikipedia.org/wiki/Lingual_nerve"
+"definition": "The lingual nerve carries sensory innervation from the anterior two-thirds of the tongue.\n\nIt contains fibres from both the mandibular division of the trigeminal nerve (CN V3) and from the facial nerve (CN VII).\n\nThe fibres from the trigeminal nerve are for touch, pain and temperature (general sensation), and the ones from the facial nerve are for taste (special sensation).\n\n== Structure ==\n\nThe lingual nerve lies at first beneath the lateral pterygoid muscle, medial to and in front of the inferior alveolar nerve, and is occasionally joined to this nerve by a branch which may cross the internal maxillary artery.\n\nThe chorda tympani (a branch of the facial nerve, CN VII) joins it at an acute angle here, carrying taste fibers from the anterior two-thirds of the tongue and parasympathetic fibers to the submandibular ganglion.\n\nThe nerve then passes between the medial pterygoid muscle and the ramus of the mandible, and crosses obliquely to the side of the tongue beneath the constrictor pharyngis superior and styloglossus, and then between the hyoglossus and deep part of the submandibular gland; it finally runs from laterally to medially inferiorly crossing the duct of the submandibular gland, and along the tongue to its tip becoming the sublingual nerve, lying immediately beneath the mucous membrane.\n\nA well known rhyme has been used by anatomy students for many years to remember some features of the lingual nerve anatomy mentioned above:\n\n\"The Lingual Nerve, Describes a Curve, Across the Hyoglossus...\n\n== Function ==\n\nThe lingual nerve supplies general somatic afferent innervation from the mucous membrane of the anterior two-thirds (body) of the tongue, while the posterior one-third (root) is innervated by the glossopharyngeal.\n\nIt also carries nerve fibers that are not part of the trigeminal nerve, including the chorda tympani nerve of the facial nerve, which provides special sensation (taste) to the anterior 2/3 part of the tongue as well as parasympathetic and sympathetic fibers.\n\nThe submandibular ganglion is suspended by two nerve filaments from the lingual nerve.\n\n== Clinical significance ==\n\n=== Lingual nerve injuries ===\n\nThe most common cause of lingual nerve injuries is third molar (wisdom tooth) surgery, less commonly the lingual nerve can be injured by local anaesthetic dental injections (particularly inferior dental block injections) and sublingual or submandibular surgery.Any injury to sensory nerves can result in pain, altered sensation and/or numbness, but usually a combination of all three symptoms arises.\n\nThis can have a significant negative effect on the patient's quality of life affecting their daily function and psychological health.Patients should be routinely warned about lingual nerve injuries prior to wisdom tooth and floor of mouth surgery.\n\nThe risk associated with wisdom tooth surgery is commonly accepted to be 2% temporary and 0.2% permanent.Warning patients of nerve injury prior to administration of deep dental injections has a risk of injury in approximately 1:14,000 with 25% of these remaining persistent.\n\nPreoperative warning about these injuries is routinely undertaken in the US and Germany.\n\nThis reflects good practice recommended by the Royal College of Anaesthetists (prior warning of potential nerve injury in relation to spinal and epidural blocks 1 on 24–57,000 risk) and NHS patient.uk.com.Infiltration dentistry is a technique that may reduce the possibility of lingual nerve injuries by avoiding deep injections.Avoiding lingual access when undertaking wisdom tooth surgery will also avoid unnecessary lingual nerve injury\n\nhttps://en.wikipedia.org/wiki/Lingual_nerve",
+"note": "schematic"
 },
 {
 "id": "lingual_nerve_right",
@@ -2204,7 +2223,8 @@
 "base": "Lingual nerve",
 "system": "nerves",
 "side": "right",
-"definition": "The lingual nerve carries sensory innervation from the anterior two-thirds of the tongue.\n\nIt contains fibres from both the mandibular division of the trigeminal nerve (CN V3) and from the facial nerve (CN VII).\n\nThe fibres from the trigeminal nerve are for touch, pain and temperature (general sensation), and the ones from the facial nerve are for taste (special sensation).\n\n== Structure ==\n\nThe lingual nerve lies at first beneath the lateral pterygoid muscle, medial to and in front of the inferior alveolar nerve, and is occasionally joined to this nerve by a branch which may cross the internal maxillary artery.\n\nThe chorda tympani (a branch of the facial nerve, CN VII) joins it at an acute angle here, carrying taste fibers from the anterior two-thirds of the tongue and parasympathetic fibers to the submandibular ganglion.\n\nThe nerve then passes between the medial pterygoid muscle and the ramus of the mandible, and crosses obliquely to the side of the tongue beneath the constrictor pharyngis superior and styloglossus, and then between the hyoglossus and deep part of the submandibular gland; it finally runs from laterally to medially inferiorly crossing the duct of the submandibular gland, and along the tongue to its tip becoming the sublingual nerve, lying immediately beneath the mucous membrane.\n\nA well known rhyme has been used by anatomy students for many years to remember some features of the lingual nerve anatomy mentioned above:\n\n\"The Lingual Nerve, Describes a Curve, Across the Hyoglossus...\n\n== Function ==\n\nThe lingual nerve supplies general somatic afferent innervation from the mucous membrane of the anterior two-thirds (body) of the tongue, while the posterior one-third (root) is innervated by the glossopharyngeal.\n\nIt also carries nerve fibers that are not part of the trigeminal nerve, including the chorda tympani nerve of the facial nerve, which provides special sensation (taste) to the anterior 2/3 part of the tongue as well as parasympathetic and sympathetic fibers.\n\nThe submandibular ganglion is suspended by two nerve filaments from the lingual nerve.\n\n== Clinical significance ==\n\n=== Lingual nerve injuries ===\n\nThe most common cause of lingual nerve injuries is third molar (wisdom tooth) surgery, less commonly the lingual nerve can be injured by local anaesthetic dental injections (particularly inferior dental block injections) and sublingual or submandibular surgery.Any injury to sensory nerves can result in pain, altered sensation and/or numbness, but usually a combination of all three symptoms arises.\n\nThis can have a significant negative effect on the patient's quality of life affecting their daily function and psychological health.Patients should be routinely warned about lingual nerve injuries prior to wisdom tooth and floor of mouth surgery.\n\nThe risk associated with wisdom tooth surgery is commonly accepted to be 2% temporary and 0.2% permanent.Warning patients of nerve injury prior to administration of deep dental injections has a risk of injury in approximately 1:14,000 with 25% of these remaining persistent.\n\nPreoperative warning about these injuries is routinely undertaken in the US and Germany.\n\nThis reflects good practice recommended by the Royal College of Anaesthetists (prior warning of potential nerve injury in relation to spinal and epidural blocks 1 on 24–57,000 risk) and NHS patient.uk.com.Infiltration dentistry is a technique that may reduce the possibility of lingual nerve injuries by avoiding deep injections.Avoiding lingual access when undertaking wisdom tooth surgery will also avoid unnecessary lingual nerve injury\n\nhttps://en.wikipedia.org/wiki/Lingual_nerve"
+"definition": "The lingual nerve carries sensory innervation from the anterior two-thirds of the tongue.\n\nIt contains fibres from both the mandibular division of the trigeminal nerve (CN V3) and from the facial nerve (CN VII).\n\nThe fibres from the trigeminal nerve are for touch, pain and temperature (general sensation), and the ones from the facial nerve are for taste (special sensation).\n\n== Structure ==\n\nThe lingual nerve lies at first beneath the lateral pterygoid muscle, medial to and in front of the inferior alveolar nerve, and is occasionally joined to this nerve by a branch which may cross the internal maxillary artery.\n\nThe chorda tympani (a branch of the facial nerve, CN VII) joins it at an acute angle here, carrying taste fibers from the anterior two-thirds of the tongue and parasympathetic fibers to the submandibular ganglion.\n\nThe nerve then passes between the medial pterygoid muscle and the ramus of the mandible, and crosses obliquely to the side of the tongue beneath the constrictor pharyngis superior and styloglossus, and then between the hyoglossus and deep part of the submandibular gland; it finally runs from laterally to medially inferiorly crossing the duct of the submandibular gland, and along the tongue to its tip becoming the sublingual nerve, lying immediately beneath the mucous membrane.\n\nA well known rhyme has been used by anatomy students for many years to remember some features of the lingual nerve anatomy mentioned above:\n\n\"The Lingual Nerve, Describes a Curve, Across the Hyoglossus...\n\n== Function ==\n\nThe lingual nerve supplies general somatic afferent innervation from the mucous membrane of the anterior two-thirds (body) of the tongue, while the posterior one-third (root) is innervated by the glossopharyngeal.\n\nIt also carries nerve fibers that are not part of the trigeminal nerve, including the chorda tympani nerve of the facial nerve, which provides special sensation (taste) to the anterior 2/3 part of the tongue as well as parasympathetic and sympathetic fibers.\n\nThe submandibular ganglion is suspended by two nerve filaments from the lingual nerve.\n\n== Clinical significance ==\n\n=== Lingual nerve injuries ===\n\nThe most common cause of lingual nerve injuries is third molar (wisdom tooth) surgery, less commonly the lingual nerve can be injured by local anaesthetic dental injections (particularly inferior dental block injections) and sublingual or submandibular surgery.Any injury to sensory nerves can result in pain, altered sensation and/or numbness, but usually a combination of all three symptoms arises.\n\nThis can have a significant negative effect on the patient's quality of life affecting their daily function and psychological health.Patients should be routinely warned about lingual nerve injuries prior to wisdom tooth and floor of mouth surgery.\n\nThe risk associated with wisdom tooth surgery is commonly accepted to be 2% temporary and 0.2% permanent.Warning patients of nerve injury prior to administration of deep dental injections has a risk of injury in approximately 1:14,000 with 25% of these remaining persistent.\n\nPreoperative warning about these injuries is routinely undertaken in the US and Germany.\n\nThis reflects good practice recommended by the Royal College of Anaesthetists (prior warning of potential nerve injury in relation to spinal and epidural blocks 1 on 24–57,000 risk) and NHS patient.uk.com.Infiltration dentistry is a technique that may reduce the possibility of lingual nerve injuries by avoiding deep injections.Avoiding lingual access when undertaking wisdom tooth surgery will also avoid unnecessary lingual nerve injury\n\nhttps://en.wikipedia.org/wiki/Lingual_nerve",
+"note": "schematic"
 },
 {
 "id": "marginal_mandibular_branch_of_facial_nerve_left",
@@ -2358,7 +2378,8 @@
 "base": "Posterior superior alveolar nerve",
 "system": "nerves",
 "side": "left",
-"definition": "The posterior superior alveolar branches (posterior superior dental branches) arise from the trunk of the maxillary nerve just before it enters the infraorbital groove; they are generally two in number, but sometimes arise by a single trunk.\n\nThey descend on the tuberosity of the maxilla and give off several twigs to the gums and neighboring parts of the mucous membrane of the cheek.\n\nThey then enter the alveolar canals on the infratemporal surface of the maxilla, and, passing from behind forward in the substance of the bone, communicate with the middle superior alveolar nerve, and give off branches to the lining membrane of the maxillary sinus and gingival and dental branches to each molar tooth from a superior dental plexus; these branches enter the apical foramina at the roots of the teeth.\n\nThe posterior superior alveolar nerve innervates the second and third maxillary molars, and two of the three roots of the maxillary first molar (all but the mesiobuccal root).\n\nWhen giving a posterior superior alveolar nerve block, it will anesthetize the mesialbuccal root of the maxillary first molar approximately 72% of the time.\n\nhttps://en.wikipedia.org/wiki/Posterior_superior_alveolar_nerve"
+"definition": "The posterior superior alveolar branches (posterior superior dental branches) arise from the trunk of the maxillary nerve just before it enters the infraorbital groove; they are generally two in number, but sometimes arise by a single trunk.\n\nThey descend on the tuberosity of the maxilla and give off several twigs to the gums and neighboring parts of the mucous membrane of the cheek.\n\nThey then enter the alveolar canals on the infratemporal surface of the maxilla, and, passing from behind forward in the substance of the bone, communicate with the middle superior alveolar nerve, and give off branches to the lining membrane of the maxillary sinus and gingival and dental branches to each molar tooth from a superior dental plexus; these branches enter the apical foramina at the roots of the teeth.\n\nThe posterior superior alveolar nerve innervates the second and third maxillary molars, and two of the three roots of the maxillary first molar (all but the mesiobuccal root).\n\nWhen giving a posterior superior alveolar nerve block, it will anesthetize the mesialbuccal root of the maxillary first molar approximately 72% of the time.\n\nhttps://en.wikipedia.org/wiki/Posterior_superior_alveolar_nerve",
+"note": "schematic"
 },
 {
 "id": "posterior_superior_alveolar_nerve_right",
@@ -2366,7 +2387,8 @@
 "base": "Posterior superior alveolar nerve",
 "system": "nerves",
 "side": "right",
-"definition": "The posterior superior alveolar branches (posterior superior dental branches) arise from the trunk of the maxillary nerve just before it enters the infraorbital groove; they are generally two in number, but sometimes arise by a single trunk.\n\nThey descend on the tuberosity of the maxilla and give off several twigs to the gums and neighboring parts of the mucous membrane of the cheek.\n\nThey then enter the alveolar canals on the infratemporal surface of the maxilla, and, passing from behind forward in the substance of the bone, communicate with the middle superior alveolar nerve, and give off branches to the lining membrane of the maxillary sinus and gingival and dental branches to each molar tooth from a superior dental plexus; these branches enter the apical foramina at the roots of the teeth.\n\nThe posterior superior alveolar nerve innervates the second and third maxillary molars, and two of the three roots of the maxillary first molar (all but the mesiobuccal root).\n\nWhen giving a posterior superior alveolar nerve block, it will anesthetize the mesialbuccal root of the maxillary first molar approximately 72% of the time.\n\nhttps://en.wikipedia.org/wiki/Posterior_superior_alveolar_nerve"
+"definition": "The posterior superior alveolar branches (posterior superior dental branches) arise from the trunk of the maxillary nerve just before it enters the infraorbital groove; they are generally two in number, but sometimes arise by a single trunk.\n\nThey descend on the tuberosity of the maxilla and give off several twigs to the gums and neighboring parts of the mucous membrane of the cheek.\n\nThey then enter the alveolar canals on the infratemporal surface of the maxilla, and, passing from behind forward in the substance of the bone, communicate with the middle superior alveolar nerve, and give off branches to the lining membrane of the maxillary sinus and gingival and dental branches to each molar tooth from a superior dental plexus; these branches enter the apical foramina at the roots of the teeth.\n\nThe posterior superior alveolar nerve innervates the second and third maxillary molars, and two of the three roots of the maxillary first molar (all but the mesiobuccal root).\n\nWhen giving a posterior superior alveolar nerve block, it will anesthetize the mesialbuccal root of the maxillary first molar approximately 72% of the time.\n\nhttps://en.wikipedia.org/wiki/Posterior_superior_alveolar_nerve",
+"note": "schematic"
 },
 {
 "id": "sensory_root_of_trigeminal_nerve_left",
@@ -2927,6 +2949,26 @@
 "fdi": 45
 },
 {
+"id": "lower_third_molar_tooth_left",
+"name": "Lower third molar tooth (left)",
+"base": "Lower third molar tooth",
+"system": "teeth",
+"side": "left",
+"definition": "",
+"note": "added",
+"fdi": 38
+},
+{
+"id": "lower_third_molar_tooth_right",
+"name": "Lower third molar tooth (right)",
+"base": "Lower third molar tooth",
+"system": "teeth",
+"side": "right",
+"definition": "",
+"note": "added",
+"fdi": 48
+},
+{
 "id": "upper_canine_left",
 "name": "Upper canine (left)",
 "base": "Upper canine",
@@ -3051,6 +3093,26 @@
 "side": "right",
 "definition": "The premolars, also called premolar teeth, or bicuspids, are transitional teeth located between the canine and molar teeth.\n\nIn humans, there are two premolars per quadrant in the permanent set of teeth, making eight premolars total in the mouth.\n\nThey have at least two cusps.\n\nPremolars can be considered transitional teeth during chewing, or mastication.\n\nThey have properties of both the canines, that lay anterior and molars that lay posterior, and so food can be transferred from the canines to the premolars and finally to the molars for grinding, instead of directly from the canines to the molars.\n\n== Human anatomy ==\n\nThe premolars in humans are the maxillary first premolar, maxillary second premolar, mandibular first premolar, and the mandibular second premolar.\n\nPremolar teeth by definition are permanent teeth distal to the canines, preceded by deciduous molars.\n\n=== Morphology ===\n\nThere is always one large buccal cusp, especially so in the mandibular first premolar.\n\nThe lower second premolar almost always presents with two lingual cusps.The lower premolars and the upper second premolar usually have one root.\n\nThe upper first usually has two roots, but can have just one root, notably in Sinodonts, and can sometimes have three roots.Premolars are unique to the permanent dentition.\n\nPremolars are referred to as bicuspid (has two main cusps), a buccal and a palatal/lingual cusp which are separated by a mesiodistal occlusal fissure.\n\nThe maxillary premolars are trapezoidal in shape.\n\nWhilst the mandibular premolars are rhomboidal in shape.\n\n==== Maxillary first premolar ====\n\nThe crown of the tooth appears ovoid, wider buccally than palatally\n\nFrom a buccal view, the first premolar is similar to the adjacent canine\n\nRoots: Two roots buccal and palatal.\n\nSometimes (40%) there is only one root.\n\n==== Maxillary second premolar ====\n\nSimilar to maxillary first premolar but the mesio-buccal and disto-buccal corners are rounder\n\nThe two cusps are smaller and more equal in size\n\nShorter occlusal fissure\n\nUsually one root\n\n==== Mandibular first premolar ====\n\n-The smallest premolar out of all four\n\n-Dominant buccal cusp and a very small lingual cusp\n\n-The buccal cusp is broad and the lingual cusp is less than half the size of the buccal cusp.\n\n-Two-thirds of the buccal surface can be seen from the occlusal aspect\n\n-A single conical root with an oval/round cross section.\n\n-The root is grooved longitudinally both mesially and distally.\n\n==== Mandibular second premolar ====\n\nThe crown is larger than the mandibular first premolar\n\nLingual cusp is smaller than the buccal cusp but better developed.\n\nThe lingual and buccal cusp is separated by a well defined mesiodistal occlusal fissure\n\nThe lingual cusp is divided into two; the mesiolingual and distolingual cusps with the mesiolingual cusp being higher and wider than the distolingual.\n\nRoot: Single conical root, oval/round in cross section.\n\n== Orthodontics ==\n\nThe four first premolars are the most commonly removed teeth, in 48.8% of cases, when teeth are removed for orthodontic treatment (which is in 45.8% of orthodontic patients).\n\nThe removal of only the maxillary first premolars is the second likeliest option, in 14.5% of cases.\n\n== Other mammals ==\n\nIn primitive placental mammals there are four premolars per quadrant, but the most mesial two (closer to the front of the mouth) have been lost in catarrhines (Old World monkeys and apes, including humans).\n\nPaleontologists therefore refer to human premolars as Pm3 and Pm4.\n\nhttps://en.wikipedia.org/wiki/Premolar",
 "fdi": 15
+},
+{
+"id": "upper_third_molar_tooth_left",
+"name": "Upper third molar tooth (left)",
+"base": "Upper third molar tooth",
+"system": "teeth",
+"side": "left",
+"definition": "",
+"note": "added",
+"fdi": 28
+},
+{
+"id": "upper_third_molar_tooth_right",
+"name": "Upper third molar tooth (right)",
+"base": "Upper third molar tooth",
+"system": "teeth",
+"side": "right",
+"definition": "",
+"note": "added",
+"fdi": 18
 },
 {
 "id": "angular_artery_left",
@@ -3847,12 +3909,11 @@
 "id": "lm_genion",
 "name": "Genion",
 "position": [
--3.74,
--0.741,
--3.198
+-3.87,
+-1.171,
+-5.175
 ],
 "definition": "The point at the tip of the mental spine of the mandible.",
-"approx": true,
 "hidden": true
 },
 {
@@ -3870,22 +3931,22 @@
 "id": "lm_groove_of_pterygoid_hamulus",
 "name": "Groove of pterygoid hamulus",
 "position": [
--0.103,
--4.141,
--0.86
+1.537,
+1.404,
+-1.324
 ],
-"definition": ""
+"definition": "",
+"computed": true
 },
 {
 "id": "lm_inferior_mental_spine",
 "name": "Inferior mental spine",
 "position": [
-0.126,
--3.792,
--0.385
+0.162,
+-3.412,
+0.77
 ],
 "definition": "Inferior bony eminence on the lingual side, for the origin of the geniohyoid muscle.",
-"approx": true,
 "hidden": true
 },
 {
@@ -3902,7 +3963,7 @@
 "id": "lm_internal_occipital_protuberance",
 "name": "Internal occipital protuberance",
 "position": [
-0,
+-0.0,
 2.617,
 -10.348
 ],
@@ -4056,7 +4117,7 @@
 "id": "lm_pharyngeal_tubercle",
 "name": "Pharyngeal tubercle",
 "position": [
-0,
+-0.0,
 2.919,
 -4.033
 ],
@@ -4086,12 +4147,12 @@
 "id": "lm_pterygoid_hamulus",
 "name": "Pterygoid hamulus",
 "position": [
--2.21,
--3.056,
--3.89
+1.487,
+1.284,
+-1.324
 ],
 "definition": "The pterygoid hamulus is a hook-like process at the lower extremity of the medial pterygoid plate of the sphenoid bone. Around it glides the tendon of the tensor veli palatini. As well, it is the superior origin of the pterygomandibular raphe.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_hamulus",
-"approx": true
+"computed": true
 },
 {
 "id": "lm_pterygoid_notch",
@@ -4170,12 +4231,11 @@
 "id": "lm_superior_mental_spine",
 "name": "Superior mental spine",
 "position": [
-0,
--3.573,
--0.453
+0.123,
+-2.817,
+0.276
 ],
 "definition": "Superior bony eminence on the lingual side, for the origin of the genioglossus muscle.",
-"approx": true,
 "hidden": true
 },
 {
@@ -4247,7 +4307,7 @@
 "id": "lm_incisive_foramen",
 "name": "Incisive foramen",
 "position": [
-0,
+0.0,
 0.63,
 3.62
 ],

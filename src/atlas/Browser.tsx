@@ -211,10 +211,10 @@ export function Browser() {
         <div className="atlas-scroll">
           {results.wisdom && (
             <div className="atlas-callout">
-              <h3>Wisdom teeth aren’t in the 3D model yet</h3>
-              <p>Third molars (18, 28, 38, 48) are missing from the free 3D data. Structures that matter around a lower third molar:</p>
+              <h3>Wisdom teeth are approximate</h3>
+              <p>Third molars (18, 28, 38, 48) aren’t in the free scan data, so we added copies of the second molars, one tooth further back. Their shape and position are approximate. What lies close to a lower third molar:</p>
               <div className="atlas-chip-links">
-                {['inferior_alveolar_nerve_left', 'lingual_nerve_left', 'lm_retromolar_triangle_left', 'lower_second_molar_tooth_left'].map((id) => {
+                {['lower_third_molar_tooth_left', 'inferior_alveolar_nerve_left', 'lingual_nerve_left', 'lm_retromolar_triangle_left', 'pterygomandibular_raphe_left'].map((id) => {
                   const s = manifest.structures.find((x) => x.id === id);
                   const l = manifest.landmarks.find((x) => x.id === id);
                   if (!s && !l) return null;

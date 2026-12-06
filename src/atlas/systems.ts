@@ -89,6 +89,24 @@ export const SYNONYMS: Record<string, string[]> = {
  * Meshes whose measured "neighbours" are anatomically implausible (oversized or misplaced in the source
  * model — found in an independent review, 2026-12-05). They are left out of neighbour lists.
  */
+/**
+ * Hand-checked corrections to the measured neighbour lists (both directions, same side), from the
+ * oral-surgeon review. 'remove' = mesh artefact, not a real contact; 'near' = real relation the
+ * meshes miss (shown under "Close by"); 'touches' = real contact the meshes miss.
+ */
+export const NEIGHBOUR_FIXES: { a: string; b: string; fix: 'remove' | 'near' | 'touches' }[] = [
+  { a: 'Facial artery', b: 'Internal carotid artery', fix: 'remove' },
+  { a: 'Facial artery', b: 'Submandibular gland', fix: 'touches' },
+  { a: 'Upper first molar tooth', b: 'Maxillary artery', fix: 'remove' },
+  { a: 'Submandibular gland', b: 'Gingiva', fix: 'remove' },
+  { a: 'Lower first molar tooth', b: 'Tongue', fix: 'near' },
+  { a: 'Lingual nerve', b: 'Lower third molar tooth', fix: 'touches' },
+  { a: 'Lingual nerve', b: 'Lower second molar tooth', fix: 'near' },
+  { a: 'Lingual nerve', b: 'Lower first molar tooth', fix: 'near' },
+  { a: 'Lingual nerve', b: 'Submandibular duct', fix: 'touches' },
+  { a: 'Lingual nerve', b: 'Submandibular gland', fix: 'near' },
+];
+
 export const NEIGHBOUR_UNRELIABLE = new Set([
   'Ascending pharyngeal artery',
   'Lingual vein',

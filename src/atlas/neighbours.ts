@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { NEIGHBOUR_UNRELIABLE } from './systems';
+import { NEIGHBOUR_FIXES, NEIGHBOUR_UNRELIABLE } from './systems';
 import type { StructureEntry } from './types';
 
 /**
@@ -143,7 +143,29 @@ export function computeNeighbours(
     });
   out.touches = list.filter((n) => n.d <= TOUCH).map((n) => n.id);
   out.near = list.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
+  applyFixes(out, sel, structures);
   return out;
+}
+
+/** Hand-checked corrections (NEIGHBOUR_FIXES): drop mesh artefacts, add relations the meshes miss. */
+function applyFixes(out: Neighbours, sel: StructureEntry, structures: StructureEntry[]) {
+  for (const { a, b, fix } of NEIGHBOUR_FIXES) {
+    const other = sel.base === a ? b : sel.base === b ? a : null;
+    if (!other) continue;
+    const ids = structures.filter((s) => s.base === other && (!sel.side || !s.side || s.side === sel.side)).map((s) => s.id);
+    if (!ids.length) continue;
+    const drop = (l: string[]) => l.filter((id) => !ids.includes(id));
+    if (fix === 'remove') {
+      out.inside = drop(out.inside);
+      out.touches = drop(out.touches);
+      out.near = drop(out.near);
+    } else if (!out.inside.some((id) => ids.includes(id))) {
+      out.touches = drop(out.touches);
+      out.near = drop(out.near);
+      if (fix === 'touches') out.touches.push(...ids);
+      else out.near.unshift(...ids);
+    }
+  }
 }
 
 /** Closest point on any of the given surfaces (used offline to put landmarks onto the bone). */

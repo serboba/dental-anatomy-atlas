@@ -14,7 +14,7 @@ Frames: "world" = Z-Anatomy metres (Z up). "atlas" = cm, Y up, centred on the ma
 +y = up, +z = anterior).
 """
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 
 
@@ -71,6 +71,31 @@ def apex(ob, F, up=True):
     return max(vs, key=lambda v: v.y) if up else min(vs, key=lambda v: v.y)
 
 
+def inside(bvh, p, depth=0.08):
+    """Move an atlas point that lies outside a bone mesh to just inside its nearest surface."""
+    hit, nrm, _, _ = bvh.find_nearest(p)
+    if hit is None:
+        return p
+    return hit - nrm * depth if (p - hit).dot(nrm) > -depth else p
+
+
+def copy_tooth(src, name, shift, scale, F, coll):
+    """Approximate a missing tooth: copy of a neighbour, scaled about its centre and shifted (atlas cm)."""
+    ob = src.copy()
+    ob.data = src.data.copy()
+    ob.name = name
+    me = ob.data
+    c = sum((v.co for v in me.vertices), Vector()) / len(me.vertices)
+    me.transform(Matrix.Translation(c) @ Matrix.Scale(scale, 4) @ Matrix.Translation(-c))
+    ob.matrix_world = Matrix.Translation(F.to_world(shift) - F.to_world(Vector())) @ src.matrix_world
+    coll.objects.link(ob)
+    return ob
+
+
+# Label landmarks whose Z-Anatomy anchor is far off: name -> atlas-frame position (set by build()).
+PLACED = {}
+
+
 def build(F):
     """Returns (new_objects, drop_names, landmarks).
     new_objects: list of (object, system, display_base_name, definition_keys, note_key)
@@ -82,6 +107,46 @@ def build(F):
     for side, sgn in (('l', 1), ('r', -1)):
         S = lambda a: Vector((a[0] * sgn, a[1], a[2]))  # mirror helper for atlas-frame constants
         sfx = f'.{side}'
+        sd = ' (left)' if side == 'l' else ' (right)'
+        mand_b = mesh_bvh(O['Mandible'], F)[0]
+
+        # ---------- third molars (missing from the source data): approximate copies ----------
+        # A scaled copy of the second molar, set one tooth further back along the arch. Shape, size and
+        # position are approximate (labelled in the app); real third molars vary most of all teeth.
+        for jaw, shift in (('Lower', (0.7, 0.0, -1.05)), ('Upper', (0.05, 0.25, -0.8))):
+            m7 = O.get(f'{jaw} second molar tooth' + sfx)
+            if m7:
+                ob = copy_tooth(m7, f'{jaw} third molar tooth' + sfx, S(shift), 0.9, F, coll)
+                new.append((ob, 'teeth', f'{jaw} third molar tooth', ['Third molar', 'Wisdom tooth'], 'added'))
+
+        # ---------- lingual nerve: redrawn anterior-medial to the IAN ----------
+        # Z-Anatomy runs it behind the IAN at the mandibular foramen. Clinically it lies in front of and medial
+        # to the IAN in the pterygomandibular space, then just under the lingual plate beside the third molar.
+        lnv = O.get('Lingual nerve' + sfx)
+        if lnv:
+            orig = [F.to_atlas(p) for p in spline_points(lnv, lnv.data.splines[0])]
+            hit = mand_b.ray_cast(S((0.5, -0.45, -1.05)), S((1, 0, 0)))[0]
+            by_m8 = (hit - S((0.18, 0, 0))) if hit is not None else S((2.7, -0.45, -1.05))
+            pts = [orig[0], orig[1] + Vector((0, 0, 0.13)), S((2.95, 1.5, -1.95)), S((2.85, 0.6, -1.7)), by_m8,
+                   S((2.05, -1.2, -0.2)), S((1.5, -1.75, 0.2)), S((0.95, -1.68, 0.6))] + [p for p in orig if p.z > 0.9]
+            drop.add(lnv.name)
+            new.append((make_curve('Lingual nerve obj' + sfx, [[F.to_world(p) for p in pts]], coll=coll), 'nerves',
+                        'Lingual nerve', ['Lingual nerve'], 'schematic'))
+
+        # ---------- pterygomandibular raphe (not in the source data) ----------
+        sph = O.get('Sphenoid bone')
+        if sph:
+            sv = [F.to_atlas(sph.matrix_world @ v.co) for v in sph.data.vertices]
+            ham = min((v for v in sv if v.x * sgn > 0.3), key=lambda v: v.y)
+            hit = mand_b.ray_cast(S((0.5, -0.75, -1.6)), S((1, 0, 0)))[0]
+            if hit is not None:
+                end = hit - S((0.1, 0, 0))
+                mid = ham.lerp(end, 0.5) + S((0.15, 0, 0))
+                if side == 'l':
+                    PLACED['Pterygoid hamulus'] = ham  # the source label sits by the mandibular angle
+                    PLACED['Groove of pterygoid hamulus'] = ham + Vector((0.05, 0.12, 0))
+                new.append((make_curve('Pterygomandibular raphe' + sfx, [[F.to_world(p) for p in (ham, mid, end)]], 0.0009, coll),
+                            'muscles', 'Pterygomandibular raphe', ['Pterygomandibular raphe'], 'schematic'))
 
         # ---------- inferior alveolar nerve: incisive branch ----------
         ian = O.get('Inferior alveolar nerve' + sfx)
@@ -118,25 +183,42 @@ def build(F):
                 ifo = sum((F.to_atlas(b[0]) for b in branches), Vector()) / len(branches)
                 landmarks.append(('Infra-orbital foramen' + (' (left)' if side == 'l' else ' (right)'), ifo, ['Infra-orbital foramen', 'Infraorbital foramen']))
             canal = [F.to_atlas(p) for p in trunk[k:]]
+            if ifo is not None:  # the trunk spline runs on over the face: keep only the part inside the canal
+                canal = [p for p in canal if p.z < ifo.z - 0.25] or canal[:2]
+            mxb = mesh_bvh(O['Maxilla' + sfx], F)[0] if O.get('Maxilla' + sfx) else None
+            keep_in = (lambda p: inside(mxb, p)) if mxb else (lambda p: p)
 
             # ---------- superior alveolar nerves ----------
-            psa_a = O.get('Posterior superior alveolar artery' + sfx)
-            if psa_a:
-                pts = [p + Vector((0, 0, 0.0012)) for p in spline_points(psa_a, psa_a.data.splines[0])]
-                new.append((make_curve('PSA nerve' + sfx, [pts], 0.0006, coll), 'nerves', 'Posterior superior alveolar nerve',
-                            ['Posterior superior alveolar nerve', 'Posterior superior alveolar branches'], None))
             up = lambda n: O.get(n + sfx)
             pm2, can, li, ci = up('Upper second premolar'), up('Upper canine'), up('Upper lateral incisor'), up('Upper medial incisor')
+            # PSA: leaves the maxillary nerve in the pterygopalatine fossa, runs down the back of the maxilla
+            # (with the PSA artery) to the tuberosity, enters it and fans out to the molar roots.
+            psa_a = O.get('Posterior superior alveolar artery' + sfx)
+            m6, m7, m8 = up('Upper first molar tooth'), up('Upper second molar tooth'), up('Upper third molar tooth')
+            if psa_a and m6 and m7:
+                art = [F.to_atlas(p) for p in spline_points(psa_a, psa_a.data.splines[0])]
+                tr = [F.to_atlas(p) for p in trunk[:k + 1]]
+                s0 = min(tr, key=lambda p: (p - art[len(art) // 3]).length)  # leaves the trunk in the fossa
+                down = [p + S((0.12, 0, -0.12)) for p in art if p.y < s0.y - 0.3 and p.z > s0.z - 0.4]  # beside the artery
+                entry = down[-1] if down else art[-1]
+                main = [s0] + down
+                fan = [[entry, keep_in(entry.lerp(apex(t, F), 0.5)), apex(t, F) + Vector((0, 0.1, 0))] for t in (m8, m7, m6) if t]
+                new.append((make_curve('PSA nerve' + sfx, [[F.to_world(p) for p in pl] for pl in [main] + fan], 0.0006, coll),
+                            'nerves', 'Posterior superior alveolar nerve',
+                            ['Posterior superior alveolar nerve', 'Posterior superior alveolar branches'], 'schematic'))
             if pm2 and len(canal) > 2:
                 s = canal[len(canal) // 2]
                 a = apex(pm2, F) + Vector((0, 0.15, 0))
-                mid = s.lerp(a, 0.5) + S((0.25, 0, 0.15))
+                mid = keep_in(s.lerp(a, 0.5))
                 new.append((make_curve('MSA nerve' + sfx, [[F.to_world(s), F.to_world(mid), F.to_world(a)]], 0.0005, coll), 'nerves',
                             'Middle superior alveolar nerve', ['Middle superior alveolar nerve', 'Middle superior alveolar branch'], 'schematic'))
             if can and li and ci and len(canal) > 2:
-                s = canal[max(0, len(canal) - 3)]
+                # leaves the infra-orbital nerve inside the canal and runs down the front wall of the maxilla
+                # (canalis sinuosus) to the canine, then under the nose to the incisors
+                s = canal[max(0, len(canal) - 2)]
                 pts = [s, apex(can, F) + Vector((0, 0.2, 0)), apex(li, F) + Vector((0, 0.15, 0)), apex(ci, F) + Vector((0, 0.15, 0))]
-                pts.insert(1, s.lerp(pts[1], 0.5) + S((0.2, 0, 0.2)))
+                pts.insert(1, keep_in(s.lerp(pts[1], 0.35)))
+                pts.insert(2, keep_in(s.lerp(pts[2], 0.7)))
                 new.append((make_curve('ASA nerve' + sfx, [[F.to_world(p) for p in pts]], 0.0005, coll), 'nerves',
                             'Anterior superior alveolar nerve', ['Anterior superior alveolar nerve', 'Anterior superior alveolar branches'], 'schematic'))
 

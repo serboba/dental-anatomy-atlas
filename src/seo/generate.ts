@@ -41,7 +41,7 @@ interface Page {
 /** Hub path and wording per system. Intros are general anatomy (not clinical advice). */
 const HUBS: Record<SystemId | 'landmarks', { slug: string; title: string; intro: string }> = {
   bones: { slug: 'bones', title: 'Bones of the skull and jaws', intro: 'The skull bones that carry the teeth and the muscles of mastication — mandible, maxilla, palatine, sphenoid, temporal and the rest of the facial skeleton — with the hyoid bone and cervical vertebrae.' },
-  teeth: { slug: 'teeth', title: 'Permanent teeth', intro: 'All 28 permanent teeth (third molars are not in the model) with FDI numbers, root and cusp counts and eruption ages.' },
+  teeth: { slug: 'teeth', title: 'Permanent teeth', intro: 'All 32 permanent teeth with FDI numbers, root and cusp counts and eruption ages (third molars shown as approximate models).' },
   nerves: { slug: 'nerves', title: 'Nerves of the head and neck for dentistry', intro: 'The trigeminal nerve and its maxillary (V2) and mandibular (V3) branches that supply the teeth, the nerves blocked in dental local anaesthesia, the facial nerve and its branches, and the lower cranial nerves.' },
   muscles: { slug: 'muscles', title: 'Muscles of the head and neck', intro: 'Muscles of mastication (masseter, temporalis, medial and lateral pterygoid), muscles of facial expression, the floor of the mouth, the tongue and the neck.' },
   attachments: { slug: 'attachments', title: 'Muscle attachments', intro: '' },
@@ -290,6 +290,7 @@ function renderPage(p: Page, ctx: Ctx) {
     ...(fdis.length ? [`<span class="chip quiet">FDI ${fdis.join(' · ')}</span>`] : []),
     `<span class="chip quiet">${sides}</span>`,
     ...(s?.note === 'schematic' ? ['<span class="chip warn" title="Drawn along its typical course; not taken from scan data">Schematic path</span>'] : []),
+    ...(s?.note === 'added' ? ['<span class="chip warn" title="Not in the source data: approximated from the neighbouring tooth">Approximate model</span>'] : []),
     ...(lm?.computed ? ['<span class="chip warn" title="Position computed from the 3D model">Computed position</span>'] : []),
     ...(lm?.approx ? ['<span class="chip warn" title="Source data placed this point off the bone; moved to the nearest bone surface">Approximate position</span>'] : []),
   ].join('');
@@ -508,7 +509,7 @@ function teethHub(pages: Page[]) {
     const ns = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => q * 10 + n);
     return (reverse ? ns.reverse() : ns).map(cell).join('');
   };
-  const order = ['central incisor', 'lateral incisor', 'canine', 'first premolar', 'second premolar', 'first molar', 'second molar'];
+  const order = ['central incisor', 'lateral incisor', 'canine', 'first premolar', 'second premolar', 'first molar', 'second molar', 'third molar'];
   const sortT = (a: Page, b: Page) => order.findIndex((o) => a.name.toLowerCase().includes(o)) - order.findIndex((o) => b.name.toLowerCase().includes(o));
   const eruptionRows = (jaw: 'Upper' | 'Lower') =>
     teeth
@@ -523,7 +524,7 @@ function teethHub(pages: Page[]) {
   const body = `<header class="page-head"><h1>Tooth numbering chart and permanent teeth</h1><p class="alt">FDI (ISO 3950), Universal and Palmer notation — with every tooth in 3D</p></header>
 <section class="lead"><p>The <strong>FDI system</strong> gives each tooth two digits: the first is the quadrant (1 upper right, 2 upper left, 3 lower left, 4 lower right — seen from the patient's point of view), the second the position from the midline (1 central incisor to 8 third molar). So <strong>36</strong> is the lower left first molar. The <strong>Universal</strong> system (used in the USA) numbers teeth 1–32 starting at the upper right third molar. <strong>Palmer</strong> notation draws the quadrant as a corner bracket around the tooth number.</p></section>
 <section><h2>Permanent teeth chart: FDI · Universal · Palmer</h2>
-<p class="small">Chart as if facing the patient: the patient's right is on your left. Tap a tooth to open its page. Third molars (8s) are listed for numbering but are not in the 3D model yet.</p>
+<p class="small">Chart as if facing the patient: the patient's right is on your left. Tap a tooth to open its page. Third molars (8s) are approximate models — they are missing from the free scan data.</p>
 <div class="chart-wrap">
 <table class="chart"><caption>Patient’s right</caption><tbody>
 <tr><th scope="row">Upper</th>${row(1, true)}</tr>
@@ -549,7 +550,7 @@ ${eruptionRows('Lower')}
     html: layout({
       path,
       title: 'Tooth Numbering Chart: FDI, Universal & Palmer | Odont',
-      description: 'Free tooth numbering chart: FDI, Universal and Palmer notation, eruption ages and roots of the permanent teeth (third molars: numbering only), in 3D.',
+      description: 'Free tooth numbering chart: FDI, Universal and Palmer notation, eruption ages and roots of the permanent teeth (third molars approximate), in 3D.',
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Teeth', path }],
       body,
       type: 'website',

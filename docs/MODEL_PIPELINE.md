@@ -50,9 +50,15 @@ Optional inspection helpers: `zanatomy_inventory.py` (dump all objects → TSV; 
   - Splits nerve curves by spline: IAN spline reaching the midline → **incisive nerve**; maxillary trunk split
     at the infra-orbital canal → **infra-orbital nerve** (+ terminal branches); facial nerve splines classified
     by end point → **temporal / zygomatic / buccal / marginal mandibular / cervical branches**.
-  - Draws missing nerves: **PSA** along the PSA artery, **greater palatine** along descending + greater
-    palatine arteries, **nasopalatine** along the septal sphenopalatine branches; **MSA, ASA, lesser palatine**
-    schematically to real tooth apices (manifest `note: 'schematic'`, shown in UI).
+  - Draws missing nerves: **greater palatine** along descending + greater palatine arteries, **nasopalatine**
+    along the septal sphenopalatine branches; **PSA** (maxillary trunk → beside the PSA artery → 8/7/6 apices),
+    **MSA, ASA** (from inside the infra-orbital canal, kept inside the maxilla by `inside()`), **lesser palatine**
+    schematically (manifest `note: 'schematic'`, shown in UI).
+  - Redraws the **lingual nerve** anterior-medial to the IAN (source runs it behind), and adds the
+    **pterygomandibular raphe** (hamulus = lowest sphenoid vertex → back of the mylohyoid line), both schematic.
+  - **Third molars** 18/28/38/48: `copy_tooth()` of the second molar, 90 %, shifted one tooth back
+    (`note: 'added'` → "Approximate model" in the UI).
+  - `PLACED`: label landmarks whose source anchor is far off get a computed position (pterygoid hamulus).
   - Computes landmarks (manifest `computed: true`): mandibular foramen (IAN entry), lingula, coronoid,
     condyle, mandibular notch, gonion, retromolar triangle, infra-orbital / greater palatine / incisive
     foramina, maxillary tuberosity, ANS; snapped to the bone surface.

@@ -14,7 +14,7 @@ decided by the user yet.
 
 ## Review checklist for the user (medical accuracy)
 `src/atlas/dental.ts`:
-- `TEETH` — roots, cusps, eruption ages, notes for all 14 permanent tooth types (no third molars in the model)
+- `TEETH` — roots, cusps, eruption ages, notes for all 16 permanent tooth types (third molars: approximate models)
 - `DENTAL_NOTES` — 72 notes (bones, V2/V3 nerves incl. PSA/MSA/ASA/greater & lesser palatine/nasopalatine/
   incisive, facial branches, muscles, glands & ducts, vessels, regions & neck triangles / infection spread)
 - `LANDMARK_NOTES` — mandibular foramen, lingula, coronoid, condyle, notch, gonion, retromolar triangle,
@@ -111,7 +111,7 @@ The guides show only the left side; teeth are highlighted by FDI number (e.g. 26
 Fixed: guide labels on visible muscles, teeth shown in the IAN-block target step, landmark "Zoom to" turns to the
 landmark's side, MSA wording softened ("present in only some people; figures vary"), "central incisor" shown,
 "pterygomandibular"/"raphe" searchable.
-**Not fixable without modelling (needs the owner / Blender):**
+**Not fixable without modelling (needs the owner / Blender):** — all done, see "Model fixes" below.
 - Lingual nerve path appears posterior to the IAN at the mandibular foramen (should be anterior-medial in the
   pterygomandibular space) — source data.
 - PSA path is fragmentary (two pieces, not reaching tuberosity/molars); ASA leaves the infra-orbital nerve on the
@@ -122,3 +122,25 @@ landmark's side, MSA wording softened ("present in only some people; figures var
   artery, submandibular gland touching gingiva, 36 touching tongue — a curated override list would be needed.
 - Suggested extra notes: pterygoid hamulus; facial artery ↔ submandibular gland; submandibular gland (bimanual
   palpation, infection spread, lingual nerve/facial artery relations).
+
+## Model fixes (2026-12-06) — from the round-3 oral-surgeon review — PLEASE REVIEW
+Done in `pipeline/derived.py` (rebuilt `head.glb`), all labelled in the app:
+- **Third molars 18/28/38/48** added as *approximate models* (second molar copied, 90 % size, one tooth further
+  back). Lower 8 sits partly in the anterior ramus, roots near the IAN. New facts in `TEETH_FACTS`
+  (roots, cusps, eruption 17–21 y, notes on impaction / IAN / lingual nerve / tuberosity fracture / sinus).
+- **Lingual nerve** redrawn: anterior-medial to the IAN at the mandibular foramen, then under the lingual plate
+  beside the lower third molar, then into the floor of the mouth (now "Schematic path").
+- **PSA** redrawn as one path: from the maxillary nerve in the pterygopalatine fossa, down the back of the maxilla
+  beside the PSA artery, branches into the upper 8/7/6 roots (schematic).
+- **ASA / MSA** now leave the infra-orbital nerve *inside* the canal and stay within the maxilla (canalis sinuosus).
+  (Before, the start point lay on the face because the source curve runs on past the foramen.)
+- **Pterygomandibular raphe** added (schematic band, hamulus → back of the mylohyoid line).
+- **Pterygoid hamulus** landmark (and its groove) moved to the lower end of the medial pterygoid plate — the source
+  label sat near the mandibular angle.
+- Nasopalatine: checked — one path down the septum ending at the incisive foramen; left as is. Please say if a
+  specific view still looks wrong.
+- Neighbour corrections (`NEIGHBOUR_FIXES` in `systems.ts`): removed facial a.↔internal carotid, 16↔maxillary a.,
+  submandibular gland↔gingiva; 36↔tongue moved to "close by"; added facial a.↔submandibular gland, lingual n.↔
+  38 (touches), 37/36 (close by), submandibular duct (touches) and gland (close by).
+- New/changed notes in `dental.ts`: submandibular gland (bimanual palpation, lingual nerve/duct, facial artery,
+  infection spread), facial artery (relation to the gland), pterygomandibular raphe, pterygoid hamulus (landmark).
