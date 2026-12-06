@@ -5,6 +5,7 @@ import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS, palmerOf, universalOf } from
 import { WIKI_DROP_SECTIONS, fixLines, paragraphs, parseDefinition, splitSource } from '../atlas/definition';
 import { SITE } from '../atlas/site';
 import { resolveGuides, type Guide } from '../atlas/guides';
+import { TOUR, TOUR_IMAGES } from '../atlas/tour';
 import { NEIGHBOUR_UNRELIABLE, SYSTEMS } from '../atlas/systems';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId } from '../atlas/types';
 import { SITE_URL, landmarkBase, pagePath, toothDisplayName } from './slug';
@@ -186,7 +187,7 @@ ${o.body}
 <footer class="foot">
   <p><strong>Odont</strong> is a free, non-profit 3D atlas of the head and jaws for dental students. No ads, no tracking, no sign-up.</p>
   <p>Educational use only — not medical advice. 3D models: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0), based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" rel="noopener">BodyParts3D</a> © DBCLS (CC BY 4.0). Anatomy text adapted from Wikipedia (CC BY-SA 4.0). Pictures on this site: CC BY-SA 4.0.</p>
-  <nav aria-label="Site"><a href="/guides/">Visual guides</a><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
+  <nav aria-label="Site"><a href="/how-to-use/">How to use</a><a href="/guides/">Visual guides</a><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
 </footer>
 </body>
 </html>
@@ -650,6 +651,33 @@ function guidesHub(guides: Guide[], input: GenerateInput) {
   };
 }
 
+// ---------------------------------------------------------------- how to use (same content as the in-app tour)
+
+function howToPage() {
+  const path = '/how-to-use/';
+  const steps = TOUR.map((st, i) => {
+    const img = TOUR_IMAGES[st.art];
+    return `<li class="step"><h2><span class="num">${i + 1}</span>${esc(st.title)}</h2>
+${img ? `<figure class="shot"><img src="${img}" width="1200" height="630" alt="" loading="${i === 0 ? 'eager' : 'lazy'}"></figure>` : ''}
+<p class="caption"><strong>Phone:</strong> ${esc(st.touch)}</p>${st.mouse !== st.touch ? `<p class="caption"><strong>Computer:</strong> ${esc(st.mouse)}</p>` : ''}</li>`;
+  }).join('\n');
+  const body = `<header class="page-head"><h1>How to use Odont</h1><p class="alt">The 3D atlas in five pictures — about a minute</p></header>
+<div class="cta"><a class="btn big" href="/">Open the 3D atlas</a><span>The same tour opens on your first visit</span></div>
+<ol class="steps">${steps}</ol>
+<section><h2>More</h2><ul class="links"><li><a href="/guides/">Visual guides</a></li><li><a href="/teeth/">Tooth numbering chart</a></li><li><a href="/anatomy/">All structures A–Z</a></li></ul></section>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: 'How to Use Odont – 3D Dental Anatomy Atlas | Odont',
+      description: 'A one-minute guide to Odont: turn and zoom the 3D head, search by name or tooth number, read the dental notes and learn with picture-story guides.',
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'How to use', path }],
+      body,
+      type: 'website',
+    }),
+  };
+}
+
 function notFound() {
   return layout({
     path: '/404',
@@ -699,6 +727,7 @@ export function generateSite(input: GenerateInput): Record<string, string> {
   const hubs = [anatomyIndex(pages), teethHub(pages)];
   for (const sys of Object.keys(HUBS) as (SystemId | 'landmarks')[]) if (sys !== 'attachments' && sys !== 'teeth') hubs.push(hubPage(sys, pages));
   hubs.push(guidesHub(guides, input));
+  hubs.push(howToPage());
   for (const g of guides) hubs.push(guidePage(g, input, byId));
   for (const h of hubs) add(h.path, h.html);
   files['404.html'] = notFound();

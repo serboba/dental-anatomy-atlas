@@ -46,6 +46,11 @@ export function Details() {
             Or learn with pictures: <strong>Guides</strong> are short step-by-step stories
           </li>
           <li>
+            <button className="atlas-link-btn" onClick={() => window.dispatchEvent(new Event('odont:tour'))}>
+              Take the 1-minute tour
+            </button>
+          </li>
+          <li>
             Search by name, abbreviation (<em>IAN</em>, <em>TMJ</em>, <em>V3</em>) or FDI number (<em>36</em>)
           </li>
           <li>

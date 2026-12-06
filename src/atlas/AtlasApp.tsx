@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { IconGuides, IconSearch } from './icons';
-import { About, FirstVisitNotice } from './About';
+import { About, FirstVisitNotice, NOTICE_KEY, TOUR_KEY, storageGet, storageSet } from './About';
+import { QuickTour } from './QuickTour';
 import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
@@ -70,6 +71,18 @@ function Layout() {
   };
 
   const [guidesOpen, setGuidesOpen] = useState(false);
+  // Quick tour: first visit to the plain home page (not when arriving through a shared or deep link)
+  const [tourOpen, setTourOpen] = useState(() => !SHOT_MODE && !storageGet(TOUR_KEY) && !storageGet(NOTICE_KEY) && !window.location.hash);
+  const closeTour = () => {
+    setTourOpen(false);
+    storageSet(TOUR_KEY);
+    storageSet(NOTICE_KEY); // the tour's first card carries the same disclaimer
+  };
+  useEffect(() => {
+    const open = () => setTourOpen(true);
+    window.addEventListener('odont:tour', open);
+    return () => window.removeEventListener('odont:tour', open);
+  }, []);
   const { guides } = useAtlas();
   // read by pipeline/seo_snapshots.mjs to take one picture per guide step
   if (SHOT_MODE) (window as unknown as { __odontGuides?: unknown }).__odontGuides = guides.map((g) => ({ id: g.id, steps: g.steps.length }));
@@ -223,8 +236,23 @@ function Layout() {
       </footer>
       <GuideCard />
       <GuidesMenu open={guidesOpen} onClose={() => setGuidesOpen(false)} />
-      <FirstVisitNotice onAbout={openAbout} />
-      <About open={aboutOpen} onClose={closeAbout} />
+      {!tourOpen && <FirstVisitNotice onAbout={openAbout} />}
+      <About
+        open={aboutOpen}
+        onClose={closeAbout}
+        onTour={() => {
+          closeAbout();
+          setTourOpen(true);
+        }}
+      />
+      <QuickTour
+        open={tourOpen}
+        onClose={closeTour}
+        onAbout={() => {
+          closeTour();
+          openAbout();
+        }}
+      />
     </div>
   );
 }

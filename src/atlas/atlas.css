@@ -1758,3 +1758,198 @@ dialog :focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* ---------- Quick tour ---------- */
+.atlas-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in oklch, var(--ink) 28%, transparent);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: atlas-fade var(--duration-base) var(--ease-out);
+}
+@keyframes atlas-fade {
+  from {
+    opacity: 0;
+  }
+}
+.atlas-tour-card:focus {
+  outline: none;
+}
+.atlas-tour-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  touch-action: pan-y;
+}
+.atlas-tour-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  background: color-mix(in oklch, var(--surface) 85%, transparent);
+}
+.atlas-tour-art {
+  aspect-ratio: 1200 / 630;
+  background: linear-gradient(var(--canvas-top), var(--canvas-bottom));
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  overflow: hidden;
+  position: relative;
+  color: var(--primary);
+}
+.atlas-tour-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.atlas-tour-art.is-gestures {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+.atlas-tour-art figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.atlas-tour-art figcaption {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.atlas-tour-art.is-search {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 28px;
+}
+.atlas-tour-searchbox {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  box-shadow: var(--shadow-tile);
+  color: var(--muted);
+}
+.atlas-tour-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.atlas-tour-chips span {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-tint);
+  color: var(--on-primary-tint);
+  font-size: 14px;
+  font-weight: 500;
+}
+.atlas-tour-mini {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--radius-tile);
+  background: color-mix(in oklch, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow-tile);
+  font-size: 13px;
+  color: var(--ink);
+}
+.atlas-tour-body {
+  padding: 16px 22px 4px;
+}
+.atlas-tour-count {
+  margin: 0 0 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.atlas-tour-body h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.atlas-tour-body p {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+.atlas-tour-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 2px;
+}
+.atlas-tour-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fill-strong);
+}
+.atlas-tour-dots span.is-current {
+  background: var(--primary);
+}
+.atlas-tour-nav {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  padding: 12px 18px 18px;
+}
+.atlas-tour-nav button {
+  min-height: 48px;
+  justify-content: center;
+}
+.atlas-about-tour {
+  margin: 4px 0 8px;
+}
+
+/* the control a tour card talks about: raised above the scrim with a soft ring */
+.atlas-root[data-tour='search'] .atlas-search-fab,
+.atlas-root[data-tour='guides'] .atlas-guides-btn,
+.atlas-root[data-tour='toolbar'] .atlas-toolbar {
+  z-index: 41;
+  box-shadow: 0 0 0 4px var(--primary), var(--shadow-card);
+}
+@media (max-width: 860px) {
+  .atlas-root[data-tour='guides'] .atlas-tabs {
+    z-index: 41;
+    box-shadow: 0 0 0 4px var(--primary);
+  }
+  /* keep the card away from what it points at */
+  .atlas-tour {
+    padding: 12px;
+  }
+  .atlas-root[data-tour='guides'] .atlas-tour {
+    place-items: start center;
+    padding-top: 70px;
+  }
+  .atlas-root[data-tour='search'] .atlas-tour,
+  .atlas-root[data-tour='toolbar'] .atlas-tour {
+    place-items: end center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-tour {
+    animation: none;
+  }
+}
+.atlas-toolbar .atlas-tb-share {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}

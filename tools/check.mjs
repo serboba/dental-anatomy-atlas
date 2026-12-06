@@ -66,11 +66,21 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   await wait(2500);
   await p.screenshot({ path: `${OUT}/${name}-1-home.png` });
 
-  // First-visit notice → About (this path once crashed the whole app)
-  ok(await p.evaluate(() => !!document.querySelector('.atlas-notice')), 'first-visit notice shown');
-  await p.evaluate(() => document.querySelector('.atlas-notice-link')?.click());
+  // First visit: quick tour (5 cards) → through to the end; then reopen it and go to About from card 1
+  ok(await p.evaluate(() => !!document.querySelector('.atlas-tour-card')), 'first visit: quick tour shown');
+  for (let k = 0; k < 5; k++) {
+    await p.evaluate(() => document.querySelector('.atlas-tour-next')?.click());
+    await wait(250);
+  }
+  ok(await p.evaluate(() => !document.querySelector('.atlas-tour') && !document.querySelector('.atlas-notice')), 'tour: 5 cards, closes, no second notice');
+  await p.evaluate(() => window.dispatchEvent(new Event('odont:tour')));
+  await wait(300);
+  const tourCard = await p.evaluate(() => { const r = document.querySelector('.atlas-tour-card')?.getBoundingClientRect(); return r && { t: r.top, b: r.bottom, h: innerHeight, w: r.width, vw: innerWidth }; });
+  ok(!!tourCard && tourCard.t >= 0 && tourCard.b <= tourCard.h + 1 && tourCard.w <= tourCard.vw, 'tour card fits on screen', JSON.stringify(tourCard));
+  // About from the tour (this path once crashed the whole app as the first-visit notice)
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-tour button')].find((b) => /About, sources/.test(b.textContent))?.click());
   await wait(600);
-  ok((await p.evaluate(() => document.querySelector('dialog[open] h2')?.textContent)) === 'About this atlas', 'About opens from notice');
+  ok((await p.evaluate(() => document.querySelector('dialog[open] h2')?.textContent)) === 'About this atlas', 'About opens from the tour');
   await p.screenshot({ path: `${OUT}/${name}-2-about.png` });
   await p.evaluate(() => document.querySelector('.atlas-about-foot button')?.click());
   await wait(300);

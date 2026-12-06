@@ -10,7 +10,7 @@ const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
 );
 
 /** About, disclaimer, sources & licences. Opens as a modal dialog; #about links straight to it. */
-export function About({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function About({ open, onClose, onTour }: { open: boolean; onClose: () => void; onTour: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -36,6 +36,9 @@ export function About({ open, onClose }: { open: boolean; onClose: () => void })
             <IconClose />
           </button>
         </div>
+        <button className="atlas-btn-tonal atlas-about-tour" onClick={onTour}>
+          New here? Take the 1-minute tour
+        </button>
 
         <section>
           <h3>A free, non-profit learning tool</h3>
@@ -151,7 +154,23 @@ export function About({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
-const NOTICE_KEY = 'atlas-notice-dismissed-v1';
+export const NOTICE_KEY = 'atlas-notice-dismissed-v1';
+export const TOUR_KEY = 'odont-tour-seen-v1';
+
+export function storageGet(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+export function storageSet(key: string) {
+  try {
+    localStorage.setItem(key, '1');
+  } catch {
+    /* private mode: ignore */
+  }
+}
 
 /** One-time notice for first visits. Storage may be unavailable (private mode): then it just shows again. */
 export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
