@@ -145,6 +145,11 @@ export function Details() {
               Schematic path
             </span>
           )}
+          {s?.note === 'misplaced' && (
+            <span className="atlas-chip is-warn" title="The source data places this structure away from its textbook position">
+              Position not reliable
+            </span>
+          )}
           {s?.note === 'added' && (
             <span className="atlas-chip is-warn" title="Not in the source 3D data: a copy of the neighbouring tooth, placed approximately">
               Approximate model
@@ -305,6 +310,8 @@ export function Details() {
         <p className="atlas-attrib">
           {s?.note === 'schematic'
             ? 'Drawn for this atlas along its typical course (to the real tooth roots or beside its companion artery), not taken from the scan data — the exact position is approximate.'
+            : s?.note === 'misplaced'
+              ? 'In the source 3D data these lymph nodes sit too close to the midline: submandibular nodes really lie along the lower border of the mandible beside the submandibular gland and facial vessels; submental nodes lie in the midline between the anterior bellies of digastric. Use the 3D position only as a rough guide.'
             : s?.note === 'added'
               ? 'Third molars are missing from the free scan data. This is a copy of the second molar, slightly smaller, placed one tooth further back — real wisdom teeth vary a lot in shape, size and position.' +
                 (s.base.startsWith('Upper') ? ' The source maxilla ends just behind the second molar, so this tooth sticks out slightly behind the bone.' : '')

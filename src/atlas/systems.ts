@@ -143,6 +143,9 @@ export const NEIGHBOUR_UNRELIABLE = new Set([
   'Palatine tonsil',
   'Inferior labial artery',
   'Inferior labial veins',
+  // lymph node meshes placed too close to the midline in the source (fix_manifest.mjs marks them)
+  'Submandibular nodes',
+  'Submental nodes',
   // brainstem nuclear columns (the source calls them "roots"): their contacts with IX–XI are artefacts
   'Trigeminal sensory nuclei (brainstem)',
   'Trigeminal motor nucleus (brainstem)',

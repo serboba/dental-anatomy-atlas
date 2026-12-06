@@ -294,6 +294,7 @@ function renderPage(p: Page, ctx: Ctx) {
     ...(fdis.length ? [`<span class="chip quiet">FDI ${fdis.join(' · ')}</span>`] : []),
     `<span class="chip quiet">${sides}</span>`,
     ...(s?.note === 'schematic' ? ['<span class="chip warn" title="Drawn along its typical course; not taken from scan data">Schematic path</span>'] : []),
+    ...(s?.note === 'misplaced' ? ['<span class="chip warn" title="The source data places this structure away from its textbook position">Position not reliable</span>'] : []),
     ...(s?.note === 'added' ? ['<span class="chip warn" title="Not in the source data: approximated from the neighbouring tooth">Approximate model</span>'] : []),
     ...(lm?.computed ? ['<span class="chip warn" title="Position computed from the 3D model">Computed position</span>'] : []),
     ...(lm?.approx ? ['<span class="chip warn" title="Source data placed this point off the bone; moved to the nearest bone surface">Approximate position</span>'] : []),

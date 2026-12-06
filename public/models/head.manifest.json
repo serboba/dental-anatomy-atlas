@@ -1120,7 +1120,8 @@
 "base": "Submandibular nodes",
 "system": "lymph",
 "side": "left",
-"definition": "The submandibular lymph nodes (submaxillary glands in older texts), three to six in number, are lymph nodes beneath the body of the mandible in the submandibular triangle, and rest on the superficial surface of the submandibular gland.\n\nOne gland, the middle gland of Stahr, which lies on the facial artery as it turns over the mandible, is the most constant of the series; small lymph glands are sometimes found on the deep surface of the submandibular gland.\n\nThe afferents of the submandibular glands drain the medial canthus, the cheek, the side of the nose, the upper lip, the lateral part of the lower lip, the gums, and the anterior part of the margin of the tongue.\n\nEfferent lymph vessels from the facial and submental lymph nodes also enter the submandibular glands. Their efferent vessels pass to the superior deep cervical lymph nodes.\n\nhttps://en.wikipedia.org/wiki/Submandibular_lymph_nodes"
+"definition": "The submandibular lymph nodes (submaxillary glands in older texts), three to six in number, are lymph nodes beneath the body of the mandible in the submandibular triangle, and rest on the superficial surface of the submandibular gland.\n\nOne gland, the middle gland of Stahr, which lies on the facial artery as it turns over the mandible, is the most constant of the series; small lymph glands are sometimes found on the deep surface of the submandibular gland.\n\nThe afferents of the submandibular glands drain the medial canthus, the cheek, the side of the nose, the upper lip, the lateral part of the lower lip, the gums, and the anterior part of the margin of the tongue.\n\nEfferent lymph vessels from the facial and submental lymph nodes also enter the submandibular glands. Their efferent vessels pass to the superior deep cervical lymph nodes.\n\nhttps://en.wikipedia.org/wiki/Submandibular_lymph_nodes",
+"note": "misplaced"
 },
 {
 "id": "submandibular_nodes_right",
@@ -1128,7 +1129,8 @@
 "base": "Submandibular nodes",
 "system": "lymph",
 "side": "right",
-"definition": "The submandibular lymph nodes (submaxillary glands in older texts), three to six in number, are lymph nodes beneath the body of the mandible in the submandibular triangle, and rest on the superficial surface of the submandibular gland.\n\nOne gland, the middle gland of Stahr, which lies on the facial artery as it turns over the mandible, is the most constant of the series; small lymph glands are sometimes found on the deep surface of the submandibular gland.\n\nThe afferents of the submandibular glands drain the medial canthus, the cheek, the side of the nose, the upper lip, the lateral part of the lower lip, the gums, and the anterior part of the margin of the tongue.\n\nEfferent lymph vessels from the facial and submental lymph nodes also enter the submandibular glands. Their efferent vessels pass to the superior deep cervical lymph nodes.\n\nhttps://en.wikipedia.org/wiki/Submandibular_lymph_nodes"
+"definition": "The submandibular lymph nodes (submaxillary glands in older texts), three to six in number, are lymph nodes beneath the body of the mandible in the submandibular triangle, and rest on the superficial surface of the submandibular gland.\n\nOne gland, the middle gland of Stahr, which lies on the facial artery as it turns over the mandible, is the most constant of the series; small lymph glands are sometimes found on the deep surface of the submandibular gland.\n\nThe afferents of the submandibular glands drain the medial canthus, the cheek, the side of the nose, the upper lip, the lateral part of the lower lip, the gums, and the anterior part of the margin of the tongue.\n\nEfferent lymph vessels from the facial and submental lymph nodes also enter the submandibular glands. Their efferent vessels pass to the superior deep cervical lymph nodes.\n\nhttps://en.wikipedia.org/wiki/Submandibular_lymph_nodes",
+"note": "misplaced"
 },
 {
 "id": "submental_nodes_left",
@@ -1136,7 +1138,8 @@
 "base": "Submental nodes",
 "system": "lymph",
 "side": "left",
-"definition": "The submental glands (or suprahyoid) are situated between the anterior bellies of the digastric muscle and the hyoid bone.\n\nTheir afferents drain the central portions of the lower lip and floor of the mouth and the apex of the tongue.\n\nTheir efferents pass partly to the submandibular lymph nodes and partly to a gland of the deep cervical group situated on the internal jugular vein at the level of the cricoid cartilage.\n\nhttps://en.wikipedia.org/wiki/Submental_lymph_nodes"
+"definition": "The submental glands (or suprahyoid) are situated between the anterior bellies of the digastric muscle and the hyoid bone.\n\nTheir afferents drain the central portions of the lower lip and floor of the mouth and the apex of the tongue.\n\nTheir efferents pass partly to the submandibular lymph nodes and partly to a gland of the deep cervical group situated on the internal jugular vein at the level of the cricoid cartilage.\n\nhttps://en.wikipedia.org/wiki/Submental_lymph_nodes",
+"note": "misplaced"
 },
 {
 "id": "submental_nodes_right",
@@ -1144,7 +1147,8 @@
 "base": "Submental nodes",
 "system": "lymph",
 "side": "right",
-"definition": "The submental glands (or suprahyoid) are situated between the anterior bellies of the digastric muscle and the hyoid bone.\n\nTheir afferents drain the central portions of the lower lip and floor of the mouth and the apex of the tongue.\n\nTheir efferents pass partly to the submandibular lymph nodes and partly to a gland of the deep cervical group situated on the internal jugular vein at the level of the cricoid cartilage.\n\nhttps://en.wikipedia.org/wiki/Submental_lymph_nodes"
+"definition": "The submental glands (or suprahyoid) are situated between the anterior bellies of the digastric muscle and the hyoid bone.\n\nTheir afferents drain the central portions of the lower lip and floor of the mouth and the apex of the tongue.\n\nTheir efferents pass partly to the submandibular lymph nodes and partly to a gland of the deep cervical group situated on the internal jugular vein at the level of the cricoid cartilage.\n\nhttps://en.wikipedia.org/wiki/Submental_lymph_nodes",
+"note": "misplaced"
 },
 {
 "id": "superficial_lateral_cervical_nodes_left",

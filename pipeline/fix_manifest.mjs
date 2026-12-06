@@ -43,6 +43,10 @@ for (const s of m.structures) {
   if (r.dropDefinition) s.definition = '';
 }
 
+// 2b. Meshes the source places away from their textbook position (shown with a warning).
+const MISPLACED = new Set(['Submandibular nodes', 'Submental nodes']);
+for (const s of m.structures) if (MISPLACED.has(s.base)) s.note = 'misplaced';
+
 // 3. Landmarks the source puts far off the bone (centimetres): hidden until placed by hand.
 const HIDE = [
   'lm_medial_pterygoid_plate',
