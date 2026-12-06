@@ -2874,7 +2874,7 @@
 },
 {
 "id": "lower_medial_incisor_left",
-"name": "Lower medial incisor (left)",
+"name": "Lower central incisor (left)",
 "base": "Lower medial incisor",
 "system": "teeth",
 "side": "left",
@@ -2883,7 +2883,7 @@
 },
 {
 "id": "lower_medial_incisor_right",
-"name": "Lower medial incisor (right)",
+"name": "Lower central incisor (right)",
 "base": "Lower medial incisor",
 "system": "teeth",
 "side": "right",
@@ -3000,7 +3000,7 @@
 },
 {
 "id": "upper_medial_incisor_left",
-"name": "Upper medial incisor (left)",
+"name": "Upper central incisor (left)",
 "base": "Upper medial incisor",
 "system": "teeth",
 "side": "left",
@@ -3009,7 +3009,7 @@
 },
 {
 "id": "upper_medial_incisor_right",
-"name": "Upper medial incisor (right)",
+"name": "Upper central incisor (right)",
 "base": "Upper medial incisor",
 "system": "teeth",
 "side": "right",

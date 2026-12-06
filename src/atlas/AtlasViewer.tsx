@@ -169,7 +169,7 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
       if (g.color === GUIDE_COLORS.bone) return null; // bone backdrop: named in the card only
       // a point ON the group (the vertex nearest to the centre of its bounding box), not empty space
       const box = new THREE.Box3();
-      const geos = g.ids.map((id) => nodes[id]?.geometry).filter(Boolean);
+      const geos = (g.labelIds?.length ? g.labelIds : g.ids).map((id) => nodes[id]?.geometry).filter(Boolean);
       for (const geo of geos) {
         geo.computeBoundingBox();
         box.union(geo.boundingBox!);
@@ -532,7 +532,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
   const insets = useMemo(() => {
     const l = document.querySelector('.atlas-panel-left')?.getBoundingClientRect();
     const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
-    if (window.innerWidth <= 860 || SHOT_MODE) return { left: 0, right: 0 };
+    if (window.innerWidth <= 1100 || SHOT_MODE) return { left: 0, right: 0 };
     // guide running: its card sits bottom-left — centre the model in the space to its right
     const card = state.guide ? document.querySelector('.atlas-guide')?.getBoundingClientRect() : undefined;
     if (card?.width) return { left: card.right, right: 0 };
@@ -563,7 +563,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     if (cmd.kind === 'view') {
       // Frame the jaws: centre on the teeth, distance from a sphere around jaws + lower skull.
       const centre = frames.teeth.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.5, -1.5));
-      const phone = size.width <= 860;
+      const phone = size.width <= 1100;
       // Phones have a short, wide stage: step back a little more and aim slightly higher (whole skull).
       const radius = frames.teeth.getSize(new THREE.Vector3()).length() * (phone ? 1.45 : 1.25);
       if (phone) centre.y += 1.5;
@@ -610,7 +610,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       } else return;
       let dir = camera.position.clone().sub(c.target).normalize();
       // Shot mode: look from the structure's own side (left/right, front/back), so it isn't hidden behind the skull.
-      if (SHOT_MODE)
+      if (SHOT_MODE || lm)
         dir = new THREE.Vector3(Math.abs(centre.x) < 0.5 ? 0.3 : Math.sign(centre.x) * 0.8, 0.15, centre.z < -2 ? -0.6 : 0.75).normalize();
       target = centre;
       pos = centre.clone().addScaledVector(dir, fitDistance(radius) * (SHOT_MODE ? shotZoom(radius) : 1.15));

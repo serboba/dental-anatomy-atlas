@@ -89,7 +89,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Posterior superior alveolar nerve':
     'Supplies the upper molars and their buccal gingiva; in some people (roughly a quarter) the mesiobuccal root of the first molar is supplied by the MSA instead. Blocked with the PSA injection behind the maxillary tuberosity — beware the pterygoid venous plexus (haematoma).',
   'Middle superior alveolar nerve':
-    'Supplies the upper premolars and often the mesiobuccal root of the first molar. Present in only about a third of people; when absent, the ASA or PSA takes over. Path drawn schematically.',
+    'Supplies the upper premolars and often the mesiobuccal root of the first molar. Present in only some people (reported figures vary widely); when absent, the ASA or PSA takes over. Path drawn schematically.',
   'Anterior superior alveolar nerve':
     'Leaves the infra-orbital nerve inside its canal and supplies the upper incisors and canine and their labial gingiva. Reached by infiltration or the infra-orbital block. Path drawn schematically.',
   'Infra-orbital nerve':
@@ -215,7 +215,7 @@ export function toothNerves(fdi: number): ToothNerves {
   if (n >= 4)
     return {
       tooth: ['Middle superior alveolar nerve'],
-      toothNote: 'Only about one in three people have a middle superior alveolar nerve (MSA); otherwise the anterior (ASA) or posterior (PSA) superior alveolar nerve supplies these teeth.',
+      toothNote: 'The middle superior alveolar nerve (MSA) is present in only some people (reported figures vary widely); otherwise the anterior (ASA) or posterior (PSA) superior alveolar nerve supplies these teeth.',
       outer: ['Middle superior alveolar nerve'],
       inner: ['Greater palatine nerve'],
       innerLabel: 'Gum, palate side',

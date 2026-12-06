@@ -633,7 +633,7 @@ button.atlas-row {
 }
 
 /* ---------- phone / tablet: bottom sheet ---------- */
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-brand {
     top: 12px;
     left: 12px;
@@ -772,7 +772,7 @@ button.atlas-row {
 }
 
 /* ---------- phone refinements ---------- */
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-root {
     --sheet-h: 46vh;
     --sheet-h: 46dvh;
@@ -960,7 +960,7 @@ button.atlas-row {
 
 .atlas-about {
   width: min(640px, calc(100vw - 32px));
-  max-height: min(86vh, 860px);
+  max-height: min(86vh, 1100px);
   padding: 0;
   border: 0;
   border-radius: var(--radius-card);
@@ -974,7 +974,7 @@ button.atlas-row {
   backdrop-filter: blur(3px);
 }
 .atlas-about-inner {
-  max-height: min(86vh, 860px);
+  max-height: min(86vh, 1100px);
   overflow-y: auto;
   padding: 22px 26px 24px;
 }
@@ -1073,7 +1073,7 @@ button.atlas-row {
   padding: 0 4px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-about-btn {
     top: 12px;
     left: auto;
@@ -1332,7 +1332,7 @@ button.atlas-row {
 .atlas-guides-btn:active {
   transform: scale(0.97);
 }
-@media (min-width: 861px) {
+@media (min-width: 1101px) {
   .atlas-about-btn {
     left: 572px;
   }
@@ -1465,11 +1465,15 @@ button.atlas-row {
   flex-wrap: wrap;
   margin: -4px -14px -2px;
 }
+.atlas-guide-dots {
+  flex-wrap: nowrap;
+}
 .atlas-guide-dots button {
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 40px;
   height: 44px;
+  flex: 0 1 40px;
 }
 .atlas-guide-dots span {
   width: 8px;
@@ -1551,7 +1555,7 @@ button.atlas-row {
   opacity: 0.45;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-guides-btn {
     display: none;
   }
@@ -1741,7 +1745,7 @@ a.atlas-btn-tonal {
   align-items: center;
   gap: 6px;
 }
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-tb-share-label {
     position: absolute;
     width: 1px;
@@ -1753,8 +1757,8 @@ a.atlas-btn-tonal {
 }
 
 /* keyboard focus: always clearly visible (2026-12-06 accessibility review) */
-.atlas-root :focus-visible,
-dialog :focus-visible {
+.atlas-root :focus-visible:not(input),
+dialog :focus-visible:not(input) {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
@@ -1924,7 +1928,7 @@ dialog :focus-visible {
   z-index: 41;
   box-shadow: 0 0 0 4px var(--primary), var(--shadow-card);
 }
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-root[data-tour='guides'] .atlas-tabs {
     z-index: 41;
     box-shadow: 0 0 0 4px var(--primary);
@@ -1994,7 +1998,7 @@ dialog :focus-visible {
   background: var(--surface);
   box-shadow: 0 -12px 12px -4px var(--surface);
 }
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
   .atlas-guide-nav {
     bottom: calc(-14px - env(safe-area-inset-bottom));
     padding-bottom: calc(14px + env(safe-area-inset-bottom));

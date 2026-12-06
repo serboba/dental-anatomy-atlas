@@ -209,7 +209,6 @@ export function Details() {
         </div>
       )}
 
-      {s && <NeighbourList key={s.id} entry={s} />}
 
       {tooth && (
         <dl className="atlas-facts">
@@ -235,6 +234,8 @@ export function Details() {
           {note && tooth?.note && <p>{tooth.note}</p>}
         </div>
       )}
+
+      {s && <NeighbourList key={s.id} entry={s} />}
 
       {summary.length > 0 ? (
         <div className="atlas-prose">

@@ -43,6 +43,8 @@ interface GroupDef {
   landmarks?: string[];
   /** which side of paired structures (default: left, the side the camera looks at) */
   side?: 'left' | 'right' | 'both';
+  /** put the 3D label on this member (a base name) — one that is visible from the step's camera */
+  labelOn?: string;
 }
 interface StepDef {
   title: string;
@@ -90,7 +92,7 @@ export const GUIDES: GuideDef[] = [
       },
       {
         title: 'Upper premolars',
-        caption: 'Middle superior alveolar nerve (MSA) — only about one in three people have it; otherwise the PSA or ASA takes over.',
+        caption: 'Middle superior alveolar nerve (MSA) — present in only some people (figures vary); otherwise the PSA or ASA takes over.',
         view: 'left',
         groups: [{ label: 'MSA → upper premolars (schematic path)', color: 'green', bases: ['Middle superior alveolar nerve', 'Infra-orbital nerve'], fdi: [24, 25] }],
       },
@@ -161,6 +163,7 @@ export const GUIDES: GuideDef[] = [
           { label: 'Mandible (inner side of the ramus)', color: 'bone', bases: ['Mandible'] },
         ],
         frameOn: [0, 1],
+        context: { bones: 'ghost', teeth: 'on' },
       },
       {
         title: 'What you feel with your thumb',
@@ -208,13 +211,12 @@ export const GUIDES: GuideDef[] = [
     steps: [
       {
         title: 'Closing: three strong muscles',
-        caption: 'Masseter, temporalis and medial pterygoid lift the mandible.',
+        caption: 'Masseter and temporalis lift the mandible; the medial pterygoid helps from the inside (next step).',
         view: 'left',
         context: { bones: 'on', teeth: 'on' },
         groups: [
           { label: 'Masseter', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter'] },
           { label: 'Temporalis', color: 'orange', bases: ['Temporalis muscle'] },
-          { label: 'Medial pterygoid', color: 'orange', bases: ['Medial pterygoid muscle'] },
         ],
       },
       {
@@ -242,8 +244,8 @@ export const GUIDES: GuideDef[] = [
         caption: 'Orange closes, blue opens.',
         view: 'belowLeft',
         groups: [
-          { label: 'Close: masseter, temporalis, medial pterygoid', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'] },
-          { label: 'Open: lateral pterygoid, digastric, mylohyoid, geniohyoid', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'] },
+          { label: 'Close: masseter, temporalis, medial pterygoid', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter', 'Temporalis muscle', 'Medial pterygoid muscle'], labelOn: 'Temporalis muscle' },
+          { label: 'Open: lateral pterygoid, digastric, mylohyoid, geniohyoid', color: 'sky', bases: ['Inferior head of lateral pterygoid muscle', 'Anterior belly of digastric muscle', 'Mylohyoid muscle', 'Geniohyoid muscle'], labelOn: 'Anterior belly of digastric muscle' },
         ],
       },
     ],
@@ -310,6 +312,8 @@ export interface GuideGroup {
   color: string;
   ids: string[];
   landmarks: string[];
+  /** ids the 3D label is anchored on (default: all) */
+  labelIds?: string[];
 }
 export interface GuideStep {
   title: string;
@@ -348,7 +352,8 @@ export function resolveGuides(m: Manifest): Guide[] {
         const lms = (gr.landmarks ?? []).filter((id) => m.landmarks.some((l) => l.id === id));
         for (const id of ids) colorOf[id] ??= color;
         for (const id of lms) landmarkColor[id] ??= color;
-        return { label: gr.label, color, ids, landmarks: lms };
+        const labelIds = gr.labelOn ? m.structures.filter((x) => ids.includes(x.id) && x.base === gr.labelOn).map((x) => x.id) : undefined;
+        return { label: gr.label, color, ids, landmarks: lms, labelIds };
       });
       return { title: st.title, caption: st.caption, view: st.view, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
     }),

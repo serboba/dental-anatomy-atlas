@@ -106,3 +106,19 @@ The guides show only the left side; teeth are highlighted by FDI number (e.g. 26
   listed (they lie outside the bone but touched the canal surface in the measurement).
 - Lecturer feedback (AI persona, not a real person): would recommend after these fixes, but asks for a **named
   faculty reviewer and a last-reviewed date** on the About page, and references for the "For dentists" notes.
+
+## Review round 3 (2026-12-06): oral-surgeon persona (AI) — data limits for the owner
+Fixed: guide labels on visible muscles, teeth shown in the IAN-block target step, landmark "Zoom to" turns to the
+landmark's side, MSA wording softened ("present in only some people; figures vary"), "central incisor" shown,
+"pterygomandibular"/"raphe" searchable.
+**Not fixable without modelling (needs the owner / Blender):**
+- Lingual nerve path appears posterior to the IAN at the mandibular foramen (should be anterior-medial in the
+  pterygomandibular space) — source data.
+- PSA path is fragmentary (two pieces, not reaching tuberosity/molars); ASA leaves the infra-orbital nerve on the
+  face instead of inside the canal (canalis sinuosus) — both schematic/drawn paths, should be redrawn.
+- Nasopalatine loops look as if they cover too much of the palate.
+- No third molars and no pterygomandibular raphe in the model (key for oral surgery).
+- Neighbour artefacts: facial artery touching internal carotid (and submandibular gland missing), 16 touching maxillary
+  artery, submandibular gland touching gingiva, 36 touching tongue — a curated override list would be needed.
+- Suggested extra notes: pterygoid hamulus; facial artery ↔ submandibular gland; submandibular gland (bimanual
+  palpation, infection spread, lingual nerve/facial artery relations).

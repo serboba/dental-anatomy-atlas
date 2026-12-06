@@ -48,6 +48,9 @@ export function colorOf(s: StructureEntry): string {
 export const SYNONYMS: Record<string, string[]> = {
   ian: ['inferior alveolar nerve'],
   ida: ['inferior alveolar artery'],
+  'medial incisor': ['central incisor'],
+  pterygomandibular: ['superior pharyngeal constrictor', 'buccinator', 'medial pterygoid', 'pterygoid hamulus'],
+  raphe: ['superior pharyngeal constrictor', 'buccinator', 'pterygoid hamulus'],
   tmj: ['temporomandibular', 'condylar', 'articular', 'mandibular notch'],
   v3: ['mandibular nerve', 'inferior alveolar nerve', 'lingual nerve', 'buccal nerve'],
   v2: ['maxillary nerve'],

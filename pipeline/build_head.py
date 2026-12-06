@@ -182,6 +182,7 @@ for ob, s in selected:
         'definition': next((d for d in (definition(k, k) for k in defs) if d), ''),
     }
     # spelling fixes for display only (ids stay as they were: pictures and links use them)
+    entry['name'] = entry['name'].replace('medial incisor', 'central incisor')  # dental usage; base keeps the key
     for wrong, right in DISPLAY_FIX.items():
         entry['name'] = entry['name'].replace(wrong, right)
         entry['base'] = entry['base'].replace(wrong, right)
