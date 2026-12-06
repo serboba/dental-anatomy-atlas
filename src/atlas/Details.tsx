@@ -81,7 +81,10 @@ export function Details() {
 
   const share = async () => {
     const r = await shareView(`${name} – Odont 3D`);
-    if (r === 'copied' || r === 'failed') setShared(r);
+    if (r === 'copied' || r === 'failed') {
+      setShared(r);
+      setTimeout(() => setShared(''), 2500);
+    }
   };
   const nerves = s?.fdi ? toothNerves(s.fdi) : null;
   // the nerve entry on the same side as this structure (paired nerves), else any

@@ -86,6 +86,10 @@ const SOLID = new Set(['bones', 'teeth', 'muscles', 'soft', 'lymph', 'joints']);
 const canContain = (s: StructureEntry) =>
   s.system === 'bones' || s.system === 'teeth' || (s.system === 'soft' && /gland/i.test(s.base));
 
+/** Nerves/vessels running inside the jaw bone, and the facial layer that lies outside the bone around them. */
+const INTRA_OSSEOUS = /^(Inferior alveolar (nerve|artery)|Incisive nerve)$/;
+const OUTER_FACE = /depressor|mentalis|orbicularis|platysma|risorius|zygomaticus|levator|buccinator|bucinator/i;
+
 export function computeNeighbours(
   sel: StructureEntry,
   structures: StructureEntry[],
@@ -130,10 +134,13 @@ export function computeNeighbours(
   // A nerve or vessel running in a bony canal (IAN in the mandible) is measured against its whole surface,
   // so muscles and skin regions just outside the bone show up as "touching". Leave out soft tissue there.
   const byId = new Map(structures.map((x) => [x.id, x]));
-  const inJawBone =
-    (sel.system === 'nerves' || sel.system === 'vessels') &&
-    near.some((n) => n.d <= TOUCH && /^(Mandible|Maxilla)$/.test(byId.get(n.id)?.base ?? ''));
-  if (inJawBone) list = near.filter((n) => !['muscles', 'regions', 'soft', 'attachments'].includes(byId.get(n.id)?.system ?? ''));
+  // Only for structures that really run inside the bone, and only the face/skin/gum layer outside it —
+  // muscles of mastication (e.g. medial pterygoid next to the IAN before the foramen) are real neighbours.
+  if (INTRA_OSSEOUS.test(sel.base))
+    list = near.filter((n) => {
+      const x = byId.get(n.id);
+      return !(x && (x.system === 'regions' || x.base === 'Gingiva' || OUTER_FACE.test(x.base)));
+    });
   out.touches = list.filter((n) => n.d <= TOUCH).map((n) => n.id);
   out.near = list.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
   return out;

@@ -58,7 +58,7 @@ export default function AtlasApp() {
 }
 
 function Layout() {
-  const { state, dispatch, byId, landmarkById } = useAtlas();
+  const { state, dispatch, byId, landmarkById, guides } = useAtlas();
   // About page is a dialog; #about links straight to it.
   const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#about');
   const openAbout = () => {
@@ -83,7 +83,6 @@ function Layout() {
     window.addEventListener('odont:tour', open);
     return () => window.removeEventListener('odont:tour', open);
   }, []);
-  const { guides } = useAtlas();
   // read by pipeline/seo_snapshots.mjs to take one picture per guide step
   if (SHOT_MODE) (window as unknown as { __odontGuides?: unknown }).__odontGuides = guides.map((g) => ({ id: g.id, steps: g.steps.length }));
 
@@ -100,13 +99,14 @@ function Layout() {
           : '';
     if (window.location.hash !== want && !window.location.hash.startsWith('#about'))
       history.replaceState(null, '', window.location.pathname + window.location.search + want);
-  }, [state.selected, state.guide, state.systems, state.xray, aboutOpen]);
+  }, [state.selected, state.guide, state.systems, state.xray, state.landmarks, state.landmarksAuto, aboutOpen]);
 
   // Follow hash changes made outside the app (hand-edited URL, a link opened in the same tab).
   useEffect(() => {
     const onHash = () => {
       if (window.location.hash === '#about') return setAboutOpen(true);
       const g = readGuideLink();
+      if (g && !guides.some((x) => x.id === g.id)) return; // unknown / renamed guide: ignore the link
       if (g) {
         if (g.id !== state.guide?.id || g.step !== state.guide?.step) dispatch({ type: 'guide', id: g.id, step: g.step });
         return;

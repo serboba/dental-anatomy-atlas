@@ -17,6 +17,8 @@ const args = process.argv.slice(2);
 const BASE = (args.find((a) => !a.startsWith('--')) || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
 const ONLY = args.find((a) => a.startsWith('--only='))?.slice(7).split(',');
 const FORCE = args.includes('--force');
+// --nb-only: recompute neighbours.json without new pictures (after changing src/atlas/neighbours.ts)
+const NB_ONLY = args.includes('--nb-only');
 const SHOTS = path.join(ROOT, 'public/shots');
 const NB_FILE = path.join(ROOT, 'src/seo/neighbours.json');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -46,7 +48,8 @@ let done = 0;
 for (const id of todo) {
   const file = path.join(SHOTS, `${id}.jpg`);
   const isLandmark = id.startsWith('lm_');
-  if (!FORCE && fs.existsSync(file) && (isLandmark || nb[id])) continue;
+  if (NB_ONLY && isLandmark) continue;
+  if (!NB_ONLY && !FORCE && fs.existsSync(file) && (isLandmark || nb[id])) continue;
   try {
     await page.goto('about:blank');
     await page.goto(`${BASE}?shot#s=${id}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -56,8 +59,10 @@ for (const id of todo) {
       const n = await page.evaluate(() => window.__odontNeighbours);
       nb[id] = { inside: n.inside, touches: n.touches, near: n.near };
     }
-    await wait(1800); // camera move + fades
-    await page.screenshot({ path: file, type: 'jpeg', quality: 78 });
+    if (!NB_ONLY) {
+      await wait(1800); // camera move + fades
+      await page.screenshot({ path: file, type: 'jpeg', quality: 78 });
+    }
     done++;
     if (done % 10 === 0) {
       fs.writeFileSync(NB_FILE, JSON.stringify(nb));
@@ -71,7 +76,7 @@ fs.writeFileSync(NB_FILE, JSON.stringify(nb));
 console.log(`finished: ${done} new pictures, ${Object.keys(nb).length} neighbour sets`);
 
 // Visual guides: one picture per step → public/shots/guides/<guide>-<step>.jpg
-if (!ONLY || args.includes('--guides')) {
+if ((!ONLY || args.includes('--guides')) && !NB_ONLY) {
   const GDIR = path.join(SHOTS, 'guides');
   fs.mkdirSync(GDIR, { recursive: true });
   await page.goto(`${BASE}?shot`, { waitUntil: 'domcontentloaded' });

@@ -57,6 +57,7 @@ export function GuideCard() {
     if (!g) return;
     const onKey = (e: KeyboardEvent) => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
+      if (e.defaultPrevented || document.querySelector('dialog[open], .atlas-tour')) return; // About / guide list / tour handle their own keys
       if (e.key === 'ArrowRight') go(stepIndex + 1);
       if (e.key === 'ArrowLeft') go(stepIndex - 1);
       if (e.key === 'Escape') dispatch({ type: 'guide', id: null });

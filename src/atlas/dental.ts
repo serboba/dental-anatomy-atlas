@@ -206,7 +206,7 @@ export function toothNerves(fdi: number): ToothNerves {
   if (n >= 6)
     return {
       tooth: ['Posterior superior alveolar nerve'],
-      toothNote: n === 6 ? 'The mesiobuccal root is sometimes supplied by the MSA.' : undefined,
+      toothNote: n === 6 ? 'The mesiobuccal root is sometimes supplied by the middle superior alveolar nerve (MSA).' : undefined,
       outer: ['Posterior superior alveolar nerve'],
       inner: ['Greater palatine nerve'],
       innerLabel: 'Gum, palate side',
@@ -215,7 +215,7 @@ export function toothNerves(fdi: number): ToothNerves {
   if (n >= 4)
     return {
       tooth: ['Middle superior alveolar nerve'],
-      toothNote: 'Only about one in three people have an MSA; otherwise the ASA or PSA supplies these teeth.',
+      toothNote: 'Only about one in three people have a middle superior alveolar nerve (MSA); otherwise the anterior (ASA) or posterior (PSA) superior alveolar nerve supplies these teeth.',
       outer: ['Middle superior alveolar nerve'],
       inner: ['Greater palatine nerve'],
       innerLabel: 'Gum, palate side',

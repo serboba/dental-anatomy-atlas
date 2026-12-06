@@ -150,6 +150,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
           panel: s.guideFrom ? 'details' : s.panel,
           camera: s.guideFrom ? { kind: 'focus', id: s.guideFrom, n } : { kind: 'view', view: 'home', n },
         };
+      if (!GUIDE_IDS.has(a.id)) return s;
       return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, withNeighbours: false, neighbours: null, camera: { kind: 'guide', n } };
     case 'guideFocus':
       return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;

@@ -176,11 +176,21 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
       }
       for (const id of g.landmarks) if (landmarkById[id]) box.expandByPoint(new THREE.Vector3(...landmarkById[id].position));
       if (box.isEmpty()) return null;
-      const c = box.getCenter(new THREE.Vector3());
+      // anchor on the largest member (e.g. the parotid gland rather than its long duct)
+      let big: THREE.BufferGeometry | undefined;
+      let bigSize = -1;
+      for (const geo of geos) {
+        const sz = geo.boundingBox!.getSize(new THREE.Vector3()).length();
+        if (sz > bigSize) {
+          bigSize = sz;
+          big = geo;
+        }
+      }
+      const c = big ? big.boundingBox!.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
       let best = g.landmarks[0] && landmarkById[g.landmarks[0]] ? new THREE.Vector3(...landmarkById[g.landmarks[0]].position) : c;
       let bestD = g.landmarks.length ? 0 : Infinity;
       const v = new THREE.Vector3();
-      for (const geo of geos) {
+      for (const geo of big ? [big] : geos) {
         const pos = geo.attributes.position as THREE.BufferAttribute;
         const step = Math.max(1, Math.floor(pos.count / 400));
         for (let i = 0; i < pos.count; i += step) {
@@ -512,7 +522,7 @@ const shotZoom = (radius: number) => 1.15 + 0.75 * THREE.MathUtils.clamp((4.5 - 
 function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } }) {
   const { state } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
-  const { landmarkById, guideStep } = useAtlas();
+  const { landmarkById, guideStep, byId } = useAtlas();
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
   const anim = useRef<{ t: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null>(null);
@@ -592,7 +602,8 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       if (geo) {
         geo.computeBoundingSphere();
         centre = geo.boundingSphere!.center.clone();
-        radius = Math.max(geo.boundingSphere!.radius, 1.6);
+        // thin nerves/vessels: keep enough jaw and teeth in view to know where you are
+        radius = Math.max(geo.boundingSphere!.radius, LINE_SYSTEMS.has(byId[cmd.id]?.system ?? '') ? 3.5 : 1.6);
       } else if (lm) {
         centre = new THREE.Vector3(...lm.position);
         radius = 4.5; // enough jaw around the point to know where you are

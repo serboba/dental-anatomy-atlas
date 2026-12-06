@@ -57,6 +57,8 @@ function universalToFdi(u: number) {
 }
 /** "#30", "universal 30", "uni 30" → "46" */
 function normaliseToothQuery(q: string) {
+  const t = q.match(/^(?:tooth|teeth|dent|zahn|diş|dis|fdi)\s*#?\s*(\d{2})$/i);
+  if (t) return t[1];
   const m = q.match(/^(?:#|universal\s*#?|uni\s*#?|us\s*#?)\s*(\d{1,2})$/i);
   const f = m ? universalToFdi(Number(m[1])) : null;
   return f ? String(f) : q;
@@ -181,7 +183,14 @@ export function Browser() {
           onKeyDown={(e) => {
             // Enter opens the first result
             if (e.key !== 'Enter') return;
-            if (first) pick(first);
+            // same order as shown: guides first for anaesthesia words, landmarks first when they lead
+            if (results?.guidesFirst && results.guideHits[0]) startGuide(results.guideHits[0].id);
+            else if (results?.lmsFirst && results.lms[0]) {
+              dispatch({ type: 'landmarks', on: true, auto: true });
+              dispatch({ type: 'select', id: results.lms[0].id, focus: true });
+              dispatch({ type: 'sheet', pos: 'half' });
+              input.current?.blur();
+            } else if (first) pick(first);
             else if (firstLandmark) {
               dispatch({ type: 'landmarks', on: true, auto: true });
               dispatch({ type: 'select', id: firstLandmark.id, focus: true });
