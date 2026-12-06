@@ -26,6 +26,8 @@ export interface AtlasState {
   /** Neighbours of the selection in 3D: 'highlight' = see-through + soft pulse, rest as is;
    *  'isolate' = only the selection and its neighbours, everything else hidden. */
   nb: 'off' | 'highlight' | 'isolate';
+  /** Neighbour view limited to one kind of structure (e.g. only nerves); null = all kinds. */
+  nbType: SystemId | null;
   /** Structure whose neighbour chip is under the pointer (desktop): shown strongly in 3D. */
   peek: string | null;
   neighbours: Neighbours | null;
@@ -53,6 +55,7 @@ type Action =
   | { type: 'neighbours'; data: Neighbours }
   | { type: 'nbMode'; mode: 'off' | 'highlight' | 'isolate' }
   | { type: 'peek'; id: string | null }
+  | { type: 'nbType'; system: SystemId | null }
   | { type: 'landmarks'; on: boolean; auto?: boolean }
   | { type: 'xray'; on: boolean }
   | { type: 'view'; view: ViewName }
@@ -71,6 +74,7 @@ const initial = (): AtlasState => ({
   history: [],
   isolate: false,
   nb: 'off',
+  nbType: null,
   peek: null,
   neighbours: null,
   landmarks: false,
@@ -110,8 +114,9 @@ function reducer(s: AtlasState, a: Action): AtlasState {
         // remember where we came from (closing the panel clears the trail)
         history: !a.id ? [] : s.selected && s.selected !== a.id ? [...s.history, s.selected].slice(-20) : s.history,
         isolate: a.id ? s.isolate : false,
-        // neighbour view follows the new selection (its neighbours are measured again)
-        nb: a.id ? s.nb : 'off',
+        // a new selection starts plain: neighbour highlighting is switched on per structure
+        nb: a.id === s.selected ? s.nb : 'off',
+        nbType: a.id === s.selected ? s.nbType : null,
         peek: null,
         neighbours: a.id === s.selected ? s.neighbours : null,
         panel: a.id ? 'details' : s.panel,
@@ -126,6 +131,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
         history: s.history.slice(0, -1),
         isolate: false,
         nb: 'off',
+        nbType: null,
         peek: null,
         neighbours: null,
         panel: 'details',
@@ -138,6 +144,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return a.data.forId === s.selected ? { ...s, neighbours: a.data } : s;
     case 'nbMode':
       return { ...s, nb: a.mode, isolate: a.mode === 'isolate' ? false : s.isolate };
+    case 'nbType':
+      return { ...s, nbType: a.system, nb: s.nb === 'off' ? 'highlight' : s.nb };
     case 'peek':
       return s.peek === a.id ? s : { ...s, peek: a.id };
     case 'landmarks':
@@ -164,7 +172,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
           camera: s.guideFrom ? { kind: 'focus', id: s.guideFrom, n } : { kind: 'view', view: 'home', n },
         };
       if (!GUIDE_IDS.has(a.id)) return s;
-      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, nb: 'off', peek: null, neighbours: null, camera: { kind: 'guide', n } };
+      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, nb: 'off', nbType: null, peek: null, neighbours: null, camera: { kind: 'guide', n } };
     case 'guideFocus':
       return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;
     case 'openSearch':
@@ -252,10 +260,10 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
   const byId = useMemo(() => Object.fromEntries(manifest.structures.map((s) => [s.id, s])), [manifest]);
   const landmarkById = useMemo(() => Object.fromEntries(manifest.landmarks.map((l) => [l.id, l])), [manifest]);
 
-  const neighbourSet = useMemo(
-    () => new Set(state.neighbours ? [...state.neighbours.inside, ...state.neighbours.touches, ...state.neighbours.near] : []),
-    [state.neighbours],
-  );
+  const neighbourSet = useMemo(() => {
+    const all = state.neighbours ? [...state.neighbours.inside, ...state.neighbours.touches, ...state.neighbours.near] : [];
+    return new Set(state.nbType ? all.filter((id) => byId[id]?.system === state.nbType) : all);
+  }, [state.neighbours, state.nbType, byId]);
   const guides = useMemo(() => resolveGuides(manifest), [manifest]);
   const guideStep = useMemo(() => {
     if (!state.guide) return null;

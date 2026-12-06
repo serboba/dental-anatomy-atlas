@@ -57,9 +57,10 @@ function universalToFdi(u: number) {
 }
 /** "#30", "universal 30", "uni 30" → "46" */
 function normaliseToothQuery(q: string) {
-  const t = q.match(/^(?:tooth|teeth|dent|zahn|diş|dis|fdi)\s*#?\s*(\d{2})$/i);
+  // "tooth 36" / "fdi 36" = FDI; any "#" ("tooth #14", "#14") = Universal (US) numbering
+  const t = q.match(/^(?:tooth|teeth|dent|zahn|diş|dis|fdi)\s*(\d{2})$/i);
   if (t) return t[1];
-  const m = q.match(/^(?:#|universal\s*#?|uni\s*#?|us\s*#?)\s*(\d{1,2})$/i);
+  const m = q.match(/^(?:(?:tooth|teeth)\s*#|#|universal\s*#?|uni\s*#?|us\s*#?)\s*(\d{1,2})$/i);
   const f = m ? universalToFdi(Number(m[1])) : null;
   return f ? String(f) : q;
 }
@@ -104,6 +105,9 @@ export function Browser() {
     }, 60);
     return () => clearTimeout(t);
   }, [state.selected, open]);
+
+  const hiddenCount = Object.keys(state.hidden).length;
+  const changed = SYSTEMS.some((x) => state.systems[x.id] !== x.defaultVis) || state.isolate || state.xray;
 
   const bySystem = useMemo(() => {
     const m = {} as Record<SystemId, StructureEntry[]>;
@@ -228,6 +232,20 @@ export function Browser() {
         )}
       </label>
 
+      {/* only when something was changed: a quick way back (no space used otherwise) */}
+      {(hiddenCount > 0 || changed) && !results && (
+        <div className="atlas-reset-bar">
+          <span>{hiddenCount > 0 ? `${hiddenCount} hidden` : 'Layers changed'}</span>
+          {hiddenCount > 0 && (
+            <button className="atlas-link-btn" onClick={() => dispatch({ type: 'unhideAll' })}>
+              Show all
+            </button>
+          )}
+          <button className="atlas-link-btn" onClick={() => dispatch({ type: 'reset' })} title="Back to the starting view: default layers, nothing hidden or selected">
+            Reset view
+          </button>
+        </div>
+      )}
       {results ? (
         <div className="atlas-scroll">
           {results.wisdom && (

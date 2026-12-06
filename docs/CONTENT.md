@@ -144,3 +144,44 @@ Done in `pipeline/derived.py` (rebuilt `head.glb`), all labelled in the app:
   38 (touches), 37/36 (close by), submandibular duct (touches) and gland (close by).
 - New/changed notes in `dental.ts`: submandibular gland (bimanual palpation, lingual nerve/duct, facial artery,
   infection spread), facial artery (relation to the gland), pterygomandibular raphe, pterygoid hamulus (landmark).
+
+## Factual audit (2026-12-06) — fixed; wording changes PLEASE REVIEW
+Full report: `docs/AUDIT-2026-12.md` (an independent AI reviewer read every text and measured the 3D model).
+
+Fixed (data / page text, no clinical judgement involved):
+- Lateral TMJ ligament: left and right were swapped in the source data → corrected (neighbours re-measured).
+- 7 pterygoid/sphenoid landmarks lay centimetres off the bone → hidden (medial & lateral pterygoid plate, pterygoid
+  notch, pterygoid process, foramen rotundum, pterygoid canal, infratemporal surface of greater wing).
+- Moved onto the right bone: mylohyoid line (now on the mylohyoid attachment below 36), retromolar triangle (now
+  behind 38), anterior nasal spine (was ~2 cm too high). Done by `pipeline/fix_manifest.mjs`.
+- "Superficial investing cervical fascia" → "Investing layer of deep cervical fascia" (its imported text described
+  the superficial fascia/platysma — dropped). "Sensory/Motor root of trigeminal" → "Trigeminal sensory nuclei /
+  motor nucleus (brainstem)" (that is what the meshes and their texts show).
+- Wikipedia sentences corrected: infra-orbital nerve (PSA does not branch in the canal), mental nerve (terminal
+  branch of the IAN), submandibular gland (superficial lobe lies below mylohyoid), facial nerve (stray words).
+- Page text: "Midline / Paired" labels on landmark pages, Bones hub (no vertebrae in the model), Vessels hub
+  (no lingual vessels/plexuses in the model), About page (third molars are included, as approximations).
+- Search: "tooth #14" now means Universal #14 (= 26); "tmj" no longer finds occipital landmarks.
+- 25 more neighbour corrections (e.g. upper molars ↔ maxillary artery, tongue ↔ digastric/vagus, IAN ↔ incisors).
+
+Wording changed — please check:
+- `dental.ts` Superior head of lateral pterygoid: "inserts mainly into the condylar neck (pterygoid fovea), with
+  some fibres into the TMJ disc and capsule".
+- `dental.ts` TMJ disc: "between the condyle and the mandibular fossa / articular eminence … slides forward onto the
+  eminence when the mouth opens".
+- `dental.ts` Submandibular gland: "lies mostly in the neck (submandibular triangle) below the mylohyoid, with a small
+  deep part … into the floor of the mouth".
+- `dental.ts` Inferior alveolar artery: aspiration "reduces the risk of" intravascular injection (was "avoids").
+- `dental.ts` Buccal region: "upper molars or premolars whose root tips lie above the buccinator attachment, or lower
+  molars whose root tips lie below it — otherwise pus points into the vestibule".
+- `dental.ts` Investing fascia note: "outermost layer of the deep cervical fascia, lying deep to platysma …".
+- IAN block guide, step 2: needle "just lateral to the pterygomandibular raphe, about 1 cm above the lower biting
+  surface, syringe over the opposite premolars" — the raphe is now highlighted instead of the retromolar area.
+- IAN block guide, step 3: numb area now includes floor of mouth and tongue-side gum (lingual nerve).
+
+NOT changed — your call (section 3 of the audit, "check with your textbook"):
+- D1 incisive nerve also supplying the first premolar (34/44)? D2 cross-over fibres to lower central incisors?
+- D3 palatal gum of the upper canine shared by nasopalatine + greater palatine? D5 "often" a cusp of Carabelli?
+- D6 lingual nerve ↔ lower third molar: "touches" or "close by"? D7 distal incision "angled buccally"?
+- D9 submandibular vs submental lymph node meshes may be swapped/misplaced in the source data.
+- Upper third molar: the source maxilla ends just behind 27, so the added 28 sticks out slightly behind the bone.

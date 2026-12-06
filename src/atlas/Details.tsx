@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { DENTAL_NOTES, fdiLabel, landmarkNote, palmerOf, toothFacts, toothNerves, universalOf } from './dental';
 import { IconBack, IconChevron, IconClose, IconEye, IconFocus, IconIsolate, IconNeighbours, IconPage, IconShare } from './icons';
 import { useAtlas } from './store';
-import { SYSTEM_BY_ID, colorOf } from './systems';
-import type { StructureEntry } from './types';
+import { SYSTEMS, SYSTEM_BY_ID, colorOf } from './systems';
+import type { StructureEntry, SystemId } from './types';
 import { paragraphs, prepareDefinition } from './definition';
 import { shareView } from './share';
 import { pagePath } from '../seo/slug';
@@ -169,7 +169,7 @@ export function Details() {
 
       <div className="atlas-actions">
         <button className="atlas-btn-tonal" onClick={() => dispatch({ type: 'focus', id })}>
-          <IconFocus /> Zoom to
+          <IconFocus /> Zoom
         </button>
         {s && (
           <button
@@ -306,7 +306,8 @@ export function Details() {
           {s?.note === 'schematic'
             ? 'Drawn for this atlas along its typical course (to the real tooth roots or beside its companion artery), not taken from the scan data — the exact position is approximate.'
             : s?.note === 'added'
-              ? 'Third molars are missing from the free scan data. This is a copy of the second molar, slightly smaller, placed one tooth further back — real wisdom teeth vary a lot in shape, size and position.'
+              ? 'Third molars are missing from the free scan data. This is a copy of the second molar, slightly smaller, placed one tooth further back — real wisdom teeth vary a lot in shape, size and position.' +
+                (s.base.startsWith('Upper') ? ' The source maxilla ends just behind the second molar, so this tooth sticks out slightly behind the bone.' : '')
               : lm?.computed
               ? 'This landmark is placed by computation (e.g. where the nerve enters the bone) and is approximate.'
               : 'The source data placed this point off the bone; it was moved to the nearest bone surface, so its exact position is approximate.'}
@@ -353,8 +354,14 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
   const LIMIT = 3;
   const n = state.neighbours?.forId === entry.id ? state.neighbours : null;
   const pick = (id: string) => dispatch({ type: 'select', id });
-  const group = (label: string, ids: string[]) =>
-    ids.length > 0 && (
+  // optional filter: only one kind of neighbour (nerves, muscles…), in the list and in 3D
+  const only = (ids: string[]) => (state.nbType ? ids.filter((id) => byId[id]?.system === state.nbType) : ids);
+  const kinds = n
+    ? SYSTEMS.map((sys) => ({ sys, count: [...n.inside, ...n.touches, ...n.near].filter((id) => byId[id]?.system === sys.id).length })).filter((k) => k.count > 0)
+    : [];
+  const group = (label: string, all: string[]) => {
+    const ids = only(all);
+    return ids.length > 0 && (
       <div className="atlas-nb-group">
         <h4>
           {label} <span className="atlas-count">{ids.length}</span>
@@ -391,6 +398,7 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
         </div>
       </div>
     );
+  };
   const total = n ? n.inside.length + n.touches.length + n.near.length : 0;
   return (
     <section className="atlas-nb">
@@ -428,6 +436,26 @@ function NeighbourList({ entry }: { entry: StructureEntry }) {
           <p className="atlas-nb-status">No neighbouring structures found within 4 mm.</p>
         ) : (
           <>
+            {kinds.length > 1 && (
+              <label className="atlas-nb-filter">
+                <span>Show</span>
+                <span className="atlas-nb-filter-box">
+                <select
+                  value={state.nbType ?? ''}
+                  onChange={(e) => dispatch({ type: 'nbType', system: (e.target.value || null) as SystemId | null })}
+                  aria-label="Which kind of neighbours to show"
+                >
+                  <option value="">All kinds ({total})</option>
+                  {kinds.map(({ sys, count }) => (
+                    <option key={sys.id} value={sys.id}>
+                      Only {/^.[A-Z]/.test(sys.label) ? sys.label : sys.label.toLowerCase()} ({count})
+                    </option>
+                  ))}
+                </select>
+                <IconChevron open />
+                </span>
+              </label>
+            )}
             {group('Runs inside', n.inside)}
             {group('Touches', n.touches)}
             {group('Close by (under 4 mm)', n.near)}

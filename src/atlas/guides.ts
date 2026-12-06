@@ -79,7 +79,7 @@ export const GUIDES: GuideDef[] = [
         caption: 'Upper teeth: maxillary nerve (V2). Lower teeth: mandibular nerve (V3). Both come from the trigeminal nerve.',
         view: 'frontLeft',
         groups: [
-          { label: 'Trigeminal nerve (V)', color: 'pink', bases: ['Trigeminal nerve (V)', 'Sensory root of trigeminal nerve'] },
+          { label: 'Trigeminal nerve (V)', color: 'pink', bases: ['Trigeminal nerve (V)'] },
           { label: 'V2 → upper teeth', color: 'sky', bases: ['Maxillary nerve', 'Posterior superior alveolar nerve', 'Middle superior alveolar nerve', 'Anterior superior alveolar nerve', 'Infra-orbital nerve'], fdi: UPPER_LEFT_ALL },
           { label: 'V3 → lower teeth', color: 'orange', bases: ['Posterior division of mandibular nerve', 'Inferior alveolar nerve', 'Incisive nerve', 'Mental nerve'], fdi: LOWER_LEFT_ALL },
         ],
@@ -167,11 +167,11 @@ export const GUIDES: GuideDef[] = [
       },
       {
         title: 'What you feel with your thumb',
-        caption: 'Coronoid notch on the front of the ramus; the needle enters behind the last molar, above the occlusal plane.',
+        caption: 'Thumb in the coronoid notch. The needle goes in just lateral to the pterygomandibular raphe, about 1 cm above the lower biting surface, with the syringe over the opposite premolars.',
         view: 'front',
         groups: [
           { label: 'Coronoid process', color: 'sky', landmarks: ['lm_coronoid_process_left'] },
-          { label: 'Retromolar area', color: 'yellow', landmarks: ['lm_retromolar_triangle_left'] },
+          { label: 'Pterygomandibular raphe (needle goes in just lateral to it)', color: 'yellow', bases: ['Pterygomandibular raphe'] },
           { label: 'Medial pterygoid (needle passes lateral to it)', color: 'pink', bases: ['Medial pterygoid muscle'] },
           { label: 'Mandible', color: 'bone', bases: ['Mandible'] },
         ],
@@ -179,7 +179,7 @@ export const GUIDES: GuideDef[] = [
       },
       {
         title: 'What goes numb',
-        caption: 'All lower teeth on that side, the lower lip and chin, and the front of the tongue.',
+        caption: 'All lower teeth on that side, the lower lip and chin, and — through the lingual nerve — the front two thirds of the tongue, the floor of the mouth and the tongue-side gum.',
         view: 'frontLeft',
         groups: [
           { label: 'IAN → lower teeth', color: 'orange', bases: ['Inferior alveolar nerve', 'Incisive nerve'], fdi: LOWER_LEFT_ALL },

@@ -38,14 +38,18 @@ interface Page {
   rep: StructureEntry | LandmarkEntry; // entry used for picture, 3D link, neighbours
 }
 
+/** Single, midline landmarks (the rest are paired; the model often shows one side only). */
+const MIDLINE_LANDMARKS =
+  /^(Mandibular symphysis|Symphysis|Gnathion|Pogonion|Menton|Mental protuberance|Anterior nasal spine|Posterior nasal spine|Incisive foramen|Incisive fossa|Nasion|Glabella|External occipital protuberance|Internal occipital protuberance|Pharyngeal tubercle|Tuberculum sellae|Dorsum sellae|Sella turcica|Hypophysial fossa|Clivus|Nasal spine of frontal bone|Crista galli|Foramen magnum|Vomer|Genial tubercles?|Mental spines?|Intermaxillary suture|Median palatine suture)/i;
+
 /** Hub path and wording per system. Intros are general anatomy (not clinical advice). */
 const HUBS: Record<SystemId | 'landmarks', { slug: string; title: string; intro: string }> = {
-  bones: { slug: 'bones', title: 'Bones of the skull and jaws', intro: 'The skull bones that carry the teeth and the muscles of mastication — mandible, maxilla, palatine, sphenoid, temporal and the rest of the facial skeleton — with the hyoid bone and cervical vertebrae.' },
+  bones: { slug: 'bones', title: 'Bones of the skull and jaws', intro: 'The skull bones that carry the teeth and the muscles of mastication — mandible, maxilla, palatine, sphenoid, temporal and the rest of the facial skeleton — with the hyoid bone.' },
   teeth: { slug: 'teeth', title: 'Permanent teeth', intro: 'All 32 permanent teeth with FDI numbers, root and cusp counts and eruption ages (third molars shown as approximate models).' },
   nerves: { slug: 'nerves', title: 'Nerves of the head and neck for dentistry', intro: 'The trigeminal nerve and its maxillary (V2) and mandibular (V3) branches that supply the teeth, the nerves blocked in dental local anaesthesia, the facial nerve and its branches, and the lower cranial nerves.' },
   muscles: { slug: 'muscles', title: 'Muscles of the head and neck', intro: 'Muscles of mastication (masseter, temporalis, medial and lateral pterygoid), muscles of facial expression, the floor of the mouth, the tongue and the neck.' },
   attachments: { slug: 'attachments', title: 'Muscle attachments', intro: '' },
-  vessels: { slug: 'vessels', title: 'Arteries and veins of the head and neck', intro: 'The maxillary artery and its alveolar and palatine branches, the facial and lingual vessels, and the veins and plexuses that matter for local anaesthesia and oral surgery.' },
+  vessels: { slug: 'vessels', title: 'Arteries and veins of the head and neck', intro: 'The maxillary artery and its alveolar and palatine branches, the facial artery and vein, the carotid and jugular vessels, and the veins that matter for local anaesthesia and oral surgery.' },
   lymph: { slug: 'lymph-nodes', title: 'Lymph nodes of the head and neck', intro: 'Submental, submandibular and deep cervical lymph nodes — the drainage routes examined in every dental extra-oral examination.' },
   joints: { slug: 'tmj', title: 'Temporomandibular joint (TMJ) and ligaments', intro: 'The TMJ capsule, articular disc and the ligaments that guide and limit mandibular movement.' },
   soft: { slug: 'glands-and-soft-tissue', title: 'Salivary glands and soft tissues', intro: 'Parotid, submandibular and sublingual glands and their ducts, the tongue, gingiva and palate.' },
@@ -228,7 +232,7 @@ function renderPage(p: Page, ctx: Ctx) {
   const image = hasShot ? `/shots/${rep.id}.jpg` : undefined;
   // Landmarks often exist on one side only in the model although the structure is paired.
   const sides =
-    p.entries.length > 1 ? 'Paired (left and right)' : s?.side ? `${cap(s.side)} side` : lm ? (Math.abs(lm.position[0]) < 0.3 ? 'Midline' : 'Paired (one side shown)') : 'Single';
+    p.entries.length > 1 ? 'Paired (left and right)' : s?.side ? `${cap(s.side)} side` : lm ? (MIDLINE_LANDMARKS.test(lm.name) ? 'Midline' : 'Paired (one side shown)') : 'Single';
   const deep = `/#s=${encodeURIComponent(rep.id)}`;
 
   // Tooth facts

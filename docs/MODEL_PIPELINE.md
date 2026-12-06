@@ -37,6 +37,10 @@ Optional inspection helpers: `zanatomy_inventory.py` (dump all objects → TSV; 
 `python3 pipeline/head_selection.py inv.tsv` previews the selection without Blender), `zanatomy_probe.py`
 (custom props/text blocks), `zanatomy_splines.py` (lists the splines/branches of nerve & artery curves).
 
+After every build (and after re-applying snapped landmarks) run `node pipeline/fix_manifest.mjs`: it corrects
+source-data errors found in the factual audit (a swapped left/right label, wrong names, landmarks far off the bone)
+by measuring `head.glb` (`pipeline/glb_meshes.mjs` decodes the Draco meshes in Node). It is idempotent.
+
 ### 3. What the scripts do
 - **`head_selection.py`** — which Z-Anatomy objects are kept and into which system:
   head-region objects (collection path contains `Main divisions/Head`) plus some neck structures

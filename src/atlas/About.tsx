@@ -87,7 +87,7 @@ export function About({ open, onClose, onTour }: { open: boolean; onClose: () =>
               Some dental landmarks (e.g. mandibular foramen, coronoid process, greater palatine foramen) were placed by
               computation from the model and are marked “Computed position” — they are approximate.
             </li>
-            <li>Not yet included: third molars (wisdom teeth), the maxillary sinus and the fascial spaces themselves.</li>
+            <li>Not yet included: the maxillary sinus and the fascial spaces themselves. Real third-molar scans are also missing — the ones shown are approximate copies.</li>
           </ul>
         </section>
 

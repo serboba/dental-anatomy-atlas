@@ -78,6 +78,14 @@ export const WIKI_FIXES: [string, RegExp, string | null][] = [
   ['Nasopalatine nerve', /\bperforms\b/, 'perform'],
   ['Incisive foramen', /infratrochlear|pterygoopalatine/i, null],
   ['Mandibular notch', /may be palpated to locate the parotid duct/, null],
+  // factual audit 2026-12 (docs/AUDIT-2026-12.md)
+  ['Infra-orbital nerve', /Within the infraorbital canal it has three branches,? the posterior superior alveolar nerve, middle superior alveolar nerve and anterior superior alveolar nerve\.?/i, 'In the infra-orbital groove and canal it gives off the middle superior alveolar nerve (when present) and the anterior superior alveolar nerve; the posterior superior alveolar nerve has already left the maxillary nerve in the pterygopalatine fossa.'],
+  ['Infra-orbital nerve', /^\s*posterior superior alveolar nerve\.?\s*$/i, null],
+  ['Infra-orbital nerve', /\bposterior superior alveolar nerve\.\s*(?=middle superior)/i, ''],
+  ['Infra-orbital nerve', /Within infraorbital canal from proximal to distal:/, 'Within the infra-orbital groove and canal:'],
+  ['Mental nerve', /It is a branch of the posterior trunk of the inferior alveolar nerve, which is itself a branch of the mandibular division of the trigeminal nerve \(CN V\)/, 'It is a terminal branch of the inferior alveolar nerve, which comes from the posterior trunk of the mandibular division of the trigeminal nerve (V3)'],
+  ['Submandibular gland', /The superficial lobe comprises most of the gland, with the mylohyoid muscle runs under it\.?/, 'The superficial lobe, which is most of the gland, lies below the mylohyoid; the small deep lobe lies above it.'],
+  ['Facial nerve (VII)', / \(the labyrinthine segment\)/, ''],
   ['Posterior superior alveolar nerve', /\(all but the mesiobuccal root\)/, '(the mesiobuccal root is supplied by the middle superior alveolar nerve in some people)'],
 ];
 /** Sections of imported text that are wrong or garbled for a page (dropped entirely). */

@@ -264,7 +264,9 @@ p {
   font-size: 14px;
   color: var(--muted);
 }
-.note {
+/* reading text sits on a soft white card, like the dental note */
+.note,
+.lead {
   background: var(--surface);
   border-radius: var(--radius-card);
   padding: 20px 22px 8px;

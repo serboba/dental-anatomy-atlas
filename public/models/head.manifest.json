@@ -876,18 +876,18 @@
 },
 {
 "id": "lateral_temporomandibular_ligament_left",
-"name": "Lateral temporomandibular ligament (left)",
-"base": "Lateral temporomandibular ligament",
-"system": "joints",
-"side": "left",
-"definition": "The temporomandibular ligament, also known as the external lateral ligament, is a ligament that connects the lower articular tubercle of the zygomatic arch to the lateral and posterior border of the neck of the mandible.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\n== Structure ==\n\nThe temporomandibular ligament originates from the lower articular tubercle of the zygomatic arch.\n\nThis usually has a rough surface for the ligament to attach to.\n\nIt attaches to the lateral and posterior border of the neck of the mandible.It consists of two short, narrow fasciculi, one in front of the other.\n\nIt is broader above than below, and its fibers are directed obliquely downward and backward.It is covered by the parotid gland, and by the integument.\n\n== Function ==\n\nThe temporomandibular ligament constrains the mandible as it opens, keeping the condyloid process close to the joint.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\nhttps://en.wikipedia.org/wiki/Temporomandibular_ligament"
-},
-{
-"id": "lateral_temporomandibular_ligament_right",
 "name": "Lateral temporomandibular ligament (right)",
 "base": "Lateral temporomandibular ligament",
 "system": "joints",
 "side": "right",
+"definition": "The temporomandibular ligament, also known as the external lateral ligament, is a ligament that connects the lower articular tubercle of the zygomatic arch to the lateral and posterior border of the neck of the mandible.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\n== Structure ==\n\nThe temporomandibular ligament originates from the lower articular tubercle of the zygomatic arch.\n\nThis usually has a rough surface for the ligament to attach to.\n\nIt attaches to the lateral and posterior border of the neck of the mandible.It consists of two short, narrow fasciculi, one in front of the other.\n\nIt is broader above than below, and its fibers are directed obliquely downward and backward.It is covered by the parotid gland, and by the integument.\n\n== Function ==\n\nThe temporomandibular ligament constrains the mandible as it opens, keeping the condyloid process close to the joint.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\nhttps://en.wikipedia.org/wiki/Temporomandibular_ligament"
+},
+{
+"id": "lateral_temporomandibular_ligament_right",
+"name": "Lateral temporomandibular ligament (left)",
+"base": "Lateral temporomandibular ligament",
+"system": "joints",
+"side": "left",
 "definition": "The temporomandibular ligament, also known as the external lateral ligament, is a ligament that connects the lower articular tubercle of the zygomatic arch to the lateral and posterior border of the neck of the mandible.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\n== Structure ==\n\nThe temporomandibular ligament originates from the lower articular tubercle of the zygomatic arch.\n\nThis usually has a rough surface for the ligament to attach to.\n\nIt attaches to the lateral and posterior border of the neck of the mandible.It consists of two short, narrow fasciculi, one in front of the other.\n\nIt is broader above than below, and its fibers are directed obliquely downward and backward.It is covered by the parotid gland, and by the integument.\n\n== Function ==\n\nThe temporomandibular ligament constrains the mandible as it opens, keeping the condyloid process close to the joint.\n\nIt prevents posterior displacement of the mandible.\n\nIt also prevents the condyloid process from being driven upward by a blow to the jaw, which would otherwise fracture the base of the skull.\n\nhttps://en.wikipedia.org/wiki/Temporomandibular_ligament"
 },
 {
@@ -2294,16 +2294,16 @@
 },
 {
 "id": "motor_root_of_trigeminal_nerve_left",
-"name": "Motor root of trigeminal nerve (left)",
-"base": "Motor root of trigeminal nerve",
+"name": "Trigeminal motor nucleus (brainstem) (left)",
+"base": "Trigeminal motor nucleus (brainstem)",
 "system": "nerves",
 "side": "left",
 "definition": "The trigeminal motor nucleus contains motor neurons that innervate muscles of the first branchial arch, namely the muscles of mastication, the tensor tympani, tensor veli palatini, mylohyoid, and anterior belly of the digastric.\n\nThis nucleus is located in the mid-pons (i.e. in the center of the pons going inferior to superior).\n\n== Lesion ==\n\nThe trigeminal motor nucleus forms the efferent pathway of the jaw jerk reflex.\n\nSince the axons involved in this reflex do not decussate, a lesion involving the trigeminal motor nucleus would cause ipsilateral hemiparesis.\n\nhttps://en.wikipedia.org/wiki/Trigeminal_motor_nucleus"
 },
 {
 "id": "motor_root_of_trigeminal_nerve_right",
-"name": "Motor root of trigeminal nerve (right)",
-"base": "Motor root of trigeminal nerve",
+"name": "Trigeminal motor nucleus (brainstem) (right)",
+"base": "Trigeminal motor nucleus (brainstem)",
 "system": "nerves",
 "side": "right",
 "definition": "The trigeminal motor nucleus contains motor neurons that innervate muscles of the first branchial arch, namely the muscles of mastication, the tensor tympani, tensor veli palatini, mylohyoid, and anterior belly of the digastric.\n\nThis nucleus is located in the mid-pons (i.e. in the center of the pons going inferior to superior).\n\n== Lesion ==\n\nThe trigeminal motor nucleus forms the efferent pathway of the jaw jerk reflex.\n\nSince the axons involved in this reflex do not decussate, a lesion involving the trigeminal motor nucleus would cause ipsilateral hemiparesis.\n\nhttps://en.wikipedia.org/wiki/Trigeminal_motor_nucleus"
@@ -2392,16 +2392,16 @@
 },
 {
 "id": "sensory_root_of_trigeminal_nerve_left",
-"name": "Sensory root of trigeminal nerve (left)",
-"base": "Sensory root of trigeminal nerve",
+"name": "Trigeminal sensory nuclei (brainstem) (left)",
+"base": "Trigeminal sensory nuclei (brainstem)",
 "system": "nerves",
 "side": "left",
 "definition": "The principal sensory nucleus of trigeminal nerve (or chief sensory nucleus of V, main trigeminal sensory nucleus) is a group of second-order neurons which have cell bodies in the caudal pons.\n\nIt receives information about discriminative sensation and light touch of the face as well as conscious proprioception of the jaw via first order neurons of CN V.\n\nMost of the sensory information crosses the midline and travels to the contralateral ventral posteromedial nucleus (VPM) of the thalamus via the anterior trigeminothalamic tract.\n\nHowever, information of the oral cavity travels to the ipsilateral VPM of the thalamus via the dorsal trigeminothalamic tract.\n\nhttps://en.wikipedia.org/wiki/Principal_sensory_nucleus_of_trigeminal_nerve"
 },
 {
 "id": "sensory_root_of_trigeminal_nerve_right",
-"name": "Sensory root of trigeminal nerve (right)",
-"base": "Sensory root of trigeminal nerve",
+"name": "Trigeminal sensory nuclei (brainstem) (right)",
+"base": "Trigeminal sensory nuclei (brainstem)",
 "system": "nerves",
 "side": "right",
 "definition": "The principal sensory nucleus of trigeminal nerve (or chief sensory nucleus of V, main trigeminal sensory nucleus) is a group of second-order neurons which have cell bodies in the caudal pons.\n\nIt receives information about discriminative sensation and light touch of the face as well as conscious proprioception of the jaw via first order neurons of CN V.\n\nMost of the sensory information crosses the midline and travels to the contralateral ventral posteromedial nucleus (VPM) of the thalamus via the anterior trigeminothalamic tract.\n\nHowever, information of the oral cavity travels to the ipsilateral VPM of the thalamus via the dorsal trigeminothalamic tract.\n\nhttps://en.wikipedia.org/wiki/Principal_sensory_nucleus_of_trigeminal_nerve"
@@ -2648,19 +2648,19 @@
 },
 {
 "id": "superficial_investing_cervical_fascia_left",
-"name": "Superficial investing cervical fascia (left)",
-"base": "Superficial investing cervical fascia",
+"name": "Investing layer of deep cervical fascia (left)",
+"base": "Investing layer of deep cervical fascia",
 "system": "regions",
 "side": "left",
-"definition": "Superficial cervical fascia is a thin layer of subcutaneous connective tissue that lies between the dermis of the skin and the deep cervical fascia.\n\nIt contains the platysma, cutaneous nerves, blood, and lymphatic vessels. It also contains a varying amount of fat, which is its distinguishing characteristic.\n\nIt is considered by some to be a part of the panniculus adiposus, and not true fascia."
+"definition": ""
 },
 {
 "id": "superficial_investing_cervical_fascia_right",
-"name": "Superficial investing cervical fascia (right)",
-"base": "Superficial investing cervical fascia",
+"name": "Investing layer of deep cervical fascia (right)",
+"base": "Investing layer of deep cervical fascia",
 "system": "regions",
 "side": "right",
-"definition": "Superficial cervical fascia is a thin layer of subcutaneous connective tissue that lies between the dermis of the skin and the deep cervical fascia.\n\nIt contains the platysma, cutaneous nerves, blood, and lymphatic vessels. It also contains a varying amount of fat, which is its distinguishing characteristic.\n\nIt is considered by some to be a part of the panniculus adiposus, and not true fascia."
+"definition": ""
 },
 {
 "id": "zygomatic_region_left",
@@ -3882,7 +3882,8 @@
 5.319,
 2.039
 ],
-"definition": "The foramen rotundum is a circular hole in the sphenoid bone of the skull. It connects the middle cranial fossa and the pterygopalatine fossa. It allows for the passage of the maxillary nerve (V2), a branch of the trigeminal nerve.\n\n== Structure ==\n\nThe foramen rotundum is one of the several circular apertures (the foramina) located in the base of the skull, in the anterior and medial part of the sphenoid bone.\n\nThe mean area of the foramina rotunda is not considerable, which may suggest that they play a minor role in the dynamics of blood circulation in the venous system of the head.\n\n=== Development ===\n\nThe foramen rotundum evolves in shape throughout the fetal period, and from birth to adolescence. It achieves a perfect ring-shaped formation in the fetus after the 4th fetal month. It is mostly oval-shaped in the fetal period, and round-shaped after birth (generally speaking). After birth, the rotundum is about 2.5 mm and in 15- to 17-year-olds about 3 mm in length. The average diameter of the foramen rotundum in adults is 3.55 mm.\n\n== Function ==\n\nThe foramen rotundum allows the passage of the maxillary nerve (V2), a branch of the trigeminal nerve. It also allows the passage of the artery of the foramen rotundum and an emissary vein.\n\n=== Etymology ===\n\nForamen is the Latin term designating a hole-like opening. It derives from the Latin forare meaning to bore or perforate. Here, the opening is round as indicated by the Latin rotundum meaning round.\n\n== See also ==\n\nForamen ovale\n\nForamen spinosum\n\nForamina of skull\n\nhttps://en.wikipedia.org/wiki/Foramen_rotundum"
+"definition": "The foramen rotundum is a circular hole in the sphenoid bone of the skull. It connects the middle cranial fossa and the pterygopalatine fossa. It allows for the passage of the maxillary nerve (V2), a branch of the trigeminal nerve.\n\n== Structure ==\n\nThe foramen rotundum is one of the several circular apertures (the foramina) located in the base of the skull, in the anterior and medial part of the sphenoid bone.\n\nThe mean area of the foramina rotunda is not considerable, which may suggest that they play a minor role in the dynamics of blood circulation in the venous system of the head.\n\n=== Development ===\n\nThe foramen rotundum evolves in shape throughout the fetal period, and from birth to adolescence. It achieves a perfect ring-shaped formation in the fetus after the 4th fetal month. It is mostly oval-shaped in the fetal period, and round-shaped after birth (generally speaking). After birth, the rotundum is about 2.5 mm and in 15- to 17-year-olds about 3 mm in length. The average diameter of the foramen rotundum in adults is 3.55 mm.\n\n== Function ==\n\nThe foramen rotundum allows the passage of the maxillary nerve (V2), a branch of the trigeminal nerve. It also allows the passage of the artery of the foramen rotundum and an emissary vein.\n\n=== Etymology ===\n\nForamen is the Latin term designating a hole-like opening. It derives from the Latin forare meaning to bore or perforate. Here, the opening is round as indicated by the Latin rotundum meaning round.\n\n== See also ==\n\nForamen ovale\n\nForamen spinosum\n\nForamina of skull\n\nhttps://en.wikipedia.org/wiki/Foramen_rotundum",
+"hidden": true
 },
 {
 "id": "lm_foramen_spinosum",
@@ -3957,13 +3958,14 @@
 1.064,
 -1.881
 ],
-"definition": "The lateral surface is convex, and divided by a transverse ridge, the infratemporal crest, into two portions:\n\n-The superior temporal surface, convex from above downward, concave from before backward, forms a part of the temporal fossa, and gives attachment to the temporalis;\n\n-the inferior INFRATEMPORAL SURFACE, smaller in size and concave, enters into the formation of the infratemporal fossa, and, together with the infratemporal crest, serves as an attachment to the lateral pterygoid muscle.\n\nThis lateral surface is pierced by the foramen ovale and foramen spinosum, and at its posterior part is the sphenoidal spine, which is frequently grooved on its medial surface for the chorda tympani nerve.\n\nTo the sphenoidal spine are attached the sphenomandibular ligament and the tensor veli palatini muscle.\n\nMedial to the anterior extremity of the infratemporal crest is a triangular process that serves to increase the attachment of the lateral pterygoid muscle; extending downward and medialward from this process on to the front part of the lateral pterygoid plate is a ridge that forms the anterior limit of the infratemporal surface, and, in the articulated skull, the posterior boundary of the pterygomaxillary fissure.\n\nhttps://en.wikipedia.org/wiki/Greater_wing_of_sphenoid_bone"
+"definition": "The lateral surface is convex, and divided by a transverse ridge, the infratemporal crest, into two portions:\n\n-The superior temporal surface, convex from above downward, concave from before backward, forms a part of the temporal fossa, and gives attachment to the temporalis;\n\n-the inferior INFRATEMPORAL SURFACE, smaller in size and concave, enters into the formation of the infratemporal fossa, and, together with the infratemporal crest, serves as an attachment to the lateral pterygoid muscle.\n\nThis lateral surface is pierced by the foramen ovale and foramen spinosum, and at its posterior part is the sphenoidal spine, which is frequently grooved on its medial surface for the chorda tympani nerve.\n\nTo the sphenoidal spine are attached the sphenomandibular ligament and the tensor veli palatini muscle.\n\nMedial to the anterior extremity of the infratemporal crest is a triangular process that serves to increase the attachment of the lateral pterygoid muscle; extending downward and medialward from this process on to the front part of the lateral pterygoid plate is a ridge that forms the anterior limit of the infratemporal surface, and, in the articulated skull, the posterior boundary of the pterygomaxillary fissure.\n\nhttps://en.wikipedia.org/wiki/Greater_wing_of_sphenoid_bone",
+"hidden": true
 },
 {
 "id": "lm_internal_occipital_protuberance",
 "name": "Internal occipital protuberance",
 "position": [
--0.0,
+0,
 2.617,
 -10.348
 ],
@@ -3977,7 +3979,8 @@
 -0.225,
 -0.861
 ],
-"definition": "The lateral pterygoid plate of the sphenoid (or lateral lamina of pterygoid process) is broad, thin, and everted and forms the lateral part of a horseshoe like process that extends from the inferior aspect of the sphenoid bone, and serves as the origin of the lateral pterygoid muscle, which functions in allowing the mandible to move in a lateral and medial direction, or from side-to-side.\n\nIts lateral surface forms part of the medial wall of the infratemporal fossa, and gives attachment to the lateral pterygoid muscle; its medial surface forms part of the pterygoid fossa, and gives attachment to the medial pterygoid muscle.\n\nPosterior edge is sharp, and often has sharp projection - pterygospinous process (Civinini process).\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid"
+"definition": "The lateral pterygoid plate of the sphenoid (or lateral lamina of pterygoid process) is broad, thin, and everted and forms the lateral part of a horseshoe like process that extends from the inferior aspect of the sphenoid bone, and serves as the origin of the lateral pterygoid muscle, which functions in allowing the mandible to move in a lateral and medial direction, or from side-to-side.\n\nIts lateral surface forms part of the medial wall of the infratemporal fossa, and gives attachment to the lateral pterygoid muscle; its medial surface forms part of the pterygoid fossa, and gives attachment to the medial pterygoid muscle.\n\nPosterior edge is sharp, and often has sharp projection - pterygospinous process (Civinini process).\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid",
+"hidden": true
 },
 {
 "id": "lm_mastoid_angle_of_parietal_bone",
@@ -4028,7 +4031,8 @@
 -4.456,
 -0.937
 ],
-"definition": "The medial pterygoid plate (or medial pterygoid lamina) of the sphenoid bone is a horse-shoe shaped process that arises from its underside.\n\nIt is narrower and longer than the lateral pterygoid plate and curves lateralward at its lower extremity into a hook-like process, the pterygoid hamulus, around which the tendon of the tensor veli palatini glides.\n\nThe lateral surface of this plate forms part of the pterygoid fossa, the medial surface constitutes the lateral boundary of the choana or posterior aperture of the corresponding nasal cavity.\n\nSuperiorly the medial plate is prolonged on to the under surface of the body as a thin lamina, named the vaginal process, which articulates in front with the sphenoidal process of the palatine and behind this with the ala (wing) of the vomer.\n\nThe angular prominence between the posterior margin of the vaginal process and the medial border of the scaphoid fossa is named the pterygoid tubercle, and immediately above this is the posterior opening of the pterygoid canal.\n\nOn the under surface of the vaginal process is a furrow, which is converted into a canal by the sphenoidal process of the palatine bone, for the transmission of the pharyngeal branch of the internal maxillary artery and the pharyngeal nerve from the sphenopalatine ganglion.\n\nThe pharyngeal aponeurosis is attached to the entire length of the posterior edge of the medial plate, and the constrictor pharyngis superior takes origin from its lower third.\n\nProjecting backward from near the middle of the posterior edge of this plate is an angular process, the processus tubarius, which supports the pharyngeal end of the Eustachian tube.\n\nThe anterior margin of the plate articulates with the posterior border of the vertical part of the palatine bone.\n\nIn many animals it is a separate bone called the pterygoid bone.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid"
+"definition": "The medial pterygoid plate (or medial pterygoid lamina) of the sphenoid bone is a horse-shoe shaped process that arises from its underside.\n\nIt is narrower and longer than the lateral pterygoid plate and curves lateralward at its lower extremity into a hook-like process, the pterygoid hamulus, around which the tendon of the tensor veli palatini glides.\n\nThe lateral surface of this plate forms part of the pterygoid fossa, the medial surface constitutes the lateral boundary of the choana or posterior aperture of the corresponding nasal cavity.\n\nSuperiorly the medial plate is prolonged on to the under surface of the body as a thin lamina, named the vaginal process, which articulates in front with the sphenoidal process of the palatine and behind this with the ala (wing) of the vomer.\n\nThe angular prominence between the posterior margin of the vaginal process and the medial border of the scaphoid fossa is named the pterygoid tubercle, and immediately above this is the posterior opening of the pterygoid canal.\n\nOn the under surface of the vaginal process is a furrow, which is converted into a canal by the sphenoidal process of the palatine bone, for the transmission of the pharyngeal branch of the internal maxillary artery and the pharyngeal nerve from the sphenopalatine ganglion.\n\nThe pharyngeal aponeurosis is attached to the entire length of the posterior edge of the medial plate, and the constrictor pharyngis superior takes origin from its lower third.\n\nProjecting backward from near the middle of the posterior edge of this plate is an angular process, the processus tubarius, which supports the pharyngeal end of the Eustachian tube.\n\nThe anterior margin of the plate articulates with the posterior border of the vertical part of the palatine bone.\n\nIn many animals it is a separate bone called the pterygoid bone.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid",
+"hidden": true
 },
 {
 "id": "lm_mental_foramen",
@@ -4066,11 +4070,12 @@
 "id": "lm_mylohyoid_line",
 "name": "Mylohyoid line",
 "position": [
-0.628,
--4.306,
--0.988
+1.595,
+-2.954,
+1.389
 ],
-"definition": "The mylohyoid line is a bony ridge on the internal surface of the mandible.\n\nIt runs posterosuperiorly.\n\nIt is the site of origin of the mylohyoid muscle, the superior pharyngeal constrictor muscle, and the pterygomandibular raphe.\n\n== Structure ==\n\nThe mylohyoid line is a bony ridge on the internal surface of the body of the mandible.\n\nThe mylohyoid line extends posterosuperiorly.\n\nThe mylohyoid line continues as the mylohyoid groove on the internal surface of the ramus.\n\nThe mylohyoid muscle originates from the anterior (front) part of the mylohyoid line.\n\nRarely, the mylohyoid muscle may originate partially from other surfaces of the mandible.\n\nThe posterior (back) part of this line, near the alveolar margin, gives attachment to a small part of the superior pharyngeal constrictor muscle, and to the pterygomandibular raphe.\n\n== Function ==\n\nThe mylohyoid line is the site of attachment of many muscles, including the mylohyoid muscle, and the superior pharyngeal constrictor muscle.\n\nIt is also the site of attachment of the pterygomandibular raphe.\n\nhttps://en.wikipedia.org/wiki/Mylohyoid_line"
+"definition": "The mylohyoid line is a bony ridge on the internal surface of the mandible.\n\nIt runs posterosuperiorly.\n\nIt is the site of origin of the mylohyoid muscle, the superior pharyngeal constrictor muscle, and the pterygomandibular raphe.\n\n== Structure ==\n\nThe mylohyoid line is a bony ridge on the internal surface of the body of the mandible.\n\nThe mylohyoid line extends posterosuperiorly.\n\nThe mylohyoid line continues as the mylohyoid groove on the internal surface of the ramus.\n\nThe mylohyoid muscle originates from the anterior (front) part of the mylohyoid line.\n\nRarely, the mylohyoid muscle may originate partially from other surfaces of the mandible.\n\nThe posterior (back) part of this line, near the alveolar margin, gives attachment to a small part of the superior pharyngeal constrictor muscle, and to the pterygomandibular raphe.\n\n== Function ==\n\nThe mylohyoid line is the site of attachment of many muscles, including the mylohyoid muscle, and the superior pharyngeal constrictor muscle.\n\nIt is also the site of attachment of the pterygomandibular raphe.\n\nhttps://en.wikipedia.org/wiki/Mylohyoid_line",
+"computed": true
 },
 {
 "id": "lm_nasal_spine_of_frontal_bone",
@@ -4117,7 +4122,7 @@
 "id": "lm_pharyngeal_tubercle",
 "name": "Pharyngeal tubercle",
 "position": [
--0.0,
+0,
 2.919,
 -4.033
 ],
@@ -4131,7 +4136,8 @@
 3.664,
 -5.307
 ],
-"definition": "The pterygoid canal (also vidian canal) is a passage in the sphenoid bone of the skull leading from just anterior to the foramen lacerum in the middle cranial fossa to the pterygopalatine fossa.\n\n== Structure ==\n\nThe pterygoid canal runs through the medial pterygoid plate of the sphenoid bone to the back wall of the pterygopalatine fossa.\n\n== Contents ==\n\nIt transmits the nerve of pterygoid canal, (Vidian nerve), the artery of the pterygoid canal (Vidian artery), and the vein of the pterygoid canal (Vidian vein).\n\n== Additional images ==\n\n== External links ==\n\nAnatomy figure: 22:4b-08 at Human Anatomy Online, SUNY Downstate Medical Center\n\ncranialnerves at The Anatomy Lesson by Wesley Norman (Georgetown University) (VII)\n\nhttps://en.wikipedia.org/wiki/Pterygoid_canal"
+"definition": "The pterygoid canal (also vidian canal) is a passage in the sphenoid bone of the skull leading from just anterior to the foramen lacerum in the middle cranial fossa to the pterygopalatine fossa.\n\n== Structure ==\n\nThe pterygoid canal runs through the medial pterygoid plate of the sphenoid bone to the back wall of the pterygopalatine fossa.\n\n== Contents ==\n\nIt transmits the nerve of pterygoid canal, (Vidian nerve), the artery of the pterygoid canal (Vidian artery), and the vein of the pterygoid canal (Vidian vein).\n\n== Additional images ==\n\n== External links ==\n\nAnatomy figure: 22:4b-08 at Human Anatomy Online, SUNY Downstate Medical Center\n\ncranialnerves at The Anatomy Lesson by Wesley Norman (Georgetown University) (VII)\n\nhttps://en.wikipedia.org/wiki/Pterygoid_canal",
+"hidden": true
 },
 {
 "id": "lm_pterygoid_fossa",
@@ -4162,7 +4168,8 @@
 -2.814,
 1.1
 ],
-"definition": "Pterygoid notch (incisura pterygoidea) is a notch on the inferior portion of the pterygoid processes of the sphenoid bone, between the medial and lateral plates into which the pyramidal process of the palatine bone is fitted.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_notch"
+"definition": "Pterygoid notch (incisura pterygoidea) is a notch on the inferior portion of the pterygoid processes of the sphenoid bone, between the medial and lateral plates into which the pyramidal process of the palatine bone is fitted.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_notch",
+"hidden": true
 },
 {
 "id": "lm_sphenoidal_angle_of_parietal_bone",
@@ -4205,7 +4212,8 @@
 3.301,
 3.046
 ],
-"definition": "The pterygoid processes of the sphenoid (from Greek pteryx, pterygos, \"wing\"), one on either side, descend perpendicularly from the regions where the body and the greater wings of the sphenoid bone unite.\n\nEach process consists of a medial pterygoid plate and a lateral pterygoid plate, the latter of which serve as the origins of the medial and lateral pterygoid muscles. The medial pterygoid, along with the masseter allows the jaw to move in a vertical direction as it contracts and relaxes. The lateral pterygoid allows the jaw to move in a horizontal direction during mastication. Fracture of either plate are used in clinical medicine to distinguish the Le Fort fracture classification for high impact injuries to the sphenoid and maxillary bones.\n\nThe superior portion of the pterygoid processes are fused anteriorly; a vertical groove, the pterygopalatine fossa, descends on the front of the line of fusion. The plates are separated below by an angular cleft, the pterygoid notch, the margins of which are rough for articulation with the pyramidal process of the palatine bone.\n\nThe two plates diverge behind and enclose between them a V-shaped fossa, the pterygoid fossa, which contains the medial pterygoid muscle and the tensor veli palatini.\n\nAbove this fossa is a small, oval, shallow depression, the scaphoid fossa, which gives origin to the tensor veli palatini.\n\nThe anterior surface of the pterygoid process is broad and triangular near its root, where it forms the posterior wall of the pterygopalatine fossa and presents the anterior orifice of the pterygoid canal.\n\nIn many mammals it remains as a separate bone called the pterygoid bone.\n\nIts name is Greek for \"resembling a fin or wing\", from its shape.\n\nThe medial pterygoid plate (or medial pterygoid lamina) of the sphenoid bone is a horse-shoe shaped process that arises from its underside.\n\nIt is narrower and longer than the lateral pterygoid plate and curves lateralward at its lower extremity into a hook-like process, the pterygoid hamulus, around which the tendon of the tensor veli palatini glides.\n\nThe lateral surface of this plate forms part of the pterygoid fossa, the medial surface constitutes the lateral boundary of the choana or posterior aperture of the corresponding nasal cavity.\n\nSuperiorly the medial plate is prolonged on to the under surface of the body as a thin lamina, named the vaginal process, which articulates in front with the sphenoidal process of the palatine and behind this with the ala (wing) of the vomer.\n\nThe angular prominence between the posterior margin of the vaginal process and the medial border of the scaphoid fossa is named the pterygoid tubercle, and immediately above this is the posterior opening of the pterygoid canal.\n\nOn the under surface of the vaginal process is a furrow, which is converted into a canal by the sphenoidal process of the palatine bone, for the transmission of the pharyngeal branch of the internal maxillary artery and the pharyngeal nerve from the sphenopalatine ganglion.\n\nThe pharyngeal aponeurosis is attached to the entire length of the posterior edge of the medial plate, and the constrictor pharyngis superior takes origin from its lower third.\n\nProjecting backward from near the middle of the posterior edge of this plate is an angular process, the processus tubarius, which supports the pharyngeal end of the Eustachian tube.\n\nThe anterior margin of the plate articulates with the posterior border of the vertical part of the palatine bone.\n\nIn many animals it is a separate bone called the pterygoid bone.\n\nThe lateral pterygoid plate of the sphenoid (or lateral lamina of pterygoid process) is broad, thin, and everted and forms the lateral part of a horseshoe like process that extends from the inferior aspect of the sphenoid bone, and serves as the origin of the lateral pterygoid muscle, which functions in allowing the mandible to move in a lateral and medial direction, or from side-to-side.\n\nIts lateral surface forms part of the medial wall of the infratemporal fossa, and gives attachment to the lateral pterygoid muscle; its medial surface forms part of the pterygoid fossa, and gives attachment to the medial pterygoid muscle. Posterior edge is sharp, and often has sharp projection - pterygospinous process (Civinini process).\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid"
+"definition": "The pterygoid processes of the sphenoid (from Greek pteryx, pterygos, \"wing\"), one on either side, descend perpendicularly from the regions where the body and the greater wings of the sphenoid bone unite.\n\nEach process consists of a medial pterygoid plate and a lateral pterygoid plate, the latter of which serve as the origins of the medial and lateral pterygoid muscles. The medial pterygoid, along with the masseter allows the jaw to move in a vertical direction as it contracts and relaxes. The lateral pterygoid allows the jaw to move in a horizontal direction during mastication. Fracture of either plate are used in clinical medicine to distinguish the Le Fort fracture classification for high impact injuries to the sphenoid and maxillary bones.\n\nThe superior portion of the pterygoid processes are fused anteriorly; a vertical groove, the pterygopalatine fossa, descends on the front of the line of fusion. The plates are separated below by an angular cleft, the pterygoid notch, the margins of which are rough for articulation with the pyramidal process of the palatine bone.\n\nThe two plates diverge behind and enclose between them a V-shaped fossa, the pterygoid fossa, which contains the medial pterygoid muscle and the tensor veli palatini.\n\nAbove this fossa is a small, oval, shallow depression, the scaphoid fossa, which gives origin to the tensor veli palatini.\n\nThe anterior surface of the pterygoid process is broad and triangular near its root, where it forms the posterior wall of the pterygopalatine fossa and presents the anterior orifice of the pterygoid canal.\n\nIn many mammals it remains as a separate bone called the pterygoid bone.\n\nIts name is Greek for \"resembling a fin or wing\", from its shape.\n\nThe medial pterygoid plate (or medial pterygoid lamina) of the sphenoid bone is a horse-shoe shaped process that arises from its underside.\n\nIt is narrower and longer than the lateral pterygoid plate and curves lateralward at its lower extremity into a hook-like process, the pterygoid hamulus, around which the tendon of the tensor veli palatini glides.\n\nThe lateral surface of this plate forms part of the pterygoid fossa, the medial surface constitutes the lateral boundary of the choana or posterior aperture of the corresponding nasal cavity.\n\nSuperiorly the medial plate is prolonged on to the under surface of the body as a thin lamina, named the vaginal process, which articulates in front with the sphenoidal process of the palatine and behind this with the ala (wing) of the vomer.\n\nThe angular prominence between the posterior margin of the vaginal process and the medial border of the scaphoid fossa is named the pterygoid tubercle, and immediately above this is the posterior opening of the pterygoid canal.\n\nOn the under surface of the vaginal process is a furrow, which is converted into a canal by the sphenoidal process of the palatine bone, for the transmission of the pharyngeal branch of the internal maxillary artery and the pharyngeal nerve from the sphenopalatine ganglion.\n\nThe pharyngeal aponeurosis is attached to the entire length of the posterior edge of the medial plate, and the constrictor pharyngis superior takes origin from its lower third.\n\nProjecting backward from near the middle of the posterior edge of this plate is an angular process, the processus tubarius, which supports the pharyngeal end of the Eustachian tube.\n\nThe anterior margin of the plate articulates with the posterior border of the vertical part of the palatine bone.\n\nIn many animals it is a separate bone called the pterygoid bone.\n\nThe lateral pterygoid plate of the sphenoid (or lateral lamina of pterygoid process) is broad, thin, and everted and forms the lateral part of a horseshoe like process that extends from the inferior aspect of the sphenoid bone, and serves as the origin of the lateral pterygoid muscle, which functions in allowing the mandible to move in a lateral and medial direction, or from side-to-side.\n\nIts lateral surface forms part of the medial wall of the infratemporal fossa, and gives attachment to the lateral pterygoid muscle; its medial surface forms part of the pterygoid fossa, and gives attachment to the medial pterygoid muscle. Posterior edge is sharp, and often has sharp projection - pterygospinous process (Civinini process).\n\nhttps://en.wikipedia.org/wiki/Pterygoid_processes_of_the_sphenoid",
+"hidden": true
 },
 {
 "id": "lm_styloid_process_of_temporal_bone",
@@ -4307,7 +4315,7 @@
 "id": "lm_incisive_foramen",
 "name": "Incisive foramen",
 "position": [
-0.0,
+0,
 0.63,
 3.62
 ],
@@ -4395,9 +4403,9 @@
 "id": "lm_retromolar_triangle_left",
 "name": "Retromolar triangle (left)",
 "position": [
-2.743,
--0.346,
--0.58
+3.337,
+-0.114,
+-1.554
 ],
 "definition": "",
 "computed": true
@@ -4428,9 +4436,9 @@
 "id": "lm_anterior_nasal_spine",
 "name": "Anterior nasal spine",
 "position": [
-0.573,
-3.897,
-4.744
+0.14,
+1.458,
+4.577
 ],
 "definition": "The anterior nasal spine, or anterior nasal spine of maxilla, is a bony projection in the skull that serves as a cephalometric landmark.\n\nThe anterior nasal spine is the projection formed by the fusion of the two maxillary bones at the intermaxillary suture.\n\nIt is placed at the level of the nostrils, at the uppermost part of the philtrum and rarely fractures.\n\nhttps://en.wikipedia.org/wiki/Anterior_nasal_spine",
 "computed": true

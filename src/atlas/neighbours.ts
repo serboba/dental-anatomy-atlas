@@ -113,6 +113,8 @@ export function computeNeighbours(
     // neighbour whose label contradicts where its mesh actually is (patient's left = +x).
     const cx = (h.boundingBox!.min.x + h.boundingBox!.max.x) / 2;
     if ((s.side === 'right' && cx > 0.5) || (s.side === 'left' && cx < -0.5)) continue;
+    // left and right nerve of the same name only meet inside the brainstem (e.g. facial nerve L↔R)
+    if (s.base === sel.base && sel.system === 'nerves') continue;
     if (!box.intersectsBox(h.boundingBox!)) continue;
 
     // "runs inside": most sample points of the selection lie within a solid structure
