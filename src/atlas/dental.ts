@@ -72,7 +72,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Superior head of lateral pterygoid muscle': 'Attaches to the TMJ disc and capsule; stabilises the disc during closing.',
   'Inferior head of lateral pterygoid muscle': 'Protrudes the mandible and opens the mouth; acts on the condyle.',
   'Mylohyoid muscle': 'Forms the floor of the mouth. Its attachment (mylohyoid line) divides sublingual and submandibular spaces — important for the spread of dental infections.',
-  Bucinator: 'Muscle of the cheek; keeps food between the teeth. Pierced by the parotid duct opposite the upper second molar. Its attachment influences spread of molar infections.',
+  Buccinator: 'Muscle of the cheek; keeps food between the teeth. Pierced by the parotid duct opposite the upper second molar. Its attachment influences spread of molar infections.',
   'Articular disc of temporomandibular joint': 'Fibrocartilage disc between condyle and articular eminence. Anterior disc displacement causes clicking and locking in temporomandibular disorders.',
   'Parotid gland': 'Largest salivary gland; its duct opens opposite the upper second molar. The facial nerve runs through it.',
   'Submandibular gland': 'Its duct opens beside the lingual frenum. Most salivary stones form here.',
@@ -165,4 +165,67 @@ export const LANDMARK_NOTES: Record<string, string> = {
 
 export function landmarkNote(name: string) {
   return LANDMARK_NOTES[name.replace(/ \((left|right)\)$/, '')];
+}
+
+// FDI → Universal (US) and Palmer notation (permanent teeth).
+export function universalOf(fdi: number) {
+  const q = Math.floor(fdi / 10);
+  const n = fdi % 10;
+  return q === 1 ? 9 - n : q === 2 ? 8 + n : q === 3 ? 25 - n : 24 + n;
+}
+export function palmerOf(fdi: number) {
+  const q = Math.floor(fdi / 10);
+  const n = fdi % 10;
+  return { 1: `${n}┘`, 2: `└${n}`, 3: `┌${n}`, 4: `${n}┐` }[q] ?? String(n);
+}
+
+/**
+ * Nerve supply of a permanent tooth and its gingiva (typical pattern — variations exist; needs review).
+ * Names are manifest base names. `guideStep` = step of the "Which nerve supplies which tooth?" guide.
+ */
+export interface ToothNerves {
+  tooth: string[];
+  toothNote?: string;
+  outer: string[];
+  inner: string[];
+  innerLabel: string;
+  guideStep: number;
+}
+export function toothNerves(fdi: number): ToothNerves {
+  const q = Math.floor(fdi / 10);
+  const n = fdi % 10;
+  if (q === 3 || q === 4) {
+    return {
+      tooth: n <= 3 ? ['Inferior alveolar nerve', 'Incisive nerve'] : ['Inferior alveolar nerve'],
+      outer: n >= 6 ? ['Buccal nerve'] : ['Mental nerve'],
+      inner: ['Lingual nerve'],
+      innerLabel: 'Gum, tongue side',
+      guideStep: 5,
+    };
+  }
+  if (n >= 6)
+    return {
+      tooth: ['Posterior superior alveolar nerve'],
+      toothNote: n === 6 ? 'The mesiobuccal root is sometimes supplied by the MSA.' : undefined,
+      outer: ['Posterior superior alveolar nerve'],
+      inner: ['Greater palatine nerve'],
+      innerLabel: 'Gum, palate side',
+      guideStep: 1,
+    };
+  if (n >= 4)
+    return {
+      tooth: ['Middle superior alveolar nerve'],
+      toothNote: 'Only about one in three people have an MSA; otherwise the ASA or PSA supplies these teeth.',
+      outer: ['Middle superior alveolar nerve'],
+      inner: ['Greater palatine nerve'],
+      innerLabel: 'Gum, palate side',
+      guideStep: 2,
+    };
+  return {
+    tooth: ['Anterior superior alveolar nerve'],
+    outer: ['Anterior superior alveolar nerve'],
+    inner: ['Nasopalatine nerve'],
+    innerLabel: 'Gum, palate side',
+    guideStep: 3,
+  };
 }

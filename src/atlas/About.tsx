@@ -174,7 +174,7 @@ export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
   return (
     <div className="atlas-notice" role="note">
       <p>
-        <strong>Free educational tool — not medical advice.</strong> 3D data from Z-Anatomy / BodyParts3D.
+        <strong>Free study tool</strong> · not medical advice
       </p>
       <button
         className="atlas-notice-link"
@@ -183,7 +183,7 @@ export function FirstVisitNotice({ onAbout }: { onAbout: () => void }) {
           onAbout();
         }}
       >
-        About & sources
+        Sources
       </button>
       <button className="atlas-icon-btn" onClick={close} aria-label="Dismiss notice">
         <IconClose />

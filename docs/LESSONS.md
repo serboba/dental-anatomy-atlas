@@ -42,3 +42,11 @@
   the exact path, then tell them in plain words what was wrong.
 - Verify claims about external services (licences, prices, availability) with a quick search before stating them.
 - When you make a mistake (e.g. a command ran in the wrong folder), check the damage, fix it, and say so.
+
+## Usability testing (2026-12-06)
+Automated checks (`npm run check`) prove things *work*, not that a newcomer can *find and understand* them. The
+user asked for "idiot tests". What worked: 2–3 background agents, each playing a persona (first-year on iPhone,
+student arriving from Google on a laptop, lecturer checking trust/colour-blindness/keyboard), driving the real site
+with puppeteer, looking at every screenshot, never reading the code. They found things no check did: "wisdom tooth"
+search returning first molars, no share button, a guide step implying the buccal nerve supplies the molars,
+landmark dots floating off the bone, a disclaimer covering the jaw. Re-test with *fresh* agents after fixing.

@@ -67,3 +67,69 @@ export function paragraphs(lines: string[], max = 99) {
   return out.slice(0, max);
 }
 
+
+/**
+ * Corrections to imported Wikipedia text, found in an independent dental review (2026-12-05).
+ * [base name, line pattern, replacement (null = drop the line)]. Listed in docs/CONTENT.md.
+ */
+export const WIKI_FIXES: [string, RegExp, string | null][] = [
+  ['Buccal nerve', /and from the second and third molar teeth\./, 'and from the buccal gingiva and mucosa of the lower molars (it does not supply the teeth themselves).'],
+  ['Nasopalatine nerve', /surgery on the hard palate or the soft palate/, 'surgery on the anterior hard palate (behind the incisors and canines)'],
+  ['Nasopalatine nerve', /\bperforms\b/, 'perform'],
+  ['Incisive foramen', /infratrochlear|pterygoopalatine/i, null],
+  ['Mandibular notch', /may be palpated to locate the parotid duct/, null],
+  ['Posterior superior alveolar nerve', /\(all but the mesiobuccal root\)/, '(the mesiobuccal root is supplied by the middle superior alveolar nerve in some people)'],
+];
+/** Sections of imported text that are wrong or garbled for a page (dropped entirely). */
+export const WIKI_DROP_SECTIONS = new Set(['Incisive foramen']);
+
+/** Tidy imported text: stripped citations leave "teeth.Anteriorly", "()", stray "<" and catalogue numbers. */
+export function cleanText(t: string) {
+  return t
+    .split('\n')
+    .filter((l) => !/^\s*Feneis\b/.test(l))
+    .join('\n')
+    .replace(/\s*<(?=[.\s,;]|$)/gm, '')
+    .replace(/([a-z)])\.([A-Z])/g, '$1. $2')
+    .replace(/\(\s*(English:\s*)?\)/g, '')
+    .replace(/ {2,}/g, ' ')
+    .replace(/ ([.,;])/g, '$1');
+}
+
+export function fixLines(base: string, lines: string[]) {
+  const fixes = WIKI_FIXES.filter((f) => f[0] === base);
+  if (!fixes.length) return lines;
+  const out: string[] = [];
+  for (let l of lines) {
+    let drop = false;
+    for (const [, re, to] of fixes) {
+      if (!re.test(l)) continue;
+      if (to === null) drop = true;
+      else l = l.replace(re, to);
+    }
+    if (!drop) out.push(l);
+  }
+  return out;
+}
+
+/** Split an imported definition into text + its Wikipedia source URL. */
+export function splitSource(def: string) {
+  const url = def.match(/https?:\/\/[a-z]+\.wikipedia\.org\/wiki\/\S+/)?.[0];
+  return { text: cleanText(def.replace(/https?:\/\/\S+/g, '').trim()), url };
+}
+
+/** Off-topic comparative-anatomy sentences (e.g. molars "in mammals"). */
+export const OFF_TOPIC = /mammal|vertebrate|animals|species|opossum|armadillo/i;
+
+/** Everything the app shows from an imported definition: cleaned, corrected, sectioned. */
+export function prepareDefinition(base: string, raw: string) {
+  const { text, url } = splitSource(raw);
+  const parsed = parseDefinition(text);
+  const summary = fixLines(base, parsed.summary).filter((l) => !OFF_TOPIC.test(l));
+  const sections = WIKI_DROP_SECTIONS.has(base)
+    ? []
+    : parsed.sections
+        .map((sec) => ({ ...sec, blocks: sec.blocks.map((b) => (b.kind === 'p' ? { ...b, lines: fixLines(base, b.lines).filter((l) => !OFF_TOPIC.test(l)) } : b)) }))
+        .filter((sec) => sec.blocks.some((b) => b.kind === 'p' && b.lines.length));
+  return { summary, sections, url };
+}

@@ -1,15 +1,23 @@
-import { useState } from 'react';
-import { DENTAL_NOTES, fdiLabel, landmarkNote, toothFacts } from './dental';
-import { IconBack, IconChevron, IconClose, IconFocus, IconIsolate } from './icons';
+import { useEffect, useRef, useState } from 'react';
+import { DENTAL_NOTES, fdiLabel, landmarkNote, palmerOf, toothFacts, toothNerves, universalOf } from './dental';
+import { IconBack, IconChevron, IconClose, IconFocus, IconIsolate, IconPage, IconShare } from './icons';
 import { useAtlas } from './store';
 import { SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry } from './types';
-import { paragraphs, parseDefinition } from './definition';
+import { paragraphs, prepareDefinition } from './definition';
 import { pagePath } from '../seo/slug';
 
 export function Details() {
-  const { state, dispatch, byId, landmarkById } = useAtlas();
+  const { state, dispatch, byId, landmarkById, manifest, guides } = useAtlas();
   const id = state.selected;
+  const root = useRef<HTMLDivElement>(null);
+  const [shared, setShared] = useState<'' | 'copied' | 'failed'>('');
+  // a newly picked structure starts at the top of the panel (not where the last one was scrolled to)
+  useEffect(() => {
+    const panel = root.current?.closest('.atlas-panel');
+    if (panel) panel.scrollTop = 0;
+    setShared('');
+  }, [id]);
   if (!id) {
     return (
       <div className="atlas-details is-empty">
@@ -37,7 +45,8 @@ export function Details() {
   const lm = landmarkById[id];
   const name = s?.name ?? lm?.name ?? '';
   const def = s?.definition ?? lm?.definition ?? '';
-  const { summary, sections } = parseDefinition(def);
+  // teeth: the imported text is about tooth classes in general (mammals) — the tooth facts replace it
+  const { summary, sections } = s?.system === 'teeth' ? { summary: [], sections: [] } : prepareDefinition(s?.base ?? (lm ? lm.name.replace(/ \((left|right)\)$/, '') : ''), def);
   const note = s
     ? DENTAL_NOTES[s.base] ?? (s.attach ? DENTAL_NOTES[s.attach.muscle] : undefined)
     : lm
@@ -50,8 +59,40 @@ export function Details() {
   const prevId = state.history[state.history.length - 1];
   const prevName = prevId ? (byId[prevId]?.name ?? landmarkById[prevId]?.name) : undefined;
 
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: `${name} – Odont 3D`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShared('copied');
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setShared('failed');
+    }
+  };
+  const nerves = s?.fdi ? toothNerves(s.fdi) : null;
+  // the nerve entry on the same side as this structure (paired nerves), else any
+  const nerveId = (base: string) =>
+    manifest.structures.find((x) => x.base === base && (!s?.side || !x.side || x.side === s.side))?.id ?? manifest.structures.find((x) => x.base === base)?.id;
+  const pickNerve = (base: string) => {
+    const nid = nerveId(base);
+    if (!nid) return;
+    if (state.systems.nerves === 'off') dispatch({ type: 'setSystem', system: 'nerves', vis: 'on' });
+    dispatch({ type: 'select', id: nid, focus: true });
+  };
+  const nerveButtons = (bases: string[]) =>
+    bases.map((b) => (
+      <button key={b} onClick={() => pickNerve(b)}>
+        {b.replace(/ nerve$/, '')}
+      </button>
+    ));
+  const inGuides = guides
+    .map((g) => ({ g, n: g.steps.findIndex((st) => !!st.colorOf[id] || !!st.landmarkColor[id]) }))
+    .filter((x) => x.n >= 0);
+
   return (
-    <div className="atlas-details">
+    <div className="atlas-details" ref={root}>
       {prevName && (
         <button className="atlas-back" onClick={() => dispatch({ type: 'back' })} title={`Back to ${prevName}`}>
           <IconBack />
@@ -62,6 +103,11 @@ export function Details() {
         <div className="atlas-chips">
           <span className="atlas-chip">{chip}</span>
           {fdi && <span className="atlas-chip is-quiet">{fdi}</span>}
+          {s?.fdi && (
+            <span className="atlas-chip is-quiet" title="Universal (US) and Palmer notation">
+              US #{universalOf(s.fdi)} · Palmer {palmerOf(s.fdi)}
+            </span>
+          )}
           {s?.side && !fdi && <span className="atlas-chip is-quiet">{s.side} side</span>}
           {s?.attach && (
             <span className={`atlas-chip ${s.attach.kind === 'origin' ? 'is-origin' : 'is-insertion'}`}>
@@ -76,6 +122,11 @@ export function Details() {
           {lm?.computed && (
             <span className="atlas-chip is-warn" title="Position computed from the 3D model (nerve entry points and bone shape)">
               Computed position
+            </span>
+          )}
+          {lm?.approx && (
+            <span className="atlas-chip is-warn" title="The source data placed this point off the bone; it was moved to the nearest bone surface">
+              Approximate position
             </span>
           )}
         </div>
@@ -98,7 +149,50 @@ export function Details() {
             <IconIsolate /> {state.isolate && !state.withNeighbours ? 'Show all' : 'Isolate'}
           </button>
         )}
+        <button className="atlas-btn-tonal" onClick={share} aria-live="polite">
+          <IconShare /> {shared === 'copied' ? 'Link copied' : shared === 'failed' ? 'Copy failed' : 'Share'}
+        </button>
+        {page && (
+          <a className="atlas-btn-tonal" href={page}>
+            <IconPage /> Read page
+          </a>
+        )}
       </div>
+
+      {nerves && s?.fdi && (
+        <div className="atlas-nerve-box">
+          <h3>Nerve supply</h3>
+          <dl>
+            <div>
+              <dt>Tooth</dt>
+              <dd>{nerveButtons(nerves.tooth)}</dd>
+            </div>
+            <div>
+              <dt>Gum, cheek/lip side</dt>
+              <dd>{nerveButtons(nerves.outer)}</dd>
+            </div>
+            <div>
+              <dt>{nerves.innerLabel}</dt>
+              <dd>{nerveButtons(nerves.inner)}</dd>
+            </div>
+          </dl>
+          {nerves.toothNote && <p className="atlas-nerve-note">{nerves.toothNote}</p>}
+          <button className="atlas-link-btn" onClick={() => dispatch({ type: 'guide', id: 'nerve-supply-of-the-teeth', step: nerves.guideStep })}>
+            See it as a picture story →
+          </button>
+        </div>
+      )}
+
+      {inGuides.length > 0 && !nerves && (
+        <div className="atlas-guide-links">
+          <span>In a visual guide:</span>
+          {inGuides.map(({ g, n }) => (
+            <button key={g.id} className="atlas-link-btn" onClick={() => dispatch({ type: 'guide', id: g.id, step: n })}>
+              {g.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       {s && <NeighbourList key={s.id} entry={s} />}
 
@@ -134,7 +228,7 @@ export function Details() {
           ))}
         </div>
       ) : (
-        !note && <p className="atlas-empty">No description available yet for this structure.</p>
+        !note && !tooth && <p className="atlas-empty">No description available yet for this structure.</p>
       )}
 
       {sections.slice(0, 8).map((sec) => (
@@ -153,11 +247,13 @@ export function Details() {
         </details>
       ))}
 
-      {(s?.note === 'schematic' || lm?.computed) && (
+      {(s?.note === 'schematic' || lm?.computed || lm?.approx) && (
         <p className="atlas-attrib">
           {s?.note === 'schematic'
             ? 'This nerve is not in the source 3D data; its course is drawn schematically to the real tooth apices / companion artery.'
-            : 'This landmark is placed by computation (e.g. where the nerve enters the bone) and is approximate.'}
+            : lm?.computed
+              ? 'This landmark is placed by computation (e.g. where the nerve enters the bone) and is approximate.'
+              : 'The source data placed this point off the bone; it was moved to the nearest bone surface, so its exact position is approximate.'}
         </p>
       )}
       {def && (
@@ -166,11 +262,7 @@ export function Details() {
           {note || tooth ? '“For dentists” notes written for this atlas.' : ''}
         </p>
       )}
-      {page && (
-        <p className="atlas-attrib">
-          <a href={page}>Page for this structure</a> — to read, print or share.
-        </p>
-      )}
+
     </div>
   );
 }

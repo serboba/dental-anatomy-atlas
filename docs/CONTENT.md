@@ -86,3 +86,15 @@ supplies share one colour). All written by Claude from standard texts — **not 
 - *Salivary glands* (5 steps): parotid duct opposite upper 7; facial nerve branches in the parotid; submandibular duct
   under the tongue crossed by the lingual nerve, most stones; sublingual above mylohyoid.
 The guides show only the left side; teeth are highlighted by FDI number (e.g. 26, 27).
+
+## After the first user tests (2026-12-06) — please review
+- **Nerve supply per tooth** (`toothNerves` in `src/atlas/dental.ts`, shown in the tooth panel): lower teeth → IAN
+  (+ incisive for 31–33/41–43), cheek/lip gum → buccal nerve (molars) / mental nerve (premolars, canine, incisors),
+  tongue-side gum → lingual; upper molars → PSA (MB root of 6 sometimes MSA), premolars → MSA (only ~1 in 3; else
+  ASA/PSA), canine/incisors → ASA; palatal gum → greater palatine (premolars, molars) / nasopalatine (canine, incisors).
+- Guides: the buccal-nerve steps no longer highlight the molars (it supplies the gum, not the teeth).
+- Landmarks: 21 Z-Anatomy landmarks were 0.6–3 cm off the bone (label anchors). They were moved onto the nearest
+  bone and are labelled "Approximate position" (`pipeline/snap_landmarks.mjs`). Genion and the superior/inferior
+  mental spines are **hidden** — their source positions are far behind the chin; they need placing by hand.
+- Spelling: Z-Anatomy's "Bucinator" is shown as "Buccinator" (display only; ids unchanged).
+- Neighbour lists skip structures whose left/right label contradicts where their mesh lies (source mix-ups).

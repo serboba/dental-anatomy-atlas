@@ -46,15 +46,31 @@ function rank(s: StructureEntry, q: string) {
   return 2;
 }
 
+/** Universal (US) tooth number → FDI (permanent teeth). */
+function universalToFdi(u: number) {
+  if (u < 1 || u > 32) return null;
+  if (u <= 8) return 10 + (9 - u);
+  if (u <= 16) return 20 + (u - 8);
+  if (u <= 24) return 30 + (25 - u);
+  return 40 + (u - 24);
+}
+/** "#30", "universal 30", "uni 30" → "46" */
+function normaliseToothQuery(q: string) {
+  const m = q.match(/^(?:#|universal\s*#?|uni\s*#?|us\s*#?)\s*(\d{1,2})$/i);
+  const f = m ? universalToFdi(Number(m[1])) : null;
+  return f ? String(f) : q;
+}
+const WISDOM = /wisdom|third molar|3rd molar|^\s*(18|28|38|48)\s*$|^\s*eights?\s*$/i;
+
 function orderTeeth(a: StructureEntry, b: StructureEntry) {
   return (a.fdi ?? 0) - (b.fdi ?? 0);
 }
 
 export function Browser() {
-  const { manifest, state, dispatch } = useAtlas();
+  const { manifest, state, dispatch, guides } = useAtlas();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Record<string, boolean>>({ nerves: true });
-  const q = query.trim().toLowerCase();
+  const q = normaliseToothQuery(query.trim().toLowerCase());
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (state.searchNonce) input.current?.focus();
@@ -71,14 +87,27 @@ export function Browser() {
     if (!q) return null;
     const hits = manifest.structures
       .filter((s) => matches(s, q))
-      .sort((a, b) => rank(a, q) - rank(b, q) || a.name.localeCompare(b.name));
+      // muscle attachment patches after the muscles themselves
+      .sort((a, b) => Number(a.system === 'attachments') - Number(b.system === 'attachments') || rank(a, q) - rank(b, q) || a.name.localeCompare(b.name));
     const nq = norm(q);
     const lms = manifest.landmarks.filter((l) =>
       nq.length <= 3 ? new RegExp(`(^|[^a-z0-9])${nq.replace(/[^a-z0-9]/g, '')}`).test(norm(l.name)) : norm(l.name).includes(nq),
     );
     const lmsFirst = lms.some((l) => norm(l.name).startsWith(norm(q))) && !hits.some((h) => rank(h, q) === 0);
-    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20), lmsFirst };
-  }, [q, manifest]);
+    // visual guides whose title or a step mentions the query (every word must appear)
+    const words = nq.split(' ').filter((w) => w.length > 1);
+    const guideHits = guides.filter((g) => {
+      const hay = norm(`${g.title} ${g.blurb} ${g.steps.map((st) => `${st.title} ${st.caption} ${st.groups.map((x) => x.label).join(' ')}`).join(' ')}`);
+      return words.length > 0 && words.every((w) => hay.includes(w) || Object.entries(SYNONYMS).some(([k, t]) => k === w && t.some((x) => hay.includes(x))));
+    });
+    return { rows: groupRows(hits).slice(0, 60), lms: lms.slice(0, 20), lmsFirst, guideHits, wisdom: WISDOM.test(q) };
+  }, [q, manifest, guides]);
+
+  const startGuide = (id: string) => {
+    dispatch({ type: 'guide', id, step: 0 });
+    input.current?.blur();
+  };
+  const first = results?.rows[0]?.items[0];
 
   const pick = (s: StructureEntry) => {
     if (state.systems[s.system] === 'off') dispatch({ type: 'setSystem', system: s.system, vis: 'on' });
@@ -120,10 +149,15 @@ export function Browser() {
         <IconSearch />
         <input
           ref={input}
+          id="atlas-search-input"
           type="search"
           placeholder="Nerve, muscle, tooth (36), IAN…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter opens the first result
+            if (e.key === 'Enter' && first) pick(first);
+          }}
           aria-label="Search structures"
         />
         {query && (
@@ -135,10 +169,50 @@ export function Browser() {
 
       {results ? (
         <div className="atlas-scroll">
-          {results.rows.length === 0 && results.lms.length === 0 && (
-            <p className="atlas-empty">
-              No structure matches “{query}”. Try another name, an FDI number (e.g. 46) or an abbreviation like IAN.
-            </p>
+          {results.wisdom && (
+            <div className="atlas-callout">
+              <h3>Wisdom teeth aren’t in the 3D model yet</h3>
+              <p>Third molars (18, 28, 38, 48) are missing from the free 3D data. Structures that matter around a lower third molar:</p>
+              <div className="atlas-chip-links">
+                {['inferior_alveolar_nerve_left', 'lingual_nerve_left', 'lm_retromolar_triangle_left', 'lower_second_molar_tooth_left'].map((id) => {
+                  const s = manifest.structures.find((x) => x.id === id);
+                  const l = manifest.landmarks.find((x) => x.id === id);
+                  if (!s && !l) return null;
+                  return (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        if (s) pick(s);
+                        else {
+                          dispatch({ type: 'landmarks', on: true });
+                          dispatch({ type: 'select', id, focus: true });
+                        }
+                      }}
+                    >
+                      {(s?.base ?? l!.name.replace(/ \((left|right)\)$/, '')).replace(/ tooth$/, '')}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {results.rows.length === 0 && results.lms.length === 0 && !results.wisdom && (
+            <div className="atlas-empty">
+              <p>No structure matches “{query}”. Try another name, an FDI number (e.g. 46), a US number (#30) or an abbreviation like IAN.</p>
+              {results.guideHits.length === 0 && (
+                <p>
+                  Or start a picture story:{' '}
+                  {guides.slice(0, 2).map((g, i) => (
+                    <span key={g.id}>
+                      {i > 0 && ' · '}
+                      <button className="atlas-link-btn" onClick={() => startGuide(g.id)}>
+                        {g.title}
+                      </button>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
           )}
           {results.lmsFirst && LandmarkHits}
           <ul className="atlas-list">
@@ -147,6 +221,21 @@ export function Browser() {
             ))}
           </ul>
           {!results.lmsFirst && LandmarkHits}
+          {results.guideHits.length > 0 && (
+            <>
+              <h3 className="atlas-subhead">Visual guides</h3>
+              <ul className="atlas-list">
+                {results.guideHits.map((g) => (
+                  <li key={g.id}>
+                    <button className="atlas-row atlas-guide-hit" onClick={() => startGuide(g.id)}>
+                      <span className="atlas-guide-hit-icon" aria-hidden>▶</span>
+                      <span className="atlas-row-name">{g.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       ) : (
         <div className="atlas-scroll">

@@ -5,7 +5,7 @@ import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
 import { GuideCard, GuidesMenu } from './GuideCard';
-import { AtlasProvider, SHOT_MODE, readDeepLink, readGuideLink, useAtlas } from './store';
+import { AtlasProvider, SHOT_MODE, encodeView, readDeepLink, readGuideLink, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
 import type { Manifest } from './types';
 import './atlas.css';
@@ -20,7 +20,8 @@ export default function AtlasApp() {
   useEffect(() => {
     fetch(MANIFEST_URL)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-      .then(setManifest)
+      // landmarks whose source position is unusable are hidden (see pipeline/snap_landmarks.mjs)
+      .then((m: Manifest) => setManifest({ ...m, landmarks: m.landmarks.filter((l) => !l.hidden) }))
       .catch((e) => setError(String(e.message ?? e)));
   }, []);
 
@@ -76,14 +77,17 @@ function Layout() {
   // Keep the address bar in step with the selection / guide step, so the URL can be shared or bookmarked.
   useEffect(() => {
     if (aboutOpen) return;
+    const view = encodeView(state);
     const want = state.guide
       ? `#g=${state.guide.id}/${state.guide.step + 1}`
       : state.selected
-        ? `#s=${encodeURIComponent(state.selected)}`
-        : '';
+        ? `#s=${encodeURIComponent(state.selected)}${view ? `&v=${view}` : ''}`
+        : view
+          ? `#v=${view}`
+          : '';
     if (window.location.hash !== want && !window.location.hash.startsWith('#about'))
       history.replaceState(null, '', window.location.pathname + window.location.search + want);
-  }, [state.selected, state.guide, aboutOpen]);
+  }, [state.selected, state.guide, state.systems, state.xray, aboutOpen]);
 
   // Follow hash changes made outside the app (hand-edited URL, a link opened in the same tab).
   useEffect(() => {
@@ -133,6 +137,9 @@ function Layout() {
 
   return (
     <div className={`atlas-root sheet-${state.sheet}${SHOT_MODE ? ' is-shot' : ''}${state.guide ? ' is-guide' : ''}`}>
+      <a className="atlas-skip" href="#atlas-search-input">
+        Skip to search
+      </a>
       <div className="atlas-stage">
         <Suspense
           fallback={

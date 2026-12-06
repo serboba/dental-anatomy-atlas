@@ -46,7 +46,7 @@ export function Toolbar() {
         onClick={() => dispatch({ type: 'xray', on: !state.xray })}
         title="Make bone, muscle and soft tissue see-through"
       >
-        X-ray
+        See-through
       </button>
       <button
         className="atlas-tb-toggle"

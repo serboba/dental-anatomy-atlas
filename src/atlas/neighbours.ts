@@ -105,6 +105,10 @@ export function computeNeighbours(
     const h = geomOf(s.id);
     if (!h) continue;
     h.computeBoundingBox();
+    // Source data has a few left/right mix-ups (e.g. a "right" TMJ ligament lying on the left): skip a
+    // neighbour whose label contradicts where its mesh actually is (patient's left = +x).
+    const cx = (h.boundingBox!.min.x + h.boundingBox!.max.x) / 2;
+    if ((s.side === 'right' && cx > 0.5) || (s.side === 'left' && cx < -0.5)) continue;
     if (!box.intersectsBox(h.boundingBox!)) continue;
 
     // "runs inside": most sample points of the selection lie within a solid structure
@@ -125,4 +129,14 @@ export function computeNeighbours(
   out.touches = near.filter((n) => n.d <= TOUCH).map((n) => n.id);
   out.near = near.filter((n) => n.d > TOUCH).map((n) => n.id).slice(0, 14);
   return out;
+}
+
+/** Closest point on any of the given surfaces (used offline to put landmarks onto the bone). */
+export function closestOnSurfaces(p: THREE.Vector3, geoms: THREE.BufferGeometry[], limit = 5) {
+  let best: { point: THREE.Vector3; distance: number } | null = null;
+  for (const g of geoms) {
+    const r = bvhOf(g).closestPointToPoint(p, { point: new THREE.Vector3(), distance: 0, faceIndex: 0 }, 0, best ? best.distance : limit);
+    if (r && (!best || r.distance < best.distance)) best = { point: r.point.clone(), distance: r.distance };
+  }
+  return best;
 }

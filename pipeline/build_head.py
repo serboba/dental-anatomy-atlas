@@ -116,6 +116,7 @@ print('CENTRE (m)', centre)
 
 # ---------- derived nerves (split branches, nerves drawn along arteries) & dental landmarks ----------
 new_objs, drop, derived_landmarks = derived.build(derived.Frame(centre))
+DISPLAY_FIX = {'Bucinator': 'Buccinator'}  # Z-Anatomy uses the Latin spelling
 override = {}  # object name -> (display base, definition keys, note)
 selected = [(ob, s) for ob, s in selected if ob.name not in drop]
 for ob, s, base, defs, note in new_objs:
@@ -180,6 +181,12 @@ for ob, s in selected:
         'side': side,
         'definition': next((d for d in (definition(k, k) for k in defs) if d), ''),
     }
+    # spelling fixes for display only (ids stay as they were: pictures and links use them)
+    for wrong, right in DISPLAY_FIX.items():
+        entry['name'] = entry['name'].replace(wrong, right)
+        entry['base'] = entry['base'].replace(wrong, right)
+        if attach:
+            attach['muscle'] = attach['muscle'].replace(wrong, right)
     if note:
         entry['note'] = note
     if attach:

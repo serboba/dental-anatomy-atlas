@@ -57,3 +57,17 @@ export function IconGuides() {
     </svg>
   );
 }
+
+export const IconShare = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="M12 15V3.5" />
+    <path d="m7.5 8 4.5-4.5L16.5 8" />
+    <path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5" />
+  </svg>
+);
+export const IconPage = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="M6.5 3h7l4 4v12.5a1.5 1.5 0 0 1-1.5 1.5H6.5A1.5 1.5 0 0 1 5 19.5v-15A1.5 1.5 0 0 1 6.5 3Z" />
+    <path d="M13.5 3v4h4M8.5 12h7M8.5 15.5h7" />
+  </svg>
+);

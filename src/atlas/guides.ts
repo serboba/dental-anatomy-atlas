@@ -110,7 +110,9 @@ export const GUIDES: GuideDef[] = [
         groups: [
           { label: 'Greater palatine nerve', color: 'green', bases: ['Greater palatine nerve'], side: 'both' },
           { label: 'Nasopalatine nerve', color: 'pink', bases: ['Nasopalatine nerve'], side: 'both' },
+          { label: 'Hard palate (maxilla & palatine bone)', color: 'bone', bases: ['Maxilla', 'Palatine bone'], side: 'both' },
         ],
+        frameOn: [0, 1],
       },
       {
         title: 'All lower teeth',
@@ -124,7 +126,7 @@ export const GUIDES: GuideDef[] = [
         view: 'frontLeft',
         groups: [
           { label: 'Mental nerve', color: 'orange', bases: ['Mental nerve', 'Incisive nerve'] },
-          { label: 'Chin & lower lip', color: 'yellow', bases: ['Mental region'] },
+          { label: 'Chin & lower lip', color: 'sky', bases: ['Mental region'] },
         ],
       },
       {
@@ -140,10 +142,8 @@ export const GUIDES: GuideDef[] = [
         title: 'Cheek-side gum of lower molars',
         caption: 'Buccal nerve — not reached by the IAN block, so it needs its own injection.',
         view: 'left',
-        groups: [
-          { label: 'Buccal nerve', color: 'red', bases: ['Buccal nerve'] },
-          { label: 'Lower molars (gum on the cheek side)', color: 'yellow', fdi: [36, 37] },
-        ],
+        // only the nerve: highlighting the molars would suggest it supplies the teeth (it doesn't)
+        groups: [{ label: 'Buccal nerve → cheek-side gum of lower molars', color: 'red', bases: ['Buccal nerve'] }],
       },
     ],
   },
@@ -158,7 +158,7 @@ export const GUIDES: GuideDef[] = [
         view: 'inside',
         groups: [
           { label: 'Inferior alveolar nerve', color: 'orange', bases: ['Inferior alveolar nerve'] },
-          { label: 'Mandibular foramen & lingula', color: 'red', landmarks: ['lm_mandibular_foramen_left', 'lm_lingula_of_mandible_left'] },
+          { label: 'Mandibular foramen & lingula', color: 'blue', landmarks: ['lm_mandibular_foramen_left', 'lm_lingula_of_mandible_left'] },
           { label: 'Lingual nerve (nearby)', color: 'green', bases: ['Lingual nerve'] },
           { label: 'Mandible (inner side of the ramus)', color: 'bone', bases: ['Mandible'] },
         ],
@@ -190,10 +190,7 @@ export const GUIDES: GuideDef[] = [
         title: 'What does NOT go numb',
         caption: 'The cheek-side gum of the lower molars (buccal nerve) — give a separate buccal injection.',
         view: 'left',
-        groups: [
-          { label: 'Buccal nerve', color: 'red', bases: ['Buccal nerve'] },
-          { label: 'Lower molars', color: 'yellow', fdi: [36, 37] },
-        ],
+        groups: [{ label: 'Buccal nerve → cheek-side gum of lower molars', color: 'red', bases: ['Buccal nerve'] }],
       },
       {
         title: 'Too deep and too far back',

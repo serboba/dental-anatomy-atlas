@@ -28,50 +28,50 @@
 },
 {
 "id": "bucinator_origin_left",
-"name": "Bucinator — origin (left)",
-"base": "Bucinator — origin",
+"name": "Buccinator — origin (left)",
+"base": "Buccinator — origin",
 "system": "attachments",
 "side": "left",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
 "attach": {
 "kind": "origin",
-"muscle": "Bucinator"
+"muscle": "Buccinator"
 }
 },
 {
 "id": "bucinator_origin_right",
-"name": "Bucinator — origin (right)",
-"base": "Bucinator — origin",
+"name": "Buccinator — origin (right)",
+"base": "Buccinator — origin",
 "system": "attachments",
 "side": "right",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
 "attach": {
 "kind": "origin",
-"muscle": "Bucinator"
+"muscle": "Buccinator"
 }
 },
 {
 "id": "bucinator_origin_2_left",
-"name": "Bucinator — origin 2 (left)",
-"base": "Bucinator — origin 2",
+"name": "Buccinator — origin 2 (left)",
+"base": "Buccinator — origin 2",
 "system": "attachments",
 "side": "left",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
 "attach": {
 "kind": "origin",
-"muscle": "Bucinator"
+"muscle": "Buccinator"
 }
 },
 {
 "id": "bucinator_origin_2_right",
-"name": "Bucinator — origin 2 (right)",
-"base": "Bucinator — origin 2",
+"name": "Buccinator — origin 2 (right)",
+"base": "Buccinator — origin 2",
 "system": "attachments",
 "side": "right",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle",
 "attach": {
 "kind": "origin",
-"muscle": "Bucinator"
+"muscle": "Buccinator"
 }
 },
 {
@@ -940,16 +940,16 @@
 },
 {
 "id": "bucinator_node_left",
-"name": "Bucinator node (left)",
-"base": "Bucinator node",
+"name": "Buccinator node (left)",
+"base": "Buccinator node",
 "system": "lymph",
 "side": "left",
 "definition": "The bucinator lymph node or nodes are one or more lymph nodes placed on the Buccinator opposite the angle of the mouth.\n\nhttps://en.wikipedia.org/wiki/Buccinator_lymph_node"
 },
 {
 "id": "bucinator_node_right",
-"name": "Bucinator node (right)",
-"base": "Bucinator node",
+"name": "Buccinator node (right)",
+"base": "Buccinator node",
 "system": "lymph",
 "side": "right",
 "definition": "The bucinator lymph node or nodes are one or more lymph nodes placed on the Buccinator opposite the angle of the mouth.\n\nhttps://en.wikipedia.org/wiki/Buccinator_lymph_node"
@@ -1196,16 +1196,16 @@
 },
 {
 "id": "bucinator_left",
-"name": "Bucinator (left)",
-"base": "Bucinator",
+"name": "Buccinator (left)",
+"base": "Buccinator",
 "system": "muscles",
 "side": "left",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle"
 },
 {
 "id": "bucinator_right",
-"name": "Bucinator (right)",
-"base": "Bucinator",
+"name": "Buccinator (right)",
+"base": "Buccinator",
 "system": "muscles",
 "side": "right",
 "definition": "The bucinator is a thin quadrilateral muscle occupying the interval between the maxilla and the mandible at the side of the face.\n\nIt forms the anterior part of the cheek or the lateral wall of the oral cavity.\n\n== Structure ==\n\nIt arises from the outer surfaces of the alveolar processes of the maxilla and mandible, corresponding to the three pairs of molar teeth and in the mandible, it is attached upon the buccinator crest posterior to the third molar; and behind, from the anterior border of the pterygomandibular raphe which separates it from the constrictor pharyngis superior.\n\nThe fibers converge toward the angle of the mouth, where the central fibers intersect each other, those from below being continuous with the upper segment of the orbicularis oris, and those from above with the lower segment; the upper and lower fibers are continued forward into the corresponding lip without decussation.\n\n=== Innervation ===\n\nMotor innervation is from the buccal branch of the facial nerve (cranial nerve VII).\n\nSensory innervation is supplied by the buccal branch (one of the muscular branches) of the mandibular part of the trigeminal (cranial nerve V).\n\n== Function ==\n\nIts purpose is to pull back the angle of the mouth and to flatten the cheek area, which aids in holding the cheek to the teeth during chewing.\n\nThis action causes the muscle to keep food pushed back on the occlusal surface of the posterior teeth, as when a person chews.\n\nBy keeping the food in the correct position when chewing, the buccinator assists the muscles of mastication.\n\nIt aids whistling and smiling, and in neonates it is used to suckle.\n\n== Structures piercing the buccinator ==\n\n-Parotid duct (Stenson's duct)\n\n-Molar glands of cheeks\n\n-Buccal branch of mandibular nerve\n\n== Etymology ==\n\nIn the past the buccinator muscle was also written as bucinator muscle.\n\nA bucinator in classical Latin is a trumpeter, or more precisely, the person who blows the bucina.\n\nThe name bucina could refer in Roman antiquity to a crooked horn or trumpet, a shepherd's horn or a war-trumpet.\n\nDespite its similarity to the classical Latin name for cheek, i.e. bucca, the words bucinator, bucina, and bucinere (to blow the bucina) are not related to bucca, hence some disapproved the spelling buccinator.\n\nAlthough the name bucinator is not derived from bucca, this muscle is also called musculus buccae  or musculus buccalis  in Latin and muscle of the cheek  in English.\n\nThe most recent official Latin anatomic nomenclature (Terminologia Anatomica), and preceding editions  (Nomina Anatomica) dictate the spelling 'musculus buccinator' with double 'c', with the exception of the Jena Nomina Anatomica, authorized in 1935, which writes 'musculus bucinatorius'  with a single 'c'.\n\nhttps://en.wikipedia.org/wiki/Buccinator_muscle"
@@ -3730,31 +3730,34 @@
 "id": "lm_mandibular_symphysis",
 "name": "Mandibular symphysis",
 "position": [
--0.0,
--3.251,
-6.564
+-0.045,
+-3.33,
+3.919
 ],
-"definition": "In human anatomy, the facial skeleton of the skull the external surface of the mandible is marked in the median line by a faint ridge, indicating the mandibular symphysis or line of junction where the two lateral halves of the mandible typically fuse at an early period of life (1-2 years).\n\nIt is not a true symphysis as there is no cartilage between the two sides of the mandible.\n\nThis ridge divides below and encloses a triangular eminence, the mental protuberance, the base of which is depressed in the center but raised on either side to form the mental tubercle.\n\nThe lowest (most inferior) end of the mandibular symphysis — the point of the chin — is called the \"menton\".\n\nIt serves as the origin for the geniohyoid and the genioglossus muscles.\n\nhttps://en.wikipedia.org/wiki/Mandibular_symphysis"
+"definition": "In human anatomy, the facial skeleton of the skull the external surface of the mandible is marked in the median line by a faint ridge, indicating the mandibular symphysis or line of junction where the two lateral halves of the mandible typically fuse at an early period of life (1-2 years).\n\nIt is not a true symphysis as there is no cartilage between the two sides of the mandible.\n\nThis ridge divides below and encloses a triangular eminence, the mental protuberance, the base of which is depressed in the center but raised on either side to form the mental tubercle.\n\nThe lowest (most inferior) end of the mandibular symphysis — the point of the chin — is called the \"menton\".\n\nIt serves as the origin for the geniohyoid and the genioglossus muscles.\n\nhttps://en.wikipedia.org/wiki/Mandibular_symphysis",
+"approx": true
 },
 {
 "id": "lm_base_of_mandible",
 "name": "Base of mandible",
 "position": [
-5.693,
--2.979,
-1.113
+3.429,
+-2.629,
+0.573
 ],
-"definition": "Inferior portion of the mandible, without the alveolar part of mandible."
+"definition": "Inferior portion of the mandible, without the alveolar part of mandible.",
+"approx": true
 },
 {
 "id": "lm_body_of_mandible",
 "name": "Body of mandible",
 "position": [
-6.181,
--2.211,
-0.988
+3.616,
+-1.756,
+0.368
 ],
-"definition": "The body of the mandible is curved, and the front part gives structure to the chin.\n\nIt has two surfaces and two borders. From the outside, the mandible is marked in the midline by a faint ridge, indicating the mandibular symphysis, the line of junction of the two halves of the mandible, which fuse at about one year of age.\n\nThis ridge divides below and encloses a triangular eminence, the mental protuberance (the chin), the base of which is depressed in the center but raised on both sides to form the mental tubercle.\n\nJust above this, on both sides, the mentalis muscles attach to a depression called the incisive fossa.\n\nBelow the second premolar tooth, on both sides, midway between the upper and lower borders of the body, are the mental foramen, for the passage of the mental vessels and nerve.\n\nRunning backward and upward from each mental tubercle is a faint ridge, the oblique line, which is continuous with the anterior border of the ramus.\n\nAttached to this is the masseter muscle, the depressor labii inferioris and depressor anguli oris, and the platysma (from below).\n\nFrom the inside, the mandible appears concave.\n\nNear the lower part of the symphysis is a pair of laterally placed spines, termed the mental spines, which give origin to the genioglossus.\n\nImmediately below these is a second pair of spines, or more frequently a median ridge or impression, for the origin of the geniohyoid.\n\nIn some cases, the mental spines are fused to form a single eminence, in others they are absent and their position is indicated merely by an irregularity of the surface.\n\nAbove the mental spines, a median foramen and furrow are sometimes seen; they mark the line of union of the halves of the bone.\n\nBelow the mental spines, on either side of the middle line, is an oval depression for the attachment of the anterior belly of the digastric.\n\nExtending upward and backward on either side from the lower part of the symphysis is the mylohyoid line, which gives origin to the mylohyoid muscle; the posterior part of this line, near the alveolar margin, gives attachment to a small part of the constrictor pharyngis superior, and to the pterygomandibular raphe.\n\nAbove the anterior part of this line is a smooth triangular area against which the sublingual gland rests, and below the hinder part, an oval fossa for the submandibular gland.\n\nBorders\n\nThe superior or alveolar border, wider behind than in front, is hollowed into cavities, for the reception of the teeth; these cavities are sixteen in number and vary in depth and size according to the teeth which they contain.\n\nTo the outer lip of the superior border, on either side, the buccinator is attached as far forward as the first molar tooth.\n\nThe inferior border is rounded, longer than the superior, and thicker in front than behind; at the point where it joins the lower border of the ramus a shallow groove; for the facial artery, may be present."
+"definition": "The body of the mandible is curved, and the front part gives structure to the chin.\n\nIt has two surfaces and two borders. From the outside, the mandible is marked in the midline by a faint ridge, indicating the mandibular symphysis, the line of junction of the two halves of the mandible, which fuse at about one year of age.\n\nThis ridge divides below and encloses a triangular eminence, the mental protuberance (the chin), the base of which is depressed in the center but raised on both sides to form the mental tubercle.\n\nJust above this, on both sides, the mentalis muscles attach to a depression called the incisive fossa.\n\nBelow the second premolar tooth, on both sides, midway between the upper and lower borders of the body, are the mental foramen, for the passage of the mental vessels and nerve.\n\nRunning backward and upward from each mental tubercle is a faint ridge, the oblique line, which is continuous with the anterior border of the ramus.\n\nAttached to this is the masseter muscle, the depressor labii inferioris and depressor anguli oris, and the platysma (from below).\n\nFrom the inside, the mandible appears concave.\n\nNear the lower part of the symphysis is a pair of laterally placed spines, termed the mental spines, which give origin to the genioglossus.\n\nImmediately below these is a second pair of spines, or more frequently a median ridge or impression, for the origin of the geniohyoid.\n\nIn some cases, the mental spines are fused to form a single eminence, in others they are absent and their position is indicated merely by an irregularity of the surface.\n\nAbove the mental spines, a median foramen and furrow are sometimes seen; they mark the line of union of the halves of the bone.\n\nBelow the mental spines, on either side of the middle line, is an oval depression for the attachment of the anterior belly of the digastric.\n\nExtending upward and backward on either side from the lower part of the symphysis is the mylohyoid line, which gives origin to the mylohyoid muscle; the posterior part of this line, near the alveolar margin, gives attachment to a small part of the constrictor pharyngis superior, and to the pterygomandibular raphe.\n\nAbove the anterior part of this line is a smooth triangular area against which the sublingual gland rests, and below the hinder part, an oval fossa for the submandibular gland.\n\nBorders\n\nThe superior or alveolar border, wider behind than in front, is hollowed into cavities, for the reception of the teeth; these cavities are sixteen in number and vary in depth and size according to the teeth which they contain.\n\nTo the outer lip of the superior border, on either side, the buccinator is attached as far forward as the first molar tooth.\n\nThe inferior border is rounded, longer than the superior, and thicker in front than behind; at the point where it joins the lower border of the ramus a shallow groove; for the facial artery, may be present.",
+"approx": true
 },
 {
 "id": "lm_condylar_canal_occipital_bone",
@@ -3780,31 +3783,34 @@
 "id": "lm_digastric_fossa",
 "name": "Digastric fossa",
 "position": [
-0.632,
--3.801,
-1.369
+1.262,
+-3.658,
+1.965
 ],
-"definition": "The digastric fossa of the mandible is an anatomical region which occupies a space on the inner surface of the inferior border of the body of the mandible, near the midline bilaterally.\n\nIt is a position of attachment of the anterior belly of the digastric muscle.\n\nhttps://en.wikipedia.org/wiki/Digastric_fossa_of_Mandible"
+"definition": "The digastric fossa of the mandible is an anatomical region which occupies a space on the inner surface of the inferior border of the body of the mandible, near the midline bilaterally.\n\nIt is a position of attachment of the anterior belly of the digastric muscle.\n\nhttps://en.wikipedia.org/wiki/Digastric_fossa_of_Mandible",
+"approx": true
 },
 {
 "id": "lm_external_occipital_protuberance",
 "name": "External occipital protuberance",
 "position": [
--0.0,
-2.488,
--14.315
+0,
+3.725,
+-12.834
 ],
-"definition": "Near the middle of the squamous part of occipital bone is the external occipital protuberance, the highest point of which is referred to as the inion.\n\nThe inion is the most prominent projection of the protuberance which is located at the posterioinferior (rear lower) part of the human skull.\n\nThe nuchal ligament and trapezius muscle attach to it.\n\nThe inion (ἰνίον, iníon, Greek for the occipital bone) is used as a landmark in the 10-20 system in electroencephalography (EEG) recording.\n\nExtending laterally from it on either side is the superior nuchal line, and above it is the faintly marked highest nuchal line.\n\nA study of 16th-century Anatolian remains showed that the external occipital protuberance statistically tends to be less pronounced in female remains.\n\nhttps://en.wikipedia.org/wiki/External_occipital_protuberance"
+"definition": "Near the middle of the squamous part of occipital bone is the external occipital protuberance, the highest point of which is referred to as the inion.\n\nThe inion is the most prominent projection of the protuberance which is located at the posterioinferior (rear lower) part of the human skull.\n\nThe nuchal ligament and trapezius muscle attach to it.\n\nThe inion (ἰνίον, iníon, Greek for the occipital bone) is used as a landmark in the 10-20 system in electroencephalography (EEG) recording.\n\nExtending laterally from it on either side is the superior nuchal line, and above it is the faintly marked highest nuchal line.\n\nA study of 16th-century Anatolian remains showed that the external occipital protuberance statistically tends to be less pronounced in female remains.\n\nhttps://en.wikipedia.org/wiki/External_occipital_protuberance",
+"approx": true
 },
 {
 "id": "lm_foramen_ovale",
 "name": "Foramen ovale",
 "position": [
-2.405,
-5.3,
--3.153
+2.299,
+4.827,
+-2.73
 ],
-"definition": "The foramen ovale (Latin: oval window) is a hole in the posterior part of the sphenoid bone, posterolateral to the foramen rotundum.\n\nIt is one of the larger of the several holes (the foramina) in the skull.\n\nIt transmits the mandibular nerve, a branch of the trigeminal nerve.\n\n==Structure==\n\nThe foramen ovale is an opening in the greater wing of the sphenoid bone.\n\nThe foramen ovale is one of two cranial foramina in the greater wing, the other being the foramen spinosum.\n\nThe foramen ovale is posterolateral to the foramen rotundum and anteromedial to the foramen spinosum.\n\nPosterior and medial to the foramen is the opening for the carotid canal.\n\n==Variation==\n\nSimilar to other foramina, the foramen ovale differs in shape and size throughout the natural life.\n\nThe earliest perfect ring-shaped formation of the foramen ovale was observed in the 7th fetal month and the latest in 3 years after birth, in a study using over 350 skulls.\n\nIn a study conducted on 100 skulls, the foramen ovale was divided into 2 or 3 components in 4.5% of the cases.\n\nThe borders of the foramen in some skulls were also irregular and rough.\n\nThis may suggest, based on radiological images, the presence of morbid changes, which might be the sole anatomical variation in the foramina ovalia of humans.\n\nIn newborn, the foramen ovale is about 3.85 mm and in the adults about 7.2 mm in length. The average maximal length is about 7.48 mm and its average minimal length is 4.17 mm in the adult.\n\nThe width extends from 1.81 mm in the newborn to 3.7 mm in adults.\n\nStructures passing through\n\nThe following structures pass through foramen ovale:\n\n-mandibular nerve, a branch of the trigeminal nerve.\n\n-accessory meningeal artery.\n\n-lesser petrosal nerve, a branch of the glossopharyngeal nerve.\n\n-an emissary vein connecting the cavernous sinus with the pterygoid plexus.\n\n==Clinical significance==\n\nThe foramen ovale is used as the entry point into the skull when conducting a Percutaneous Rhizotomy using either radio-frequency ablation, balloon compression or glycerol injection. These are performed to treat trigeminal neuralgia. In the procedure, the electrode is introduced through the cheek of an anesthetized patient and radiologically guided into the foramen ovale, with the intention of partially or fully ablating one or more of the divisions (typically the Mandibular) to relieve pain.\n\nThis entry point is also used to surgically place local electrodes directly on the surface of the mesial temporal lobe, in order to observe neural activity of patients with suspected focal epilepsy.\n\nhttps://en.wikipedia.org/wiki/Foramen_ovale_(skull)"
+"definition": "The foramen ovale (Latin: oval window) is a hole in the posterior part of the sphenoid bone, posterolateral to the foramen rotundum.\n\nIt is one of the larger of the several holes (the foramina) in the skull.\n\nIt transmits the mandibular nerve, a branch of the trigeminal nerve.\n\n==Structure==\n\nThe foramen ovale is an opening in the greater wing of the sphenoid bone.\n\nThe foramen ovale is one of two cranial foramina in the greater wing, the other being the foramen spinosum.\n\nThe foramen ovale is posterolateral to the foramen rotundum and anteromedial to the foramen spinosum.\n\nPosterior and medial to the foramen is the opening for the carotid canal.\n\n==Variation==\n\nSimilar to other foramina, the foramen ovale differs in shape and size throughout the natural life.\n\nThe earliest perfect ring-shaped formation of the foramen ovale was observed in the 7th fetal month and the latest in 3 years after birth, in a study using over 350 skulls.\n\nIn a study conducted on 100 skulls, the foramen ovale was divided into 2 or 3 components in 4.5% of the cases.\n\nThe borders of the foramen in some skulls were also irregular and rough.\n\nThis may suggest, based on radiological images, the presence of morbid changes, which might be the sole anatomical variation in the foramina ovalia of humans.\n\nIn newborn, the foramen ovale is about 3.85 mm and in the adults about 7.2 mm in length. The average maximal length is about 7.48 mm and its average minimal length is 4.17 mm in the adult.\n\nThe width extends from 1.81 mm in the newborn to 3.7 mm in adults.\n\nStructures passing through\n\nThe following structures pass through foramen ovale:\n\n-mandibular nerve, a branch of the trigeminal nerve.\n\n-accessory meningeal artery.\n\n-lesser petrosal nerve, a branch of the glossopharyngeal nerve.\n\n-an emissary vein connecting the cavernous sinus with the pterygoid plexus.\n\n==Clinical significance==\n\nThe foramen ovale is used as the entry point into the skull when conducting a Percutaneous Rhizotomy using either radio-frequency ablation, balloon compression or glycerol injection. These are performed to treat trigeminal neuralgia. In the procedure, the electrode is introduced through the cheek of an anesthetized patient and radiologically guided into the foramen ovale, with the intention of partially or fully ablating one or more of the divisions (typically the Mandibular) to relieve pain.\n\nThis entry point is also used to surgically place local electrodes directly on the surface of the mesial temporal lobe, in order to observe neural activity of patients with suspected focal epilepsy.\n\nhttps://en.wikipedia.org/wiki/Foramen_ovale_(skull)",
+"approx": true
 },
 {
 "id": "lm_foramen_rotundum",
@@ -3830,31 +3836,35 @@
 "id": "lm_frontal_angle_of_parietal_bone",
 "name": "Frontal angle of parietal bone",
 "position": [
-3.434,
-16.182,
--2.158
+3.066,
+15.471,
+-2.372
 ],
-"definition": "The frontal angle is practically a right angle, and corresponds with the point of meeting of the sagittal and coronal sutures; this point is named the bregma; in the fetal skull and for about a year and a half after birth this region is membranous, and is called the anterior fontanelle.\n\nhttps://en.wikipedia.org/wiki/Parietal_bone"
+"definition": "The frontal angle is practically a right angle, and corresponds with the point of meeting of the sagittal and coronal sutures; this point is named the bregma; in the fetal skull and for about a year and a half after birth this region is membranous, and is called the anterior fontanelle.\n\nhttps://en.wikipedia.org/wiki/Parietal_bone",
+"approx": true
 },
 {
 "id": "lm_genion",
 "name": "Genion",
 "position": [
--3.87,
--1.171,
--5.175
+-3.74,
+-0.741,
+-3.198
 ],
-"definition": "The point at the tip of the mental spine of the mandible."
+"definition": "The point at the tip of the mental spine of the mandible.",
+"approx": true,
+"hidden": true
 },
 {
 "id": "lm_gnathion",
 "name": "Gnathion",
 "position": [
--0.0,
--3.962,
-5.798
+0,
+-3.607,
+3.877
 ],
-"definition": "The lowest point of the midline of the lower jaw:\n\na reference point in craniometry."
+"definition": "The lowest point of the midline of the lower jaw:\n\na reference point in craniometry.",
+"approx": true
 },
 {
 "id": "lm_groove_of_pterygoid_hamulus",
@@ -3870,11 +3880,13 @@
 "id": "lm_inferior_mental_spine",
 "name": "Inferior mental spine",
 "position": [
-0.162,
--3.412,
-0.77
+0.126,
+-3.792,
+-0.385
 ],
-"definition": "Inferior bony eminence on the lingual side, for the origin of the geniohyoid muscle."
+"definition": "Inferior bony eminence on the lingual side, for the origin of the geniohyoid muscle.",
+"approx": true,
+"hidden": true
 },
 {
 "id": "lm_infratemporal_surface_of_greater_wing",
@@ -3890,7 +3902,7 @@
 "id": "lm_internal_occipital_protuberance",
 "name": "Internal occipital protuberance",
 "position": [
--0.0,
+0,
 2.617,
 -10.348
 ],
@@ -3930,11 +3942,12 @@
 "id": "lm_mastoid_process",
 "name": "Mastoid process",
 "position": [
--7.364,
-2.429,
--5.888
+-6.118,
+2.936,
+-6.189
 ],
-"definition": "The mastoid part of the temporal bone is the posterior (back) part of the temporal bone, one of the bones of the skull.\n\nIts rough surface gives attachment to various muscles (via tendons) and it has openings for blood vessels.\n\nFrom its borders, the mastoid part articulates with two other bones.\n\nhttps://en.wikipedia.org/wiki/Mastoid_part_of_the_temporal_bone"
+"definition": "The mastoid part of the temporal bone is the posterior (back) part of the temporal bone, one of the bones of the skull.\n\nIts rough surface gives attachment to various muscles (via tendons) and it has openings for blood vessels.\n\nFrom its borders, the mastoid part articulates with two other bones.\n\nhttps://en.wikipedia.org/wiki/Mastoid_part_of_the_temporal_bone",
+"approx": true
 },
 {
 "id": "lm_maxillary_surface_of_greater_wing",
@@ -3960,21 +3973,23 @@
 "id": "lm_mental_foramen",
 "name": "Mental foramen",
 "position": [
--5.123,
--2.729,
-3.608
+-2.589,
+-2.585,
+2.088
 ],
-"definition": "The mental foramen is one of two foramina (openings) located on the anterior surface of the mandible.\n\nIt is part of the mandibular canal.\n\nIt transmits the terminal branches of the inferior alveolar nerve and the mental vessels.\n\n== Structure ==\n\nThe mental foramen is located on the anterior surface of the mandible.\n\nIt is directly below the commisure of the lips, and the tendon of depressor labii inferioris muscle.\n\nIt is at the end of the mandibular canal, which begins at the mandibular foramen on the posterior surface of the mandible.\n\nIt transmits the terminal branches of the inferior alveolar nerve (the mental nerve), the mental artery, and the mental vein.\n\n=== Variation ===\n\nThe mental foramen descends slightly in toothless individuals.The mental foramen is in line with the longitudinal axis of the 2nd premolar in 63% of people.\n\nIt generally lies at the level of the vestibular fornix and about a finger's breadth above the inferior border of the mandible.\n\nIn the general population, 17% of mandibles have an additional mental foramen or foramina on at least one side, while 4% of the mandibles show multiple mental foramina on both sides.\n\nMost are unequal in size, often with a single large foramen while any others are smaller.\n\nAn incisive mental foramen is observed in 1% of the side of the mandible.\n\n== Clinical significance ==\n\nThe mental nerve may be anaesthetized as it leaves the mental foramen.\n\nThis causes loss of sensation to the lower lip and chin on the same side.\n\nhttps://en.wikipedia.org/wiki/Mental_foramen"
+"definition": "The mental foramen is one of two foramina (openings) located on the anterior surface of the mandible.\n\nIt is part of the mandibular canal.\n\nIt transmits the terminal branches of the inferior alveolar nerve and the mental vessels.\n\n== Structure ==\n\nThe mental foramen is located on the anterior surface of the mandible.\n\nIt is directly below the commisure of the lips, and the tendon of depressor labii inferioris muscle.\n\nIt is at the end of the mandibular canal, which begins at the mandibular foramen on the posterior surface of the mandible.\n\nIt transmits the terminal branches of the inferior alveolar nerve (the mental nerve), the mental artery, and the mental vein.\n\n=== Variation ===\n\nThe mental foramen descends slightly in toothless individuals.The mental foramen is in line with the longitudinal axis of the 2nd premolar in 63% of people.\n\nIt generally lies at the level of the vestibular fornix and about a finger's breadth above the inferior border of the mandible.\n\nIn the general population, 17% of mandibles have an additional mental foramen or foramina on at least one side, while 4% of the mandibles show multiple mental foramina on both sides.\n\nMost are unequal in size, often with a single large foramen while any others are smaller.\n\nAn incisive mental foramen is observed in 1% of the side of the mandible.\n\n== Clinical significance ==\n\nThe mental nerve may be anaesthetized as it leaves the mental foramen.\n\nThis causes loss of sensation to the lower lip and chin on the same side.\n\nhttps://en.wikipedia.org/wiki/Mental_foramen",
+"approx": true
 },
 {
 "id": "lm_mental_protuberance",
 "name": "Mental protuberance",
 "position": [
--1.781,
--3.625,
-6.546
+-0.319,
+-3.386,
+3.806
 ],
-"definition": "Chin"
+"definition": "Chin",
+"approx": true
 },
 {
 "id": "lm_mental_tubercle",
@@ -4010,11 +4025,12 @@
 "id": "lm_oblique_line_of_mandible",
 "name": "Oblique line of mandible",
 "position": [
-7.02,
--0.968,
-0.353
+3.994,
+-0.437,
+-0.327
 ],
-"definition": ""
+"definition": "",
+"approx": true
 },
 {
 "id": "lm_occipital_angle_of_parietal_bone",
@@ -4040,7 +4056,7 @@
 "id": "lm_pharyngeal_tubercle",
 "name": "Pharyngeal tubercle",
 "position": [
--0.0,
+0,
 2.919,
 -4.033
 ],
@@ -4070,11 +4086,12 @@
 "id": "lm_pterygoid_hamulus",
 "name": "Pterygoid hamulus",
 "position": [
--2.78,
--3.548,
--4.295
+-2.21,
+-3.056,
+-3.89
 ],
-"definition": "The pterygoid hamulus is a hook-like process at the lower extremity of the medial pterygoid plate of the sphenoid bone. Around it glides the tendon of the tensor veli palatini. As well, it is the superior origin of the pterygomandibular raphe.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_hamulus"
+"definition": "The pterygoid hamulus is a hook-like process at the lower extremity of the medial pterygoid plate of the sphenoid bone. Around it glides the tendon of the tensor veli palatini. As well, it is the superior origin of the pterygomandibular raphe.\n\nhttps://en.wikipedia.org/wiki/Pterygoid_hamulus",
+"approx": true
 },
 {
 "id": "lm_pterygoid_notch",
@@ -4090,31 +4107,34 @@
 "id": "lm_sphenoidal_angle_of_parietal_bone",
 "name": "Sphenoidal angle of parietal bone",
 "position": [
--5.574,
-7.91,
-2.674
+-4.884,
+7.888,
+2.329
 ],
-"definition": "The sphenoidal angle, thin and acute, is received into the interval between the frontal bone and the great wing of the sphenoid.\n\nIts inner surface is marked by a deep groove, sometimes a canal, for the anterior divisions of the middle meningeal artery.\n\nhttps://en.wikipedia.org/wiki/Parietal_bone"
+"definition": "The sphenoidal angle, thin and acute, is received into the interval between the frontal bone and the great wing of the sphenoid.\n\nIts inner surface is marked by a deep groove, sometimes a canal, for the anterior divisions of the middle meningeal artery.\n\nhttps://en.wikipedia.org/wiki/Parietal_bone",
+"approx": true
 },
 {
 "id": "lm_sphenoidal_lingula",
 "name": "Sphenoidal lingula",
 "position": [
--1.422,
-4.569,
--5.379
+-1.895,
+4.151,
+-5.073
 ],
-"definition": "Along the posterior part of the lateral margin of the carotid groove of the sphenoid bone, in the angle between the body and great wing, is a ridge of bone, called the lingula.\n\n== References ==\n\nThis article incorporates text in the public domain from page 148 of the 20th edition of Gray's Anatomy (1918)\n\nhttps://en.wikipedia.org/wiki/Sphenoidal_lingula"
+"definition": "Along the posterior part of the lateral margin of the carotid groove of the sphenoid bone, in the angle between the body and great wing, is a ridge of bone, called the lingula.\n\n== References ==\n\nThis article incorporates text in the public domain from page 148 of the 20th edition of Gray's Anatomy (1918)\n\nhttps://en.wikipedia.org/wiki/Sphenoidal_lingula",
+"approx": true
 },
 {
 "id": "lm_mastoid_border_of_occipital_bone",
 "name": "Mastoid border of occipital bone",
 "position": [
-5.462,
-2.112,
--7.447
+5.026,
+2.678,
+-7.252
 ],
-"definition": "Border conected to the temporal bone"
+"definition": "Border conected to the temporal bone",
+"approx": true
 },
 {
 "id": "lm_pterygoid_process",
@@ -4150,11 +4170,13 @@
 "id": "lm_superior_mental_spine",
 "name": "Superior mental spine",
 "position": [
-0.123,
--2.817,
-0.276
+0,
+-3.573,
+-0.453
 ],
-"definition": "Superior bony eminence on the lingual side, for the origin of the genioglossus muscle."
+"definition": "Superior bony eminence on the lingual side, for the origin of the genioglossus muscle.",
+"approx": true,
+"hidden": true
 },
 {
 "id": "lm_tuberculum_sellae",
@@ -4170,21 +4192,23 @@
 "id": "lm_zygomatic_margin_of_greater_wing",
 "name": "Zygomatic margin of greater wing",
 "position": [
-7.122,
-5.739,
-0.7
+5.314,
+5.265,
+0.869
 ],
-"definition": "Edge of the great wing connecting it to the zygomatic bone."
+"definition": "Edge of the great wing connecting it to the zygomatic bone.",
+"approx": true
 },
 {
 "id": "lm_zygomatic_process_of_frontal_bone",
 "name": "Zygomatic process of frontal bone",
 "position": [
-7.635,
-7.61,
-2.523
+5.093,
+7.385,
+1.959
 ],
-"definition": ""
+"definition": "",
+"approx": true
 },
 {
 "id": "lm_mandibular_foramen_left",
@@ -4223,7 +4247,7 @@
 "id": "lm_incisive_foramen",
 "name": "Incisive foramen",
 "position": [
-0.0,
+0,
 0.63,
 3.62
 ],

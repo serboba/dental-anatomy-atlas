@@ -32,6 +32,10 @@ export interface LandmarkEntry {
   definition: string;
   /** Computed from the 3D model (nerve entry points / bone shape), not a hand-placed anchor. */
   computed?: boolean;
+  /** Source position was off the bone and was moved onto the nearest bone surface (pipeline/snap_landmarks.mjs). */
+  approx?: boolean;
+  /** Source position too far off to show. */
+  hidden?: boolean;
 }
 
 export interface Manifest {

@@ -31,6 +31,8 @@ export interface AtlasState {
   searchNonce: number; // bump to focus the search field
   /** Visual guide being shown (step is 0-based). */
   guide: { id: string; step: number } | null;
+  /** what was selected before the guide started — restored when it ends */
+  guideFrom: string | null;
 }
 
 type Action =
@@ -67,6 +69,7 @@ const initial = (): AtlasState => ({
   sheet: 'half',
   searchNonce: 0,
   guide: null,
+  guideFrom: null,
 });
 
 function reducer(s: AtlasState, a: Action): AtlasState {
@@ -130,8 +133,16 @@ function reducer(s: AtlasState, a: Action): AtlasState {
     case 'sheet':
       return { ...s, sheet: a.pos };
     case 'guide':
-      if (!a.id) return { ...s, guide: null, camera: { kind: 'view', view: 'home', n } };
-      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, selected: null, history: [], isolate: false, withNeighbours: false, neighbours: null, camera: { kind: 'guide', n } };
+      if (!a.id)
+        return {
+          ...s,
+          guide: null,
+          guideFrom: null,
+          selected: s.guideFrom,
+          panel: s.guideFrom ? 'details' : s.panel,
+          camera: s.guideFrom ? { kind: 'focus', id: s.guideFrom, n } : { kind: 'view', view: 'home', n },
+        };
+      return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, withNeighbours: false, neighbours: null, camera: { kind: 'guide', n } };
     case 'guideFocus':
       return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;
     case 'openSearch':
@@ -172,8 +183,27 @@ export function readGuideLink(): { id: string; step: number } | null {
   return m ? { id: m[1], step: Math.max(0, Number(m[2] ?? 1) - 1) } : null;
 }
 
+/** Layers that differ from the defaults, for shared links: "bones.off,muscles.on,xray". */
+export function encodeView(st: AtlasState) {
+  const parts = SYSTEMS.filter((x) => st.systems[x.id] !== x.defaultVis).map((x) => `${x.id}.${st.systems[x.id]}`);
+  if (st.xray) parts.push('xray');
+  return parts.join(',');
+}
+function readView(s: AtlasState): AtlasState {
+  const m = window.location.hash.match(/[&#]v=([\w.,-]+)/);
+  if (!m) return s;
+  const systems = { ...s.systems };
+  let xray = false;
+  for (const p of m[1].split(',')) {
+    if (p === 'xray') xray = true;
+    const [id, vis] = p.split('.');
+    if (id in systems && (vis === 'on' || vis === 'ghost' || vis === 'off')) systems[id as SystemId] = vis;
+  }
+  return { ...s, systems, xray };
+}
+
 function initialFor(manifest: Manifest): AtlasState {
-  const s = initial();
+  const s = readView(initial());
   const g = readGuideLink();
   if (g && GUIDE_IDS.has(g.id)) return { ...s, guide: g, camera: { kind: 'guide', n: 1 } };
   const id = readDeepLink();

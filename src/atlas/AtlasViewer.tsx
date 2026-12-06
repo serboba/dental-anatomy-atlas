@@ -4,8 +4,8 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { SHOT_MODE, useAtlas, type ViewName } from './store';
-import { computeNeighbours } from './neighbours';
-import { GUIDE_DIRS } from './guides';
+import { closestOnSurfaces, computeNeighbours } from './neighbours';
+import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
 
@@ -79,8 +79,78 @@ function GuideLandmarks({ colors }: { colors: Record<string, string> }) {
   );
 }
 
+/** Shot mode only: lets pipeline/snap_landmarks.mjs measure how far each landmark lies from the bone. */
+function LandmarkSnapProbe({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
+  const { manifest } = useAtlas();
+  useEffect(() => {
+    (window as unknown as { __odontSnap?: unknown }).__odontSnap = () => {
+      const bones = manifest.structures.filter((s) => s.system === 'bones').map((s) => nodes[s.id]?.geometry).filter(Boolean);
+      return manifest.landmarks.map((l) => {
+        const r = closestOnSurfaces(new THREE.Vector3(...l.position), bones, 6);
+        return { id: l.id, distance: r?.distance ?? null, point: r ? [r.point.x, r.point.y, r.point.z] : null };
+      });
+    };
+  }, [manifest, nodes]);
+  return null;
+}
+
+/**
+ * Name labels in the 3D view for each colour group of the current guide step, so the picture can be read
+ * without relying on colour alone (colour-blind students, small screens).
+ */
+function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
+  const { guideStep, landmarkById } = useAtlas();
+  const anchors = useMemo(() => {
+    if (!guideStep) return [];
+    return guideStep.groups.map((g) => {
+      if (g.color === GUIDE_COLORS.bone) return null; // bone backdrop: named in the card only
+      // a point ON the group (the vertex nearest to the centre of its bounding box), not empty space
+      const box = new THREE.Box3();
+      const geos = g.ids.map((id) => nodes[id]?.geometry).filter(Boolean);
+      for (const geo of geos) {
+        geo.computeBoundingBox();
+        box.union(geo.boundingBox!);
+      }
+      for (const id of g.landmarks) if (landmarkById[id]) box.expandByPoint(new THREE.Vector3(...landmarkById[id].position));
+      if (box.isEmpty()) return null;
+      const c = box.getCenter(new THREE.Vector3());
+      let best = g.landmarks[0] && landmarkById[g.landmarks[0]] ? new THREE.Vector3(...landmarkById[g.landmarks[0]].position) : c;
+      let bestD = g.landmarks.length ? 0 : Infinity;
+      const v = new THREE.Vector3();
+      for (const geo of geos) {
+        const pos = geo.attributes.position as THREE.BufferAttribute;
+        const step = Math.max(1, Math.floor(pos.count / 400));
+        for (let i = 0; i < pos.count; i += step) {
+          v.fromBufferAttribute(pos, i);
+          const d = v.distanceToSquared(c);
+          if (d < bestD) {
+            bestD = d;
+            best = v.clone();
+          }
+        }
+      }
+      // short label: drop the explanation in brackets
+      return { p: best, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
+    });
+  }, [guideStep, nodes, landmarkById]);
+  return (
+    <>
+      {anchors.map((a, i) =>
+        a ? (
+          <Html key={`${a.label}-${i}`} position={a.p} center style={{ pointerEvents: 'none' }} zIndexRange={[15, 0]}>
+            <div className="atlas-guide-label">
+              <span className="atlas-dot" style={{ background: a.color }} />
+              {a.label}
+            </div>
+          </Html>
+        ) : null,
+      )}
+    </>
+  );
+}
+
 function Scene() {
-  const { manifest, state, guideStep } = useAtlas();
+  const { manifest, state, guideStep, landmarkById } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
   const { gl } = useThree();
@@ -131,15 +201,23 @@ function Scene() {
 
       {state.landmarks && !guideStep && <Landmarks onHover={setHover} />}
       {guideStep && <GuideLandmarks colors={guideStep.landmarkColor} />}
+      {guideStep && <GuideLabels nodes={nodes} />}
 
       {hover && (
         <Html position={hover.p} style={{ pointerEvents: 'none' }} zIndexRange={[20, 0]}>
           <div className="atlas-hover">{hover.label}</div>
         </Html>
       )}
+      {/* the selected landmark always carries its name (dots all look alike otherwise) */}
+      {state.landmarks && !guideStep && !SHOT_MODE && state.selected?.startsWith('lm_') && landmarkById[state.selected] && hover?.id !== state.selected && (
+        <Html position={landmarkById[state.selected].position} style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
+          <div className="atlas-hover is-selected">{landmarkById[state.selected].name}</div>
+        </Html>
+      )}
 
       <CameraRig frames={frames} />
       <NeighbourFinder nodes={nodes} />
+      {SHOT_MODE && <LandmarkSnapProbe nodes={nodes} />}
     </>
   );
 }
@@ -200,7 +278,7 @@ const Structure = memo(function Structure({
   useFrame(({ clock }, dt) => {
     const m = mesh.current;
     if (!m) return;
-    const target = (vis === 'on' ? (dimForFocus ? 0.3 : 1) : vis === 'ghost' ? (state.isolate || guideStep ? 0.07 : 0.14) : 0) * (guideColor ? 1 : maxOpacity);
+    const target = (vis === 'on' ? (dimForFocus ? 0.2 : 1) : vis === 'ghost' ? (state.isolate || guideStep ? 0.07 : 0.14) : 0) * (guideColor ? 1 : maxOpacity);
     if (!mat.color.equals(targetColor)) {
       mat.color.lerp(targetColor, 1 - Math.exp(-dt * 8));
       if (Math.abs(mat.color.r - targetColor.r) + Math.abs(mat.color.g - targetColor.g) + Math.abs(mat.color.b - targetColor.b) < 0.01) mat.color.copy(targetColor);
@@ -222,13 +300,13 @@ const Structure = memo(function Structure({
     mat.emissiveIntensity = glow;
   });
 
-  const overlayBase = LINE_SYSTEMS.has(entry.system) ? 0.8 : entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' || entry.system === 'regions' ? 0.16 : 0.55;
+  const overlayBase = LINE_SYSTEMS.has(entry.system) ? 0.95 : entry.system === 'bones' || entry.system === 'muscles' || entry.system === 'soft' || entry.system === 'regions' ? 0.16 : 0.55;
   // Selected structures also draw a soft silhouette through everything in front of them,
   // so a nerve inside the mandible is still visible when picked.
   const overlay = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
-        color: LINE_SYSTEMS.has(entry.system) ? '#3fd6ff' : '#2a8fb8',
+        color: LINE_SYSTEMS.has(entry.system) ? '#00a8ff' : '#2a8fb8',
         transparent: true,
         opacity: overlayBase,
         depthTest: false,
@@ -289,7 +367,8 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#1f8fb5', roughness: 0.3, emissive: '#0b4a60', emissiveIntensity: 0.4 }), []);
   const matSel = useMemo(
     // shot mode: a larger marker drawn on top, so landmarks on the inner side of the bone are visible
-    () => new THREE.MeshStandardMaterial({ color: SHOT_MODE ? '#1f8fb5' : '#ffffff', emissive: '#2a8fb8', emissiveIntensity: SHOT_MODE ? 0.6 : 1, depthTest: !SHOT_MODE }),
+    // selected: warm orange, larger and drawn through bone, so it stands out from the other (teal) dots
+    () => new THREE.MeshBasicMaterial({ color: SHOT_MODE ? '#1f8fb5' : '#f08a00', depthTest: false }),
     [],
   );
   return (
@@ -298,7 +377,7 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
         <mesh
           key={l.id}
           position={l.position}
-          scale={SHOT_MODE ? 2.2 : 1}
+          scale={SHOT_MODE ? 2.2 : state.selected === l.id ? 1.9 : 1}
           geometry={geom}
           material={state.selected === l.id ? matSel : mat}
           renderOrder={5}

@@ -1,8 +1,8 @@
 // Build-time generator for the static, crawlable pages (one per structure / tooth / landmark, hubs,
 // sitemap, robots). Runs inside Vite's build (see vite.config.ts) — plain strings, no React, no DOM.
 // The 3D app stays at "/"; every page links into it with `/#s=<id>`.
-import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS } from '../atlas/dental';
-import { paragraphs, parseDefinition } from '../atlas/definition';
+import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS, palmerOf, universalOf } from '../atlas/dental';
+import { WIKI_DROP_SECTIONS, fixLines, paragraphs, parseDefinition, splitSource } from '../atlas/definition';
 import { SITE } from '../atlas/site';
 import { resolveGuides, type Guide } from '../atlas/guides';
 import { NEIGHBOUR_UNRELIABLE, SYSTEMS } from '../atlas/systems';
@@ -67,7 +67,7 @@ function buildPages(m: Manifest): Page[] {
     }
     p.entries.push(s);
   }
-  for (const l of m.landmarks) {
+  for (const l of m.landmarks.filter((x) => !x.hidden)) {
     const path = pagePath(l, true)!;
     let p = pages.get(path);
     if (!p) {
@@ -94,50 +94,6 @@ function clip(s: string, n: number) {
   return cut.slice(0, Math.max(cut.lastIndexOf(' '), n - 20)).replace(/[,;:.\s]+$/, '') + '…';
 }
 
-/**
- * Corrections to imported Wikipedia text, found in an independent dental review (2026-12-05).
- * [base name, line pattern, replacement (null = drop the line)]. Listed in docs/CONTENT.md.
- */
-const WIKI_FIXES: [string, RegExp, string | null][] = [
-  ['Buccal nerve', /and from the second and third molar teeth\./, 'and from the buccal gingiva and mucosa of the lower molars (it does not supply the teeth themselves).'],
-  ['Nasopalatine nerve', /surgery on the hard palate or the soft palate/, 'surgery on the anterior hard palate (behind the incisors and canines)'],
-  ['Nasopalatine nerve', /\bperforms\b/, 'perform'],
-  ['Incisive foramen', /infratrochlear|pterygoopalatine/i, null],
-  ['Mandibular notch', /may be palpated to locate the parotid duct/, null],
-  ['Posterior superior alveolar nerve', /\(all but the mesiobuccal root\)/, '(the mesiobuccal root is supplied by the middle superior alveolar nerve in some people)'],
-];
-/** Sections of imported text that are wrong or garbled for a page (dropped entirely). */
-const WIKI_DROP_SECTIONS = new Set(['Incisive foramen']);
-
-/** Tidy imported text: stripped citations leave "teeth.Anteriorly", "()", stray "<" and catalogue numbers. */
-function cleanText(t: string) {
-  return t
-    .split('\n')
-    .filter((l) => !/^\s*Feneis\b/.test(l))
-    .join('\n')
-    .replace(/\s*<(?=[.\s,;]|$)/gm, '')
-    .replace(/([a-z)])\.([A-Z])/g, '$1. $2')
-    .replace(/\(\s*(English:\s*)?\)/g, '')
-    .replace(/ {2,}/g, ' ')
-    .replace(/ ([.,;])/g, '$1');
-}
-
-function fixLines(base: string, lines: string[]) {
-  const fixes = WIKI_FIXES.filter((f) => f[0] === base);
-  if (!fixes.length) return lines;
-  const out: string[] = [];
-  for (let l of lines) {
-    let drop = false;
-    for (const [, re, to] of fixes) {
-      if (!re.test(l)) continue;
-      if (to === null) drop = true;
-      else l = l.replace(re, to);
-    }
-    if (!drop) out.push(l);
-  }
-  return out;
-}
-
 /** Whole sentences up to n characters (never cut mid-sentence; falls back to a word cut). */
 function sentences(s: string, n: number) {
   // whole sentences, or clauses ending in ";" (turned into a full stop)
@@ -152,23 +108,9 @@ function sentences(s: string, n: number) {
 
 const PLURAL: Record<string, string> = { 'Bony landmark': 'bony landmarks', 'TMJ & ligaments': 'TMJ structures', 'Glands & soft tissue': 'glands & soft tissues', 'Regions & triangles': 'regions & triangles', 'Lymph nodes': 'lymph nodes' };
 
-/** Split an imported definition into text + its Wikipedia source URL. */
-function splitSource(def: string) {
-  const url = def.match(/https?:\/\/[a-z]+\.wikipedia\.org\/wiki\/\S+/)?.[0];
-  return { text: cleanText(def.replace(/https?:\/\/\S+/g, '').trim()), url };
-}
 
-// FDI → Universal (US) and Palmer notation (permanent teeth).
-function universal(fdi: number) {
-  const q = Math.floor(fdi / 10);
-  const n = fdi % 10;
-  return q === 1 ? 9 - n : q === 2 ? 8 + n : q === 3 ? 25 - n : 24 + n;
-}
-function palmer(fdi: number) {
-  const q = Math.floor(fdi / 10);
-  const n = fdi % 10;
-  return { 1: `${n}┘`, 2: `└${n}`, 3: `┌${n}`, 4: `${n}┐` }[q] ?? String(n);
-}
+const universal = universalOf;
+const palmer = palmerOf;
 const QUADRANT: Record<number, string> = { 1: 'upper right', 2: 'upper left', 3: 'lower left', 4: 'lower right' };
 
 function noteFor(p: Page) {
@@ -346,6 +288,7 @@ function renderPage(p: Page, ctx: Ctx) {
     `<span class="chip quiet">${sides}</span>`,
     ...(s?.note === 'schematic' ? ['<span class="chip warn" title="Drawn along its typical course; not taken from scan data">Schematic path</span>'] : []),
     ...(lm?.computed ? ['<span class="chip warn" title="Position computed from the 3D model">Computed position</span>'] : []),
+    ...(lm?.approx ? ['<span class="chip warn" title="Source data placed this point off the bone; moved to the nearest bone surface">Approximate position</span>'] : []),
   ].join('');
 
   const figure = hasShot

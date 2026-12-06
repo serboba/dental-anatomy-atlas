@@ -64,13 +64,22 @@ export const SYNONYMS: Record<string, string[]> = {
   gum: ['gingiva'],
   saliva: ['parotid', 'submandibular gland', 'sublingual gland'],
   incisor: ['incisor'],
-  wisdom: ['molar'],
   origin: ['origin'],
   insertion: ['insertion'],
   attachment: ['origin', 'insertion'],
   space: ['triangle', 'fascia'],
   'fascial space': ['triangle', 'fascia'],
   ludwig: ['submandibular triangle', 'submental triangle'],
+  // local anaesthesia words → the nerves that are blocked
+  numb: ['inferior alveolar nerve', 'lingual nerve', 'buccal nerve', 'mental nerve', 'superior alveolar nerve', 'palatine nerve', 'nasopalatine'],
+  anaesthesia: ['inferior alveolar nerve', 'lingual nerve', 'buccal nerve', 'mental nerve', 'superior alveolar nerve', 'palatine nerve', 'nasopalatine'],
+  anesthesia: ['inferior alveolar nerve', 'lingual nerve', 'buccal nerve', 'mental nerve', 'superior alveolar nerve', 'palatine nerve', 'nasopalatine'],
+  injection: ['inferior alveolar nerve', 'lingual nerve', 'buccal nerve', 'mental nerve', 'superior alveolar nerve', 'palatine nerve', 'nasopalatine'],
+  block: ['inferior alveolar nerve', 'lingual nerve', 'buccal nerve', 'mental nerve', 'superior alveolar nerve', 'palatine nerve', 'nasopalatine'],
+  ianb: ['inferior alveolar nerve'],
+  psa: ['posterior superior alveolar'],
+  msa: ['middle superior alveolar'],
+  asa: ['anterior superior alveolar'],
 };
 
 /**

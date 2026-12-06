@@ -110,13 +110,13 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   ok(sec === 'none' || /open=true, closed=true/.test(sec), 'description sections open & close', sec);
 
   // X-ray must not kill the WebGL context
-  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'X-ray')?.click());
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'See-through')?.click());
   await wait(1500);
   ok(await p.evaluate(() => !!document.querySelector('.atlas-canvas canvas')), 'X-ray: 3D view still alive');
   await p.screenshot({ path: `${OUT}/${name}-4-xray.png` });
 
   // Visual guides: open the list, start the first guide, step forward, close
-  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'X-ray')?.click());
+  await p.evaluate(() => [...document.querySelectorAll('.atlas-toolbar button')].find((b) => b.textContent === 'See-through')?.click());
   await p.evaluate(() => {
     const btn = getComputedStyle(document.querySelector('.atlas-guides-btn')).display !== 'none'
       ? document.querySelector('.atlas-guides-btn')
@@ -137,7 +137,7 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   await p.screenshot({ path: `${OUT}/${name}-5-guide.png` });
   await p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
   await wait(600);
-  ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && location.hash === ''), 'guides: close returns to the atlas');
+  ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && !location.hash.startsWith('#g=')), 'guides: close returns to the atlas (and to what was selected before)');
 
   // Layout audit
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no sideways scrolling');
