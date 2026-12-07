@@ -1,4 +1,4 @@
-// ~30 s desktop teaser (16:9, 1920×1080: 1440×810 CSS @ 4/3) for Reddit / YouTube / X.
+// ~45 s desktop feature video (16:9, 1920×1080: 1440×810 CSS @ 4/3) for Reddit / YouTube / X.
 // Needs puppeteer-core + the production preview on :4173 (npm run build && npm run preview:local).
 //   node pipeline/record_desktop.mjs <frames_dir>
 //   ffmpeg -f concat -safe 0 -i <frames_dir>/list.ffconcat -f lavfi -i anullsrc=r=44100:cl=stereo \
@@ -116,62 +116,110 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
 });
 
-// ================= STORYBOARD (~31 s; one short line per scene) =================
+// ================= STORYBOARD (~46 s; one short line per scene) =================
+const closeDetails = () => p.evaluate(() => document.querySelector('.atlas-details button[aria-label="Close details"]')?.click());
+const closeGuide = () => p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
+const layer = async (name, idx) => {
+  await p.evaluate(() => document.querySelector('.atlas-search button[aria-label="Clear search"]')?.click());
+  await wait(150); // let React show the layer list again
+  return p.evaluate((name, idx) => {
+    const s = [...document.querySelectorAll('.atlas-system')].find((x) => x.querySelector('.atlas-system-name')?.textContent === name);
+    if (!s) throw new Error('layer not found: ' + name);
+    s.querySelectorAll('.atlas-seg button')[idx].click();
+  }, name, idx);
+};
+const search = async (q) => {
+  await clickEl('#atlas-search-input');
+  await p.evaluate(() => document.querySelector('#atlas-search-input').select());
+  await typeSlow(q);
+  await wait(450);
+  await p.keyboard.press('Enter');
+};
+const step = (n) => clickEl(`.atlas-guide-dots button[aria-label="Step ${n}"]`);
+
 await card(`<img src="/icon-512.png" alt=""><h1>Odont</h1><div>Free 3D dental anatomy in your browser</div>`);
 await new Promise((r) => setTimeout(r, 800));
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: Math.round(W * DPR), maxHeight: Math.round(H * DPR), everyNthFrame: 1 });
-await wait(2600);
+await wait(2400);
 await card('');
-await wait(400);
-
-// rotate
-await caption('Skull, teeth and nerves in 3D');
-await drag(260, 0, 1700);
-await drag(-360, 20, 2000);
-
-// search → IAN through the bone
-await caption('Search any nerve, tooth or muscle');
-await clickEl('#atlas-search-input');
-await typeSlow('IAN');
-await wait(500);
-await p.keyboard.press('Enter');
-await wait(1600);
-await caption('Seen right through the bone');
-await wait(1800);
-
-// neighbours
-await caption('See what it touches');
-await clickEl('.atlas-details button', 'Highlight neighbours');
-await wait(2600);
-
-// guide
-await caption('Visual guides for local anaesthesia');
-await clickEl('.atlas-details a, .atlas-details button', 'IAN block');
-await wait(2200);
-await clickEl('.atlas-guide-nav button', 'Next');
-await wait(1500);
-await clickEl('.atlas-guide-nav button', 'Next');
-await wait(1700);
-await p.evaluate(() => document.querySelector('.atlas-guide [aria-label="Close guide"]')?.click());
-
-// muscles
-await caption('Muscles, vessels and more');
-await p.evaluate(() => {
-  document.querySelector('.atlas-details button[aria-label="Close details"]')?.click();
-  document.querySelector('.atlas-search button[aria-label="Clear search"]')?.click();
-  const s = [...document.querySelectorAll('.atlas-system')].find((x) => x.querySelector('.atlas-system-name')?.textContent === 'Muscles');
-  s?.querySelectorAll('.atlas-seg button')[0]?.click();
-});
-await wait(200);
-await p.evaluate(() => {
-  const s = [...document.querySelectorAll('.atlas-system')].find((x) => x.querySelector('.atlas-system-name')?.textContent === 'Muscles');
-  if (!s) throw new Error('Muscles layer row not found');
-  s.querySelectorAll('.atlas-seg button')[0].click();
-});
 await wait(300);
+
+// 1 rotate
+await caption('Skull, teeth and nerves in 3D');
+await drag(300, 0, 1600);
+await drag(-300, 10, 1300);
+
+// 2 nerve supply guide (colour-coded)
+await caption('Which nerve supplies which tooth?');
+await clickEl('.atlas-guides-btn');
+await wait(700);
+await clickEl('.atlas-guide-item', 'Which nerve supplies');
+await wait(1800);
+await step(2);
+await wait(1600);
+await step(6);
+await wait(1800);
+await closeGuide();
+
+// 3 tooth → nerve supply → nerve in 3D
+await caption('Tap a tooth: which nerve to numb');
+await search('36');
+await wait(1000);
+await p.evaluate(() => document.querySelector('.atlas-nerve-box')?.scrollIntoView({ block: 'center' }));
+await wait(1400);
+await clickEl('.atlas-nerve-box dd button', 'Inferior alveolar');
+await caption('Nerves shown right through the bone');
+await wait(2000);
+
+// 4 neighbours
+await caption('See what each structure touches');
+await clickEl('.atlas-details button', 'Highlight neighbours');
+await wait(2300);
+await closeDetails();
+
+// 5 IAN block guide
+await caption('Local anaesthesia guides');
+await clickEl('.atlas-guides-btn');
+await wait(600);
+await clickEl('.atlas-guide-item', 'IAN block');
+await wait(1800);
+await step(3);
+await wait(1800);
+await step(5);
+await caption('…and what goes wrong if you go too deep');
+await wait(2300);
+await closeGuide();
+
+// 6 wisdom teeth inside the bone
+await caption('Wisdom teeth inside the bone');
+await clickEl('#atlas-search-input');
+await p.evaluate(() => document.querySelector('#atlas-search-input').select());
+await typeSlow('wisdom tooth');
+await wait(500);
+await clickEl('.atlas-browser button', 'Lower third molar'); // pick the tooth itself (Enter lands on the info note)
+await wait(600);
+await clickEl('.atlas-toolbar button', 'See-through');
+await wait(2400);
+await clickEl('.atlas-toolbar button', 'See-through');
+await closeDetails();
+
+// 7 muscle attachments
+await caption('Where every jaw muscle attaches');
+await layer('Muscle attachments', 0);
 await clickEl('.atlas-toolbar button', 'Left');
+await wait(2400);
+await layer('Muscle attachments', 2);
+
+// 8 muscles, lymph, regions
+await caption('Muscles, lymph nodes, regions and more');
+await layer('Muscles', 0);
 await wait(1500);
-await drag(-180, 0, 1400);
+await layer('Muscles', 2);
+await layer('Lymph nodes', 0);
+await layer('Regions & triangles', 0);
+await clickEl('.atlas-toolbar button', 'Front');
+await wait(1200);
+await drag(220, 0, 1300);
 
 // end card
 await caption('');
