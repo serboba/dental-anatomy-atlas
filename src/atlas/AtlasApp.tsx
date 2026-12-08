@@ -6,7 +6,7 @@ import { Browser } from './Browser';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Details } from './Details';
 import { GuideCard, GuidesMenu } from './GuideCard';
-import { AtlasProvider, SHOT_MODE, encodeView, readDeepLink, readGuideLink, useAtlas } from './store';
+import { AtlasProvider, SCENE_ID, SHOT_MODE, encodeView, readDeepLink, readGuideLink, useAtlas } from './store';
 import { Toolbar } from './Toolbar';
 import type { Manifest } from './types';
 import './atlas.css';
@@ -90,6 +90,7 @@ function Layout() {
   useEffect(() => {
     if (aboutOpen) return;
     const view = encodeView(state);
+    if (state.guide?.id === SCENE_ID) return; // ad-hoc scene: keep its link as it is
     const want = state.guide
       ? `#g=${state.guide.id}/${state.guide.step + 1}`
       : state.selected

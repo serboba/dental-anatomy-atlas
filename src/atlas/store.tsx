@@ -1,5 +1,5 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react';
-import { GUIDES, resolveGuides, type Guide, type GuideStep } from './guides';
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { GUIDES, resolveGuides, type Guide, type GuideDef, type GuideStep, type StepDef } from './guides';
 import { readCameraLink } from './share';
 import { SYSTEMS } from './systems';
 import type { Neighbours } from './neighbours';
@@ -171,7 +171,7 @@ function reducer(s: AtlasState, a: Action): AtlasState {
           panel: s.guideFrom ? 'details' : s.panel,
           camera: s.guideFrom ? { kind: 'focus', id: s.guideFrom, n } : { kind: 'view', view: 'home', n },
         };
-      if (!GUIDE_IDS.has(a.id)) return s;
+      if (!GUIDE_IDS.has(a.id) && a.id !== SCENE_ID) return s;
       return { ...s, guide: { id: a.id, step: a.step ?? 0 }, guideFrom: s.guide ? s.guideFrom : s.selected, selected: null, history: [], isolate: false, nb: 'off', nbType: null, peek: null, neighbours: null, camera: { kind: 'guide', n } };
     case 'guideFocus':
       return s.guide ? { ...s, camera: { kind: 'guide', group: a.group, n } } : s;
@@ -193,6 +193,8 @@ interface AtlasCtx {
   guides: Guide[];
   /** The visual-guide step on screen, if any. */
   guideStep: GuideStep | null;
+  /** The guide being shown (a listed guide or an ad-hoc #scene= link). */
+  activeGuide: Guide | null;
   /** Measured neighbours of the selection (empty until measured). */
   neighbourSet: Set<string>;
 }
@@ -208,6 +210,23 @@ export function readDeepLink(): string | null {
   const m = window.location.hash.match(/^#s=([\w-]+)/);
   return m ? decodeURIComponent(m[1]) : null;
 }
+
+/** Ad-hoc scene for agents and authors: `#scene=<url-encoded JSON>&step=N` — a GuideDef ({title, steps})
+ *  or a single StepDef. Shown like a guide; never listed. See docs/SURGERY.md and `npm run scene -- shot`. */
+export const SCENE_ID = '__scene';
+export function readSceneLink(): { def: GuideDef; step: number } | null {
+  const m = window.location.hash.match(/^#scene=([^&]*)(?:&step=(\d+))?/);
+  if (!m) return null;
+  try {
+    const raw = JSON.parse(decodeURIComponent(m[1]));
+    const def: GuideDef = raw.steps ? { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: raw.blurb ?? '', steps: raw.steps } : { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: '', steps: [raw as StepDef] };
+    return { def: { ...def, id: SCENE_ID }, step: Math.max(0, Number(m[2] ?? 1) - 1) };
+  } catch (e) {
+    console.error('bad #scene= link', e);
+    return null;
+  }
+}
+const SCENE = typeof window !== 'undefined' ? readSceneLink() : null;
 
 /** `#g=<guide id>/<step, 1-based>` opens a visual guide. */
 export function readGuideLink(): { id: string; step: number } | null {
@@ -244,6 +263,7 @@ function initialFor(manifest: Manifest): AtlasState {
 }
 
 function initialSelection(manifest: Manifest, s: AtlasState): AtlasState {
+  if (SCENE) return { ...s, guide: { id: SCENE_ID, step: SCENE.step }, camera: { kind: 'guide', n: 1 } };
   const g = readGuideLink();
   if (g && GUIDE_IDS.has(g.id)) return { ...s, guide: g, camera: { kind: 'guide', n: 1 } };
   const id = readDeepLink();
@@ -265,11 +285,29 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
     return new Set(state.nbType ? all.filter((id) => byId[id]?.system === state.nbType) : all);
   }, [state.neighbours, state.nbType, byId]);
   const guides = useMemo(() => resolveGuides(manifest), [manifest]);
+  const sceneGuide = useMemo(() => (SCENE ? resolveGuides(manifest, [SCENE.def])[0] : null), [manifest]);
+  const activeGuide = useMemo(
+    () => (!state.guide ? null : state.guide.id === SCENE_ID ? sceneGuide : guides.find((x) => x.id === state.guide!.id) ?? null),
+    [guides, sceneGuide, state.guide],
+  );
   const guideStep = useMemo(() => {
-    if (!state.guide) return null;
-    const g = guides.find((x) => x.id === state.guide!.id);
-    return g?.steps[Math.min(state.guide.step, g.steps.length - 1)] ?? null;
-  }, [guides, state.guide]);
+    if (!state.guide || !activeGuide) return null;
+    return activeGuide.steps[Math.min(state.guide.step, activeGuide.steps.length - 1)] ?? null;
+  }, [activeGuide, state.guide]);
+  // agents (`npm run scene -- shot`): what the scene resolved to, and names that matched nothing
+  useEffect(() => {
+    if (!SCENE || !guideStep) return;
+    const def = SCENE.def.steps[Math.min(state.guide?.step ?? 0, SCENE.def.steps.length - 1)];
+    const known = new Set([...manifest.structures.map((x) => x.id), ...manifest.landmarks.map((x) => x.id)]);
+    const bases = new Set(manifest.structures.map((x) => x.base));
+    const missing = def.groups.flatMap((g) => [...(g.ids ?? []).filter((i) => !known.has(i)), ...(g.landmarks ?? []).filter((i) => !known.has(i)), ...(g.bases ?? []).filter((b) => !bases.has(b))]);
+    (window as unknown as { __odontScene?: string }).__odontScene = JSON.stringify({
+      step: (state.guide?.step ?? 0) + 1,
+      of: SCENE.def.steps.length,
+      groups: guideStep.groups.map((g) => ({ label: g.label, ids: g.ids, landmarks: g.landmarks })),
+      missing,
+    });
+  }, [guideStep, manifest, state.guide]);
   const visOf = useMemo(() => {
     return (s: StructureEntry): Visibility => {
       // Visual guide: only the step's colour groups, plus faint context (bones/teeth)
@@ -295,8 +333,8 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
   }, [state.isolate, state.selected, state.hidden, state.systems, state.xray, state.nb, state.peek, state.neighbours, neighbourSet, guideStep]);
 
   const value = useMemo(
-    () => ({ state, dispatch, manifest, byId, landmarkById, visOf, guides, guideStep, neighbourSet }),
-    [state, manifest, byId, landmarkById, visOf, guides, guideStep, neighbourSet],
+    () => ({ state, dispatch, manifest, byId, landmarkById, visOf, guides, guideStep, activeGuide, neighbourSet }),
+    [state, manifest, byId, landmarkById, visOf, guides, guideStep, activeGuide, neighbourSet],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -40,7 +40,9 @@ Details and recovery: `docs/DEPLOY.md`.
 | Feature roadmap | `docs/ROADMAP.md` |
 | 3D data (generated, CC BY-SA) | `public/models/head.glb` (Draco) + `head.manifest.json` |
 | Model build pipeline | `pipeline/` (Blender 3.6 + Z-Anatomy) — see `docs/MODEL_PIPELINE.md` |
-| Surgery prototype (hidden, `#/surgery`) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |
+| Surgeries as checked state machines | `src/surgery/` (format, logic, procedures), `npm run surgery -- check/shots`, `docs/SURGERY.md`, skill `odont-surgery`, statechart (TLA+) vendored in `.claude/skills/statechart` |
+| 3D queries for agents (where is X, distances, camera, screenshots) | `npm run scene -- …` (`tools/scene/`), directions in `src/anatomy/frame.ts`, `#scene=` preview links |
+| Old surgery prototype (hidden, `#/surgery`, superseded) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |
 | Test & recording tools | `tools/check.mjs`, `pipeline/record_*.mjs`, `pipeline/shot.sh` |
 | Deploy config | `wrangler.jsonc`, `public/_headers`, `.node-version` |
 

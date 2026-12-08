@@ -1,0 +1,13 @@
+{
+  "title": "Lower left wisdom tooth (38) and what is at risk",
+  "caption": "Seen from the cheek side: the IAN runs below the roots, the lingual nerve on the tongue side.",
+  "look": "buccal+occlusal@38",
+  "groups": [
+    { "label": "38", "color": "orange", "fdi": [38] },
+    { "label": "Inferior alveolar nerve", "color": "yellow", "ids": ["inferior_alveolar_nerve_left"] },
+    { "label": "Lingual nerve", "color": "green", "ids": ["lingual_nerve_left"] },
+    { "label": "37", "color": "grey", "fdi": [37] }
+  ],
+  "context": { "bones": "ghost", "teeth": "ghost" },
+  "frameOn": [0, 1, 2]
+}

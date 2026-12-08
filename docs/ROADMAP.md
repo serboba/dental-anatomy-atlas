@@ -27,7 +27,7 @@ Legend — **Data**: ✅ have it · 🟡 can compute/draw from what we have · �
   (facial nerve in parotid), "Swelling under the jaw" (submandibular space, glands, nodes), "Referred toothache".
 - Lymph drainage: which nodes drain which teeth (submental, submandibular, deep cervical).
 - Every anaesthetic block (PSA, infra-orbital, greater palatine, nasopalatine, mental, Gow-Gates, Vazirani-Akinosi).
-- Surgery as steps: bring the third-molar prototype (`#/surgery`) into the guide format once reviewed.
+- Surgery as steps: foundation done 2026-12-08 (scene tool, checked state machines, statechart) — see `docs/SURGERY.md`; next: fix 38 placement, animations, public section.
 
 ## Tier 1 — biggest value, buildable now
 | # | Feature | Book | What the student sees | Data | Effort |

@@ -32,9 +32,12 @@ export const GUIDE_DIRS: Record<GuideView, [number, number, number]> = {
   top: [0.2, 1, 0.35],
 };
 
-interface GroupDef {
+export interface GroupDef {
   label: string;
-  color: ColorName;
+  /** a palette name (preferred) or any CSS colour for ad-hoc scenes */
+  color: ColorName | (string & {});
+  /** model ids directly (as `npm run scene -- find` prints them) */
+  ids?: string[];
   /** structure names (manifest `base`) */
   bases?: string[];
   /** teeth by FDI number */
@@ -46,16 +49,25 @@ interface GroupDef {
   /** put the 3D label on this member (a base name) — one that is visible from the step's camera */
   labelOn?: string;
 }
-interface StepDef {
+/** Exact camera (atlas cm), e.g. from `npm run scene -- frame … --dir …`. */
+export interface CameraPose {
+  position: [number, number, number];
+  target: [number, number, number];
+}
+export interface StepDef {
   title: string;
   /** one short sentence — the picture does the explaining */
   caption: string;
   groups: GroupDef[];
-  view: GuideView;
+  view?: GuideView;
   /** what else stays visible as faint context (default: bones + teeth see-through) */
   context?: Partial<Record<SystemId, Visibility>>;
   /** frame the camera on these groups only (default: all) */
   frameOn?: number[];
+  /** look from this anatomical direction instead of `view`: "buccal@38", "lingual+occlusal@36", "left" (src/anatomy/frame.ts) */
+  look?: string;
+  /** exact camera; overrides view/look */
+  camera?: CameraPose;
 }
 export interface GuideDef {
   id: string;
@@ -319,6 +331,8 @@ export interface GuideStep {
   title: string;
   caption: string;
   view: GuideView;
+  look?: string;
+  camera?: CameraPose;
   context: Partial<Record<SystemId, Visibility>>;
   groups: GuideGroup[];
   frameOn?: number[];
@@ -335,8 +349,8 @@ export interface Guide {
 }
 
 /** Turn names / FDI numbers into model ids. Unknown names are reported in dev and skipped. */
-export function resolveGuides(m: Manifest): Guide[] {
-  return GUIDES.map((g) => ({
+export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
+  return defs.map((g) => ({
     id: g.id,
     title: g.title,
     blurb: g.blurb,
@@ -344,10 +358,10 @@ export function resolveGuides(m: Manifest): Guide[] {
       const colorOf: Record<string, string> = {};
       const landmarkColor: Record<string, string> = {};
       const groups = st.groups.map((gr) => {
-        const color = GUIDE_COLORS[gr.color];
+        const color = (GUIDE_COLORS as Record<string, string>)[gr.color] ?? gr.color;
         const side = gr.side ?? 'left';
         const ids = m.structures
-          .filter((s) => (gr.bases?.includes(s.base) && (side === 'both' || !s.side || s.side === side)) || (s.fdi && gr.fdi?.includes(s.fdi)))
+          .filter((s) => gr.ids?.includes(s.id) || (gr.bases?.includes(s.base) && (side === 'both' || !s.side || s.side === side)) || (s.fdi && gr.fdi?.includes(s.fdi)))
           .map((s) => s.id);
         const lms = (gr.landmarks ?? []).filter((id) => m.landmarks.some((l) => l.id === id));
         for (const id of ids) colorOf[id] ??= color;
@@ -355,7 +369,7 @@ export function resolveGuides(m: Manifest): Guide[] {
         const labelIds = gr.labelOn ? m.structures.filter((x) => ids.includes(x.id) && x.base === gr.labelOn).map((x) => x.id) : undefined;
         return { label: gr.label, color, ids, landmarks: lms, labelIds };
       });
-      return { title: st.title, caption: st.caption, view: st.view, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
+      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
     }),
   }));
 }
