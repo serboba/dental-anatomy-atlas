@@ -96,6 +96,23 @@ export class Model {
     return b;
   }
 
+  /** Long axis of a mesh (principal component), pointing up (+y, i.e. occlusal for lower teeth). */
+  longAxis(id: string): THREE.Vector3 {
+    const p = this.geometries.get(id)!.getAttribute('position');
+    const c = new THREE.Vector3();
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) c.add(v.fromBufferAttribute(p, i));
+    c.divideScalar(p.count);
+    const C = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < p.count; i++) {
+      const a = v.fromBufferAttribute(p, i).sub(c).toArray();
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) C[r * 3 + k] += a[r] * a[k];
+    }
+    let e = new THREE.Vector3(0, 1, 0);
+    for (let it = 0; it < 100; it++) e = new THREE.Vector3(...e.toArray()).applyMatrix3(new THREE.Matrix3().fromArray(C)).normalize();
+    return e.y < 0 ? e.negate() : e;
+  }
+
   /** Centre of each tooth by FDI number (bounding-box centre). */
   toothCentres(): Record<number, Vec3> {
     const out: Record<number, Vec3> = {};

@@ -15,6 +15,7 @@ Node tool over `public/models/head.glb` + manifest (`tools/scene/`). Atlas frame
 | `find wisdom` / `find ian` / `find 38` | ids for names, abbreviations, FDI numbers |
 | `info 38` | system, side, size, bounding box, centre |
 | `dirs 38` | mesial / distal / buccal / lingual / occlusal / apical unit vectors of a tooth |
+| `axis 38 --vs 37` | long axis, tilt, Winter's angle to 37 (mesioangular / vertical / horizontal) |
 | `near 38 --mm 3 [--system nerves]` | what lies within N mm |
 | `dist 38 lingual_nerve_left` | closest distance + closest points |
 | `ray mandible --from 38 --dir buccal@38` | first surface hit along a direction (e.g. buccal bone over 38) |
@@ -66,9 +67,10 @@ Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fai
 ## Status (2026-12-08)
 - Done: scene tool, `#scene=` previews, tooth-relative camera directions, surgery format + checker + statechart,
   impacted lower third molar (9 main steps + 1 alternative), all rules proven over all orders.
-- **Model work before surgeries go public** — the checker flags it: the approximate 38 overlaps the lingual nerve and
-  the IAN (0 mm; they must be ≥ 1 / ≥ 0.5 mm apart). Fix the third-molar placement (derived.py `copy_tooth` shift /
-  a tilted mesioangular pose) and re-run `surgery -- check --strict`.
+- Done (phase 2a): 38/48 re-posed as a **mesioangular impaction** (50° to 37, Winter) in `derived.py` `pose_tooth`;
+  the pose was searched by `node tools/scene/fit38.ts` (scores rigid poses: roots inside the mandible, ≥ 1 mm from
+  IAN, lingual nerve clear, crown touching 37, below 37's occlusal level). Now 1.7 mm from the IAN, 5.3 mm from the
+  lingual nerve; `surgery -- check --strict` passes. Use the same approach to place any other added structure.
 - Next (phase 2): procedure animations on the atlas model — incision line on the gingiva surface (points from
   `ray`/`surface`), flap reflection, bone trough (clipping), tooth sectioning and delivery along a path, sutures —
   driven by the state variables, so every animation frame matches a checked state. Then a public "Surgery" section
