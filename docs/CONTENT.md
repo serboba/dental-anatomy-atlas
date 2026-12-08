@@ -198,3 +198,9 @@ Resolved with sources (2026-12-06, web fact-check — no owner input needed):
   the source maxilla (stated in the app).
 - The wording changes above (IANB entry point, numb area, TMJ disc, submandibular gland, buccal space, investing
   fascia) were all confirmed (Malamed, Okeson, Gray's, Peterson's, StatPearls).
+
+## Surgery: impacted lower third molar, new format (2026-12-08) — PLEASE REVIEW before it goes public
+`src/surgery/thirdMolar.ts`: 9 steps + 1 alternative ("elevate in one piece"), text condensed from the earlier
+reviewed prototype and its sources (RCS England 2020 parameters of care, Kikuta 2019, Sarikov 2014, Lee 2023,
+Mamoun 2018). Not shown in the app yet. The 3D picture of 38 is approximate and currently overlaps the nerves
+(flagged by `npm run surgery -- check`).

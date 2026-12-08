@@ -47,9 +47,9 @@ export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => vo
 
 /** The step card shown while a guide is running. */
 export function GuideCard() {
-  const { state, dispatch, guides } = useAtlas();
+  const { state, dispatch, activeGuide } = useAtlas();
   const swipe = useRef<number | null>(null);
-  const g = state.guide ? guides.find((x) => x.id === state.guide!.id) : undefined;
+  const g = activeGuide ?? undefined;
   const stepIndex = g && state.guide ? Math.min(state.guide.step, g.steps.length - 1) : 0;
   const go = (i: number) => g && dispatch({ type: 'guide', id: g.id, step: Math.max(0, Math.min(g.steps.length - 1, i)) });
 

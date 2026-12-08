@@ -7,6 +7,7 @@ import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
+import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MAX_OPACITY, colorOf } from './systems';
 import type { StructureEntry, Visibility } from './types';
 
@@ -566,7 +567,19 @@ const shotZoom = (radius: number) => 1.15 + 0.75 * THREE.MathUtils.clamp((4.5 - 
 function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } }) {
   const { state } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
-  const { landmarkById, guideStep, byId } = useAtlas();
+  const { landmarkById, guideStep, byId, manifest } = useAtlas();
+  // centre of each tooth by FDI number: the dental frame for "buccal@38"-style camera directions
+  const toothCentres = useMemo(() => {
+    const out: Record<number, Vec3> = {};
+    for (const s of manifest.structures) {
+      const g = s.fdi ? nodes[s.id]?.geometry : undefined;
+      if (!g) continue;
+      g.computeBoundingBox();
+      const c = g.boundingBox!.getCenter(new THREE.Vector3());
+      out[s.fdi!] = [c.x, c.y, c.z];
+    }
+    return out;
+  }, [manifest, nodes]);
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
   const anim = useRef<{ t: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null>(null);
@@ -617,6 +630,10 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     } else if (cmd.kind === 'pose') {
       target = new THREE.Vector3(...cmd.t);
       pos = new THREE.Vector3(...cmd.p);
+    } else if (cmd.kind === 'guide' && guideStep?.camera && cmd.group === undefined) {
+      // exact camera from the step (e.g. computed with `npm run scene -- frame`)
+      target = new THREE.Vector3(...guideStep.camera.target);
+      pos = new THREE.Vector3(...guideStep.camera.position);
     } else if (cmd.kind === 'guide') {
       if (!guideStep) return;
       // frame the step's highlighted structures (or one colour group when its legend chip is tapped)
@@ -638,7 +655,10 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const centre = box.getCenter(new THREE.Vector3());
       const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 4);
       target = centre;
-      pos = centre.clone().addScaledVector(new THREE.Vector3(...GUIDE_DIRS[guideStep.view]).normalize(), fitDistance(radius) * 1.08);
+      // an anatomical direction ("buccal@38") from the real tooth positions, else the named view
+      const look = guideStep.look ? parseDir(guideStep.look, toothCentres) : null;
+      if (guideStep.look && !look) console.error(`unknown look direction "${guideStep.look}"`);
+      pos = centre.clone().addScaledVector(new THREE.Vector3(...(look ?? GUIDE_DIRS[guideStep.view])).normalize(), fitDistance(radius) * 1.08);
     } else {
       const geo = nodes[cmd.id]?.geometry;
       const lm = landmarkById[cmd.id];

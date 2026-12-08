@@ -1,0 +1,25 @@
+---
+title: "Removing an impacted lower wisdom tooth (38)"
+---
+stateDiagram-v2
+  s0: Not yet assessed
+  s1: Assessed, not yet numb
+  s2: Numb, not yet cut
+  s3: Incision made
+  s4: Flap raised, bone intact
+  s5: Bone over the tooth removed
+  s6: Tooth out, socket not yet cleaned
+  s7: Tooth sectioned
+  s8: Socket cleaned, flap still open
+  s9: Flap sutured #8212; finished
+  [*] --> s0
+  s0 --> s1: assess the tooth and the nerve
+  s1 --> s2: numb the area
+  s2 --> s3: incision
+  s3 --> s4: raise the flap
+  s4 --> s5: remove bone
+  s5 --> s6: elevate in one piece (alternative)
+  s5 --> s7: section the tooth
+  s6 --> s8: clean the socket
+  s7 --> s6: deliver crown and roots
+  s8 --> s9: close
