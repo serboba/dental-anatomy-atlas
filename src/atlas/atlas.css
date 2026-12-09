@@ -2126,3 +2126,25 @@ dialog :focus-visible:not(input) {
   font-size: 12px;
   color: var(--muted);
 }
+
+/* ?seen: live visibility scores of the current surgery step (a measuring aid, not part of the product) */
+.atlas-seen {
+  position: fixed;
+  z-index: 40;
+  top: 76px;
+  right: 12px;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 8px 12px;
+  border-radius: var(--radius-input);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  font: 12px/1.45 var(--font);
+  pointer-events: none;
+}
+.atlas-seen .ok {
+  color: var(--primary);
+}
+.atlas-seen .bad {
+  color: var(--danger);
+}

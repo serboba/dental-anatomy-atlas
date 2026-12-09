@@ -7,27 +7,49 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
-import { VISUAL_ZERO } from '../surgery/kit';
+import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
+import { guideCovered } from '../anatomy/camera';
+import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
 import { poseAt } from '../surgery/motion';
 import { SHOT_MODE, useAtlas } from './store';
 import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
 
 type Key = keyof VisualState;
+const SEEN_OVERLAY = typeof location !== 'undefined' && new URLSearchParams(location.search).has('seen');
+
+export interface SeenScore {
+  key: string;
+  what: string;
+  kind: 'action' | 'orientation';
+  shape: 'surface' | 'curve';
+  seen: number;
+  size: number;
+  score: number;
+}
+interface SurgeryHooks {
+  busy: () => boolean;
+  state: () => VisualState;
+  pose: (s: Partial<VisualState>) => void;
+  seen: () => Promise<SeenScore[]>;
+  camera: () => { position: number[]; look: number[] };
+  checks: SurgeryKit['checks'];
+}
+
+/** The app's own objects that draw a target (tagged with userData.seen by the components below); `flap` is the
+ *  flap part of the tissue shell. They are left out of what can hide the target. */
+function ownParts(scene: THREE.Scene, tags: string[]): SeenPart[] {
+  const out: SeenPart[] = [];
+  scene.traverse((o) => {
+    const tag = o.userData?.seen as string | undefined;
+    if (!tag) return;
+    if (tag === 'tissue' && tags.includes('flap')) out.push({ obj: o, part: o.userData.part });
+    else if (tags.includes(tag)) out.push({ obj: o });
+  });
+  return out;
+}
 /** effects animate one after another in this order (forward steps); seconds each */
-const ORDER: [Key, number][] = [
-  ['solid', 0.9],
-  ['needle', 2.4],
-  ['numb', 2.2],
-  ['incision', 2.8],
-  ['flap', 2.4],
-  ['bone', 3.0],
-  ['cut', 2.4],
-  ['crownOut', 2.2],
-  ['rootsOut', 2.4],
-  ['wholeOut', 2.2],
-  ['sutures', 2.6],
-];
+const ORDER = VISUAL_ORDER;
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const V = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const GHOST = 0.07;
@@ -93,6 +115,7 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
     uBack: { value: new THREE.Color(opts.back) },
     uBone: { value: 0 },
     uF: { value: 0 },
+    uPart: { value: 0 },
     uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
   };
   mat.onBeforeCompile = (sh) => {
@@ -114,11 +137,15 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
         'attribute vec3 aPeel;',
         'attribute vec3 aPeelN;',
         'uniform float uF;',
+        'varying float vSurgFlap;',
       );
+      // uPart (visibility measurement only): 1 = everything but the flap, 2 = only the flap
+      fHead.push('uniform float uPart;', 'varying float vSurgFlap;');
+      fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((uPart > 0.5 && uPart < 1.5 && vSurgFlap > 0.5) || (uPart > 1.5 && vSurgFlap < 0.5)) discard;');
       // same formula as flapPoint() in tools/surgery/visibility.ts
       vs = vs
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat surgAmt = smoothstep(0.0, 1.0, clamp((uF - (1.0 - aBend) * 0.3) / 0.7, 0.0, 1.0)) * aFlap;\nobjectNormal = normalize(mix(objectNormal, aPeelN, surgAmt));')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += aPeel * surgAmt;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += aPeel * surgAmt;\nvSurgFlap = aFlap;');
     }
     if (opts.raw) {
       vHead.push('attribute float aRaw;', 'varying float vRaw;');
@@ -145,7 +172,7 @@ function setOpacity(mat: THREE.Material, o: number) {
 }
 
 export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nodes: Record<string, THREE.Mesh>; byId: Record<string, StructureEntry> }) {
-  const { kit } = loaded;
+  const { kit, arr } = loaded;
   const { activeGuide, state, guideStep } = useAtlas();
   const { gl, invalidate } = useThree();
   useEffect(() => {
@@ -189,7 +216,8 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
   // for recorders and agents: is an animation running, and where is it?
   useEffect(() => {
     // pose(): freeze any in-between state (e.g. the needle half in) to photograph or check it
-    const w = window as unknown as { __odontSurgery?: { busy: () => boolean; state: () => VisualState; pose: (s: Partial<VisualState>) => void; checks: SurgeryKit['checks'] } };
+    // seen(): the exact visibility score of what this step must show, measured in the live view (src/atlas/seen.ts)
+    const w = window as unknown as { __odontSurgery?: SurgeryHooks };
     w.__odontSurgery = {
       busy: () => queue.current.length > 0,
       state: () => ({ ...cur.current }),
@@ -198,10 +226,71 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
         Object.assign(cur.current, s);
         invalidate();
       },
+      seen: () => seenNow(),
+      camera: () => ({ position: three.camera.position.toArray(), look: three.camera.getWorldDirection(new THREE.Vector3()).toArray() }),
       checks: kit.checks,
     };
     return () => void delete w.__odontSurgery;
   }, [kit, invalidate]);
+
+  const three = useThree();
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  /** Pose each target's moment, measure it, then return to the step's end state. */
+  async function seenNow(): Promise<SeenScore[]> {
+    const spec = kit.views?.[stepRef.current];
+    if (!spec) return [];
+    const end = { ...cur.current };
+    const frames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+    const canvas = three.gl.domElement;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    const card = document.querySelector('.atlas-guide')?.getBoundingClientRect();
+    const cov = guideCovered(W, H, card?.width ? card.right - canvas.getBoundingClientRect().left : null);
+    const free = { x: cov.left, y: cov.top, w: W - cov.left - cov.right, h: H - cov.top - cov.bottom };
+    const out: SeenScore[] = [];
+    for (const t of spec.targets) {
+      queue.current = [];
+      Object.assign(cur.current, t.at);
+      await frames();
+      const pr = t.probe;
+      let geometry: THREE.BufferGeometry | null = null;
+      if ('mesh' in pr) geometry = nodes[pr.mesh]?.geometry ?? null;
+      else if ('pos' in pr) {
+        geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(arr(pr.pos) as Float32Array, 3));
+        geometry.setIndex(new THREE.BufferAttribute(arr(pr.tris) as Uint32Array, 1));
+      }
+      const probe = probeObject('pts' in pr ? { pts: pr.pts } : { geometry: geometry! });
+      const r = measureProbe(three.gl, three.scene, three.camera, probe, ownParts(three.scene, t.hide), uiRects(canvas), free, t.shape);
+      if ('pos' in pr) geometry?.dispose();
+      out.push({ key: t.key, what: t.what, kind: t.kind, shape: t.shape, seen: r.seen, size: r.size, score: seenScore(t.kind, t.shape, r.seen, r.size) });
+    }
+    Object.assign(cur.current, end);
+    await frames();
+    return out;
+  }
+
+  // ?seen: show the live scores of each step once it has settled
+  useEffect(() => {
+    if (!SEEN_OVERLAY) return;
+    let live = true;
+    const box = document.querySelector('.atlas-seen') ?? document.body.appendChild(Object.assign(document.createElement('div'), { className: 'atlas-seen' }));
+    box.textContent = 'measuring…';
+    const run = async () => {
+      while (live && queue.current.length) await new Promise((r) => setTimeout(r, 200));
+      await new Promise((r) => setTimeout(r, 1600)); // the camera's move
+      if (!live) return;
+      const res = await seenNow();
+      if (!live) return;
+      box.innerHTML = res.map((x) => `<div class="${x.score >= 1 ? 'ok' : 'bad'}">${x.score >= 1 ? '✓' : '✗'} ${x.what}: seen ${Math.round(x.seen * 100)}%, size ${Math.round(x.size * 100)}%</div>`).join('');
+      box.setAttribute('data-done', String(stepRef.current));
+    };
+    void run();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const colors = guideStep?.colorOf ?? {};
   const numb = useMemo(() => new Set(kit.numb), [kit]);
@@ -259,7 +348,7 @@ function SolidPart({ entry, geometry, loaded, cur, highlight, numb }: { entry: S
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
   if (DEBUG && entry.id === kit.gingiva.source) return null; // ?kitdebug: only the field's own tissue
-  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
+  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={{ seen: entry.fdi ? `tooth:${entry.fdi}` : entry.id }} />;
 }
 
 /** The refined bone over the tooth: its triangles are drilled away in order as the bone effect runs. */
@@ -290,7 +379,7 @@ function BonePatch({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     u.uBone.value = c.bone <= 0 ? -1 : c.bone * 1.0001;
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
-  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
+  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={{ seen: 'window' }} />;
 }
 
 /** The soft tissue of the field: outer surface (mucosa), inner surface and walls (raw); the flap part peels
@@ -342,7 +431,8 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     u.uF.value = c.flap;
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
-  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
+  const part = useMemo(() => ({ seen: 'tissue', part: (mode: 0 | 1 | 2) => void (u.uPart.value = mode) }), [u]);
+  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={part} />;
 }
 
 /** The tooth: whole until sectioned, then crown and roots as two clipped copies, each moving along the path
@@ -396,8 +486,8 @@ function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry:
   });
   return (
     <>
-      <mesh ref={crown} geometry={geometry} material={crownMat} raycast={() => null} />
-      <mesh ref={roots} geometry={geometry} material={rootsMat} raycast={() => null} visible={false} />
+      <mesh ref={crown} geometry={geometry} material={crownMat} raycast={() => null} userData={{ seen: 'crown' }} />
+      <mesh ref={roots} geometry={geometry} material={rootsMat} raycast={() => null} visible={false} userData={{ seen: 'roots' }} />
     </>
   );
 }
@@ -436,13 +526,13 @@ function Incision({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
     }
   });
   return (
-    <>
+    <group userData={{ seen: 'incision' }}>
       <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} renderOrder={3} />
       <group ref={tool} visible={false}>
         <mesh geometry={blade} material={steel} raycast={() => null} />
         <mesh geometry={handle} material={steel} raycast={() => null} />
       </group>
-    </>
+    </group>
   );
 }
 
@@ -479,11 +569,11 @@ function Sutures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
     });
   });
   return (
-    <>
+    <group userData={{ seen: 'sutures' }}>
       {poses.map((x, i) => (
         <mesh key={i} ref={(el) => void (refs.current[i] = el)} geometry={geo} material={mat} position={x.p} quaternion={x.q} raycast={() => null} visible={false} />
       ))}
-    </>
+    </group>
   );
 }
 
@@ -534,7 +624,7 @@ function Bur({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     g.rotateY(clock.elapsedTime * 20);
   });
   return (
-    <group ref={group} visible={false}>
+    <group ref={group} visible={false} userData={{ seen: 'bur' }}>
       <mesh geometry={head} material={gold} raycast={() => null} />
       <mesh geometry={shank} material={steel} raycast={() => null} />
       <mesh geometry={hand} material={steel} raycast={() => null} />
@@ -573,7 +663,7 @@ function Needle({ needle, cur }: { needle: NonNullable<SurgeryKit['needle']>; cu
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   });
   return (
-    <group ref={group} visible={false}>
+    <group ref={group} visible={false} userData={{ seen: 'needle' }}>
       <mesh geometry={shaft} material={steel} raycast={() => null} />
       <mesh geometry={barrel} material={glass} raycast={() => null} />
     </group>

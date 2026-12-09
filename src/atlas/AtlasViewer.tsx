@@ -8,7 +8,7 @@ import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
 import { parseDir, type Vec3 } from '../anatomy/frame';
-import { fitDistance as fitLayout, viewShift, type Layout } from '../anatomy/camera';
+import { fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, colorOf } from './systems';
 import { SurgeryLayer, useSurgeryKit } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
@@ -577,7 +577,10 @@ const shotZoom = (radius: number) => 1.15 + 0.75 * THREE.MathUtils.clamp((4.5 - 
 function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } }) {
   const { state } = useAtlas();
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
-  const { landmarkById, guideStep, byId, manifest } = useAtlas();
+  const { landmarkById, guideStep, byId, manifest, activeGuide } = useAtlas();
+  // a surgery's kit carries the camera its visibility check chose for every step and screen type
+  const kit = useSurgeryKit(activeGuide?.surgery?.kit);
+  const kitView = state.guide && kit?.kit.views ? kit.kit.views[state.guide.step] : undefined;
   // centre of each tooth by FDI number: the dental frame for "buccal@38"-style camera directions
   const toothCentres = useMemo(() => {
     const out: Record<number, Vec3> = {};
@@ -603,10 +606,10 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
     // guide on a phone: its card covers the lower part — keep the subject above it (same rule as the
     // visibility checks in tools/surgery, src/anatomy/camera.ts LAYOUTS)
-    if (window.innerWidth <= 1100) return state.guide ? { ...none, bottom: Math.round(size.height * 0.46) } : none;
-    // guide running: its card sits bottom-left — centre the model in the space to its right
-    const card = state.guide ? document.querySelector('.atlas-guide')?.getBoundingClientRect() : undefined;
-    if (card?.width) return { ...none, left: card.right };
+    // guide running: the card covers the bottom (phone) or the left (desktop: fixed 400 px at 16 px) — the same
+    // numbers the surgery visibility checks use (no DOM lookup: the card may not be on the page yet)
+    if (state.guide) return guideCovered(size.width, size.height, null);
+    if (window.innerWidth <= 1100) return none;
     if (!l?.width || !r?.width) return none;
     return { ...none, left: l.right, right: size.width - r.left };
   }, [size.width, size.height, state.guide !== null]);
@@ -639,6 +642,10 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     } else if (cmd.kind === 'pose') {
       target = new THREE.Vector3(...cmd.t);
       pos = new THREE.Vector3(...cmd.p);
+    } else if (cmd.kind === 'guide' && kitView && cmd.group === undefined) {
+      const v = viewPose(kitView[layoutClass(size.width)], layout);
+      target = new THREE.Vector3(...v.target);
+      pos = new THREE.Vector3(...v.position);
     } else if (cmd.kind === 'guide' && guideStep?.camera && cmd.group === undefined) {
       // exact camera from the step (e.g. computed with `npm run scene -- frame`)
       target = new THREE.Vector3(...guideStep.camera.target);
@@ -690,7 +697,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     }
     anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.camera.n]);
+  }, [state.camera.n, !!kitView]);
 
   useEffect(() => {
     cameraPose.get = () => {

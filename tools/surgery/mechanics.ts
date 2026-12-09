@@ -452,6 +452,9 @@ export function planMechanics(m: Model, f: Field) {
     roots: rootsPlan.motion ? { ...rootsPlan.motion, pivot: rootsBody.pivot } : null,
     whole: whole.motion ? { ...whole.motion, pivot: wholeBody.pivot } : null,
     needle: needle.path,
+    /** bone triangles the crown's best way out still crosses (0 = it could come out without removing bone) */
+    crownBone: crownRes.best?.bone.size ?? Infinity,
+    crownPaths: crownRes.tried,
     checks,
   };
 }

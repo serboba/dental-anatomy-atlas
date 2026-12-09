@@ -396,6 +396,8 @@ export function buildField(m: Model, spec: FieldSpec) {
     inner,
     inFlapT,
     bend,
+    /** geodesic distance from the flap base (cm), per tissue vertex (Infinity outside the flap) */
+    fromBase,
     incision: incision.map((v) => (dup.get(v) !== undefined ? v : v)),
     incisionPoints: incision.map((v) => V(outer, 3 * v)),
     base,
