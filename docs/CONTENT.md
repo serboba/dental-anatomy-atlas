@@ -207,3 +207,14 @@ goal, how, instruments, risks, tip). 38 is now posed as a mesioangular impaction
 Please also check the 3D animation: incision outline (distal on the crest turning buccally, sulcular along 37,
 release mesial of 37), flap reflected buccally, buccal bone window (lingual plate kept), crown sectioned at the
 neck, crown then roots delivered, interrupted sutures.
+
+### Update 2026-12-09 (owner approved: the cut may run along 37's gum margin)
+- Flap: envelope flap — distal incision behind 38 (towards the cheek), joined to a **sulcular incision along the
+  cheek-side gum margin of 37**; 37's gum is never cut across (no relieving incision through it): the flap stays
+  attached at its mesial end and along its base in the vestibule (base ~15 mm below the crest, beyond the bone
+  removal). Caption of step 3 now says so. **Please check the base depth and the absence of a relieving incision.**
+- The flap is reflected about its base by a computed angle (120°, the smallest that lifts it ≥ 4 mm off the bone
+  window) — a schematic of retraction, not a measured clinical angle.
+- "Why remove bone": the model's 38 has bone over 53 % of its crown (89 % on the cheek side), top 1.8 mm below 37's
+  occlusal level; every one of 1,079 tried ways out crosses bone. Partly bony impaction → bone removal; an erupted
+  or soft-tissue-only 38 would not need it. **Please check this explanation.**

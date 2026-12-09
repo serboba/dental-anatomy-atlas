@@ -57,6 +57,9 @@ export interface FieldSpec {
   distal: number;
   /** the incision keeps at least this distance (cm, along the gum) from a neighbour's gum */
   margin: number;
+  /** neighbours (FDI) whose gum MARGIN may be incised (sulcular incision, envelope flap): their cheek-side gum joins
+   *  the flap, cut only along the gum edge at the crown — never across that gum (the flap stays attached there) */
+  sulcular?: number[];
 }
 
 export interface SurgeryDef {

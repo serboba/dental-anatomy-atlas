@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
-import { guideCovered } from '../anatomy/camera';
+import { guideCovered, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
 import { poseAt } from '../surgery/motion';
 import { SHOT_MODE, useAtlas } from './store';
@@ -16,6 +16,8 @@ import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
 
 type Key = keyof VisualState;
+/** A measuring aid: show runner-up camera `index` of the kit for the current step (−1 = the chosen one). */
+export const viewOverride = { step: -1, layout: '', index: -1 };
 const SEEN_OVERLAY = typeof location !== 'undefined' && new URLSearchParams(location.search).has('seen');
 
 export interface SeenScore {
@@ -32,6 +34,7 @@ interface SurgeryHooks {
   state: () => VisualState;
   pose: (s: Partial<VisualState>) => void;
   seen: () => Promise<SeenScore[]>;
+  view: (index: number) => number;
   camera: () => { position: number[]; look: number[] };
   checks: SurgeryKit['checks'];
 }
@@ -108,13 +111,15 @@ function insideOut(g: THREE.BufferGeometry): boolean {
 }
 
 /** Shader patch: a flat colour for back faces (cut surfaces), and optionally per-vertex removal (bone window:
- *  `aRemove` < uBone is drilled away), the flap motion (flap vertices peel off by `aPeel`, the free edge first; normals blend to the raised shape's) and a raw
+ *  `aRemove` < uBone is drilled away), the flap motion (flap vertices turn about the hinge by `aTurn`, the free edge first) and a raw
  *  colour for the tissue's inner layer and cut walls. */
 function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean }) {
   const u = {
     uBack: { value: new THREE.Color(opts.back) },
     uBone: { value: 0 },
     uF: { value: 0 },
+    uHinge: { value: new THREE.Vector3() },
+    uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uPart: { value: 0 },
     uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
   };
@@ -134,9 +139,11 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
       vHead.push(
         'attribute float aFlap;',
         'attribute float aBend;',
-        'attribute vec3 aPeel;',
-        'attribute vec3 aPeelN;',
+        'attribute float aTurn;',
+        'uniform vec3 uHinge;',
+        'uniform vec3 uAxis;',
         'uniform float uF;',
+        'vec3 surgRot(vec3 v, float a) { return v * cos(a) + cross(uAxis, v) * sin(a) + uAxis * dot(uAxis, v) * (1.0 - cos(a)); }',
         'varying float vSurgFlap;',
       );
       // uPart (visibility measurement only): 1 = everything but the flap, 2 = only the flap
@@ -144,8 +151,8 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
       fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((uPart > 0.5 && uPart < 1.5 && vSurgFlap > 0.5) || (uPart > 1.5 && vSurgFlap < 0.5)) discard;');
       // same formula as flapPoint() in tools/surgery/visibility.ts
       vs = vs
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat surgAmt = smoothstep(0.0, 1.0, clamp((uF - (1.0 - aBend) * 0.3) / 0.7, 0.0, 1.0)) * aFlap;\nobjectNormal = normalize(mix(objectNormal, aPeelN, surgAmt));')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += aPeel * surgAmt;\nvSurgFlap = aFlap;');
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat surgAmt = smoothstep(0.0, 1.0, clamp((uF - (1.0 - aBend) * 0.3) / 0.7, 0.0, 1.0)) * aFlap;\nfloat surgA = aTurn * surgAmt;\nobjectNormal = surgRot(objectNormal, surgA);')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = uHinge + surgRot(transformed - uHinge, surgA);\nvSurgFlap = aFlap;');
     }
     if (opts.raw) {
       vHead.push('attribute float aRaw;', 'varying float vRaw;');
@@ -227,6 +234,14 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
         invalidate();
       },
       seen: () => seenNow(),
+      // show runner-up camera `index` (−1: the chosen one); returns how many there are
+      view: (index) => {
+        viewOverride.step = stepRef.current;
+        viewOverride.layout = layoutClass(three.size.width);
+        viewOverride.index = index;
+        window.dispatchEvent(new Event('odont-view'));
+        return kit.views?.[stepRef.current]?.alt?.[layoutClass(three.size.width)]?.length ?? 0;
+      },
       camera: () => ({ position: three.camera.position.toArray(), look: three.camera.getWorldDirection(new THREE.Vector3()).toArray() }),
       checks: kit.checks,
     };
@@ -393,15 +408,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     g.setAttribute('aFlap', new THREE.BufferAttribute(arr(kit.tissue.flap) as Float32Array, 1));
     g.setAttribute('aBend', new THREE.BufferAttribute(arr(kit.tissue.bend) as Float32Array, 1));
     g.setAttribute('aRaw', new THREE.BufferAttribute(arr(kit.tissue.raw) as Float32Array, 1));
-    const peel = arr(kit.tissue.peel) as Float32Array;
-    g.setAttribute('aPeel', new THREE.BufferAttribute(peel, 3));
-    // normals of the fully raised shape, for lighting while it moves
-    const raised = new THREE.BufferGeometry();
-    const rp = Float32Array.from(arr(kit.tissue.pos) as Float32Array, (x, i) => x + peel[i]);
-    raised.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-    raised.setIndex(g.getIndex());
-    raised.computeVertexNormals();
-    g.setAttribute('aPeelN', raised.getAttribute('normal'));
+    g.setAttribute('aTurn', new THREE.BufferAttribute(arr(kit.tissue.turn) as Float32Array, 1));
     if (DEBUG) {
       const own = arr(kit.tissue.owner);
       const pal = [SURGERY_COLORS.debugOwn, SURGERY_COLORS.debugNb1, SURGERY_COLORS.debugNb2];
@@ -415,6 +422,10 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   const { mat, u } = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: DEBUG ? 'white' : SURGERY_COLORS.mucosa, vertexColors: DEBUG, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
     const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG });
+    // every flap vertex turns about the hinge (the flap's base) by its own angle (aTurn), as the kit planned it
+    const h0 = V(kit.flap.hinge[0]);
+    u.uHinge.value.copy(h0);
+    u.uAxis.value.copy(V(kit.flap.hinge[1]).sub(h0).normalize());
     return { mat: m, u };
   }, [kit]);
   useEffect(

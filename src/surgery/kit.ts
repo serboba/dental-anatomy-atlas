@@ -73,8 +73,10 @@ export interface SurgeryKit {
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef };
+  tissue: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef };
   /** incision, in cutting order, on the tissue surface */
+  /** the flap turns about this line (its base) */
+  flap: { hinge: [Vec3, Vec3] };
   incision: Vec3[];
   section: { point: Vec3; normal: Vec3 };
   crown: KitMotion | null;
@@ -87,7 +89,15 @@ export interface SurgeryKit {
   checks: KitCheck[];
   stats: Record<string, number>;
   /** per main step: the camera chosen by the visibility search for each screen type, and what must be seen */
-  views?: { phone: View; desktop: View; targets: SeenTarget[] }[];
+  views?: {
+    phone: View;
+    desktop: View;
+    /** runner-up cameras (the app's exact measurement may pick one: `npm run surgery -- seen <id> --pick`) */
+    alt?: { phone: View[]; desktop: View[] };
+    /** set by --pick: which camera the exact measurement chose */
+    picked?: { phone?: string; desktop?: string };
+    targets: SeenTarget[];
+  }[];
 }
 
 /** How far each effect has gone: 0 = not yet, 1 = complete. */

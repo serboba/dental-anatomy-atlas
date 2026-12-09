@@ -42,7 +42,7 @@ export const THIRD_MOLAR: SurgeryDef = {
   ],
 
   // 3D animation (kit: npm run surgery -- kit third-molar). Each effect follows the state it shows.
-  field: { tooth: 38, neighbours: [37, 36], vestibule: 0.8, distal: 0.5, margin: 0.1 },
+  field: { tooth: 38, neighbours: [37, 36], vestibule: 1.5, distal: 0.5, margin: 0.1, sulcular: [37] },
   visual: (s) => ({
     solid: s.flap === 'closed' ? 0 : 1,
     needle: s.anaesthesia === 'given' ? 1 : 0,
@@ -143,7 +143,7 @@ export const THIRD_MOLAR: SurgeryDef = {
       atRisk: [RISK_LINGUAL],
       scene: {
         title: 'Incision',
-        caption: 'Distal cut angled towards the cheek, away from the lingual nerve.',
+        caption: 'Distal cut angled towards the cheek, then along the gum margin of 37 — away from the lingual nerve.',
         look: 'occlusal+buccal@38',
         radius: 1.8,
         groups: [
