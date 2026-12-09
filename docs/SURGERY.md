@@ -15,6 +15,7 @@ Node tool over `public/models/head.glb` + manifest (`tools/scene/`). Atlas frame
 | `find wisdom` / `find ian` / `find 38` | ids for names, abbreviations, FDI numbers |
 | `info 38` | system, side, size, bounding box, centre |
 | `dirs 38` | mesial / distal / buccal / lingual / occlusal / apical unit vectors of a tooth |
+| `axis 38 --vs 37` | long axis, tilt, Winter's angle to 37 (mesioangular / vertical / horizontal) |
 | `near 38 --mm 3 [--system nerves]` | what lies within N mm |
 | `dist 38 lingual_nerve_left` | closest distance + closest points |
 | `ray mandible --from 38 --dir buccal@38` | first surface hit along a direction (e.g. buccal bone over 38) |
@@ -56,6 +57,26 @@ A surgery (`src/surgery/types.ts`) is:
 Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fail with the 1-step path
 "remove bone" straight from the start.
 
+## 4. Animation: the 3D kit and visual states (`src/surgery/kit.ts`, `src/atlas/SurgeryLayer.tsx`)
+`npm run surgery -- kit <id>` measures a **kit** on the model → `public/models/surgery/<id>.json`:
+- the **flap** is the model's own gingiva: vertices in the flap region (buccal of the crest from behind the tooth
+  to the mesial line angle of 37) carry a bend weight; the shader turns them about the flap base; triangles that
+  straddle the cut tear open → the incision. Upper gingiva is left out (blocks the view).
+- **incision** line (distal on the crest → buccal turn, sulcular along 37, mesial release), **bone window**
+  (ellipsoid discarded from the mandible in the shader; lingual plate kept), **section plane** through the tooth
+  (crown/roots as two clipped copies), **delivery paths**, **sutures**.
+- with checks: incision ≥ 3 mm from the lingual nerve, window ≥ 2 mm from it and ≥ 1 mm from the IAN, no lingual
+  plate removed.
+
+`SurgeryDef.visual(state)` maps every checked state to how far each effect has gone (`solid`, `incision`, `flap`,
+`bone`, `cut`, `crownOut`, `rootsOut`, `sutures`). Moving one step forward animates the changed effects one after
+another; any other jump cross-fades. So the animation can only show states the model checker proved safe.
+`window.__odontSurgery.busy()` tells recorders when an animation is running.
+
+Open a walkthrough: `/#g=surgery-third-molar/1` (not listed yet — waits for the owner's content review).
+Video: `node pipeline/record_surgery.mjs third-molar <frames>` (virtual clock, smooth without a GPU), then ffmpeg.
+Debug the flap outline with `SHOT_QS='&kitdebug' npm run scene -- shot …`.
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
@@ -66,10 +87,12 @@ Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fai
 ## Status (2026-12-08)
 - Done: scene tool, `#scene=` previews, tooth-relative camera directions, surgery format + checker + statechart,
   impacted lower third molar (9 main steps + 1 alternative), all rules proven over all orders.
-- **Model work before surgeries go public** — the checker flags it: the approximate 38 overlaps the lingual nerve and
-  the IAN (0 mm; they must be ≥ 1 / ≥ 0.5 mm apart). Fix the third-molar placement (derived.py `copy_tooth` shift /
-  a tilted mesioangular pose) and re-run `surgery -- check --strict`.
-- Next (phase 2): procedure animations on the atlas model — incision line on the gingiva surface (points from
+- Done (phase 2a): 38/48 re-posed as a **mesioangular impaction** (50° to 37, Winter) in `derived.py` `pose_tooth`;
+  the pose was searched by `node tools/scene/fit38.ts` (scores rigid poses: roots inside the mandible, ≥ 1 mm from
+  IAN, lingual nerve clear, crown touching 37, below 37's occlusal level). Now 1.7 mm from the IAN, 5.3 mm from the
+  lingual nerve; `surgery -- check --strict` passes. Use the same approach to place any other added structure.
+- Done (phase 2b): kit + animation layer + step details in the card + video recorder (third molar).
+- Next: procedure animations on the atlas model — incision line on the gingiva surface (points from
   `ray`/`surface`), flap reflection, bone trough (clipping), tooth sectioning and delivery along a path, sutures —
   driven by the state variables, so every animation frame matches a checked state. Then a public "Surgery" section
   (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps

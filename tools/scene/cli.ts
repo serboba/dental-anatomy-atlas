@@ -7,6 +7,8 @@
 //   find <words…>                    structures + landmarks matching a name, abbreviation (IAN) or FDI (38)
 //   info <id>                        system, side, FDI, size, bounding box, centre (+ dental frame for teeth)
 //   dirs <fdi>                       mesial / distal / buccal / lingual / occlusal / apical unit vectors
+//   axis <fdi> [--vs <fdi>]         long axis of a tooth, tilt from vertical, angle to another tooth (Winter's
+//                                    angle: 38 vs 37 — ~0 vertical, 11–79° mesioangular, ~90° horizontal)
 //   near <ref> [--mm 4] [--system s] structures within N mm of a structure, landmark or point
 //   dist <refA> <refB>               closest distance and the closest point on each
 //   ray <target> --from <ref> --dir <dir>   first hit on <target> along a direction (e.g. buccal@38)
@@ -135,6 +137,21 @@ async function query() {
       out(f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Array.isArray(v) ? v.map((x) => round(x, 3)) : v])) : `no tooth ${args[0]}`);
       break;
     }
+    case 'axis': {
+      const id = byFdi.get(args[0] ?? die('axis <fdi> [--vs <fdi>]')) ?? die(`no tooth ${args[0]}`);
+      const vs = flag('vs');
+      const a = m.longAxis(id);
+      const deg = (x: number) => round(THREE.MathUtils.radToDeg(Math.acos(Math.min(1, Math.max(-1, x)))), 0);
+      const f = toothFrame(Number(args[0]), centres);
+      const res: Record<string, unknown> = { fdi: Number(args[0]), axis: v3(a), tiltFromVerticalDeg: deg(a.y) };
+      if (f) res.leansTo = a.clone().setY(0).dot(new THREE.Vector3(...f.mesial)) > 0 ? 'mesial' : 'distal';
+      if (vs) {
+        const b = m.longAxis(byFdi.get(vs) ?? die(`no tooth ${vs}`));
+        res[`angleTo${vs}Deg`] = deg(a.dot(b));
+      }
+      out(res);
+      break;
+    }
     case 'near': {
       const r = ref(args[0] ?? die('near <ref>'));
       const lim = Number(flag('mm', '4')) / 10;
@@ -237,7 +254,7 @@ async function shot() {
   page.on('pageerror', (e: Error) => errors.push(e.message));
   page.on('console', (msg: { type(): string; text(): string }) => msg.type() === 'error' && errors.push(msg.text()));
   try {
-    await page.goto(`${base}/?shot#scene=${encodeURIComponent(JSON.stringify(scene))}&step=${step}`, { timeout: 30000 });
+    await page.goto(`${base}/?shot${process.env.SHOT_QS ?? ''}#scene=${encodeURIComponent(JSON.stringify(scene))}&step=${step}`, { timeout: 30000 });
   } catch {
     die(`cannot open ${base} — start it first: npm run build && npm run preview:local`);
   }

@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import { SURGERIES } from '../surgery/index';
+import { toGuide } from '../surgery/logic';
 import { GUIDES, resolveGuides, type Guide, type GuideDef, type GuideStep, type StepDef } from './guides';
 import { readCameraLink } from './share';
 import { SYSTEMS } from './systems';
@@ -201,7 +203,10 @@ interface AtlasCtx {
 
 const Ctx = createContext<AtlasCtx | null>(null);
 
-const GUIDE_IDS = new Set(GUIDES.map((g) => g.id));
+/** Surgery walkthroughs run as guides with a 3D kit (src/surgery, SurgeryLayer). */
+export const SURGERY_GUIDES: GuideDef[] = SURGERIES.map((d) => toGuide(d));
+const ALL_GUIDE_DEFS = [...GUIDES, ...SURGERY_GUIDES];
+const GUIDE_IDS = new Set(ALL_GUIDE_DEFS.map((g) => g.id));
 
 export const SHOT_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shot');
 
@@ -219,7 +224,7 @@ export function readSceneLink(): { def: GuideDef; step: number } | null {
   if (!m) return null;
   try {
     const raw = JSON.parse(decodeURIComponent(m[1]));
-    const def: GuideDef = raw.steps ? { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: raw.blurb ?? '', steps: raw.steps } : { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: '', steps: [raw as StepDef] };
+    const def: GuideDef = raw.steps ? { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: raw.blurb ?? '', steps: raw.steps, surgery: raw.surgery } : { id: SCENE_ID, title: raw.title ?? 'Scene', blurb: '', steps: [raw as StepDef] };
     return { def: { ...def, id: SCENE_ID }, step: Math.max(0, Number(m[2] ?? 1) - 1) };
   } catch (e) {
     console.error('bad #scene= link', e);
@@ -284,7 +289,7 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
     const all = state.neighbours ? [...state.neighbours.inside, ...state.neighbours.touches, ...state.neighbours.near] : [];
     return new Set(state.nbType ? all.filter((id) => byId[id]?.system === state.nbType) : all);
   }, [state.neighbours, state.nbType, byId]);
-  const guides = useMemo(() => resolveGuides(manifest), [manifest]);
+  const guides = useMemo(() => resolveGuides(manifest, ALL_GUIDE_DEFS), [manifest]);
   const sceneGuide = useMemo(() => (SCENE ? resolveGuides(manifest, [SCENE.def])[0] : null), [manifest]);
   const activeGuide = useMemo(
     () => (!state.guide ? null : state.guide.id === SCENE_ID ? sceneGuide : guides.find((x) => x.id === state.guide!.id) ?? null),

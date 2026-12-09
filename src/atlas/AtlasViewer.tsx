@@ -9,6 +9,7 @@ import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MAX_OPACITY, colorOf } from './systems';
+import { SurgeryLayer, useSurgeryKit } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -230,7 +231,9 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
 }
 
 function Scene() {
-  const { manifest, state, guideStep, landmarkById, byId } = useAtlas();
+  const { manifest, state, guideStep, landmarkById, byId, activeGuide } = useAtlas();
+  const kit = useSurgeryKit(activeGuide?.surgery?.kit);
+  const takeover = useMemo(() => new Set(kit ? [...kit.replaces, ...kit.solid] : []), [kit]);
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
   const { gl } = useThree();
@@ -275,10 +278,12 @@ function Scene() {
             entry={s}
             geometry={nodes[s.id].geometry}
             onHover={setHover}
+            takenOver={takeover.has(s.id)}
           />
         ) : null,
       )}
 
+      {kit && <SurgeryLayer kit={kit} nodes={nodes} byId={byId} />}
       {state.landmarks && !guideStep && <Landmarks onHover={setHover} />}
       {guideStep && <GuideLandmarks colors={guideStep.landmarkColor} />}
       {guideStep && <GuideLabels nodes={nodes} />}
@@ -347,9 +352,12 @@ const Structure = memo(function Structure({
   entry,
   geometry,
   onHover,
+  takenOver = false,
 }: {
   entry: StructureEntry;
   geometry: THREE.BufferGeometry;
+  /** drawn by the surgery layer instead */
+  takenOver?: boolean;
   onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void;
 }) {
   const { state, dispatch, visOf, byId, guideStep, neighbourSet } = useAtlas();
@@ -454,6 +462,7 @@ const Structure = memo(function Structure({
       document.body.style.cursor = '';
     }
   }, [clickable, onHover]);
+  if (takenOver) return null;
   return (
     <>
     {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
@@ -653,7 +662,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       }
       if (box.isEmpty()) return;
       const centre = box.getCenter(new THREE.Vector3());
-      const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 4);
+      const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, guideStep.radius ?? 4);
       target = centre;
       // an anatomical direction ("buccal@38") from the real tooth positions, else the named view
       const look = guideStep.look ? parseDir(guideStep.look, toothCentres) : null;

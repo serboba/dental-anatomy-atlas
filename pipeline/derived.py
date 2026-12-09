@@ -13,6 +13,7 @@ Frames: "world" = Z-Anatomy metres (Z up). "atlas" = cm, Y up, centred on the ma
 (three.js frame used by the app). Thresholds below are in the atlas frame (+x = patient's left,
 +y = up, +z = anterior).
 """
+import math
 import bpy
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -92,6 +93,20 @@ def copy_tooth(src, name, shift, scale, F, coll):
     return ob
 
 
+def pose_tooth(ob, F, axis, theta, scale, shift):
+    """Re-pose a copied tooth in the atlas frame: scale + rotate (axis, degrees) about its bbox centre, then shift (cm)."""
+    mw = ob.matrix_world
+    inv = mw.inverted()
+    pts = [F.to_atlas(mw @ v.co) for v in ob.data.vertices]
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    c = (lo + hi) / 2
+    R = Matrix.Rotation(math.radians(theta), 3, Vector(axis).normalized())
+    for v, p in zip(ob.data.vertices, pts):
+        v.co = inv @ F.to_world(c + Vector(shift) + R @ ((p - c) * scale))
+    ob.data.update()
+
+
 # Label landmarks whose Z-Anatomy anchor is far off: name -> atlas-frame position (set by build()).
 PLACED = {}
 
@@ -117,6 +132,11 @@ def build(F):
             m7 = O.get(f'{jaw} second molar tooth' + sfx)
             if m7:
                 ob = copy_tooth(m7, f'{jaw} third molar tooth' + sfx, S(shift), 0.9, F, coll)
+                if jaw == 'Lower':
+                    # Mesioangular impaction (the commonest type): tilted 50 deg so the crown leans on the distal of
+                    # the second molar below its contact, roots in the bone above the canal. Pose found by
+                    # tools/scene/fit38.ts: >= 1 mm from the IAN, >= 1 mm from the lingual nerve, crown touching 37.
+                    pose_tooth(ob, F, S((0.917, 0, 0.398)), 50 * sgn, 0.85, S((0.4, 0.4, 0.4)))
                 new.append((ob, 'teeth', f'{jaw} third molar tooth', ['Third molar', 'Wisdom tooth'], 'added'))
 
         # ---------- lingual nerve: redrawn anterior-medial to the IAN ----------

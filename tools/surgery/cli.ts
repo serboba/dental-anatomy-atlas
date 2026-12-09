@@ -5,6 +5,8 @@
 //                                              writes docs/surgery/<id>/{chart.mmd,report.md,<Module>.tla}
 //   npm run surgery -- shots <id> [--size 1200x800]   one picture per main step → tools/out/surgery/<id>-<n>.png
 //                                              (needs `npm run build && npm run preview:local` running)
+//   npm run surgery -- kit <id>                measure the 3D kit (flap, incision, bone window, section, sutures) on the
+//                                              model → public/models/surgery/<id>.json, with its anatomy checks
 //   npm run surgery -- guide <id>              print the steps as a #scene= guide JSON (for the app / scene shot)
 //
 // Exit 0 = all good, 1 = a rule breaks / a check fails, 2 = bad input.
@@ -35,10 +37,19 @@ const moduleName = (d: SurgeryDef) => d.id.replace(/(^|-)([a-z])/g, (_, __, c: s
 
 if (cmd === 'check') process.exit(await check(pick()));
 else if (cmd === 'guide') console.log(JSON.stringify(toGuide(pick()[0])));
+else if (cmd === 'kit') process.exit(await kit(pick()[0]))
 else if (cmd === 'shots') process.exit(shots(pick()[0]));
 else {
   console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));
   process.exit(cmd ? 2 : 0);
+}
+
+async function kit(d: SurgeryDef): Promise<number> {
+  const { buildKit } = await import('./kit.ts');
+  const rep = await buildKit(d.id);
+  console.log(`kit ${d.id}: flap ${rep.kit.flap.tris.length} triangles of the ${rep.kit.flap.source}, incision ${rep.kit.incision.length} points, ${rep.kit.sutures.length} sutures`);
+  for (const f of rep.facts) console.log(`  ${f.ok ? '✓' : '✗'} ${f.what}: ${round(f.mm, 1)}`);
+  return rep.facts.every((f) => f.ok) ? 0 : 1;
 }
 
 async function check(list: SurgeryDef[]): Promise<number> {

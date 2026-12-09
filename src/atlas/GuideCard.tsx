@@ -22,7 +22,7 @@ export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
       <p className="atlas-guides-menu-lede">Short picture stories. Colours link each nerve or muscle to what it does.</p>
       <ul>
-        {guides.map((g) => (
+        {guides.filter((g) => !g.surgery).map((g) => (
           <li key={g.id}>
             <button
               className="atlas-guide-item"
@@ -100,6 +100,7 @@ export function GuideCard() {
         {step.title}
       </h2>
       <p className="atlas-guide-caption">{step.caption}</p>
+      {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} />}
       <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
         {step.groups.map((gr, i) => (
           <li key={gr.label}>
@@ -119,5 +120,31 @@ export function GuideCard() {
         </button>
       </div>
     </section>
+  );
+}
+
+/** Surgery walkthroughs: what the operator does in this step. */
+function StepDetails({ n }: { n: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string } }) {
+  return (
+    <details className="atlas-guide-details">
+      <summary>Step details</summary>
+      <dl>
+        <dt>Goal</dt>
+        <dd>{n.goal}</dd>
+        <dt>How</dt>
+        <dd>{n.actions}</dd>
+        <dt>Instruments</dt>
+        <dd>{n.instruments.join(' · ')}</dd>
+        <dt>Risks</dt>
+        <dd>{n.risks}</dd>
+        {n.pearl && (
+          <>
+            <dt>Tip</dt>
+            <dd>{n.pearl}</dd>
+          </>
+        )}
+      </dl>
+      <p className="atlas-guide-review">Written for Odont, under review by a dental student — a study aid, not clinical instructions.</p>
+    </details>
   );
 }

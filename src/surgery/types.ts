@@ -7,6 +7,7 @@
 // the atlas model, so authors and agents preview it with `npm run surgery -- shots <id>`.
 // Clinical text needs the owner's review (docs/CONTENT.md).
 import type { StepDef } from '../atlas/guides';
+import type { VisualState } from './kit';
 
 /** Values a state variable can take, e.g. flap: ['closed', 'incised', 'raised', 'sutured']. The first is the start. */
 export type StateVars = Record<string, readonly string[]>;
@@ -57,5 +58,8 @@ export interface SurgeryDef {
   anatomy?: { a: string; b: string; minMm?: number; maxMm?: number; why: string }[];
   /** plain-English name of a state, for the chart (statechart view) */
   describe: (s: Record<string, string>) => string;
+  /** 3D animation: how far each effect of the kit (src/surgery/kit.ts) has gone in a state. Pure function of
+   *  the state, so every animation frame shows a checked state. */
+  visual?: (s: Record<string, string>) => VisualState;
   sources: { title: string; url: string }[];
 }

@@ -1,6 +1,7 @@
 // Visual guides: short picture stories. Each step lights up a few structures in matching colours
 // (e.g. a nerve and the teeth it supplies share one colour) with one short caption.
 // Clinical content written for Odont — needs the owner's review (listed in docs/CONTENT.md).
+import type { VisualState } from '../surgery/kit';
 import type { Manifest, SystemId, Visibility } from './types';
 
 // Okabe–Ito palette (colour-blind safe). Always shown together with a label, never colour alone.
@@ -68,6 +69,8 @@ export interface StepDef {
   look?: string;
   /** exact camera; overrides view/look */
   camera?: CameraPose;
+  /** frame at least this radius (cm, default 4); smaller = closer (surgical close-ups ~1.6) */
+  radius?: number;
 }
 export interface GuideDef {
   id: string;
@@ -75,6 +78,14 @@ export interface GuideDef {
   /** one line for the list and the page description */
   blurb: string;
   steps: StepDef[];
+  /** a surgery walkthrough: its 3D kit (public/models/surgery/<kit>.json) and the visual state of each step */
+  surgery?: GuideSurgery;
+}
+export interface GuideSurgery {
+  kit: string;
+  visual: VisualState[];
+  /** per step: what the operator does (shown under "Step details") */
+  notes?: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string }[];
 }
 
 const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27, 28];
@@ -333,6 +344,7 @@ export interface GuideStep {
   view: GuideView;
   look?: string;
   camera?: CameraPose;
+  radius?: number;
   context: Partial<Record<SystemId, Visibility>>;
   groups: GuideGroup[];
   frameOn?: number[];
@@ -346,6 +358,7 @@ export interface Guide {
   title: string;
   blurb: string;
   steps: GuideStep[];
+  surgery?: GuideSurgery;
 }
 
 /** Turn names / FDI numbers into model ids. Unknown names are reported in dev and skipped. */
@@ -354,6 +367,7 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
     id: g.id,
     title: g.title,
     blurb: g.blurb,
+    surgery: g.surgery,
     steps: g.steps.map((st) => {
       const colorOf: Record<string, string> = {};
       const landmarkColor: Record<string, string> = {};
@@ -369,7 +383,7 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
         const labelIds = gr.labelOn ? m.structures.filter((x) => ids.includes(x.id) && x.base === gr.labelOn).map((x) => x.id) : undefined;
         return { label: gr.label, color, ids, landmarks: lms, labelIds };
       });
-      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
+      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
     }),
   }));
 }
