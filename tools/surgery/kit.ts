@@ -80,7 +80,7 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
       bendA.push(f.bend[i]);
       rawA.push(layer);
       const s = f.srcOf[i];
-      ownerA.push(f.flapV[s] ? 9 : f.own.src[s]);
+      ownerA.push(f.flapV[s] ? 8 + f.flapV[s] : f.own.src[s]);
     }
 
   // ---- sutures: across the incision every ~4 mm (not in the last 1.5 mm at either end)

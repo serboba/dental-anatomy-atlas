@@ -303,7 +303,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       const own = arr(kit.tissue.owner);
       const pal = [SURGERY_COLORS.debugOwn, SURGERY_COLORS.debugNb1, SURGERY_COLORS.debugNb2];
       const col = new Float32Array(own.length * 3);
-      own.forEach((o, i) => new THREE.Color(o === 9 ? SURGERY_COLORS.debug : pal[o] ?? SURGERY_COLORS.debugNone).toArray(col, 3 * i));
+      own.forEach((o, i) => new THREE.Color(o === 9 ? SURGERY_COLORS.debug : o >= 10 ? SURGERY_COLORS.debugPart2 : pal[o] ?? SURGERY_COLORS.debugNone).toArray(col, 3 * i));
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     }
     g.computeVertexNormals();

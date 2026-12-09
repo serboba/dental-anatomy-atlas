@@ -469,29 +469,34 @@ function planNeedle(m: Model, side: string, obstacles: Obstacle[], toothC: THREE
   barrel.y = Math.max(pm[0].max.y, pm[1].max.y) + 0.6;
   if (!lm) return { path: null, checks: [{ layer: 'mechanics' as const, what: 'needle: no mandibular foramen landmark', ok: false }] };
   const fo = new THREE.Vector3(...lm.position);
-  // candidate tips: a little above the foramen, moved medially (towards the midline) until clear of nerve and bone
+  // candidate tips: beside the nerve where it runs to the foramen (from the foramen up to 1 cm above it), moved
+  // 1–3 mm towards the midline (the side the needle comes from); the first with a clear path wins
   const medial = new THREE.Vector3(side === 'left' ? -1 : 1, 0, 0);
   const tmp = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const inBone = insideOf(m.bvh('mandible'));
+  const ianG = m.geometries.get(`inferior_alveolar_nerve_${side}`)!.getAttribute('position');
+  const ianPts = Array.from({ length: ianG.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(ianG, i))
+    .filter((p) => p.distanceTo(fo) < 1.2 && p.y >= fo.y - 0.05)
+    .sort((a2, b2) => Math.abs(a2.y - fo.y - 0.4) - Math.abs(b2.y - fo.y - 0.4));
   let best: { tip: THREE.Vector3; dIan: number; dLing: number } | null = null;
-  for (const up of [0.6, 0.5, 0.7, 0.4, 0.8]) {
-    if (best) break;
-    for (let k = 0; k <= 10; k++) {
-      const tip = fo.clone().add(new THREE.Vector3(0, up, 0)).addScaledVector(medial, 0.05 * k);
-      ian.closestPointToPoint(tip, tmp);
-      const dIan = tmp.distance;
-      lingual.closestPointToPoint(tip, tmp);
-      const dLing = tmp.distance;
-      const dir = tip.clone().sub(barrel).normalize();
-      const seg = new THREE.Line3(tip.clone().addScaledVector(dir, -2.5), tip);
-      const g = new THREE.CylinderGeometry(0.02, 0.02, seg.distance(), 6).translate(0, seg.distance() / 2, 0);
-      const mtx = new THREE.Matrix4().compose(seg.start, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), new THREE.Vector3(1, 1, 1));
-      const hit = obstacles.some((o) => o.bvh.intersectsGeometry(g, mtx));
-      if (!hit && dIan >= 0.08 && dLing >= 0.05) {
+  search: for (const p of ianPts.filter((_, i) => i % 3 === 0))
+    for (const off of [0.15, 0.2, 0.25, 0.3])
+      for (const lift of [0, 0.1, -0.1]) {
+        const tip = p.clone().addScaledVector(medial, off).add(new THREE.Vector3(0, lift, 0));
+        if (inBone(tip)) continue;
+        ian.closestPointToPoint(tip, tmp);
+        const dIan = tmp.distance;
+        lingual.closestPointToPoint(tip, tmp);
+        const dLing = tmp.distance;
+        if (dIan < 0.1 || dIan > 0.3 || dLing < 0.05) continue;
+        const dir = tip.clone().sub(barrel).normalize();
+        const seg = new THREE.Line3(tip.clone().addScaledVector(dir, -2.5), tip);
+        const g = new THREE.CylinderGeometry(0.02, 0.02, seg.distance(), 6).translate(0, seg.distance() / 2, 0);
+        const mtx = new THREE.Matrix4().compose(seg.start, new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), new THREE.Vector3(1, 1, 1));
+        if (obstacles.some((o) => o.box.intersectsBox(new THREE.Box3().setFromPoints([seg.start, seg.end])) && o.bvh.intersectsGeometry(g, mtx))) continue;
         best = { tip, dIan, dLing };
-        break;
+        break search;
       }
-    }
-  }
   if (!best) {
     checks.push({ layer: 'mechanics', what: 'needle: no clear path to the pterygomandibular space', ok: false });
     return { path: null, checks };
@@ -499,7 +504,7 @@ function planNeedle(m: Model, side: string, obstacles: Obstacle[], toothC: THREE
   const dir = best.tip.clone().sub(barrel).normalize();
   const entry = best.tip.clone().addScaledVector(dir, -2.5);
   checks.push({ layer: 'mechanics', what: 'needle reaches the pterygomandibular space without touching bone or teeth (25 mm inserted)', ok: true });
-  checks.push({ layer: 'anatomy', what: 'needle tip ↔ inferior alveolar nerve (close, not in it)', ok: best.dIan >= 0.08 && best.dIan <= 0.4, value: best.dIan * 10, unit: 'mm' });
+  checks.push({ layer: 'anatomy', what: 'needle tip ↔ inferior alveolar nerve (1–3 mm: close, not in it)', ok: best.dIan >= 0.1 && best.dIan <= 0.3, value: best.dIan * 10, unit: 'mm' });
   checks.push({ layer: 'anatomy', what: 'needle tip ↔ lingual nerve', ok: best.dLing >= 0.05, value: best.dLing * 10, unit: 'mm' });
   void toothC;
   return { path: { entry, tip: best.tip, barrel }, checks };

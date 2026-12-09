@@ -163,6 +163,7 @@ export const SURGERY_COLORS = {
   bur: '#d9b54a',
   debug: '#22cc44',
   debugOwn: '#e08a3c',
+  debugPart2: '#e0e03c',
   debugNb1: '#3c7be0',
   debugNb2: '#8a3ce0',
   debugNone: '#9a9a9a',

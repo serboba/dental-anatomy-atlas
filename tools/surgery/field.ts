@@ -74,6 +74,9 @@ export function buildField(m: Model, spec: FieldSpec) {
   /** height above the crest plane (cm) */
   const hc = (p: THREE.Vector3) => p.y - occY(p) - boneTop;
   const crestY = boneTop;
+  // the back of the crown (the part of the tooth near the crest): flap limits are measured from it — the roots of
+  // a tipped tooth reach much further back
+  const uCrown = Math.min(...tv.filter((p) => hc(p) > -0.35).map((p) => loc(p).u));
 
   // ---- bone patch: mandible triangles in the region of interest, refined
   const inROI = (p: THREE.Vector3) => {
@@ -103,7 +106,16 @@ export function buildField(m: Model, spec: FieldSpec) {
   const holeOf = new Int32Array(NP).fill(-1); // index into spec.neighbours: an erupted crown stands here
   const overTooth = new Uint8Array(NP);
   const DEFAULT = 0.17;
+  // only the OUTER bone surface carries soft tissue: the source mandible also has inner surfaces (the canal),
+  // from which the outward ray meets the jaw again within a few mm
+  const mandBVH = m.bvh('mandible');
+  const outerBone = new Uint8Array(NP);
   for (let i = 0; i < NP; i++) {
+    const hit = mandBVH.raycastFirst(new THREE.Ray(pp(i).addScaledVector(pn(i), 0.01), pn(i)), THREE.DoubleSide);
+    outerBone[i] = !hit || hit.distance > 0.6 ? 1 : 0;
+  }
+  for (let i = 0; i < NP; i++) {
+    if (!outerBone[i]) continue;
     const p = pp(i), n = pn(i);
     const ray = new THREE.Ray(p.clone().addScaledVector(n, 0.003), n);
     const gh = ging.raycast(ray, THREE.DoubleSide).filter((h) => h.distance < 0.6);
@@ -157,14 +169,15 @@ export function buildField(m: Model, spec: FieldSpec) {
     const nb = pn(i).dot(B);
     const h = hc(pp(i));
     // over the tooth up to 5 mm above the crest; behind it the cut climbs the anterior ramus (up to 8 mm)
-    const depthOK = h > -spec.vestibule && h < (l.u < uTooth ? 0.8 : 0.5);
-    const distalOK = l.u > uTooth - spec.distal;
+    const depthOK = h > -spec.vestibule && h < 0.5;
+    const distalOK = l.u > uCrown - spec.distal;
     // over the tooth: crest and cheek side; behind it the boundary turns progressively to the cheek side (the
     // distal incision starts on the crest and turns buccally, away from the lingual nerve)
-    const sideOK = nb > -0.15 + 0.5 * Math.min(1, Math.max(0, (uTooth - l.u) / spec.distal));
+    const sideOK = nb > -0.15 + 0.5 * Math.min(1, Math.max(0, (uCrown - l.u) / spec.distal));
     const clearOfNb = Math.min(...nbDist.map((d) => d[i])) >= spec.margin;
     // tissue over the impacted crown always belongs to the flap (the crown is reached through it)
-    if (clearOfNb && ((depthOK && distalOK && sideOK) || overTooth[i])) flapV[i] = 1;
+    // (but never on the tongue side: where the crown shows through the lingual plate, the tissue stays)
+    if (clearOfNb && depthOK && distalOK && (sideOK || (overTooth[i] && nb > -0.3))) flapV[i] = 1;
   }
   if (process.env.KIT_DEBUG) {
     const cnt = { own: 0, depth: 0, distal: 0, side: 0, margin: 0, all: 0 };
@@ -186,34 +199,132 @@ export function buildField(m: Model, spec: FieldSpec) {
   // keep the substantial parts (a thin rule boundary can split one flap); drop specks
   flapV.fill(0);
   for (const comp of comps) if (comp.length >= 0.25 * (comps[0]?.length ?? 0)) for (const v of comp) flapV[v] = 1;
+  // join parts that nearly touch (closing: grow a few rings (~2 mm) within the tooth's own tissue, shrink back)
+  const grow = (src: Uint8Array) => {
+    const out = src.slice();
+    for (let i = 0; i < NP; i++) if (src[i]) for (const { v } of adjP[i]) if (covered[v] && own.src[v] === OWN_TOOTH && pn(v).dot(B) > -0.3) out[v] = 1;
+    return out;
+  };
+  const shrink = (src: Uint8Array, keep: Uint8Array) => {
+    const out = src.slice();
+    for (let i = 0; i < NP; i++) if (src[i] && !keep[i] && adjP[i].some(({ v }) => !src[v])) out[i] = 0;
+    return out;
+  };
+  const before = flapV.slice();
+  const RINGS = 5;
+  let closed = flapV.slice();
+  for (let k = 0; k < RINGS; k++) closed = grow(closed);
+  for (let k = 0; k < RINGS; k++) closed = shrink(closed, before);
+  flapV.set(closed);
+  // fill holes: tissue islands of the tooth's own tissue completely surrounded by the flap
+  const fillHoles = () => {
+    for (const hole of components(adjP, (v) => covered[v] === 1 && !flapV[v])) {
+      const inner = new Set(hole);
+      const enclosed = hole.length < 400 && hole.every((v) => own.src[v] === OWN_TOOTH && adjP[v].every(({ v: u }) => inner.has(u) || flapV[u] || !covered[u]));
+      const touchesEdge = hole.some((v) => adjP[v].some(({ v: u }) => !covered[u]));
+      if (enclosed && !touchesEdge) for (const v of hole) flapV[v] = 1;
+    }
+  };
+  fillHoles();
+  // one piece after closing
+  let comps2 = components(adjP, (v) => flapV[v] === 1).sort((a2, b2) => b2.length - a2.length);
+  // still in parts: keep the part that covers the crown (the tooth is reached through it). Joining parts across
+  // the tongue side is never allowed (the checks below would fail it: lingual nerve).
+  const overCount = (comp: number[]) => comp.filter((v) => overTooth[v]).length;
+  comps2.sort((a2, b2) => overCount(b2) - overCount(a2) || b2.length - a2.length);
+  if (process.env.KIT_KEEPALL) comps2.forEach((comp, k) => comp.forEach((v) => (flapV[v] = 1 + k)));
+  else {
+    const keep = new Set(comps2[0] ?? []);
+    for (let i = 0; i < NP; i++) if (flapV[i] && !keep.has(i)) flapV[i] = 0;
+  }
+  // smooth the outline (a short closing) and fill what it encloses
+  if (!process.env.KIT_KEEPALL) {
+    const b0 = flapV.slice();
+    let cl = flapV.slice();
+    for (let k = 0; k < 2; k++) cl = grow(cl);
+    for (let k = 0; k < 2; k++) cl = shrink(cl, b0);
+    flapV.set(cl);
+    fillHoles();
+  }
+  if (!process.env.KIT_KEEPALL) comps2 = components(adjP, (v) => flapV[v] === 1).sort((a2, b2) => b2.length - a2.length);
+  if (process.env.KIT_DEBUG) {
+    console.log('flap parts after closing', comps2.map((x) => x.length));
+    for (const comp of comps2) {
+      const L = comp.map((v) => ({ ...loc(pp(v)), h: hc(pp(v)), nb: pn(v).dot(B), ot: overTooth[v] }));
+      const r = (k: 'u' | 'w' | 'h' | 'nb') => [Math.min(...L.map((x) => x[k])), Math.max(...L.map((x) => x[k]))].map((x) => +(k === 'nb' ? x : x * 10).toFixed(1));
+      // gap to the main part
+      let gap = Infinity;
+      if (comp !== comps2[0]) for (const v of comp) for (const w of comps2[0]) gap = Math.min(gap, pp(v).distanceTo(pp(w)));
+      console.log('  part', comp.length, 'u', r('u'), 'w', r('w'), 'h', r('h'), 'nB', r('nb'), 'overTooth', L.filter((x) => x.ot).length, 'gap mm', +(gap * 10).toFixed(2));
+    }
+  }
+  if (!process.env.KIT_KEEPALL) {
+    flapV.fill(0);
+    for (const v of comps2[0] ?? []) flapV[v] = 1;
+  }
+  if (process.env.KIT_KEEPALL) comps2.forEach((comp, k) => comp.forEach((v) => (flapV[v] = 1 + k)));
   const tissue: TriMesh = { pos: [...patch.pos], tris: [] };
   const tissueTriIds: number[] = [];
   for (let t = 0; t < tcount(patch); t++) if (tissueTri(t)) {
     tissue.tris.push(patch.tris[3 * t], patch.tris[3 * t + 1], patch.tris[3 * t + 2]);
     tissueTriIds.push(t);
   }
-  const flapTri = (t: number) => flapV[tissue.tris[3 * t]] === 1 && flapV[tissue.tris[3 * t + 1]] === 1 && flapV[tissue.tris[3 * t + 2]] === 1;
+  const flapTri = (t: number) => flapV[tissue.tris[3 * t]] > 0 && flapV[tissue.tris[3 * t + 1]] > 0 && flapV[tissue.tris[3 * t + 2]] > 0;
   const nFlapTris = Array.from({ length: tcount(tissue) }, (_, t) => t).filter(flapTri).length;
 
   // ---- incision = flap boundary against other tissue, except the base in the vestibule
-  const low = (v: number) => hc(pp(v)) <= -spec.vestibule + 0.12;
+  // base vs cut: along the base the uncut tissue lies BELOW the flap (towards the vestibule); everywhere else
+  // (crest, distal, the release next to the neighbour) the edge is cut
+  const triC = (t: number) => [0, 1, 2].reduce((acc, k) => acc.add(pp(tissue.tris[3 * t + k])), new THREE.Vector3()).divideScalar(3);
   const bnd = boundary(tissue, flapTri);
-  const cut = bnd.filter((e) => e.other >= 0 && !(low(e.a) && low(e.b)));
-  const base = bnd.filter((e) => low(e.a) && low(e.b));
-  const open = bnd.filter((e) => e.other < 0 && !(low(e.a) && low(e.b)));
-  const ch = chains(cut).sort((a, b) => b.length - a.length);
+  const isBase = (e: { a: number; b: number; tri: number; other: number }) => {
+    const inside = triC(e.tri), outside = e.other >= 0 ? triC(e.other) : null;
+    const len = pp(e.a).distanceTo(pp(e.b));
+    return hc(pp(e.a)) < -spec.vestibule * 0.6 && hc(pp(e.b)) < -spec.vestibule * 0.6 && (!outside || hc(outside) < hc(inside) - 0.3 * len);
+  };
+  const cut = bnd.filter((e) => e.other >= 0 && !isBase(e));
+  const base = bnd.filter(isBase);
+  const open = bnd.filter((e) => e.other < 0 && !isBase(e));
+  const chainLen = (c2: number[]) => c2.slice(1).reduce((acc, v, k) => acc + pp(v).distanceTo(pp(c2[k])), 0);
+  const ch = chains(cut).sort((a, b) => chainLen(b) - chainLen(a));
+  if (process.env.KIT_DEBUG) {
+    const fu = [...Array(NP).keys()].filter((v) => flapV[v]).map((v) => loc(pp(v)).u);
+    console.log('flap u range mm', +(Math.min(...fu) * 10).toFixed(1), +(Math.max(...fu) * 10).toFixed(1), 'limit', +((uCrown - spec.distal) * 10).toFixed(1), 'uCrown', +(uCrown * 10).toFixed(1), 'uTooth', +(uTooth * 10).toFixed(1));
+  }
+  if (process.env.KIT_DEBUG) console.log('incision chains (mm):', ch.map((c2) => +(chainLen(c2) * 10).toFixed(1)), 'closed:', ch.map((c2) => c2[0] === c2[c2.length - 1]));
   const incision = ch[0] ?? [];
 
   // ---- checks: the cut stays in the tooth's territory
   const touched = [...new Set(incision)];
   const nbTouched = touched.filter((v) => own.src[v] !== OWN_TOOTH).length;
   const minMargin = Math.min(...touched.map((v) => Math.min(...nbDist.map((d) => d[v]))));
+  checks.push({ layer: 'region', what: 'soft tissue only on the outer bone surface', ok: [...Array(NP).keys()].every((v) => !covered[v] || outerBone[v]), value: NP - outerBone.reduce((a2, b2) => a2 + b2, 0), unit: 'inner bone vertices left bare' });
   checks.push({ layer: 'region', what: `flap: ${nFlapTris} tissue triangles, all owned by ${spec.tooth}`, ok: nFlapTris > 50 && [...Array(NP).keys()].every((v) => !flapV[v] || own.src[v] === OWN_TOOTH) });
   checks.push({ layer: 'region', what: 'incision is one continuous cut', ok: ch.length === 1, value: ch.length, unit: 'pieces' });
+  {
+    // length of the cut as drawn (smoothed over the 0.4 mm mesh steps)
+    const pts = incision.map(pp);
+    const sm = pts.map((_, k) => pts.slice(Math.max(0, k - 3), k + 4).reduce((acc, q) => acc.add(q.clone()), new THREE.Vector3()).divideScalar(Math.min(pts.length, k + 4) - Math.max(0, k - 3)));
+    const len = sm.slice(1).reduce((acc, q, k) => acc + q.distanceTo(sm[k]), 0) * 10;
+    checks.push({ layer: 'region', what: 'incision length (smoothed)', ok: len > 15 && len < 70, value: len, unit: 'mm' });
+  }
   checks.push({ layer: 'region', what: `incision vertices in another tooth's tissue`, ok: nbTouched === 0, value: nbTouched });
   checks.push({ layer: 'region', what: `incision ↔ tissue of ${spec.neighbours.join(', ')} (along the gum)`, ok: minMargin >= spec.margin - 1e-6, value: minMargin * 10, unit: 'mm' });
   checks.push({ layer: 'region', what: 'flap edge never runs into a crown or the edge of the field', ok: open.length === 0, value: open.length, unit: 'edges' });
   checks.push({ layer: 'region', what: 'flap keeps a base in the vestibule', ok: base.length >= 4, value: base.length, unit: 'edges' });
+  // the incision stays away from the lingual nerve
+  {
+    const ln = m.bvh(`lingual_nerve_${side}`);
+    const t2 = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+    let d = Infinity;
+    for (const v of incision) {
+      ln.closestPointToPoint(pp(v), t2);
+      d = Math.min(d, t2.distance);
+    }
+    checks.push({ layer: 'anatomy', what: 'incision ↔ lingual nerve', ok: d >= 0.3, value: d * 10, unit: 'mm' });
+    const lingualCut = incision.filter((v) => pn(v).dot(B) < -0.45).length;
+    checks.push({ layer: 'region', what: 'incision never on the tongue side', ok: lingualCut === 0, value: lingualCut, unit: 'points' });
+  }
 
   // ---- split the tissue along the incision so the flap can move on its own
   const flapTriSet = new Set(Array.from({ length: tcount(tissue) }, (_, t) => t).filter(flapTri));

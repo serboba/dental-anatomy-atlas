@@ -42,7 +42,7 @@ export const THIRD_MOLAR: SurgeryDef = {
   ],
 
   // 3D animation (kit: npm run surgery -- kit third-molar). Each effect follows the state it shows.
-  field: { tooth: 38, neighbours: [37, 36], vestibule: 1.0, distal: 1.0, margin: 0.1 },
+  field: { tooth: 38, neighbours: [37, 36], vestibule: 0.8, distal: 0.5, margin: 0.1 },
   visual: (s) => ({
     solid: s.flap === 'closed' ? 0 : 1,
     needle: s.anaesthesia === 'given' ? 1 : 0,
