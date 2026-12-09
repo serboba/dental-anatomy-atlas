@@ -423,11 +423,27 @@ export function buildField(m: Model, spec: FieldSpec) {
   }
   const fromBase = geodesic(adjT, baseSeeds, (v) => inFlapT[v] === 1).d;
   const maxB = Math.max(...[...fromBase].filter(Number.isFinite));
+  // two creases: the flap folds sharply at its base in the vestibule (it turns fully ~3 mm from it), but towards
+  // where it is merely held (the neighbour's gum at its front end, gaps of the model) it turns gradually over ~10 mm
+  // — tissue held at one end is drawn along, not folded there
+  const pinSeeds = new Map<number, number>();
+  for (const e of base) if (!deepBase(e)) {
+    pinSeeds.set(e.a, 0);
+    pinSeeds.set(e.b, 0);
+  }
+  const fromPin = pinSeeds.size ? geodesic(adjT, pinSeeds, (v) => inFlapT[v] === 1).d : null;
+  const deepSeeds = new Map<number, number>();
+  for (const e of base) if (deepBase(e)) {
+    deepSeeds.set(e.a, 0);
+    deepSeeds.set(e.b, 0);
+  }
+  const fromDeep = geodesic(adjT, deepSeeds.size ? deepSeeds : baseSeeds, (v) => inFlapT[v] === 1).d;
+  const ss = (h: number) => (h <= 0 ? 0 : h >= 1 ? 1 : h * h * (3 - 2 * h));
   const bend = new Float32Array(tissueN);
   for (let i = 0; i < tissueN; i++) if (inFlapT[i] && Number.isFinite(fromBase[i])) {
-    // the flap creases close to where it stays attached: it turns fully ~3 mm away from the base
-    const h = Math.min(1, fromBase[i] / 0.3);
-    bend[i] = h * h * (3 - 2 * h);
+    const dDeep = Number.isFinite(fromDeep[i]) ? fromDeep[i] : 1;
+    const dPin = fromPin && Number.isFinite(fromPin[i]) ? fromPin[i] : 1;
+    bend[i] = ss(dDeep / 0.3) * ss(dPin / 1.0);
   }
   const deep = base.filter(deepBase);
   const baseV = [...new Set((deep.length >= 2 ? deep : base).flatMap((e) => [e.a, e.b]))].map(pp);
@@ -477,6 +493,8 @@ export function buildField(m: Model, spec: FieldSpec) {
     incisionPoints: incision.map((v) => V(outer, 3 * v)),
     base,
     hinge: [h0, h1] as [THREE.Vector3, THREE.Vector3],
+    /** the base in the vestibule (deep part): the line each part of the flap turns about */
+    deepBase: (deep.length >= 2 ? deep : base).map((e) => [e.a, e.b] as [number, number]),
     checks,
     stats: { patchVerts: NP, patchTris: tcount(patch), tissueTris: tcount(tissue), flapTris: nFlapTris, edgeMm: avgEdge(patch) * 10 },
   };

@@ -230,15 +230,16 @@ function peelOf(m: Model, f: ReturnType<typeof buildField>, mech: ReturnType<typ
         }
       });
     }
-    for (let it = 0; it < 10; it++) {
-      const nx = Float32Array.from(scale);
+    // a smooth hold-back: neighbours may differ by at most 100 % over 3 mm (relaxation; it can only shrink values)
+    for (let it = 0, changed = true; it < 400 && changed; it++) {
+      changed = false;
       for (let i = 0; i < N; i++) {
         if (!f.inFlapT[i]) continue;
-        let sum = scale[i], c = 1;
-        for (const { v: u } of adjT[i]) if (f.inFlapT[u]) { sum += scale[u]; c++; }
-        nx[i] = Math.min(scale[i], sum / c);
+        for (const { v: u, w } of adjT[i]) {
+          const lim = (f.inFlapT[u] ? scale[u] : 0) + w / 0.3;
+          if (scale[i] > lim + 1e-6) { scale[i] = lim; changed = true; }
+        }
       }
-      scale.set(nx);
     }
     const turn = new Float32Array(N);
     const peel = new Float32Array(6 * N);
@@ -286,6 +287,8 @@ function peelOf(m: Model, f: ReturnType<typeof buildField>, mech: ReturnType<typ
     let open = 0, win = 0;
     for (let t = 0; t < tcount(f.patch); t++) {
       if (!mech.removed[t]) continue;
+      // bone next to the attached base can never be uncovered (its own check reports it): judge the rest
+      if ([0, 1, 2].some((k) => f.fromBase[f.patch.tris[3 * t + k]] < 0.3)) continue;
       const p = new THREE.Vector3(), n = new THREE.Vector3();
       for (let k = 0; k < 3; k++) {
         const v = f.patch.tris[3 * t + k];
@@ -298,9 +301,30 @@ function peelOf(m: Model, f: ReturnType<typeof buildField>, mech: ReturnType<typ
       const hit = flapBvh.raycastFirst(new THREE.Ray(p.addScaledVector(n, 0.02), n), THREE.DoubleSide);
       if (!hit || hit.distance > 0.4) open++;
     }
+    // how far it stands out from the jaw (a retracted flap lies folded back against it)
+    const mandB = m.bvh('mandible');
+    let stand = 0, ns = 0;
+    for (let i = 0; i < N; i += 2) {
+      if (!f.inFlapT[i] || !f.bend[i]) continue;
+      stand += mandB.closestPointToPoint(lift(0, i), {} as never, 0, 3)?.distance ?? 3;
+      ns++;
+    }
+    stand = ns ? stand / ns : 0;
+    // how much the tissue is stretched (edges of the flap; against at least 0.2 mm — the mesh has a few
+    // near-degenerate edges)
+    let stretch = 0;
+    for (let t = 0; t < tcount(f.tissue); t++) {
+      const vs = [0, 1, 2].map((k) => f.tissue.tris[3 * t + k]);
+      if (!vs.every((v) => f.inFlapT[v])) continue;
+      for (let k = 0; k < 3; k++) {
+        const a = vs[k], b = vs[(k + 1) % 3];
+        const l0 = P(f.outer, a).distanceTo(P(f.outer, b));
+        stretch = Math.max(stretch, lift(0, a).distanceTo(lift(0, b)) / Math.max(l0, 0.02) - 1);
+      }
+    }
     let maxMove = 0;
     for (let i = 0; i < 2 * N; i++) maxMove = Math.max(maxMove, Math.hypot(peel[3 * i], peel[3 * i + 1], peel[3 * i + 2]));
-    return { deg, peel, turn, hits, open: win ? open / win : 0, maxMove };
+    return { deg, peel, turn, hits, open: win ? open / win : 0, maxMove, stand, stretch };
   };
 
   // the base stays attached: bone right at it can never be uncovered by reflecting the flap
@@ -313,25 +337,29 @@ function peelOf(m: Model, f: ReturnType<typeof buildField>, mech: ReturnType<typ
       if (!(f.fromBase[v] < 0.3)) winClear++;
     }
   }
-  // the smallest passing angle; if none passes, the best one (nothing hit first, then the most window open)
-  let r: ReturnType<typeof raise> | null = null;
+  // among the angles that lift the flap off the window and enter nothing, the one where it lies closest to the jaw
+  // (folded back, as a retractor holds it); if none passes, the best one (nothing entered first, then most open)
+  type Res = ReturnType<typeof raise>;
+  const passes = (x: Res) => x.open >= 0.95 && !x.hits.length;
+  let r: Res | null = null;
   const tried: string[] = [];
-  for (let deg = 60; deg <= 170; deg += 10) {
+  for (let deg = 60; deg <= 180; deg += 10) {
     const x = raise(deg);
-    tried.push(`${deg}°: ${Math.round(x.open * 100)}% open${x.hits.length ? ', into ' + x.hits.join(', ') : ''}`);
+    tried.push(`${deg}°: ${Math.round(x.open * 100)}% open, ${(x.stand * 10).toFixed(1)} mm out, stretch ${Math.round(x.stretch * 100)}%${x.hits.length ? ', into ' + x.hits.join(', ') : ''}`);
     if (process.env.KIT_DEBUG) console.log('flap reflection', tried.at(-1));
-    const better = !r || (x.hits.length === 0 && r.hits.length > 0) || (x.hits.length === 0) === (r.hits.length === 0) && x.open > r.open + 0.005;
+    const better = !r || (passes(x) && !passes(r)) || (passes(x) && passes(r) && x.stand < r.stand - 0.005) || (!passes(x) && !passes(r) && ((x.hits.length === 0 && r.hits.length > 0) || ((x.hits.length === 0) === (r.hits.length === 0) && x.open > r.open + 0.005)));
     if (better) r = x;
-    if (x.open >= 0.85 && !x.hits.length) break;
   }
   r = r!;
   const checks: Check[] = [
-    { layer: 'mechanics', what: `flap reflected ${r.deg}° about its base (searched: the smallest angle that opens the bone window)`, ok: r.open >= 0.85 && !r.hits.length, value: r.deg, unit: '°' },
+    { layer: 'mechanics', what: `flap reflected ${r.deg}° about its base (searched: lifted off the bone window, entering nothing, lying closest to the jaw — ${(r.stand * 10).toFixed(1)} mm out)`, ok: passes(r), value: r.deg, unit: '°' },
     { layer: 'mechanics', what: `raised flap passes through nothing (bone, ${teethIds.length} lower teeth)${r.hits.length ? ': goes into ' + r.hits.join(', ') : ''}`, ok: r.hits.length === 0, value: r.hits.length },
-    { layer: 'mechanics', what: 'raised flap lifted ≥ 4 mm off the bone window', ok: r.open >= 0.85, value: r.open * 100, unit: '% of the window open' },
+    { layer: 'mechanics', what: 'raised flap lifted ≥ 4 mm off the bone window (the part clear of its base)', ok: r.open >= 0.95, value: r.open * 100, unit: '% of the window open' },
     { layer: 'region', what: 'bone window clear of the flap base (≥ 3 mm from where the flap stays attached)', ok: winClear / Math.max(1, winAll) >= 0.85, value: (100 * winClear) / Math.max(1, winAll), unit: '% of the window' },
-    { layer: 'mechanics', what: 'flap free edge moves (reflected, not torn away)', ok: r.maxMove > 0.3 && r.maxMove < 3, value: r.maxMove * 10, unit: 'mm' },
+    // known limit: the flap turns about one axis but its base is curved — a sheet cannot fold about a curve without
+    // stretching or crumpling; the stretch this causes is reported, not hidden
+    { layer: 'mechanics', what: 'raised flap: most any of its edges is stretched (folding a sheet about a CURVED base must stretch or crumple it; the turn about one axis stretches it — ≤ 30 % would be untorn)', ok: r.stretch <= 0.3, value: r.stretch * 100, unit: '%' },
   ];
-  if (!(r.open >= 0.85 && !r.hits.length)) checks[0].what += ` — tried ${tried.join('; ')}`;
+  if (!passes(r)) checks[0].what += ` — tried ${tried.join('; ')}`;
   return { peel: r.peel, turn: r.turn, hinge: [h0, h1] as [THREE.Vector3, THREE.Vector3], checks };
 }

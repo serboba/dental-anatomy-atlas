@@ -223,15 +223,21 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, r
         add('needle', 'syringe and needle going in', at, curve(pts), [], ['needle']);
       }
       if (k === 'numb') {
-        const ids = [36, 37].map((fd) => byFdi.get(fd)!);
-        const arr = ids.map(meshOf);
-        // one probe for both teeth
-        const off = arr[0].pos.length / 3;
-        const pos = new Float32Array(arr[0].pos.length + arr[1].pos.length);
-        pos.set(arr[0].pos);
-        pos.set(arr[1].pos, arr[0].pos.length);
-        const tris = Uint32Array.from([...arr[0].tris, ...Array.from(arr[1].tris, (t) => t + off)]);
-        add('numb', 'the teeth going numb (36, 37)', at, surface({ pos, tris }), ids, ['tooth:36', 'tooth:37']);
+        // the teeth the step shows going numb: the lower quadrant on the operated side (38 is the impacted tooth)
+        const q = Math.floor((f.toothId ? d.field!.tooth : 38) / 10);
+        const fdis = [1, 2, 3, 4, 5, 6, 7].map((n) => q * 10 + n).filter((fd) => byFdi.has(fd));
+        const ids = fdis.map((fd) => byFdi.get(fd)!);
+        const arrs = ids.map(meshOf);
+        // one probe for all of them
+        const pos = new Float32Array(arrs.reduce((acc, a) => acc + a.pos.length, 0));
+        const tris: number[] = [];
+        let off = 0;
+        for (const a of arrs) {
+          pos.set(a.pos, off * 3);
+          for (const t of a.tris) tris.push(t + off);
+          off += a.pos.length / 3;
+        }
+        add('numb', `the teeth going numb (${fdis[0]}–${fdis[fdis.length - 1]})`, at, surface({ pos, tris }), ids, fdis.map((fd) => `tooth:${fd}`));
       }
       if (k === 'incision') add('incision', 'the incision being cut', at, curve(thin(f.incisionPoints)), [], ['incision']);
       if (k === 'flap') {
