@@ -117,6 +117,30 @@ Lessons from it (apply to every kit):
 
 Open: `/#g=surgery-simple-extraction/1` (not listed yet). Video: `node pipeline/record_surgery.mjs simple-extraction <frames> --phone`.
 
+### Filling (Class I composite) — `SurgeryDef.restoration` (`tools/surgery/filling.ts`)
+`restoration: { tooth, neighbours }`. The lower first molars in the model are **three nested shells**: the tooth's
+surface, the enamel–dentin junction and the pulp (other teeth are one shell). The builder:
+- cuts the biting surface out as a fine patch (the outer shell's triangles in the cavity's column, all split the same
+  number of times so carving opens no cracks; each patch vertex keeps the tooth's smooth normal);
+- carves the cavity: an oval along the central groove (5 × 2.6 mm), walls rising over 0.35 mm, the floor 0.5 mm into
+  the dentin under the central fossa (enamel measured: 1.5 mm) but raised, smoothly, wherever it would come within
+  1 mm of the pulp (the model's pulp horns are high: most of the floor ends in enamel);
+- checks: walls ≥ 1 mm to the tooth's sides, ≥ 1.5 mm from 35/37, ≥ 1 mm of dentin over the pulp, no undercut
+  (every cavity point reached straight down the long axis), the bur reaches the whole floor without touching the
+  neighbours, cotton rolls inside no bone or tooth;
+- stores the patch (original + carved positions, caries stain, depth, dentin flag, normals), the bur path, the rolls.
+The renderer (`RestoredTooth`) draws the tooth without its patch and inner shells, carves the patch as `prep` runs
+(stain removed, cut surface darker with depth, dentin yellow), shows the etch gel (blue, then frosty), the bond, the
+composite rising in three cured layers (curing light) and the polish. Visual keys: `isolate`, `prep`, `etch`, `bond`,
+`fill`, `finish`. Orientation is judged on one neighbour (37).
+
+Lessons: the camera controls had a 3 cm minimum distance, silently pushing close kit cameras back — during a walkthrough
+it is now 1 cm (`MIN_DISTANCE_SURGERY`, respected by the search), the near plane is 1 mm; the fast model reads small
+targets larger than the renderer, so a camera must pass with a 15 % margin (`PASS` in views.ts).
+`window.__odontSurgery.lookAt(eye, target)` puts the camera anywhere for a debugging picture.
+
+Open: `/#g=surgery-filling/1` (not listed yet). Video: `node pipeline/record_surgery.mjs filling <frames> --phone`.
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
@@ -137,6 +161,7 @@ Open: `/#g=surgery-simple-extraction/1` (not listed yet). Video: `node pipeline/
   field with tooth ownership, mechanics (collisions, least-bone paths, sectioning proven), visibility per layout.
 - Done (2026-12-09, after the owner found the third-molar technique uncommon/too complex): the simple extraction of
   35 (8 steps, every layer passes, exact app visibility 34/34); the third molar stays hidden as a stress test.
-- Next: a filling (occlusal cavity on a lower molar), then a public "Surgery" section
+- Done (2026-12-09): a Class I composite filling in 36 (7 steps, every layer passes, exact app visibility 32/32).
+- Next: a public "Surgery" section
   (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps
   positions, flap designs, apicectomy, implant placement).

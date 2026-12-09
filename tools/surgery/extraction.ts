@@ -17,6 +17,7 @@ import { walk } from '../../src/surgery/logic.ts';
 import type { SurgeryDef } from '../../src/surgery/types.ts';
 import type { Model } from '../scene/model.ts';
 import type { Check } from './field.ts';
+import { lowerGum } from './common.ts';
 import { insideOf, obstacle, planNeedle } from './mechanics.ts';
 import { curveTarget, geoArrays, planViews, resolvedGuide, surfaceTarget, type Part, type Target } from './views.ts';
 
@@ -288,26 +289,13 @@ export function buildExtraction(m: Model, d: SurgeryDef, store: (type: 'f32' | '
   const gumCut = dropInside('gingiva');
   // and the upper gum (one mesh with the lower one; the model's mouth is closed: it would hide the field)
   {
-    const g = m.geometries.get('gingiva')!;
-    const p = g.getAttribute('position'), ix = g.getIndex()!;
-    const cen = Object.entries(m.toothCentres()).map(([k, v]) => ({ upper: Math.floor(+k / 10) <= 2, c: V(v) }));
-    const dropped = new Set(gumCut.drop);
+    const u = lowerGum(m, new Set(gumCut.drop));
+    gumCut.drop.length = 0;
+    gumCut.drop.push(...u.drop);
     gumCut.keep.length = 0;
-    for (let t = 0; t < ix.count / 3; t++) {
-      if (!dropped.has(t)) {
-        const c = new THREE.Vector3();
-        for (let k = 0; k < 3; k++) c.add(new THREE.Vector3().fromBufferAttribute(p, ix.getX(3 * t + k)));
-        c.divideScalar(3);
-        let best = cen[0];
-        for (const x of cen) if (x.c.distanceToSquared(c) < best.c.distanceToSquared(c)) best = x;
-        if (best.upper) gumCut.drop.push(t);
-        else {
-          gumCut.keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
-          continue;
-        }
-      }
-    }
+    gumCut.keep.push(...u.keep);
   }
+
   const marginH = loop.length ? Math.min(...loop.map(hOf)) : hMin + (hMax - hMin) * 0.6;
   const sockPos: number[] = [], sockTris: number[] = [];
   // the tooth mesh's own winding is consistent: from its signed volume, which way its faces look (out or in)

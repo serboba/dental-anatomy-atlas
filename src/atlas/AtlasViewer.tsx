@@ -8,7 +8,7 @@ import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
 import { parseDir, type Vec3 } from '../anatomy/frame';
-import { fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
+import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, colorOf } from './systems';
 import { SurgeryLayer, useSurgeryKit, viewOverride } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
@@ -50,7 +50,7 @@ export default function AtlasViewer() {
         });
       }}
       className="atlas-canvas"
-      camera={{ fov: 32, near: 0.5, far: 400, position: [30, 8, 40] }}
+      camera={{ fov: 32, near: 0.1, far: 400, position: [30, 8, 40] }}
       gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
       dpr={[1, IS_TOUCH ? 1.5 : 2]}
       onPointerDown={(e) => {
@@ -743,7 +743,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       makeDefault
       enableDamping
       dampingFactor={0.12}
-      minDistance={3}
+      minDistance={activeGuide?.surgery ? MIN_DISTANCE_SURGERY : 3}
       maxDistance={120}
       onStart={() => (anim.current = null)}
     />

@@ -90,5 +90,7 @@ export interface SurgeryDef {
   field?: FieldSpec;
   /** or a simple extraction (no flap, no bone removal) */
   extraction?: ExtractionSpec;
+  /** or a filling: a cavity in the tooth's biting surface, restored (tools/surgery/filling.ts) */
+  restoration?: { tooth: number; neighbours: number[] };
   sources: { title: string; url: string }[];
 }
