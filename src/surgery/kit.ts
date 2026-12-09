@@ -23,12 +23,11 @@ export interface SurgeryKit {
     /** occlusal plane y = a·x + b·z + d: only the source's triangles below it are drawn (the lower gingiva —
      *  the upper would block the view) */
     sourcePlane: [number, number, number];
-    /** triangles of the source under the flap (dropped from the source: the flap covers them) */
+    /** triangles of the source inside the flap region */
     tris: number[];
-    /** the flap sheet: nu × nv grid (u along the incision, v from the incision edge down to the base), xyz */
-    nu: number;
-    nv: number;
-    pos: number[];
+    /** vertices of the source that move with the flap, and how far each turns (0 at the base → 1 at the edge) */
+    verts: number[];
+    bend: number[];
     /** the flap turns about this line (its base) */
     hinge: [Vec3, Vec3];
     /** degrees the flap turns when fully raised (sign gives the direction: away from the bone) */

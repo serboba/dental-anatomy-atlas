@@ -106,7 +106,15 @@ export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
     title: d.title,
     blurb: d.summary,
     // the state AFTER each step is what its picture shows
-    ...(d.visual ? { surgery: { kit: d.id, visual: states.slice(1).map((s) => d.visual!(s)) } } : {}),
+    ...(d.visual
+      ? {
+          surgery: {
+            kit: d.id,
+            visual: states.slice(1).map((s) => d.visual!(s)),
+            notes: mainSteps(d).map(({ goal, actions, instruments, risks, pearl }) => ({ goal, actions, instruments, risks, pearl })),
+          },
+        }
+      : {}),
     steps: mainSteps(d).map((st) => {
       const shown = new Set(st.scene.groups.flatMap((g) => g.ids ?? []));
       const risks = (st.atRisk ?? []).filter((x) => !shown.has(x));

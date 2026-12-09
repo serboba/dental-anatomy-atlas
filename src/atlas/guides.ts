@@ -84,6 +84,8 @@ export interface GuideDef {
 export interface GuideSurgery {
   kit: string;
   visual: VisualState[];
+  /** per step: what the operator does (shown under "Step details") */
+  notes?: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string }[];
 }
 
 const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27, 28];

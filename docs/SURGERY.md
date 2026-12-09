@@ -57,6 +57,26 @@ A surgery (`src/surgery/types.ts`) is:
 Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fail with the 1-step path
 "remove bone" straight from the start.
 
+## 4. Animation: the 3D kit and visual states (`src/surgery/kit.ts`, `src/atlas/SurgeryLayer.tsx`)
+`npm run surgery -- kit <id>` measures a **kit** on the model → `public/models/surgery/<id>.json`:
+- the **flap** is the model's own gingiva: vertices in the flap region (buccal of the crest from behind the tooth
+  to the mesial line angle of 37) carry a bend weight; the shader turns them about the flap base; triangles that
+  straddle the cut tear open → the incision. Upper gingiva is left out (blocks the view).
+- **incision** line (distal on the crest → buccal turn, sulcular along 37, mesial release), **bone window**
+  (ellipsoid discarded from the mandible in the shader; lingual plate kept), **section plane** through the tooth
+  (crown/roots as two clipped copies), **delivery paths**, **sutures**.
+- with checks: incision ≥ 3 mm from the lingual nerve, window ≥ 2 mm from it and ≥ 1 mm from the IAN, no lingual
+  plate removed.
+
+`SurgeryDef.visual(state)` maps every checked state to how far each effect has gone (`solid`, `incision`, `flap`,
+`bone`, `cut`, `crownOut`, `rootsOut`, `sutures`). Moving one step forward animates the changed effects one after
+another; any other jump cross-fades. So the animation can only show states the model checker proved safe.
+`window.__odontSurgery.busy()` tells recorders when an animation is running.
+
+Open a walkthrough: `/#g=surgery-third-molar/1` (not listed yet — waits for the owner's content review).
+Video: `node pipeline/record_surgery.mjs third-molar <frames>` (virtual clock, smooth without a GPU), then ffmpeg.
+Debug the flap outline with `SHOT_QS='&kitdebug' npm run scene -- shot …`.
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
@@ -71,7 +91,8 @@ Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fai
   the pose was searched by `node tools/scene/fit38.ts` (scores rigid poses: roots inside the mandible, ≥ 1 mm from
   IAN, lingual nerve clear, crown touching 37, below 37's occlusal level). Now 1.7 mm from the IAN, 5.3 mm from the
   lingual nerve; `surgery -- check --strict` passes. Use the same approach to place any other added structure.
-- Next (phase 2): procedure animations on the atlas model — incision line on the gingiva surface (points from
+- Done (phase 2b): kit + animation layer + step details in the card + video recorder (third molar).
+- Next: procedure animations on the atlas model — incision line on the gingiva surface (points from
   `ray`/`surface`), flap reflection, bone trough (clipping), tooth sectioning and delivery along a path, sutures —
   driven by the state variables, so every animation frame matches a checked state. Then a public "Surgery" section
   (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps

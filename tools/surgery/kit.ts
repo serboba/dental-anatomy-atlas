@@ -159,53 +159,26 @@ export function lowerMolarBuccalKit(m: Model, id: string, fdi: number, neighbour
     inc.push(p.clone().addScaledVector(n, 0.015));
     nrm.push(n);
   }
-  // the flap: a smooth sheet on the gingiva (the gingiva's own triangles there are dropped). Its top edge is the
-  // incision (distal + crest + sulcus), its mesial edge the release, its bottom edge the base that stays attached.
+  // the flap is the gingiva itself: every gingiva vertex in the flap region turns about the base when the flap
+  // is raised (bend 0 at the base → 1 at the incision); triangles that straddle the incision tear open there
   const flapTris = [...sel].sort((x, y) => x - y);
-  const gB = m.bvh('gingiva');
-  const nTopEdge = distal.length + topEdge.length;
-  const resample = (poly: THREE.Vector3[], n: number) => {
-    const seg = poly.slice(1).map((p, i) => p.distanceTo(poly[i]));
-    const tot = seg.reduce((x, y) => x + y, 0);
-    return Array.from({ length: n }, (_, k) => {
-      let d = (tot * k) / (n - 1);
-      let i = 0;
-      while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
-      return poly[i].clone().lerp(poly[i + 1], Math.min(1, d / (seg[i] || 1)));
-    });
-  };
-  const NU = 36, NV = 12;
-  const top = resample(inc.slice(0, nTopEdge), NU);
-  const yBottom = yMin + 0.05;
-  const surf = (q: THREE.Vector3) => {
-    const t1 = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-    const t2 = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-    gB.closestPointToPoint(q, t1);
-    mand.closestPointToPoint(q, t2);
-    // the outer of the two: gingiva where it covers the bone
-    return t1.distance <= t2.distance + 0.05 ? t1.point.clone() : t2.point.clone();
-  };
-  const grid: THREE.Vector3[] = [];
-  for (let i = 0; i < NU; i++) {
-    const bottom = surf(top[i].clone().addScaledVector(B, 0.35).setY(yBottom));
-    for (let j = 0; j < NV; j++) {
-      const v = j / (NV - 1);
-      const q = top[i].clone().lerp(bottom, v).addScaledVector(B, 0.25 * Math.sin(Math.PI * v));
-      const p = j === 0 ? top[i].clone() : surf(q);
-      const out = O.clone().multiplyScalar(1 - v).addScaledVector(B, 0.4 + v).normalize();
-      grid.push(p.addScaledVector(out, 0.02));
-    }
+  const yTopF = Math.max(...fl.map((l) => l.y));
+  const vIdx: number[] = [];
+  for (let k = 0; k < gp.count; k++) {
+    const p = gv(k);
+    if (p.distanceTo(c) < 3.2 && inFlap(p)) vIdx.push(k);
   }
-  const at = (i: number, j: number) => grid[i * NV + j];
-  const h0 = at(0, NV - 1), h1 = at(NU - 1, NV - 1);
+  const fv = vIdx.map(gv);
+  const yLo = Math.min(...fv.map((p) => p.y));
+  const bend = fv.map((p) => +Math.pow(Math.min(1, Math.max(0, (p.y - yLo) / (yTopF - yLo))), 0.8).toFixed(3));
+  const lowS = fv.filter((p) => p.y < yLo + 0.15);
+  const h0 = lowS.reduce((b2, p) => (loc(p).u < loc(b2).u ? p : b2));
+  const h1 = lowS.reduce((b2, p) => (loc(p).u > loc(b2).u ? p : b2));
   const hinge: [Vec3, Vec3] = [r3(h0), r3(h1)];
   const axis = h1.clone().sub(h0).normalize();
-  const topP = at(NU >> 1, 0);
+  const topP = fv.reduce((b2, p) => (p.y > b2.y ? p : b2));
   const test = topP.clone().sub(h0).applyAxisAngle(axis, 0.2).add(h0);
-  const angle = test.clone().sub(topP).dot(B) > 0 ? 85 : -85;
-  // incision = top edge + release (the mesial column)
-  inc.splice(0, inc.length, ...top.map((p) => p.clone()), ...Array.from({ length: NV - 2 }, (_, j) => at(NU - 1, j + 1).clone()));
-  nrm.splice(0, nrm.length, ...inc.map(() => O.clone().add(B).normalize()));
+  const angle = test.clone().sub(topP).dot(B) > 0 ? 70 : -70;
 
   // ---- tooth: crown/root split along its long axis
   const ax = m.longAxis(toothId);
@@ -284,7 +257,7 @@ export function lowerMolarBuccalKit(m: Model, id: string, fdi: number, neighbour
       replaces: [toothId],
       solid: ['mandible', 'gingiva', ...m.structures.filter((s) => s.fdi && s.fdi >= 31 && s.fdi <= 48 && s.id !== toothId).map((s) => s.id)],
       tooth: { id: toothId, axis: r3(cAxis) },
-      flap: { source: 'gingiva', sourceTris: gi.count / 3, sourcePlane: occlusalPlane(m), tris: flapTris, nu: NU, nv: NV, pos: grid.flatMap(r3), hinge, angle },
+      flap: { source: 'gingiva', sourceTris: gi.count / 3, sourcePlane: occlusalPlane(m), tris: flapTris, verts: vIdx, bend, hinge, angle },
       incision: inc.map(r3),
       window: { bone: 'mandible', centre: r3(wc), axes: [r3(M), r3(O), r3(B)], radii },
       section: { point: r3(sectionPoint), normal: r3(cAxis) },

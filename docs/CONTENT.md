@@ -202,5 +202,8 @@ Resolved with sources (2026-12-06, web fact-check — no owner input needed):
 ## Surgery: impacted lower third molar, new format (2026-12-08) — PLEASE REVIEW before it goes public
 `src/surgery/thirdMolar.ts`: 9 steps + 1 alternative ("elevate in one piece"), text condensed from the earlier
 reviewed prototype and its sources (RCS England 2020 parameters of care, Kikuta 2019, Sarikov 2014, Lee 2023,
-Mamoun 2018). Not shown in the app yet. The 3D picture of 38 is approximate and currently overlaps the nerves
-(flagged by `npm run surgery -- check`).
+Mamoun 2018). Not listed in the app yet; preview at `/#g=surgery-third-molar/1` (steps with "Step details":
+goal, how, instruments, risks, tip). 38 is now posed as a mesioangular impaction (50° to 37) clear of both nerves.
+Please also check the 3D animation: incision outline (distal on the crest turning buccally, sulcular along 37,
+release mesial of 37), flap reflected buccally, buccal bone window (lingual plate kept), crown sectioned at the
+neck, crown then roots delivered, interrupted sutures.
