@@ -24,12 +24,12 @@ type Mech = ReturnType<typeof planMechanics>;
 const V = (a: ArrayLike<number>, i = 0) => new THREE.Vector3(a[i], a[i + 1], a[i + 2]);
 
 /** Where the flap's vertices are at flap progress F (the same formula as the shader in SurgeryLayer). */
-export function flapPoint(p: THREE.Vector3, flap: number, bend: number, F: number, h0: THREE.Vector3, axis: THREE.Vector3, angleDeg: number, pull: THREE.Vector3) {
+/** Where a tissue vertex is when the flap is raised by F (0…1): the same formula as the renderer's shader.
+ *  The free edge (bend 1) peels first; `peel` is the vertex's full displacement (kit `tissue.peel`). */
+export function flapPoint(p: THREE.Vector3, flap: number, bend: number, F: number, peel: THREE.Vector3) {
   if (!flap || F <= 0) return p.clone();
   const x = Math.min(1, Math.max(0, (F - (1 - bend) * 0.3) / 0.7));
-  const amt = x * x * (3 - 2 * x);
-  const a = THREE.MathUtils.degToRad(angleDeg) * amt * bend;
-  return p.clone().sub(h0).applyAxisAngle(axis, a).add(h0).addScaledVector(pull, amt * bend);
+  return p.clone().addScaledVector(peel, x * x * (3 - 2 * x));
 }
 
 export interface StepView {
@@ -40,7 +40,7 @@ export interface StepView {
   results: { what: string; visible: number; need: number }[];
 }
 
-export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, flapCfg: { hinge: [THREE.Vector3, THREE.Vector3]; angle: number; pull: THREE.Vector3 }) {
+export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, peel: ArrayLike<number>) {
   const checks: Check[] = [];
   const views: StepView[] = [];
   const manifest = { structures: m.structures, landmarks: m.landmarks } as unknown as Manifest;
@@ -50,7 +50,6 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, f
   const centres = m.toothCentres();
   const byFdi = new Map(m.structures.filter((s) => s.fdi).map((s) => [s.fdi!, s.id]));
   const lowerTeeth = m.structures.filter((s) => s.fdi && Math.floor(s.fdi / 10) >= 3 && s.id !== f.toothId).map((s) => s.id);
-  const h0 = flapCfg.hinge[0], axis = flapCfg.hinge[1].clone().sub(h0).normalize();
 
   const sampleOf = (id: string, n = 60) => {
     const p = m.geometries.get(id)!.getAttribute('position');
@@ -76,7 +75,7 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, f
   };
   const flapPts = (F: number) => {
     const out: THREE.Vector3[] = [];
-    for (let i = 0; i < f.inFlapT.length; i += 3) if (f.inFlapT[i]) out.push(flapPoint(V(f.outer, 3 * i), 1, f.bend[i], F, h0, axis, flapCfg.angle, flapCfg.pull));
+    for (let i = 0; i < f.inFlapT.length; i += 3) if (f.inFlapT[i]) out.push(flapPoint(V(f.outer, 3 * i), 1, f.bend[i], F, V(peel, 3 * i)));
     return out;
   };
 
@@ -123,7 +122,7 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, f
     // tissue (outer layer), with the flap where it is
     const tp: number[] = [];
     for (let i = 0; i < f.inFlapT.length; i++) {
-      const p = flapPoint(V(f.outer, 3 * i), f.inFlapT[i], f.bend[i], vs.flap, h0, axis, flapCfg.angle, flapCfg.pull);
+      const p = flapPoint(V(f.outer, 3 * i), f.inFlapT[i], f.bend[i], vs.flap, V(peel, 3 * i));
       tp.push(p.x, p.y, p.z);
     }
     out.push(new MeshBVH(geometryOf(tp, f.tissue.tris)));

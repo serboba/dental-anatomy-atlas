@@ -117,7 +117,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Numb the area',
         caption: 'IAN block (lingual nerve with it) and a long buccal injection.',
         // from the opposite side, above and behind: along the needle's path, with the teeth it numbs in view
-        look: '-0.6,0.37,-0.71', // chosen by the visibility check (npm run surgery -- kit)
+        look: '-0.45,0.65,0.6', // the dentist's side: from the opposite premolars, where the syringe comes from (checked by npm run surgery -- kit)
         radius: 1.4,
         groups: [
           { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37, 38] },
@@ -127,7 +127,7 @@ export const THIRD_MOLAR: SurgeryDef = {
           { label: 'Pterygomandibular raphe', color: 'yellow', ids: ['pterygomandibular_raphe_left'] },
         ],
         context: LOWER_LEFT_BONE,
-        frameOn: [0, 1],
+        frameOn: [0], // the teeth: framing the whole nerve made them small on a phone
       },
     },
     {
@@ -250,7 +250,7 @@ export const THIRD_MOLAR: SurgeryDef = {
       scene: {
         title: 'Deliver crown and roots',
         caption: 'Crown first, then the roots into the space it left.',
-        look: '0.79,0.59,-0.17', // chosen by the visibility check (npm run surgery -- kit)
+        look: '0.67,0.49,0.56', // chosen by the visibility check (npm run surgery -- kit)
         radius: 1.4,
         groups: [
           { label: '38', color: 'sky', fdi: [38] },

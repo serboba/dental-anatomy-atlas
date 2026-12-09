@@ -44,8 +44,7 @@ export interface SurgeryKit {
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef };
-  flap: { hinge: [Vec3, Vec3]; angle: number; pull: Vec3 };
+  tissue: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef };
   /** incision, in cutting order, on the tissue surface */
   incision: Vec3[];
   section: { point: Vec3; normal: Vec3 };
