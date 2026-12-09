@@ -35,6 +35,8 @@ for (let i = 0; i < 200; i++) {
   if (await p.evaluate(() => !!document.querySelector('.atlas-canvas canvas') && !document.querySelector('.atlas-stage .atlas-status') && !!window.__odontSurgery)) break;
   await new Promise((r) => setTimeout(r, 100));
 }
+// from here on time only moves when we say so (the clock would otherwise flow on while a frame is captured)
+await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 1500));
 let n = 0;
 const frame = async () => {
   await p.clock.runFor(1000 / FPS);
