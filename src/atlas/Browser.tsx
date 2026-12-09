@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconChevron, IconEye, IconSearch, IconClose } from './icons';
-import { useAtlas } from './store';
+import { useAtlas, isListed } from './store';
 import { SYNONYMS, SYSTEMS, colorOf } from './systems';
 import type { StructureEntry, SystemId, Visibility } from './types';
 
@@ -129,7 +129,7 @@ export function Browser() {
     const lmsFirst = lms.some((l) => norm(l.name).startsWith(norm(q))) && !hits.some((h) => rank(h, q) === 0);
     // visual guides whose title or a step mentions the query (every word must appear)
     const words = nq.split(' ').filter((w) => w.length > 1);
-    const guideHits = guides.filter((g) => {
+    const guideHits = guides.filter(isListed).filter((g) => {
       const hay = norm(`${g.title} ${g.blurb} ${g.steps.map((st) => `${st.title} ${st.caption} ${st.groups.map((x) => x.label).join(' ')}`).join(' ')}`);
       return words.length > 0 && words.every((w) => hay.includes(w) || Object.entries(SYNONYMS).some(([k, t]) => k === w && t.some((x) => hay.includes(x))));
     });

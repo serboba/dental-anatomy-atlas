@@ -10,6 +10,7 @@ const RISK_BUCCAL = 'buccal_nerve_left';
 
 export const THIRD_MOLAR: SurgeryDef = {
   id: 'third-molar',
+  status: 'hidden', // uncommon technique for this case (owner, 2026-12-09): kept as the stress test of the kit builder
   title: 'Removing an impacted lower wisdom tooth (38)',
   summary:
     'A partly bony, mesioangular lower left third molar removed through a buccal flap: assessment, anaesthesia, incision, flap, bone removal, sectioning, delivery, clean-up and closure.',

@@ -141,6 +141,15 @@ targets larger than the renderer, so a camera must pass with a 15 % margin (`PAS
 
 Open: `/#g=surgery-filling/1` (not listed yet). Video: `node pipeline/record_surgery.mjs filling <frames> --phone`.
 
+### Listing: `SurgeryDef.status`
+- `hidden` — never listed (third molar: kept as the builder's stress test); still opens from its own link.
+- `draft` — listed under **Procedures** in the Visual guides menu, and found by search, only in the preview: open
+  the app once with `?drafts` (remembered on that device; `?drafts=0` forgets it). The step card says
+  "Draft · not yet reviewed, not clinical guidance".
+- `reviewed` — listed for everyone. Set it only after the owner has reviewed the text (docs/CONTENT.md).
+Procedures get no static SEO pages (`resolveGuides(manifest)` in `src/seo` takes the ordinary guides only).
+Menu pictures: `public/shots/guides/surgery-<id>-1.jpg` (480 px wide, taken from the app).
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
@@ -162,6 +171,6 @@ Open: `/#g=surgery-filling/1` (not listed yet). Video: `node pipeline/record_sur
 - Done (2026-12-09, after the owner found the third-molar technique uncommon/too complex): the simple extraction of
   35 (8 steps, every layer passes, exact app visibility 34/34); the third molar stays hidden as a stress test.
 - Done (2026-12-09): a Class I composite filling in 36 (7 steps, every layer passes, exact app visibility 32/32).
-- Next: a public "Surgery" section
-  (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps
-  positions, flap designs, apicectomy, implant placement).
+- Done (2026-12-09): Procedures section in the guides menu, gated by `status` (extraction + filling are drafts).
+- Next: owner review → `status: 'reviewed'`; more simple procedures (e.g. an upper extraction, a fissure sealant,
+  a scaling step), then flap designs, apicectomy, implant placement.

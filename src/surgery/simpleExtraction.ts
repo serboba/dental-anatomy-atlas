@@ -10,6 +10,7 @@ const RISK_LINGUAL = 'lingual_nerve_left';
 
 export const SIMPLE_EXTRACTION: SurgeryDef = {
   id: 'simple-extraction',
+  status: 'draft',
   title: 'Simple extraction of a lower premolar (35)',
   summary:
     'An erupted lower left second premolar taken out without a flap and without removing bone: assess, numb, release the gum around the neck, loosen with an elevator, lift it out with forceps, check it, and bite on gauze.',

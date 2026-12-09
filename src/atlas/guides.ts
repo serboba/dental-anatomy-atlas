@@ -83,6 +83,7 @@ export interface GuideDef {
 }
 export interface GuideSurgery {
   kit: string;
+  status: 'hidden' | 'draft' | 'reviewed';
   visual: VisualState[];
   /** per step: what the operator does (shown under "Step details") */
   notes?: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string }[];
