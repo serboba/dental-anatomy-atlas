@@ -154,7 +154,7 @@ export const NEIGHBOUR_UNRELIABLE = new Set([
 /** Surgery layer (WebGL): mucosa of the flap, its raw underside, cut bone, cut tooth, incision, sutures, instruments. */
 export const SURGERY_COLORS = {
   mucosa: '#d98c8c',
-  mucosaUnder: '#a5463f',
+  mucosaUnder: '#bd5d54',
   boneCut: '#c99a7c',
   toothCut: '#e8d6a8',
   incision: '#8e1d1d',
@@ -162,4 +162,12 @@ export const SURGERY_COLORS = {
   steel: '#b8c0c8',
   bur: '#d9b54a',
   debug: '#22cc44',
+  debugOwn: '#e08a3c',
+  debugPart2: '#e0e03c',
+  debugNb1: '#3c7be0',
+  debugNb2: '#8a3ce0',
+  debugNone: '#9a9a9a',
+  bone: '#e3d8c6',
+  numb: '#5b8fd9',
+  syringe: '#d8e4ec',
 } as const;

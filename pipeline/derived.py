@@ -137,6 +137,9 @@ def build(F):
                     # the second molar below its contact, roots in the bone above the canal. Pose found by
                     # tools/scene/fit38.ts: >= 1 mm from the IAN, >= 1 mm from the lingual nerve, crown touching 37.
                     pose_tooth(ob, F, S((0.917, 0, 0.398)), 50 * sgn, 0.85, S((0.4, 0.4, 0.4)))
+                    # correction found by the mechanics check (tools/surgery): the first pose overlapped 37 by 1.4 mm.
+                    # Teeth may touch but never interpenetrate: now 0.15 mm from 37, 1.2 mm from the IAN.
+                    pose_tooth(ob, F, S((0.917, 0, 0.398)), 8 * sgn, 1.0, S((0.05, 0, -0.15)))
                 new.append((ob, 'teeth', f'{jaw} third molar tooth', ['Third molar', 'Wisdom tooth'], 'added'))
 
         # ---------- lingual nerve: redrawn anterior-medial to the IAN ----------

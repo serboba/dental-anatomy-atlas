@@ -57,34 +57,46 @@ A surgery (`src/surgery/types.ts`) is:
 Proven to bite: removing `flap: 'raised'` from "remove bone" makes the check fail with the 1-step path
 "remove bone" straight from the start.
 
-## 4. Animation: the 3D kit and visual states (`src/surgery/kit.ts`, `src/atlas/SurgeryLayer.tsx`)
-`npm run surgery -- kit <id>` measures a **kit** on the model → `public/models/surgery/<id>.json`:
-- the **flap** is the model's own gingiva: vertices in the flap region (buccal of the crest from behind the tooth
-  to the mesial line angle of 37) carry a bend weight; the shader turns them about the flap base; triangles that
-  straddle the cut tear open → the incision. Upper gingiva is left out (blocks the view).
-- **incision** line (distal on the crest → buccal turn, sulcular along 37, mesial release), **bone window**
-  (ellipsoid discarded from the mandible in the shader; lingual plate kept), **section plane** through the tooth
-  (crown/roots as two clipped copies), **delivery paths**, **sutures**.
-- with checks: incision ≥ 3 mm from the lingual nerve, window ≥ 2 mm from it and ≥ 1 mm from the IAN, no lingual
-  plate removed.
+## 4. The 3D kit: four checked layers on a discrete surgical field
+The state machine (section 3) proves the *order* of steps. `npm run surgery -- kit <id>` proves the *geometry*:
+it builds a discrete model of the operating field and checks every step on it, in four layers. Each check is
+printed, stored in the kit, and `npm run surgery -- check <id>` reports them per layer (and appends them to
+`docs/surgery/<id>/report.md`). Any failed check = non-zero exit.
 
-`SurgeryDef.visual(state)` maps every checked state to how far each effect has gone (`solid`, `incision`, `flap`,
-`bone`, `cut`, `crownOut`, `rootsOut`, `sutures`). Moving one step forward animates the changed effects one after
-another; any other jump cross-fades. So the animation can only show states the model checker proved safe.
-`window.__odontSurgery.busy()` tells recorders when an animation is running.
+| Layer | Code | What it decides / proves |
+|---|---|---|
+| **region** | `tools/surgery/field.ts` | Mandible near the tooth subdivided to ~0.4 mm edges; a soft-tissue shell grown on its *outer* surface; every tissue vertex **owned by one tooth** (geodesic Voronoi from the teeth's gum lines). The flap = a rule-based region of 38's own tissue only (depth from the crest, distal limit, turns buccal, never lingual), closed and hole-filled. The incision = the flap's border minus its base. Proves: flap entirely 38's tissue, one continuous cut, ≥ 1 mm from 37/36's tissue, never on the tongue side. |
+| **anatomy** | field + mechanics | Distances: incision ↔ lingual nerve, bone window ↔ IAN / lingual nerve, needle tip ↔ IAN (1–3 mm) and lingual nerve. |
+| **mechanics** | `tools/surgery/mechanics.ts`, `peelOf` in `kit.ts` | Collision checks with BVHs. Crown, roots and the whole tooth are rigid bodies; their way out is searched (straight moves × tilts, two-segment release moves) for the path that needs the **least bone**. That bone is the window (only where the raised flap exposes it, lingual plate kept). The whole tooth is blocked on every path → **sectioning is proven necessary**. The needle reaches its target without touching bone or teeth. The raised flap **peels** (per-vertex displacement, scaled down where it would touch a tooth) and passes through no bone or tooth. |
+| **visibility** | `tools/surgery/visibility.ts` | For every step, on the **desktop and phone layouts** (`src/anatomy/camera.ts`, the same framing code as the app): what the step changes (needle, incision, flap, window, pieces, sutures) and an orientation tooth must be on screen, large enough and not hidden (ray tests against bone, teeth, tissue in that step's state). On failure it suggests a camera (`look` + `radius`). |
+
+The renderer (`src/atlas/SurgeryLayer.tsx`) draws exactly the kit: the dropped source triangles are replaced by the
+refined bone patch (window triangles discarded as `bone` rises, in the planned removal order) and the tissue shell
+(flap peeled by `aPeel`; the same formula as `flapPoint()` in visibility). Crown/roots are clipped copies moved by
+`poseAt()` (`src/surgery/motion.ts`, shared with the mechanics). Kit = `<id>.json` + `<id>.bin` (~2.5 MB).
+
+`SurgeryDef.field` says what to operate on (`tooth`, `neighbours`, `vestibule`, `distal`, `margin`).
+`SurgeryDef.visual(state)` maps every checked state to how far each effect has gone (`solid`, `needle`, `numb`,
+`incision`, `flap`, `bone`, `cut`, `crownOut`, `rootsOut`, `sutures`). One step forward animates the changed effects
+one after another; any other jump cross-fades — so the animation only shows states the model checker proved safe.
+`window.__odontSurgery`: `busy()` (animation running), `state()`, `pose({flap: 0.5})` (freeze any in-between state for
+a picture), `checks`.
 
 Open a walkthrough: `/#g=surgery-third-molar/1` (not listed yet — waits for the owner's content review).
-Video: `node pipeline/record_surgery.mjs third-molar <frames>` (virtual clock, smooth without a GPU), then ffmpeg.
-Debug the flap outline with `SHOT_QS='&kitdebug' npm run scene -- shot …`.
+Video: `node pipeline/record_surgery.mjs third-molar <frames> --phone` (virtual clock, smooth without a GPU), then ffmpeg.
+Debugging: `?kitdebug` in the app URL colours the tissue by owner (green = flap, blue = 37, purple = 36) and hides
+the model's own gingiva (`SHOT_QS='&kitdebug' npm run scene -- shot …`); env `KIT_DEBUG`, `KIT_PROBE`, `KIT_DUMP`,
+`KIT_KEEPALL` print internals of the field/mechanics build.
 
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
 3. `npm run surgery -- check <id>` until all green; read the chart.
-4. `npm run surgery -- shots <id>` and LOOK at every picture; fix `look`/`frameOn`/groups.
-5. Clinical text → `docs/CONTENT.md` for review; cite sources (paraphrase; never copy NC/ND text).
+4. Add `field` + `visual`, run `npm run surgery -- kit <id>` until every layer passes (use the suggested cameras).
+5. `npm run build`, open every step on desktop and phone and LOOK (also mid-animation with `pose()`).
+6. Clinical text → `docs/CONTENT.md` for review; cite sources (paraphrase; never copy NC/ND text).
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 - Done: scene tool, `#scene=` previews, tooth-relative camera directions, surgery format + checker + statechart,
   impacted lower third molar (9 main steps + 1 alternative), all rules proven over all orders.
 - Done (phase 2a): 38/48 re-posed as a **mesioangular impaction** (50° to 37, Winter) in `derived.py` `pose_tooth`;
@@ -92,8 +104,8 @@ Debug the flap outline with `SHOT_QS='&kitdebug' npm run scene -- shot …`.
   IAN, lingual nerve clear, crown touching 37, below 37's occlusal level). Now 1.7 mm from the IAN, 5.3 mm from the
   lingual nerve; `surgery -- check --strict` passes. Use the same approach to place any other added structure.
 - Done (phase 2b): kit + animation layer + step details in the card + video recorder (third molar).
-- Next: procedure animations on the atlas model — incision line on the gingiva surface (points from
-  `ray`/`surface`), flap reflection, bone trough (clipping), tooth sectioning and delivery along a path, sutures —
-  driven by the state variables, so every animation frame matches a checked state. Then a public "Surgery" section
+- Done (phase 3, after the owner's review of the first video: 37's gum was cut, numbing not visible): discrete
+  field with tooth ownership, mechanics (collisions, least-bone paths, sectioning proven), visibility per layout.
+- Next: a public "Surgery" section
   (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps
   positions, flap designs, apicectomy, implant placement).

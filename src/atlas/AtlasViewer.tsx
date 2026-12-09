@@ -8,6 +8,7 @@ import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
 import { parseDir, type Vec3 } from '../anatomy/frame';
+import { fitDistance as fitLayout, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, colorOf } from './systems';
 import { SurgeryLayer, useSurgeryKit } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
@@ -233,7 +234,7 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
 function Scene() {
   const { manifest, state, guideStep, landmarkById, byId, activeGuide } = useAtlas();
   const kit = useSurgeryKit(activeGuide?.surgery?.kit);
-  const takeover = useMemo(() => new Set(kit ? [...kit.replaces, ...kit.solid] : []), [kit]);
+  const takeover = useMemo(() => new Set(kit ? [...kit.kit.replaces, ...kit.kit.solid] : []), [kit]);
   const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
   const { gl } = useThree();
@@ -596,30 +597,29 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
   // Floating panels cover part of the canvas on desktop: shift the projection centre into the
   // free space between them and fit to that width.
   const insets = useMemo(() => {
+    const none = { left: 0, right: 0, top: 0, bottom: 0 };
+    if (SHOT_MODE) return none;
     const l = document.querySelector('.atlas-panel-left')?.getBoundingClientRect();
     const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
-    if (window.innerWidth <= 1100 || SHOT_MODE) return { left: 0, right: 0 };
+    // guide on a phone: its card covers the lower part — keep the subject above it (same rule as the
+    // visibility checks in tools/surgery, src/anatomy/camera.ts LAYOUTS)
+    if (window.innerWidth <= 1100) return state.guide ? { ...none, bottom: Math.round(size.height * 0.46) } : none;
     // guide running: its card sits bottom-left — centre the model in the space to its right
     const card = state.guide ? document.querySelector('.atlas-guide')?.getBoundingClientRect() : undefined;
-    if (card?.width) return { left: card.right, right: 0 };
-    if (!l?.width || !r?.width) return { left: 0, right: 0 };
-    return { left: l.right, right: size.width - r.left };
+    if (card?.width) return { ...none, left: card.right };
+    if (!l?.width || !r?.width) return none;
+    return { ...none, left: l.right, right: size.width - r.left };
   }, [size.width, size.height, state.guide !== null]);
+  const layout: Layout = useMemo(() => ({ name: 'live', width: size.width, height: size.height, covered: insets }), [size.width, size.height, insets]);
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    const shift = (insets.left - insets.right) / 2;
-    if (Math.abs(shift) > 1) cam.setViewOffset(size.width, size.height, -shift, 0, size.width, size.height);
+    const s = viewShift(layout);
+    if (Math.abs(s.x) > 1 || Math.abs(s.y) > 1) cam.setViewOffset(size.width, size.height, -s.x, -s.y, size.width, size.height);
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
-  }, [insets, size, camera]);
+  }, [layout, size, camera]);
 
-  const fitDistance = (radius: number) => {
-    const fov = THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov);
-    const aspect = Math.max(1, size.width - insets.left - insets.right - 40) / Math.max(1, size.height);
-    const fitH = radius / Math.sin(fov / 2);
-    const fitW = radius / Math.sin(Math.atan(Math.tan(fov / 2) * aspect));
-    return Math.max(fitH, fitW) * 1.05;
-  };
+  const fitDistance = (radius: number) => fitLayout(radius, layout, (camera as THREE.PerspectiveCamera).fov);
 
   useEffect(() => {
     const c = controls.current;

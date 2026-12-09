@@ -45,6 +45,20 @@ export interface SafetyRule {
   then: Condition;
 }
 
+/** The surgical field around the operated tooth (tools/surgery/field.ts): rules that choose what is cut. */
+export interface FieldSpec {
+  /** the operated tooth (FDI) */
+  tooth: number;
+  /** erupted neighbours whose soft tissue must not be cut (FDI) */
+  neighbours: number[];
+  /** flap depth below the crest (cm): its base lies in the vestibule */
+  vestibule: number;
+  /** how far the distal incision runs behind the tooth (cm) */
+  distal: number;
+  /** the incision keeps at least this distance (cm, along the gum) from a neighbour's gum */
+  margin: number;
+}
+
 export interface SurgeryDef {
   id: string;
   title: string;
@@ -61,5 +75,7 @@ export interface SurgeryDef {
   /** 3D animation: how far each effect of the kit (src/surgery/kit.ts) has gone in a state. Pure function of
    *  the state, so every animation frame shows a checked state. */
   visual?: (s: Record<string, string>) => VisualState;
+  /** the surgical field: which tissue belongs to the operated tooth and may be cut */
+  field?: FieldSpec;
   sources: { title: string; url: string }[];
 }

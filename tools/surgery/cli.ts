@@ -46,10 +46,10 @@ else {
 
 async function kit(d: SurgeryDef): Promise<number> {
   const { buildKit } = await import('./kit.ts');
-  const rep = await buildKit(d.id);
-  console.log(`kit ${d.id}: flap ${rep.kit.flap.tris.length} triangles of the ${rep.kit.flap.source}, incision ${rep.kit.incision.length} points, ${rep.kit.sutures.length} sutures`);
-  for (const f of rep.facts) console.log(`  ${f.ok ? '✓' : '✗'} ${f.what}: ${round(f.mm, 1)}`);
-  return rep.facts.every((f) => f.ok) ? 0 : 1;
+  const rep = await buildKit(d);
+  console.log(`kit ${d.id}: ${JSON.stringify(rep.kit.stats)}`);
+  for (const c of rep.checks) console.log(`  ${c.ok ? '✓' : '✗'} [${c.layer}] ${c.what}${c.value !== undefined ? `: ${c.value}${c.unit ? ' ' + c.unit : ''}` : ''}`);
+  return rep.checks.every((c) => c.ok) ? 0 : 1;
 }
 
 async function check(list: SurgeryDef[]): Promise<number> {
@@ -134,6 +134,29 @@ export const step = (action) => (action === 'Done' ? null : titles[action] ?? ac
     const reached = text.match(/TLC reached (\d+) states/)?.[1];
     console.log(`  ${broken.length ? '✗' : '✓'} model check: ${reached} reachable states, every order of the ${d.steps.length} steps — ${broken.length ? `BROKEN: ${broken.join(', ')} (see docs/surgery/${d.id}/report.md)` : `all ${d.rules.length} rules hold`}${holdsLine ? ` [${holdsLine}]` : ''}`);
     if (broken.length) worst = Math.max(worst, 1);
+    // the kit's geometric layers (region, anatomy, mechanics, visibility), computed by `surgery -- kit`
+    if (d.field) {
+      const kitPath = path.join(ROOT, 'public/models/surgery', `${d.id}.json`);
+      if (!fs.existsSync(kitPath)) {
+        console.log(`  ✗ no 3D kit — run: npm run surgery -- kit ${d.id}`);
+        worst = Math.max(worst, 1);
+      } else {
+        const kit = JSON.parse(fs.readFileSync(kitPath, 'utf8')) as { checks: { layer: string; what: string; ok: boolean; value?: number; unit?: string }[] };
+        const srcAge = Math.max(...['src/surgery', 'tools/surgery'].flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).map((f) => fs.statSync(path.join(ROOT, dir, f)).mtimeMs)));
+        if (fs.statSync(kitPath).mtimeMs < srcAge) console.log(`  ! the 3D kit is older than the surgery code — rebuild: npm run surgery -- kit ${d.id}`);
+        const layers = [...new Set(kit.checks.map((c) => c.layer))];
+        const lines: string[] = [];
+        for (const layer of layers) {
+          const cs = kit.checks.filter((c) => c.layer === layer);
+          const bad = cs.filter((c) => !c.ok);
+          console.log(`  ${bad.length ? '✗' : '✓'} ${layer}: ${cs.length - bad.length}/${cs.length} checks pass${bad.length ? ' — ' + bad.map((c) => c.what).join('; ') : ''}`);
+          lines.push(`\n### ${layer}\n`);
+          for (const c of cs) lines.push(`- ${c.ok ? '✓' : '✗'} ${c.what}${c.value !== undefined ? `: ${c.value}${c.unit ? ' ' + c.unit : ''}` : ''}`);
+          if (bad.length) worst = Math.max(worst, 1);
+        }
+        fs.appendFileSync(path.join(out, 'report.md'), `\n## 3D checks (field, mechanics, visibility)\n\nFrom \`npm run surgery -- kit ${d.id}\`: the gum is a discrete mesh owned tooth by tooth, every movement is collision-checked, every step is checked for visibility on desktop and phone.\n${lines.join('\n')}\n`);
+      }
+    }
     console.log(`  → docs/surgery/${d.id}/chart.mmd, report.md`);
   }
   return worst;
