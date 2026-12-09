@@ -35,8 +35,23 @@ export interface KitReport {
 }
 
 export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport> {
-  if (!d.field) throw new Error(`${d.id}: no field spec`);
   const m = model ?? (await Model.load());
+  if (d.extraction) {
+    const bin = new Bin();
+    const { buildExtraction } = await import('./extraction.ts');
+    const r = buildExtraction(m, d, (type, data) => bin.add(type, data));
+    const kit: SurgeryKit = {
+      version: 2,
+      id: d.id,
+      bin: `${d.id}.bin`,
+      ...r.kit,
+      checks: r.checks.map((c) => ({ ...c, value: c.value !== undefined && Number.isFinite(c.value) ? +c.value.toFixed(2) : undefined })),
+      stats: { ...r.stats, binBytes: bin.size },
+    };
+    writeKit(kit, bin);
+    return { kit, checks: kit.checks };
+  }
+  if (!d.field) throw new Error(`${d.id}: no field or extraction spec`);
   const f = buildField(m, d.field);
   const mech = planMechanics(m, f);
 
@@ -175,11 +190,15 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     views: vis.views,
   };
   void M;
+  writeKit(kit, bin);
+  return { kit, checks: kit.checks };
+}
+
+function writeKit(kit: SurgeryKit, bin: Bin) {
   const dir = path.join(ROOT, 'public/models/surgery');
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${d.id}.json`), JSON.stringify(kit));
-  fs.writeFileSync(path.join(dir, `${d.id}.bin`), Buffer.concat(bin.parts));
-  return { kit, checks: kit.checks };
+  fs.writeFileSync(path.join(dir, `${kit.id}.json`), JSON.stringify(kit));
+  fs.writeFileSync(path.join(dir, `${kit.id}.bin`), Buffer.concat(bin.parts));
 }
 
 /** How the flap is raised: it is REFLECTED — turned about its base line (the uncut edge in the vestibule), the

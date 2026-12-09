@@ -22,3 +22,32 @@ export function poseAt(mo: Motion, pivot: THREE.Vector3 | Vec3, s: number): THRE
   const rot = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...mo.axis).normalize(), THREE.MathUtils.degToRad(mo.degrees * Math.min(1, s * 1.6)));
   return new THREE.Matrix4().makeTranslation(pv.x + off.x, pv.y + off.y, pv.z + off.z).multiply(rot).multiply(new THREE.Matrix4().makeTranslation(-pv.x, -pv.y, -pv.z));
 }
+
+/** Simple extraction: where the tooth is in a visual state — rocked while it is loosened (`luxate` 0→1 plays two
+ *  cheek–tongue rocks and ends back in place), lifted along its way out (`wholeOut`), and finally turned about
+ *  `inspect.axis` through its centre there to show the root (`inspect`). Same function for the checks
+ *  (tools/surgery/extraction.ts) and the animation (src/atlas/SurgeryLayer.tsx). */
+export function extractionPose(
+  whole: Motion & { pivot: Vec3 },
+  lux: { axis: Vec3; pivot: Vec3; degrees: number },
+  insp: { axis: Vec3; degrees: number },
+  vs: { luxate?: number; wholeOut?: number; inspect?: number },
+): THREE.Matrix4 {
+  const l = vs.luxate ?? 0;
+  const rock = l > 0 && l < 1 ? lux.degrees * Math.sin(Math.PI * l) * Math.sin(4 * Math.PI * l) : 0;
+  const lp = new THREE.Vector3(...lux.pivot);
+  const mL = new THREE.Matrix4()
+    .makeTranslation(lp.x, lp.y, lp.z)
+    .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...lux.axis).normalize(), THREE.MathUtils.degToRad(rock)))
+    .multiply(new THREE.Matrix4().makeTranslation(-lp.x, -lp.y, -lp.z));
+  const mW = poseAt(whole, whole.pivot, vs.wholeOut ?? 0);
+  const i = vs.inspect ?? 0;
+  if (i <= 0) return mW.multiply(mL);
+  const end = whole.offsets[whole.offsets.length - 1];
+  const c = new THREE.Vector3(whole.pivot[0] + end[0], whole.pivot[1] + end[1], whole.pivot[2] + end[2]);
+  const mI = new THREE.Matrix4()
+    .makeTranslation(c.x, c.y, c.z)
+    .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...insp.axis).normalize(), THREE.MathUtils.degToRad(insp.degrees * i)))
+    .multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+  return mI.multiply(mW).multiply(mL);
+}

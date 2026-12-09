@@ -170,4 +170,6 @@ export const SURGERY_COLORS = {
   bone: '#e3d8c6',
   numb: '#5b8fd9',
   syringe: '#d8e4ec',
+  gauze: '#f4f1ea',
+  socket: '#9b3b36',
 } as const;

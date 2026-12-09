@@ -45,6 +45,8 @@ export interface SeenTarget {
   at: Partial<VisualState>;
   /** the app's own objects that draw this target (not counted as hiding it): userData.seen tags */
   hide: string[];
+  /** a surface seen only from its front (e.g. the inside of a socket — not its outside through a hole) */
+  oneSided?: boolean;
   probe: { mesh: string } | { pos: BinRef; tris: BinRef } | { pts: Vec3[] };
 }
 
@@ -68,20 +70,37 @@ export interface SurgeryKit {
   replaces: string[];
   solid: string[];
   tooth: { id: string };
-  /** the mandible is drawn without these source triangles; the refined bone patch (with its window) fills them */
-  bone: { source: string; sourceTris: number; drop: BinRef; patchPos: BinRef; patchRemoveAt: BinRef };
+  /** the mandible is drawn without these source triangles; the refined bone patch (with its window) fills them
+   *  (a simple extraction: the bone and gum without what ran through the tooth, the patch is the bone re-cut finely
+   *  round the socket opening; it has no tissue, flap or section) */
+  bone?: { source: string; sourceTris: number; drop: BinRef; patchPos: BinRef; patchRemoveAt: BinRef };
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
-  gingiva: { source: string; sourceTris: number; drop: BinRef };
+  gingiva?: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef };
+  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef };
   /** incision, in cutting order, on the tissue surface */
   /** the flap turns about this line (its base) */
-  flap: { hinge: [Vec3, Vec3] };
+  flap?: { hinge: [Vec3, Vec3] };
   incision: Vec3[];
-  section: { point: Vec3; normal: Vec3 };
+  section?: { point: Vec3; normal: Vec3 };
   crown: KitMotion | null;
   roots: KitMotion | null;
   whole: KitMotion | null;
+  /** simple extraction: the luxation rocking, how the tooth is turned to inspect its root, the instruments, the gauze */
+  extraction?: {
+    /** rocked ±degrees about axis through pivot while loosened (checked: socket compressed ≤ 0.5 mm, neighbours untouched) */
+    luxate: { axis: Vec3; pivot: Vec3; degrees: number };
+    /** at the end of the way out the tooth turns about axis (through its centre there) to show its root tip */
+    inspect: { axis: Vec3; degrees: number };
+    /** elevator tip (between tooth and bone) and its shaft direction (towards the handle) */
+    elevator: { tip: Vec3; dir: Vec3 };
+    /** forceps beaks: grip points on the cheek and tongue side of the root (at rest) and the handle direction */
+    forceps: { buccal: Vec3; lingual: Vec3; dir: Vec3 };
+    /** rolled gauze over the socket: centre and its three half-axes (cm) */
+    gauze: { centre: Vec3; axes: [Vec3, Vec3, Vec3] };
+    /** the socket's lining (triangles, unindexed; front faces look into the socket) */
+    lining: BinRef;
+  };
   needle: { entry: Vec3; tip: Vec3; barrel: Vec3 } | null;
   /** structures the nerve block numbs (tinted while numb) */
   numb: string[];
@@ -114,6 +133,14 @@ export interface VisualState {
   crownOut: number;
   rootsOut: number;
   wholeOut?: number;
+  /** simple extraction: the tooth rocked loose (0→1 plays the rocking; it ends back in place) */
+  luxate?: number;
+  /** the extracted tooth turned to show its root */
+  inspect?: number;
+  /** the extracted tooth put away (fades out) */
+  away?: number;
+  /** gauze on the socket */
+  gauze?: number;
   sutures: number;
 }
 
@@ -128,7 +155,11 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['cut', 2.4],
   ['crownOut', 2.2],
   ['rootsOut', 2.4],
-  ['wholeOut', 2.2],
+  ['luxate', 3.0],
+  ['wholeOut', 2.4],
+  ['inspect', 1.8],
+  ['away', 0.8],
+  ['gauze', 1.8],
   ['sutures', 2.6],
 ];
 
@@ -145,4 +176,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, sutures: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0 };

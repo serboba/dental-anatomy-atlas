@@ -88,6 +88,35 @@ Debugging: `?kitdebug` in the app URL colours the tissue by owner (green = flap,
 the model's own gingiva (`SHOT_QS='&kitdebug' npm run scene -- shot …`); env `KIT_DEBUG`, `KIT_PROBE`, `KIT_DUMP`,
 `KIT_KEEPALL` print internals of the field/mechanics build.
 
+### Simple (closed) extraction — `SurgeryDef.extraction` (`tools/surgery/extraction.ts`)
+No flap, no bone removal: `extraction: { tooth, neighbours }` instead of `field`. The builder proves it:
+- **way out**: straight lifts within 30° of the root's long axis (the axis first). The tooth may compress its socket
+  wall ≤ 0.5 mm anywhere along the way (luxation widens a socket by about that) and may not go deeper into a
+  neighbour than the model's teeth already overlap at rest + 0.1 mm (the atlas teeth interpenetrate at their contacts
+  by up to ~0.6 mm — a modelling artefact, reported as a check). 35: straight up along the long axis, ≤ 0.4 mm.
+- **loosening**: the largest cheek–tongue rocking (8…1°) about the apical third within the same limits (35: ±3°).
+- **bone removal**: the procedure has none, and the check fails if no way out exists (→ a surgical extraction).
+- **sulcus**: the release cut = where the tooth meets the gingiva, drawn on the gum's visible edge, all round the neck.
+- **socket**: the model has none (bone and gum run straight through every tooth). The builder drops the bone/gum
+  triangles inside the tooth, re-cuts the coarse bone finely round the opening (only pieces outside the tooth + 0.5 mm
+  stay: `bone.patchPos`), and lines the hole with the root's own surface turned inside out (`extraction.lining`).
+- **numbing**: the same IANB needle planning as the flap surgery (`planNeedle`).
+Visual keys: `needle`, `numb`, `incision`, `luxate` (two rocks, ends in place), `wholeOut`, `inspect` (the tooth turned
+to show its root tip), `away` (put away), `gauze`. One pose function for checks and animation: `extractionPose()`
+(`src/surgery/motion.ts`). Visibility uses the same core (`tools/surgery/views.ts` `planViews`): each procedure only
+supplies its parts and targets. A target can be `oneSided` (the socket counts only seen from inside).
+
+Lessons from it (apply to every kit):
+- `Model.bvh()` builds **indirect** BVHs: a normal MeshBVH reorders the geometry's own triangle list, so drop lists
+  written afterwards pointed at the wrong triangles in the app (the third-molar kit hid the wrong gum until 2026-12-09).
+- The model's gingiva is one mesh for both jaws and the mouth is closed: drop the upper gum (nearest tooth upper) or
+  it hides the lower field.
+- The fast model cannot see the app's labels; `views[].alt` always includes the best top-down and the best
+  authored-direction view, so `--pick` has real alternatives.
+- `window.__odontSurgery.along([x,y,z])` lists what the live renderer draws between the camera and a point.
+
+Open: `/#g=surgery-simple-extraction/1` (not listed yet). Video: `node pipeline/record_surgery.mjs simple-extraction <frames> --phone`.
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
@@ -106,6 +135,8 @@ the model's own gingiva (`SHOT_QS='&kitdebug' npm run scene -- shot …`); env `
 - Done (phase 2b): kit + animation layer + step details in the card + video recorder (third molar).
 - Done (phase 3, after the owner's review of the first video: 37's gum was cut, numbing not visible): discrete
   field with tooth ownership, mechanics (collisions, least-bone paths, sectioning proven), visibility per layout.
-- Next: a public "Surgery" section
+- Done (2026-12-09, after the owner found the third-molar technique uncommon/too complex): the simple extraction of
+  35 (8 steps, every layer passes, exact app visibility 34/34); the third molar stays hidden as a stress test.
+- Next: a filling (occlusal cavity on a lower molar), then a public "Surgery" section
   (guide-style cards with goal/actions/instruments/risks), and more procedures (simple extraction with forceps
   positions, flap designs, apicectomy, implant placement).

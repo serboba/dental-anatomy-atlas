@@ -220,3 +220,19 @@ neck, crown then roots delivered, interrupted sutures.
 - "Why remove bone": the model's 38 has bone over 53 % of its crown (89 % on the cheek side), top 1.8 mm below 37's
   occlusal level; every one of 1,079 tried ways out crosses bone. Partly bony impaction → bone removal; an erupted
   or soft-tissue-only 38 would not need it. **Please check this explanation.**
+
+## Simple extraction of 35 (2026-12-09) — PLEASE REVIEW before it goes public
+Text in `src/surgery/simpleExtraction.ts` (written by us from standard exodontia teaching, paraphrased; sources in
+the file). Hidden link: `/#g=surgery-simple-extraction/1`. Please check:
+- Steps: assess (periapical film, crown strength, root form, mental foramen) → IANB (lingual nerve on the same pass;
+  premolar buccal gum via the mental nerve; buccal infiltration/mental block named as an alternative) → release the gum
+  in the sulcus all round (periotome/syndesmotome or No. 15 blade, no flap) → luxate with a straight elevator/luxator
+  at the mesio- or distobuccal corner, bone as fulcrum, never 34/36 → lower premolar forceps (No. 13 / 151), apical
+  pressure, small cheek–tongue movements, slight rotation, lift along the root → check the root tip → check the socket,
+  finger pressure on the walls → gauze 30 min + aftercare.
+- Pearls: "lower premolars usually have one straight, conical root"; "beaks on the root, not the crown".
+- The animation's numbers (computed on the model, not clinical facts): lift straight along the long axis; socket wall
+  compressed ≤ 0.4 mm on the way; rocking ±3°. Our limits: ≤ 0.5 mm socket compression, ≤ 0.1 mm into a neighbour
+  beyond the model's own overlap — are these sensible?
+- The rocking is shown cheek–tongue only (no rotation), and the tooth is lifted straight up; is that how you'd want
+  a premolar shown, or with a little rotation / buccal delivery?

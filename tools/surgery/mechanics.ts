@@ -45,12 +45,12 @@ function body(name: string, src: THREE.BufferGeometry, shrink = 0.96): Body {
 import { poseAt, type Motion } from '../../src/surgery/motion.ts';
 export type { Motion };
 
-interface Obstacle {
+export interface Obstacle {
   name: string;
   bvh: MeshBVH;
   box: THREE.Box3;
 }
-const obstacle = (name: string, b: MeshBVH): Obstacle => {
+export const obstacle = (name: string, b: MeshBVH): Obstacle => {
   const box = new THREE.Box3();
   b.getBoundingBox(box);
   return { name, bvh: b, box };
@@ -461,7 +461,7 @@ export function planMechanics(m: Model, f: Field) {
 
 /** IANB: the needle runs from the contralateral premolars, over the occlusal plane, into the pterygomandibular
  *  space; the tip stops medial to the ramus above the foramen, near (not in) the inferior alveolar nerve. */
-function planNeedle(m: Model, side: string, obstacles: Obstacle[], toothC: THREE.Vector3) {
+export function planNeedle(m: Model, side: string, obstacles: Obstacle[], toothC: THREE.Vector3) {
   const checks: Check[] = [];
   const lm = m.landmarks.find((l) => l.id === `lm_mandibular_foramen_${side}`);
   const ian = m.bvh(`inferior_alveolar_nerve_${side}`);

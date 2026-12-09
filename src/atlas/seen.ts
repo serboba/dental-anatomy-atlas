@@ -27,13 +27,13 @@ export interface Rect {
 }
 
 const MARK = new THREE.Color(1, 0, 1);
-const marker = () =>
-  new THREE.MeshBasicMaterial({ color: MARK, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+const marker = (oneSided = false) =>
+  new THREE.MeshBasicMaterial({ color: MARK, toneMapped: false, side: oneSided ? THREE.FrontSide : THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 
 /** The probe as a drawable: a triangle surface, or a fixed-size marker (6 px) at each point of a curve — so a far
  *  point counts as much as a near one, as in the kit's model. */
-export function probeObject(p: { geometry: THREE.BufferGeometry } | { pts: readonly (readonly number[])[] }): THREE.Object3D {
-  if ('geometry' in p) return new THREE.Mesh(p.geometry, marker());
+export function probeObject(p: { geometry: THREE.BufferGeometry } | { pts: readonly (readonly number[])[] }, oneSided = false): THREE.Object3D {
+  if ('geometry' in p) return new THREE.Mesh(p.geometry, marker(oneSided));
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p.pts.flatMap((q) => [q[0], q[1], q[2]]), 3));
   return new THREE.Points(g, new THREE.PointsMaterial({ color: MARK, size: 6, sizeAttenuation: false, toneMapped: false }));
