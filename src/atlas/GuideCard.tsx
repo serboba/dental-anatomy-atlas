@@ -22,7 +22,7 @@ export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => vo
       </div>
       <p className="atlas-guides-menu-lede">Short picture stories. Colours link each nerve or muscle to what it does.</p>
       <ul>
-        {guides.map((g) => (
+        {guides.filter((g) => !g.surgery).map((g) => (
           <li key={g.id}>
             <button
               className="atlas-guide-item"

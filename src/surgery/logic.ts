@@ -92,18 +92,27 @@ export function toTla(d: SurgeryDef, moduleName: string): { tla: string; cfg: st
   return { tla, cfg };
 }
 
+/** "lingual_nerve_left" → "Lingual nerve" (model ids of the at-risk list) */
+const readable = (id: string) => {
+  const t = id.replace(/_(left|right)$/, '').replace(/_/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 /** The main steps as a visual guide (pictures on the atlas model); structures at risk are added in red. */
 export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
+  const { states } = walk(d);
   return {
     id,
     title: d.title,
     blurb: d.summary,
+    // the state AFTER each step is what its picture shows
+    ...(d.visual ? { surgery: { kit: d.id, visual: states.slice(1).map((s) => d.visual!(s)) } } : {}),
     steps: mainSteps(d).map((st) => {
       const shown = new Set(st.scene.groups.flatMap((g) => g.ids ?? []));
       const risks = (st.atRisk ?? []).filter((x) => !shown.has(x));
       return {
         ...st.scene,
-        groups: [...st.scene.groups, ...(risks.length ? [{ label: 'At risk', color: 'red', ids: risks }] : [])],
+        groups: [...st.scene.groups, ...risks.map((r) => ({ label: `${readable(r)} (at risk)`, color: 'red', ids: [r] }))],
       };
     }),
   };

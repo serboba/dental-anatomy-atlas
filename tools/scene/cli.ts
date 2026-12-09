@@ -254,7 +254,7 @@ async function shot() {
   page.on('pageerror', (e: Error) => errors.push(e.message));
   page.on('console', (msg: { type(): string; text(): string }) => msg.type() === 'error' && errors.push(msg.text()));
   try {
-    await page.goto(`${base}/?shot#scene=${encodeURIComponent(JSON.stringify(scene))}&step=${step}`, { timeout: 30000 });
+    await page.goto(`${base}/?shot${process.env.SHOT_QS ?? ''}#scene=${encodeURIComponent(JSON.stringify(scene))}&step=${step}`, { timeout: 30000 });
   } catch {
     die(`cannot open ${base} — start it first: npm run build && npm run preview:local`);
   }

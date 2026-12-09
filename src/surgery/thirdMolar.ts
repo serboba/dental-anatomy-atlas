@@ -41,6 +41,18 @@ export const THIRD_MOLAR: SurgeryDef = {
     { a: 'lower_third_molar_tooth_left', b: 'lower_second_molar_tooth_left', maxMm: 2, why: 'a mesioangular 38 is tipped against the distal of 37' },
   ],
 
+  // 3D animation (kit: npm run surgery -- kit third-molar). Each effect follows the state it shows.
+  visual: (s) => ({
+    solid: s.flap === 'closed' ? 0 : 1,
+    incision: s.flap === 'closed' ? 0 : 1,
+    flap: s.flap === 'raised' ? 1 : 0,
+    bone: s.bone === 'removed' ? 1 : 0,
+    cut: s.tooth === 'inPlace' ? 0 : 1,
+    crownOut: s.tooth === 'out' ? 1 : 0,
+    rootsOut: s.tooth === 'out' ? 1 : 0,
+    sutures: s.flap === 'sutured' ? 1 : 0,
+  }),
+
   describe: (s) =>
     s.flap === 'sutured'
       ? 'Flap sutured — finished'
@@ -125,12 +137,14 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Incision',
         caption: 'Distal cut angled towards the cheek, away from the lingual nerve.',
         look: 'occlusal+buccal@38',
+        radius: 1.8,
         groups: [
           { label: '38', color: 'sky', fdi: [38] },
           { label: '37', color: 'grey', fdi: [37] },
           { label: 'Retromolar area', color: 'yellow', landmarks: ['lm_retromolar_triangle_left'] },
         ],
         context: LOWER_LEFT_BONE,
+        frameOn: [0, 1],
       },
     },
     {
@@ -147,6 +161,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Raise the flap',
         caption: 'Gum and periosteum lifted together, exposing the bone over 38.',
         look: 'buccal+occlusal@38',
+        radius: 1.8,
         groups: [
           { label: '38', color: 'sky', fdi: [38] },
           { label: 'Mandible (exposed buccal bone)', color: 'bone', ids: ['mandible'] },
@@ -169,6 +184,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Remove bone',
         caption: 'A buccal and distal trough uncovers the crown; the lingual plate stays.',
         look: 'buccal+occlusal@38',
+        radius: 1.8,
         groups: [{ label: '38', color: 'sky', fdi: [38] }],
         context: LOWER_LEFT_BONE,
         frameOn: [0],
@@ -187,6 +203,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Section the tooth',
         caption: 'Crown separated from the roots, so each comes out along its own path.',
         look: 'buccal@38',
+        radius: 1.8,
         groups: [{ label: '38', color: 'sky', fdi: [38] }],
         context: LOWER_LEFT_BONE,
         frameOn: [0],
@@ -206,6 +223,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Elevate in one piece',
         caption: 'Only when the tooth is not locked under 37.',
         look: 'buccal@38',
+        radius: 1.8,
         groups: [{ label: '38', color: 'sky', fdi: [38] }],
         context: LOWER_LEFT_BONE,
         frameOn: [0],
@@ -225,6 +243,7 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Deliver crown and roots',
         caption: 'Crown first, then the roots into the space it left.',
         look: 'buccal@38',
+        radius: 1.8,
         groups: [
           { label: '38', color: 'sky', fdi: [38] },
           { label: '37 (do not lever against it)', color: 'grey', fdi: [37] },
@@ -247,7 +266,11 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Clean the socket',
         caption: 'Gentle curettage — the canal can lie just below the socket floor.',
         look: 'occlusal+buccal@38',
-        groups: [{ label: 'Inferior alveolar nerve', color: 'orange', ids: [RISK_IAN] }],
+        radius: 1.8,
+        groups: [
+          { label: 'Socket of 38', color: 'sky', fdi: [38] },
+          { label: 'Inferior alveolar nerve', color: 'orange', ids: [RISK_IAN] },
+        ],
         context: { bones: 'ghost', teeth: 'ghost' },
         frameOn: [0],
       },
@@ -266,11 +289,13 @@ export const THIRD_MOLAR: SurgeryDef = {
         title: 'Close',
         caption: 'Suture from the corner behind 37; keep stitches shallow on the tongue side.',
         look: 'occlusal+buccal@38',
+        radius: 1.8,
         groups: [
           { label: '37', color: 'grey', fdi: [37] },
           { label: 'Retromolar area', color: 'yellow', landmarks: ['lm_retromolar_triangle_left'] },
         ],
         context: LOWER_LEFT_BONE,
+        frameOn: [0, 1],
       },
     },
   ],

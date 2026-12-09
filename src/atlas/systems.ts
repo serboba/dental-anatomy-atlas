@@ -150,3 +150,16 @@ export const NEIGHBOUR_UNRELIABLE = new Set([
   'Trigeminal sensory nuclei (brainstem)',
   'Trigeminal motor nucleus (brainstem)',
 ]);
+
+/** Surgery layer (WebGL): mucosa of the flap, its raw underside, cut bone, cut tooth, incision, sutures, instruments. */
+export const SURGERY_COLORS = {
+  mucosa: '#d98c8c',
+  mucosaUnder: '#a5463f',
+  boneCut: '#c99a7c',
+  toothCut: '#e8d6a8',
+  incision: '#8e1d1d',
+  suture: '#1d2a4a',
+  steel: '#b8c0c8',
+  bur: '#d9b54a',
+  debug: '#22cc44',
+} as const;
