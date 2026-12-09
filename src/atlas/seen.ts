@@ -30,13 +30,13 @@ const MARK = new THREE.Color(1, 0, 1);
 const marker = () =>
   new THREE.MeshBasicMaterial({ color: MARK, toneMapped: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
 
-/** The probe as a drawable: a triangle surface, or small spheres along a curve. */
+/** The probe as a drawable: a triangle surface, or a fixed-size marker (6 px) at each point of a curve — so a far
+ *  point counts as much as a near one, as in the kit's model. */
 export function probeObject(p: { geometry: THREE.BufferGeometry } | { pts: readonly (readonly number[])[] }): THREE.Object3D {
   if ('geometry' in p) return new THREE.Mesh(p.geometry, marker());
-  const ball = new THREE.SphereGeometry(0.03, 10, 8);
-  const m = new THREE.InstancedMesh(ball, marker(), p.pts.length);
-  p.pts.forEach((q, i) => m.setMatrixAt(i, new THREE.Matrix4().makeTranslation(q[0], q[1], q[2])));
-  return m;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p.pts.flatMap((q) => [q[0], q[1], q[2]]), 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: MARK, size: 6, sizeAttenuation: false, toneMapped: false }));
 }
 
 function seeThrough(o: THREE.Object3D) {
@@ -50,6 +50,19 @@ export function measureProbe(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera
   const S = 0.5;
   const w = Math.max(1, Math.round(W * S)), h = Math.max(1, Math.round(H * S));
   const rt = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true });
+  // a curve lies ON a surface (the cut on the gum, the cut line on the tooth): move its points 0.2 mm towards the eye
+  // so they do not tie with that surface in depth — the same tolerance as the kit's model
+  if ((probe as THREE.Points).isPoints) {
+    const pos = (probe as THREE.Points).geometry.getAttribute('position') as THREE.BufferAttribute;
+    const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      v.addScaledVector(eye.clone().sub(v).normalize(), 0.02);
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    pos.needsUpdate = true;
+  }
   const probeScene = new THREE.Scene();
   probeScene.add(probe);
   probe.updateMatrixWorld(true);
@@ -117,7 +130,18 @@ export function measureProbe(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera
         y0 = Math.min(y0, py);
         y1 = Math.max(y1, py);
       }
-    const inFrame = zAll ? zIn / zAll : 1;
+    // a curve: which of its points lie in the picture at all, from their positions
+    let inFrame = zAll ? zIn / zAll : 1;
+    if (shape === 'curve' && (probe as THREE.Points).isPoints) {
+      const pos = (probe as THREE.Points).geometry.getAttribute('position');
+      let n = 0;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).project(camera);
+        if (Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z > -1 && v.z < 1) n++;
+      }
+      inFrame = pos.count ? n / pos.count : 1;
+    }
     const whole = inFrame > 0 ? cn / inFrame : 0;
     const seen = whole > 0 ? Math.min(1, vis / whole) : 0;
     const size = shape === 'surface' ? Math.sqrt(vis / (S * S) / (free.w * free.h)) : vis > 1 ? Math.hypot((x1 - x0) / S, (y1 - y0) / S) / Math.hypot(free.w, free.h) : 0;

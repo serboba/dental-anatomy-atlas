@@ -149,6 +149,14 @@ export function buildField(m: Model, spec: FieldSpec) {
       thick[i] = t;
     }
   }
+  // pinholes in the modelled gum (1–3 bare vertices fully surrounded by gum, no crown there): gaps of the model, not
+  // edges of real tissue — a flap edge around one is not a free edge (the tissue is continuous over it)
+  const pinhole = new Uint8Array(NP);
+  for (const hole of components(adjP, (v) => !covered[v] && holeOf[v] < 0)) {
+    if (hole.length > 3) continue;
+    const ring = hole.flatMap((v) => adjP[v].map(({ v: u }) => u)).filter((u) => !hole.includes(u));
+    if (ring.every((u) => covered[u])) for (const v of hole) pinhole[v] = 1;
+  }
   const sm = smoothScalar(adjP, thick, 4, (v) => !covered[v] || overTooth[v] === 1);
   for (let i = 0; i < NP; i++) if (covered[i]) thick[i] = overTooth[i] ? thick[i] : Math.max(0.08, sm[i]);
 
@@ -165,11 +173,35 @@ export function buildField(m: Model, spec: FieldSpec) {
   const own = geodesic(adjP, seeds, isTissue);
   // distance to each neighbour's tissue (for the margin check)
   const nbDist = spec.neighbours.map((_, k) => geodesic(adjP, new Map([...seeds].filter(([, l]) => l === k + 1)), isTissue).d);
+  // envelope flap: the neighbours whose gum MARGIN may be cut (sulcular incision). Their gum margin = the tissue
+  // vertices at their crown (seeds); their cheek-side gum between their line angles may join the flap, and the
+  // flap stays attached wherever it meets the rest of their gum (it is never cut across)
+  const sulcK = new Set((spec.sulcular ?? []).map((fd) => spec.neighbours.indexOf(fd)).filter((k) => k >= 0));
+  const sulcusV = new Uint8Array(NP);
+  for (const [v, l] of seeds) if (l > 0 && sulcK.has(l - 1)) sulcusV[v] = 1;
+  const sulcOwned = (v: number) => own.src[v] > 0 && sulcK.has(own.src[v] - 1);
+  // a sulcular neighbour's gum is cheek-side when the nearest point of its gum margin lies on the cheek side of
+  // its crown (so the split runs through its papillae, not along the ridge)
+  const cheekSide = new Uint8Array(NP);
+  if (sulcK.size) {
+    const sideSeeds = new Map<number, number>();
+    for (const [v, l] of seeds) {
+      if (!(l > 0 && sulcK.has(l - 1))) continue;
+      const c = new THREE.Vector3(...centres[spec.neighbours[l - 1]]);
+      sideSeeds.set(v, pp(v).sub(c).dot(B) > 0 ? 1 : 2);
+    }
+    const sd = geodesic(adjP, sideSeeds, (v) => isTissue(v) && sulcOwned(v));
+    for (let v = 0; v < NP; v++) cheekSide[v] = sulcOwned(v) && sd.src[v] === 1 ? 1 : 0;
+  }
+  /** tissue the flap may contain: the tooth's own, or a sulcular neighbour's cheek-side gum */
+  const flapOwner = (v: number) => own.src[v] === OWN_TOOTH || cheekSide[v] === 1;
+  /** distance to the gum of the neighbours that must not be cut at all */
+  const keepDist = (v: number) => Math.min(Infinity, ...nbDist.filter((_, k) => !sulcK.has(k)).map((d) => d[v]));
 
   // ---- flap region
   const flapV = new Uint8Array(NP);
   for (let i = 0; i < NP; i++) {
-    if (!covered[i] || own.src[i] !== OWN_TOOTH) continue;
+    if (!covered[i] || !flapOwner(i)) continue;
     const l = loc(pp(i));
     const nb = pn(i).dot(B);
     const h = hc(pp(i));
@@ -179,7 +211,7 @@ export function buildField(m: Model, spec: FieldSpec) {
     // over the tooth: crest and cheek side; behind it the boundary turns progressively to the cheek side (the
     // distal incision starts on the crest and turns buccally, away from the lingual nerve)
     const sideOK = nb > -0.15 + 0.5 * Math.min(1, Math.max(0, (uCrown - l.u) / spec.distal));
-    const clearOfNb = Math.min(...nbDist.map((d) => d[i])) >= spec.margin;
+    const clearOfNb = keepDist(i) >= spec.margin;
     // tissue over the impacted crown always belongs to the flap (the crown is reached through it)
     // (but never on the tongue side: where the crown shows through the lingual plate, the tissue stays)
     if (clearOfNb && depthOK && distalOK && (sideOK || (overTooth[i] && nb > -0.3))) flapV[i] = 1;
@@ -207,7 +239,7 @@ export function buildField(m: Model, spec: FieldSpec) {
   // join parts that nearly touch (closing: grow a few rings (~2 mm) within the tooth's own tissue, shrink back)
   const grow = (src: Uint8Array) => {
     const out = src.slice();
-    for (let i = 0; i < NP; i++) if (src[i]) for (const { v } of adjP[i]) if (covered[v] && own.src[v] === OWN_TOOTH && pn(v).dot(B) > -0.3) out[v] = 1;
+    for (let i = 0; i < NP; i++) if (src[i]) for (const { v } of adjP[i]) if (covered[v] && flapOwner(v) && keepDist(v) >= spec.margin && pn(v).dot(B) > -0.3) out[v] = 1;
     return out;
   };
   const shrink = (src: Uint8Array, keep: Uint8Array) => {
@@ -225,7 +257,7 @@ export function buildField(m: Model, spec: FieldSpec) {
   const fillHoles = () => {
     for (const hole of components(adjP, (v) => covered[v] === 1 && !flapV[v])) {
       const inner = new Set(hole);
-      const enclosed = hole.length < 400 && hole.every((v) => own.src[v] === OWN_TOOTH && adjP[v].every(({ v: u }) => inner.has(u) || flapV[u] || !covered[u]));
+      const enclosed = hole.length < 400 && hole.every((v) => flapOwner(v) && adjP[v].every(({ v: u }) => inner.has(u) || flapV[u] || !covered[u]));
       const touchesEdge = hole.some((v) => adjP[v].some(({ v: u }) => !covered[u]));
       if (enclosed && !touchesEdge) for (const v of hole) flapV[v] = 1;
     }
@@ -282,30 +314,69 @@ export function buildField(m: Model, spec: FieldSpec) {
   // (crest, distal, the release next to the neighbour) the edge is cut
   const triC = (t: number) => [0, 1, 2].reduce((acc, k) => acc.add(pp(tissue.tris[3 * t + k])), new THREE.Vector3()).divideScalar(3);
   const bnd = boundary(tissue, flapTri);
-  const isBase = (e: { a: number; b: number; tri: number; other: number }) => {
+  type Edge = { a: number; b: number; tri: number; other: number };
+  const deepBase = (e: Edge) => {
     const inside = triC(e.tri), outside = e.other >= 0 ? triC(e.other) : null;
     const len = pp(e.a).distanceTo(pp(e.b));
     return hc(pp(e.a)) < -spec.vestibule * 0.6 && hc(pp(e.b)) < -spec.vestibule * 0.6 && (!outside || hc(outside) < hc(inside) - 0.3 * len);
   };
+  // along a sulcular neighbour's crown: the sulcular incision (the tissue already ends there, at the gum margin)
+  const sulcusEdge = (e: Edge) => e.other < 0 && sulcusV[e.a] === 1 && sulcusV[e.b] === 1;
+  // against the rest of that neighbour's gum: never cut across — the flap stays attached there (part of the base);
+  // where the distal incision reaches the neighbour, only a narrow papilla may stay between it and the margin cut
+  const intoNb = (e: Edge) => e.other >= 0 && [0, 1, 2].some((k) => sulcOwned(tissue.tris[3 * e.other + k]));
+  // where the gum ends on bone (a pinhole of the model, or bone facing inwards that carries no gum), the tissue is
+  // continuous with what lies under it: such an edge stays attached, it is not a free edge of the flap
+  const atPinhole = (e: Edge) => e.other < 0 && [e.a, e.b].every((v) => adjP[v].some(({ v: u }) => pinhole[u] || (!covered[u] && holeOf[u] < 0 && !outerBone[u])));
+  const isBase = (e: Edge) => deepBase(e) || intoNb(e) || atPinhole(e);
   const cut = bnd.filter((e) => e.other >= 0 && !isBase(e));
+  const sulcus = bnd.filter(sulcusEdge);
   const base = bnd.filter(isBase);
-  const open = bnd.filter((e) => e.other < 0 && !isBase(e));
+  const open = bnd.filter((e) => e.other < 0 && !isBase(e) && !sulcusEdge(e));
   const chainLen = (c2: number[]) => c2.slice(1).reduce((acc, v, k) => acc + pp(v).distanceTo(pp(c2[k])), 0);
-  const ch = chains(cut).sort((a, b) => chainLen(b) - chainLen(a));
+  let ch = chains([...cut, ...sulcus]).sort((a, b) => chainLen(b) - chainLen(a));
+  // specks of cut shorter than 3 mm along the attached edge are not separate cuts: they stay attached
+  const specks = ch.filter((c2, k) => k > 0 && chainLen(c2) < 0.3);
+  ch = ch.filter((c2) => !specks.includes(c2));
   if (process.env.KIT_DEBUG) {
     const fu = [...Array(NP).keys()].filter((v) => flapV[v]).map((v) => loc(pp(v)).u);
     console.log('flap u range mm', +(Math.min(...fu) * 10).toFixed(1), +(Math.max(...fu) * 10).toFixed(1), 'limit', +((uCrown - spec.distal) * 10).toFixed(1), 'uCrown', +(uCrown * 10).toFixed(1), 'uTooth', +(uTooth * 10).toFixed(1));
   }
   if (process.env.KIT_DEBUG) console.log('incision chains (mm):', ch.map((c2) => +(chainLen(c2) * 10).toFixed(1)), 'closed:', ch.map((c2) => c2[0] === c2[c2.length - 1]));
-  const incision = ch[0] ?? [];
+  // the cut: one chain, or (envelope flap) the distal cut and the margin cut — drawn end to end
+  const pieces = ch.slice(0, sulcK.size ? 2 : 1);
+  let incision = pieces[0] ?? [];
+  if (pieces[1]) {
+    const a = pieces[0], b = pieces[1];
+    const d = (x: number, y: number) => pp(x).distanceTo(pp(y));
+    const opts2 = [
+      [a, b],
+      [a, [...b].reverse()],
+      [[...a].reverse(), b],
+      [[...a].reverse(), [...b].reverse()],
+    ].sort((p1, p2) => d(p1[0][p1[0].length - 1], p1[1][0]) - d(p2[0][p2[0].length - 1], p2[1][0]));
+    incision = [...opts2[0][0], ...opts2[0][1]];
+  }
 
   // ---- checks: the cut stays in the tooth's territory
   const touched = [...new Set(incision)];
-  const nbTouched = touched.filter((v) => own.src[v] !== OWN_TOOTH).length;
-  const minMargin = Math.min(...touched.map((v) => Math.min(...nbDist.map((d) => d[v]))));
+  // the incision may touch a sulcular neighbour's gum only at its margin (or the short join on the ridge)
+  const nbTouched = touched.filter((v) => own.src[v] !== OWN_TOOTH && !(sulcOwned(v) && sulcusV[v])).length;
+  const minMargin = Math.min(...touched.map(keepDist));
+  const lenOf = (es: Edge[]) => es.reduce((acc, e) => acc + pp(e.a).distanceTo(pp(e.b)), 0);
   checks.push({ layer: 'region', what: 'soft tissue only on the outer bone surface', ok: [...Array(NP).keys()].every((v) => !covered[v] || outerBone[v]), value: NP - outerBone.reduce((a2, b2) => a2 + b2, 0), unit: 'inner bone vertices left bare' });
-  checks.push({ layer: 'region', what: `flap: ${nFlapTris} tissue triangles, all owned by ${spec.tooth}`, ok: nFlapTris > 50 && [...Array(NP).keys()].every((v) => !flapV[v] || own.src[v] === OWN_TOOTH) });
-  checks.push({ layer: 'region', what: 'incision is one continuous cut', ok: ch.length === 1, value: ch.length, unit: 'pieces' });
+  const sulcNames = [...sulcK].map((k) => spec.neighbours[k]).join(', ');
+  checks.push({ layer: 'region', what: `flap: ${nFlapTris} tissue triangles, all ${spec.tooth}'s own gum${sulcK.size ? ` or the cheek-side gum of ${sulcNames}` : ''}`, ok: nFlapTris > 50 && [...Array(NP).keys()].every((v) => !flapV[v] || flapOwner(v)) });
+  if (sulcK.size) {
+    checks.push({ layer: 'region', what: `sulcular incision along the gum margin of ${sulcNames}`, ok: lenOf(sulcus) > 0.3, value: lenOf(sulcus) * 10, unit: 'mm' });
+    checks.push({ layer: 'region', what: `${sulcNames}'s gum never cut across (only along its margin)`, ok: cut.filter(intoNb).length === 0, value: lenOf(cut.filter(intoNb)) * 10, unit: 'mm crossed' });
+  }
+  if (sulcK.size) {
+    // the distal cut and the margin cut: two pieces at most, with only a narrow papilla left between them
+    const ends = (c2: number[]) => [c2[0], c2[c2.length - 1]].map(pp);
+    const gap = ch.length >= 2 ? Math.min(...ends(ch[0]).flatMap((a) => ends(ch[1]).map((b) => a.distanceTo(b)))) : 0;
+    checks.push({ layer: 'region', what: `incision: distal cut + margin cut, joined or with a narrow papilla between them (${ch.length} pieces)`, ok: ch.length <= 2 && gap <= 0.2, value: gap * 10, unit: 'mm gap' });
+  } else checks.push({ layer: 'region', what: 'incision is one continuous cut', ok: ch.length === 1, value: ch.length, unit: 'pieces' });
   {
     // length of the cut as drawn (smoothed over the 0.4 mm mesh steps)
     const pts = incision.map(pp);
@@ -313,8 +384,9 @@ export function buildField(m: Model, spec: FieldSpec) {
     const len = sm.slice(1).reduce((acc, q, k) => acc + q.distanceTo(sm[k]), 0) * 10;
     checks.push({ layer: 'region', what: 'incision length (smoothed)', ok: len > 15 && len < 70, value: len, unit: 'mm' });
   }
-  checks.push({ layer: 'region', what: `incision vertices in another tooth's tissue`, ok: nbTouched === 0, value: nbTouched });
-  checks.push({ layer: 'region', what: `incision ↔ tissue of ${spec.neighbours.join(', ')} (along the gum)`, ok: minMargin >= spec.margin - 1e-6, value: minMargin * 10, unit: 'mm' });
+  checks.push({ layer: 'region', what: `incision vertices in another tooth's gum (other than a permitted margin)`, ok: nbTouched === 0, value: nbTouched });
+  const keepNames = spec.neighbours.filter((_, k) => !sulcK.has(k)).join(', ');
+  if (keepNames) checks.push({ layer: 'region', what: `incision ↔ gum of ${keepNames} (along the gum)`, ok: minMargin >= spec.margin - 1e-6, value: minMargin * 10, unit: 'mm' });
   checks.push({ layer: 'region', what: 'flap edge never runs into a crown or the edge of the field', ok: open.length === 0, value: open.length, unit: 'edges' });
   checks.push({ layer: 'region', what: 'flap keeps a base in the vestibule', ok: base.length >= 4, value: base.length, unit: 'edges' });
   // the incision stays away from the lingual nerve
@@ -333,7 +405,8 @@ export function buildField(m: Model, spec: FieldSpec) {
 
   // ---- split the tissue along the incision so the flap can move on its own
   const flapTriSet = new Set(Array.from({ length: tcount(tissue) }, (_, t) => t).filter(flapTri));
-  const dup = splitAlong(tissue, incision, (t) => flapTriSet.has(t));
+  const dup = new Map<number, number>();
+  for (const piece of pieces) for (const [o, n2] of splitAlong(tissue, piece, (t) => flapTriSet.has(t))) dup.set(o, n2);
   // tissue vertex data follows the duplicates
   const tissueN = vcount(tissue);
   const srcOf = new Int32Array(tissueN);
@@ -352,10 +425,12 @@ export function buildField(m: Model, spec: FieldSpec) {
   const maxB = Math.max(...[...fromBase].filter(Number.isFinite));
   const bend = new Float32Array(tissueN);
   for (let i = 0; i < tissueN; i++) if (inFlapT[i] && Number.isFinite(fromBase[i])) {
-    const h = Math.min(1, fromBase[i] / (0.35 * maxB));
+    // the flap creases close to where it stays attached: it turns fully ~3 mm away from the base
+    const h = Math.min(1, fromBase[i] / 0.3);
     bend[i] = h * h * (3 - 2 * h);
   }
-  const baseV = [...baseSeeds.keys()].map(pp);
+  const deep = base.filter(deepBase);
+  const baseV = [...new Set((deep.length >= 2 ? deep : base).flatMap((e) => [e.a, e.b]))].map(pp);
   const h0 = baseV.reduce((a, b) => (loc(b).u < loc(a).u ? b : a));
   const h1 = baseV.reduce((a, b) => (loc(b).u > loc(a).u ? b : a));
 

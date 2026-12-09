@@ -383,6 +383,17 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
         const labelIds = gr.labelOn ? m.structures.filter((x) => ids.includes(x.id) && x.base === gr.labelOn).map((x) => x.id) : undefined;
         return { label: gr.label, color, ids, landmarks: lms, labelIds };
       });
+      // one label per structure: a group that only repeats structures already shown (e.g. a tooth added again as
+      // "at risk") is folded into the first group that shows them — its label says so instead
+      for (let k = groups.length - 1; k > 0; k--) {
+        const g = groups[k];
+        if (!g.ids.length || g.landmarks.length) continue;
+        const first = groups.slice(0, k).find((h) => g.ids.every((id) => h.ids.includes(id)));
+        if (!first) continue;
+        // a label that already carries a note (e.g. "37 (do not lever against it)") keeps it
+        if (/\(at risk\)$/.test(g.label) && !first.label.includes('(')) first.label += ' (at risk)';
+        groups.splice(k, 1);
+      }
       return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
     }),
   }));

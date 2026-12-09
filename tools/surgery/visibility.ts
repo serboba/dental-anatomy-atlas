@@ -33,12 +33,12 @@ type Field = ReturnType<typeof buildField>;
 type Mech = ReturnType<typeof planMechanics>;
 const V = (a: ArrayLike<number>, i = 0) => new THREE.Vector3(a[i], a[i + 1], a[i + 2]);
 
-/** Where a tissue vertex is when the flap is raised by F (0…1): the same formula as the renderer's shader.
- *  The free edge (bend 1) peels first; `peel` is the vertex's full displacement (kit `tissue.peel`). */
-export function flapPoint(p: THREE.Vector3, flap: number, bend: number, F: number, peel: THREE.Vector3) {
-  if (!flap || F <= 0) return p.clone();
+/** Where a tissue vertex is when the flap is raised by F (0…1): the same formula as the renderer's shader. The
+ *  vertex turns about the hinge (h0, axis) by its `turn` (rad) × the eased progress; the free edge leads. */
+export function flapPoint(p: THREE.Vector3, flap: number, bend: number, F: number, turn: number, h0: THREE.Vector3, axis: THREE.Vector3) {
+  if (!flap || F <= 0 || !turn) return p.clone();
   const x = Math.min(1, Math.max(0, (F - (1 - bend) * 0.3) / 0.7));
-  return p.clone().addScaledVector(peel, x * x * (3 - 2 * x));
+  return p.clone().sub(h0).applyAxisAngle(axis, turn * x * x * (3 - 2 * x)).add(h0);
 }
 
 /** A solid part of a moment: triangles in world space. */
@@ -97,7 +97,7 @@ function surfaceSamples(pos: ArrayLike<number>, tris: ArrayLike<number>, n = 90)
 }
 
 /** `shellTris`: the tissue shell as drawn (outer layer 0…N-1, inner layer N…2N-1, walls along the cut). */
-export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, peel: ArrayLike<number>, shellTris: ArrayLike<number>, store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef) {
+export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, reflect: { turn: ArrayLike<number>; hinge: [THREE.Vector3, THREE.Vector3] }, shellTris: ArrayLike<number>, gumKeep: ArrayLike<number>, store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef) {
   const checks: Check[] = [];
   const manifest = { structures: m.structures, landmarks: m.landmarks } as unknown as Manifest;
   const guide = resolveGuides(manifest, [toGuide(d)])[0];
@@ -136,6 +136,8 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
   const mandRest: number[] = [];
   const roiSet = new Set(f.roiTris);
   for (let t = 0; t < tcount(f.mand); t++) if (!roiSet.has(t)) mandRest.push(f.mand.tris[3 * t], f.mand.tris[3 * t + 1], f.mand.tris[3 * t + 2]);
+  // the model's own gum outside the operated field (drawn solid in the app)
+  const gumPos = m.geometries.get('gingiva')!.getAttribute('position').array as ArrayLike<number>;
   const teethParts: Part[] = lowerTeeth.map((id) => ({ name: id, ...meshOf(id) }));
   // the tissue shell as drawn — both layers and the cut walls (a raised flap is a thick slab)
   const NT = f.inFlapT.length;
@@ -146,11 +148,12 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
     (flap ? shellFlap : shellRest).push(...tri);
     if (flap && tri.every((v) => v < NT)) outerFlap.push(...tri);
   }
+  const h0 = reflect.hinge[0], axis = reflect.hinge[1].clone().sub(h0).normalize();
   const tissueAt = (F: number) => {
     const tp = new Float32Array(2 * NT * 3);
     for (let i = 0; i < 2 * NT; i++) {
       const v = i % NT;
-      flapPoint(V(i < NT ? f.outer : f.inner, 3 * v), f.inFlapT[v], f.bend[v], F, V(peel, 3 * i)).toArray(tp, 3 * i);
+      flapPoint(V(i < NT ? f.outer : f.inner, 3 * v), f.inFlapT[v], f.bend[v], F, reflect.turn[v], h0, axis).toArray(tp, 3 * i);
     }
     return { pos: tp, flapT: shellFlap, restT: shellRest, outerFlapT: outerFlap };
   };
@@ -166,7 +169,7 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
   const partsAt = (vs: VisualState): Part[] => {
     const hl = highlightParts(stepNow);
     if (vs.solid < 0.5) return [...teethParts, ...hl]; // see-through jaw: only the teeth (and highlights) are solid
-    const out: Part[] = [{ name: 'mandible', pos: f.mand.pos, tris: mandRest }, ...teethParts, ...hl];
+    const out: Part[] = [{ name: 'mandible', pos: f.mand.pos, tris: mandRest }, { name: 'gingiva', pos: gumPos, tris: gumKeep }, ...teethParts, ...hl];
     const bone: number[] = [], window: number[] = [];
     for (let t = 0; t < tcount(f.patch); t++) {
       const tri = [f.patch.tris[3 * t], f.patch.tris[3 * t + 1], f.patch.tris[3 * t + 2]];
@@ -249,7 +252,7 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
       else add('tooth', 'the tooth (38)', next, surface(meshOf(f.toothId), f.toothId), ['crown'], ['crown']);
     }
     const id37 = byFdi.get(37)!;
-    out.push({ key: 'orient', what: 'orientation: 37', kind: 'orientation', at: next, own: [id37], hide: [], ...surface(meshOf(id37), id37) });
+    out.push({ key: 'orient', what: 'orientation: 37', kind: 'orientation', at: next, own: [id37], hide: ['tooth:37'], ...surface(meshOf(id37), id37) });
     return out;
   };
 
@@ -359,9 +362,11 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
     const centresTried = [centre, centre.clone().lerp(o37, 0.25), centre.clone().lerp(o37, 0.45)];
     const want = authored(i);
     const chosen: Partial<Record<'phone' | 'desktop', View>> = {};
+    const altOf: Partial<Record<'phone' | 'desktop', View[]>> = {};
     for (const layout of LAYOUTS) {
       const name = layout.name as 'phone' | 'desktop';
       let best: { view: View; value: number; scores: Score[] } | null = null;
+      const ranked: { view: View; value: number }[] = [];
       for (const c0 of centresTried)
         for (const dir of DIRS)
           for (let r = 0; r < MULT.length; r++) {
@@ -373,9 +378,20 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
             // direction, no jump from the last step's view, and closer
             const pref = 0.12 * dir.dot(want) + (prevDir[name] ? 0.08 * dir.dot(prevDir[name]!) : 0) - 0.03 * r;
             const value = worst >= 1 ? Math.min(worst, 1.25) + pref : worst - 10 + 0.001 * pref;
+            ranked.push({ view, value });
             if (!best || value > best.value) best = { view, value, scores };
           }
       const b = best!;
+      // runner-up cameras, clearly different from each other (the exact measurement in the app picks among them)
+      ranked.sort((x, y) => y.value - x.value);
+      const alts: View[] = [];
+      for (const r2 of ranked) {
+        if (alts.length >= 6) break;
+        const d2 = new THREE.Vector3(...r2.view.dir);
+        if ([b.view, ...alts].some((a2) => d2.angleTo(new THREE.Vector3(...a2.dir)) < THREE.MathUtils.degToRad(18) && Math.abs(a2.radius - r2.view.radius) < 0.25 * a2.radius)) continue;
+        alts.push({ centre: r2.view.centre.map((x) => +x.toFixed(4)) as Vec3, dir: r2.view.dir.map((x) => +x.toFixed(3)) as Vec3, radius: +r2.view.radius.toFixed(3) });
+      }
+      altOf[name] = alts;
       chosen[name] = { centre: b.view.centre.map((x) => +x.toFixed(4)) as Vec3, dir: b.view.dir.map((x) => +x.toFixed(3)) as Vec3, radius: +b.view.radius.toFixed(3) };
       prevDir[name] = new THREE.Vector3(...b.view.dir);
       checks.push({ layer: 'visibility', what: `step ${i + 1} "${steps[i].scene.title}" (${name}): camera stands outside bone and teeth (≥ 3 mm)`, ok: eyeFree(chosen[name]!, layout) });
@@ -393,6 +409,7 @@ export function checkVisibility(m: Model, d: SurgeryDef, f: Field, mech: Mech, p
     views.push({
       phone: chosen.phone!,
       desktop: chosen.desktop!,
+      alt: { phone: altOf.phone ?? [], desktop: altOf.desktop ?? [] },
       targets: targets.map(({ key, what, kind, shape, at, hide, probe }) => ({
         key,
         what,

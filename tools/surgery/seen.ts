@@ -20,7 +20,12 @@ interface Score {
   score: number;
 }
 
-export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173'): Promise<number> {
+/** `pick`: where a step fails, measure each runner-up camera of the kit in the app and keep the best (written into
+ *  public/models/surgery/<id>.json — rebuild afterwards). The fast model proposes cameras; the real renderer decides. */
+export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', pick = false): Promise<number> {
+  const kitPath = path.join(ROOT, 'public/models/surgery', `${d.id}.json`);
+  const kitJson = JSON.parse(fs.readFileSync(kitPath, 'utf8'));
+  let picked = 0;
   const { chromium } = createRequire(import.meta.url)('playwright');
   const outDir = path.join(ROOT, 'tools/out/surgery');
   fs.mkdirSync(outDir, { recursive: true });
@@ -37,7 +42,43 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173'): 
         // a fresh load per step: the camera and the state come from the link alone
         await p.goto(`${base}/?seen#g=surgery-${d.id}/${i + 1}`);
         await p.waitForFunction((s: number) => document.querySelector('.atlas-seen')?.getAttribute('data-done') === String(s), i, { timeout: 300000 });
-        const res: Score[] = await p.evaluate(() => (window as unknown as { __odontSurgery: { seen: () => Promise<Score[]> } }).__odontSurgery.seen());
+        type Hooks = { __odontSurgery: { seen: () => Promise<Score[]>; view: (i: number) => number; camera: () => { position: number[] } } };
+        const measure = (): Promise<Score[]> => p.evaluate(() => (window as unknown as Hooks).__odontSurgery.seen());
+        const worst = (r: Score[]) => Math.min(...r.map((x) => x.score));
+        let res: Score[] = await measure();
+        if (pick && worst(res) < 1) {
+          // try the runner-up cameras; wait for each camera move to settle before measuring
+          const n: number = await p.evaluate(() => (window as unknown as Hooks).__odontSurgery.view(-1));
+          let best = { k: -1, res };
+          for (let k = 0; k < n; k++) {
+            await p.evaluate((kk: number) => (window as unknown as Hooks).__odontSurgery.view(kk), k);
+            await p.evaluate(async () => {
+              const h = (window as unknown as Hooks).__odontSurgery;
+              let last = '';
+              for (let t = 0; t < 40; t++) {
+                await new Promise((r) => setTimeout(r, 250));
+                const now = h.camera().position.map((x) => x.toFixed(4)).join();
+                if (now === last && t > 2) return;
+                last = now;
+              }
+            });
+            const r = await measure();
+            if (worst(r) > worst(best.res) + 0.02) best = { k, res: r };
+          }
+          await p.evaluate((kk: number) => (window as unknown as Hooks).__odontSurgery.view(kk), best.k);
+          await p.waitForTimeout(2500);
+          res = best.res;
+          if (best.k >= 0) {
+            const v = kitJson.views[i];
+            const cls = layout.name as 'phone' | 'desktop';
+            const prev = v[cls];
+            v[cls] = v.alt[cls][best.k];
+            v.alt[cls][best.k] = prev;
+            v.picked = { ...(v.picked ?? {}), [cls]: `runner-up ${best.k + 1} (exact score ${worst(best.res).toFixed(2)})` };
+            picked++;
+            console.log(`  → step ${i + 1} (${layout.name}): picked runner-up camera ${best.k + 1} by the exact score`);
+          }
+        }
         await p.screenshot({ path: path.join(outDir, `seen-${layout.name}-${i + 1}.png`) });
         for (const r of res) {
           const ok = r.score >= 1;
@@ -55,6 +96,10 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173'): 
     }
   } finally {
     await b.close();
+  }
+  if (pick && picked) {
+    fs.writeFileSync(kitPath, JSON.stringify(kitJson));
+    console.log(`  → ${picked} camera(s) picked by the exact score, written to public/models/surgery/${d.id}.json — run npm run build`);
   }
   const doc = `# ${d.title}: what the viewer actually sees\n\nMeasured in the real app (\`npm run surgery -- seen ${d.id}\`, src/atlas/seen.ts): the live renderer and camera, with the\nstep card, labels and buttons on top. Each target is a probe (the same geometry the kit's visibility layer scores):\n**seen** = share of it clearly visible (in the picture, not behind anything solid, not under the interface);\n**size** = for a surface √(visible area / free screen area), for a curve its length on screen / the free diagonal.\nPass: seen ≥ 60% and size ≥ 20% (surface) or 25% (curve) for what the step operates on; seen ≥ 15% and size ≥ 8%\nfor 37 (to know where you are). Every target is measured in the middle of its own animation.\n\n${rows.join('\n')}\n`;
   const docDir = path.join(ROOT, 'docs/surgery', d.id);

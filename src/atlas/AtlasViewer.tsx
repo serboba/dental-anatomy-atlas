@@ -10,7 +10,7 @@ import { cameraPose } from './share';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, colorOf } from './systems';
-import { SurgeryLayer, useSurgeryKit } from './SurgeryLayer';
+import { SurgeryLayer, useSurgeryKit, viewOverride } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -581,6 +581,13 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
   // a surgery's kit carries the camera its visibility check chose for every step and screen type
   const kit = useSurgeryKit(activeGuide?.surgery?.kit);
   const kitView = state.guide && kit?.kit.views ? kit.kit.views[state.guide.step] : undefined;
+  // measuring aid: a runner-up camera on request (window.__odontSurgery.view)
+  const [pickN, setPickN] = useState(0);
+  useEffect(() => {
+    const f = () => setPickN((n) => n + 1);
+    window.addEventListener('odont-view', f);
+    return () => window.removeEventListener('odont-view', f);
+  }, []);
   // centre of each tooth by FDI number: the dental frame for "buccal@38"-style camera directions
   const toothCentres = useMemo(() => {
     const out: Record<number, Vec3> = {};
@@ -643,7 +650,9 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       target = new THREE.Vector3(...cmd.t);
       pos = new THREE.Vector3(...cmd.p);
     } else if (cmd.kind === 'guide' && kitView && cmd.group === undefined) {
-      const v = viewPose(kitView[layoutClass(size.width)], layout);
+      const cls = layoutClass(size.width);
+      const ov = viewOverride.step === state.guide?.step && viewOverride.layout === cls ? viewOverride.index : -1;
+      const v = viewPose((ov >= 0 ? kitView.alt?.[cls]?.[ov] : undefined) ?? kitView[cls], layout);
       target = new THREE.Vector3(...v.target);
       pos = new THREE.Vector3(...v.position);
     } else if (cmd.kind === 'guide' && guideStep?.camera && cmd.group === undefined) {
@@ -697,7 +706,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     }
     anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.camera.n, !!kitView]);
+  }, [state.camera.n, !!kitView, pickN]);
 
   useEffect(() => {
     cameraPose.get = () => {
