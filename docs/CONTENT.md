@@ -213,8 +213,10 @@ neck, crown then roots delivered, interrupted sutures.
   cheek-side gum margin of 37**; 37's gum is never cut across (no relieving incision through it): the flap stays
   attached at its mesial end and along its base in the vestibule (base ~15 mm below the crest, beyond the bone
   removal). Caption of step 3 now says so. **Please check the base depth and the absence of a relieving incision.**
-- The flap is reflected about its base by a computed angle (120°, the smallest that lifts it ≥ 4 mm off the bone
-  window) — a schematic of retraction, not a measured clinical angle.
+- The flap is reflected about its base and laid back against the jaw (searched: the angle at which it is lifted
+  off the bone window, enters nothing and lies closest to the jaw — 180°, as a retractor holds it), creasing at the
+  base and drawn along gradually towards its front end at 37 — a schematic of retraction, not a measured angle.
+  Known limit: turning about one axis while the base is curved stretches the tissue (reported by a failing check).
 - "Why remove bone": the model's 38 has bone over 53 % of its crown (89 % on the cheek side), top 1.8 mm below 37's
   occlusal level; every one of 1,079 tried ways out crosses bone. Partly bony impaction → bone removal; an erupted
   or soft-tissue-only 38 would not need it. **Please check this explanation.**

@@ -339,11 +339,12 @@ function PeekLabel({ geometry, name }: { geometry: THREE.BufferGeometry; name: s
   return <LabelLayer items={[{ key: 'peek', p, className: 'atlas-hover is-peek', content: name }]} />;
 }
 
-/** A nerve/vessel highlighted by a guide stays visible through bone, as a soft line in its group colour. */
-function GuideOutline({ geometry, color }: { geometry: THREE.BufferGeometry; color: string }) {
+/** A nerve/vessel highlighted by a guide stays visible through bone, as a soft line in its group colour (in a
+ *  surgery only a faint hint: drawn over the operating field it would cover what is being done). */
+function GuideOutline({ geometry, color, faint }: { geometry: THREE.BufferGeometry; color: string; faint: boolean }) {
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, forceSinglePass: true }),
-    [color],
+    () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: faint ? 0.2 : 0.55, depthTest: false, depthWrite: false, forceSinglePass: true }),
+    [color, faint],
   );
   useEffect(() => () => mat.dispose(), [mat]);
   return <mesh geometry={geometry} material={mat} renderOrder={19} raycast={() => null} />;
@@ -361,7 +362,7 @@ const Structure = memo(function Structure({
   takenOver?: boolean;
   onHover: (h: { id: string; label: string; p: THREE.Vector3 } | null) => void;
 }) {
-  const { state, dispatch, visOf, byId, guideStep, neighbourSet } = useAtlas();
+  const { state, dispatch, visOf, byId, guideStep, neighbourSet, activeGuide } = useAtlas();
   // Neighbour view: neighbours are drawn see-through (and pulse softly) so the selection stays visible
   const isNb = state.nb !== 'off' && state.selected !== entry.id && neighbourSet.has(entry.id) && state.neighbours?.forId === state.selected;
   const peeked = state.peek === entry.id;
@@ -468,7 +469,7 @@ const Structure = memo(function Structure({
     <>
     {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
     {peeked && <mesh geometry={geometry} material={peekOverlay} renderOrder={21} raycast={() => null} />}
-    {guideColor && LINE_SYSTEMS.has(entry.system) && <GuideOutline geometry={geometry} color={guideColor} />}
+    {guideColor && LINE_SYSTEMS.has(entry.system) && <GuideOutline geometry={geometry} color={guideColor} faint={!!activeGuide?.surgery} />}
     <mesh
       ref={mesh}
       geometry={geometry}
