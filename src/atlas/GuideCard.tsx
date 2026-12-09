@@ -1,11 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { IconClose } from './icons';
-import { useAtlas } from './store';
+import { isListed, useAtlas } from './store';
 
 /** List of visual guides (a dialog). */
 export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { guides, dispatch } = useAtlas();
   const ref = useRef<HTMLDialogElement>(null);
+  const procedures = guides.filter((g) => g.surgery && isListed(g));
+  const pick = (id: string) => {
+    dispatch({ type: 'guide', id, step: 0 });
+    onClose();
+  };
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -21,27 +26,37 @@ export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => vo
         </button>
       </div>
       <p className="atlas-guides-menu-lede">Short picture stories. Colours link each nerve or muscle to what it does.</p>
-      <ul>
-        {guides.filter((g) => !g.surgery).map((g) => (
-          <li key={g.id}>
-            <button
-              className="atlas-guide-item"
-              onClick={() => {
-                dispatch({ type: 'guide', id: g.id, step: 0 });
-                onClose();
-              }}
-            >
-              <img src={`/shots/guides/${g.id}-1.jpg`} alt="" width={120} height={63} loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
-              <span>
-                <strong>{g.title}</strong>
-                <small>{g.steps.length} steps</small>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <GuideList items={guides.filter((g) => !g.surgery)} onPick={pick} />
+      {procedures.length > 0 && (
+        <>
+          <h3 className="atlas-guides-menu-sub">Procedures</h3>
+          <p className="atlas-guides-menu-lede">Step by step on the 3D model: each movement checked for collisions, each step shown from where it can be seen.</p>
+          <GuideList items={procedures} onPick={pick} />
+        </>
+      )}
       <p className="atlas-guides-menu-note">Written for Odont and under review by a dental student. Paths marked schematic are drawn, not scanned.</p>
     </dialog>
+  );
+}
+
+function GuideList({ items, onPick }: { items: ReturnType<typeof useAtlas>['guides']; onPick: (id: string) => void }) {
+  return (
+    <ul>
+      {items.map((g) => (
+        <li key={g.id}>
+          <button className="atlas-guide-item" onClick={() => onPick(g.id)}>
+            <img src={`/shots/guides/${g.id}-1.jpg`} alt="" width={120} height={63} loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />
+            <span>
+              <strong>{g.title}</strong>
+              <small>
+                {g.steps.length} steps
+                {g.surgery?.status === 'draft' && <em className="atlas-draft-tag">Draft · not yet reviewed</em>}
+              </small>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -83,7 +98,10 @@ export function GuideCard() {
       }}
     >
       <div className="atlas-guide-top">
-        <span className="atlas-guide-name">{g.title}</span>
+        <span className="atlas-guide-name">
+          {g.title}
+          {g.surgery && g.surgery.status !== 'reviewed' && <em className="atlas-draft-tag">Draft · not yet reviewed, not clinical guidance</em>}
+        </span>
         <button className="atlas-icon-btn" onClick={() => dispatch({ type: 'guide', id: null })} aria-label="Close guide">
           <IconClose />
         </button>

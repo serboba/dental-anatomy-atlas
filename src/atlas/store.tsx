@@ -208,6 +208,21 @@ export const SURGERY_GUIDES: GuideDef[] = SURGERIES.map((d) => toGuide(d));
 const ALL_GUIDE_DEFS = [...GUIDES, ...SURGERY_GUIDES];
 const GUIDE_IDS = new Set(ALL_GUIDE_DEFS.map((g) => g.id));
 
+/** Draft procedures are listed only in the preview: open the app once with `?drafts` (remembered on this device;
+ *  `?drafts=0` forgets it). Hidden ones are never listed; any of them still opens from its own link. */
+export const SHOW_DRAFTS = (() => {
+  if (typeof window === 'undefined') return false;
+  const q = new URLSearchParams(window.location.search).get('drafts');
+  try {
+    if (q !== null) localStorage.setItem('odont-drafts', q === '0' ? '0' : '1');
+    return localStorage.getItem('odont-drafts') === '1';
+  } catch {
+    return q !== null && q !== '0';
+  }
+})();
+/** Is this guide listed (menu, search)? Ordinary guides always; procedures by their review status. */
+export const isListed = (g: { surgery?: { status: string } }) => !g.surgery || g.surgery.status === 'reviewed' || (g.surgery.status === 'draft' && SHOW_DRAFTS);
+
 export const SHOT_MODE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('shot');
 
 /** Deep link: `#s=<structure or landmark id>` opens the atlas on that structure (used by the static pages and Share). */

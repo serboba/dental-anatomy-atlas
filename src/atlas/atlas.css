@@ -1419,6 +1419,19 @@ button.atlas-row {
   color: var(--muted);
   font-size: 13px;
 }
+.atlas-guides-menu-sub {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 22px 0 0;
+}
+.atlas-draft-tag {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--warning);
+}
 .atlas-guides-menu-note {
   margin: 14px 0 0;
   font-size: 13px;

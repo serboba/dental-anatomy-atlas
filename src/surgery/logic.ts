@@ -110,6 +110,7 @@ export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
       ? {
           surgery: {
             kit: d.id,
+            status: d.status,
             visual: states.slice(1).map((s) => d.visual!(s)),
             notes: mainSteps(d).map(({ goal, actions, instruments, risks, pearl }) => ({ goal, actions, instruments, risks, pearl })),
           },

@@ -9,6 +9,7 @@ const RISK_LINGUAL = 'lingual_nerve_left';
 
 export const FILLING: SurgeryDef = {
   id: 'filling',
+  status: 'draft',
   title: 'Composite filling in a lower molar (36)',
   summary:
     'Fissure caries on the biting surface of the lower left first molar, restored with a composite filling: assess, numb, isolate, remove the caries, etch and bond, fill in layers with light curing, then shape and check the bite.',

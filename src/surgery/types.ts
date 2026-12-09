@@ -72,6 +72,9 @@ export interface ExtractionSpec {
 
 export interface SurgeryDef {
   id: string;
+  /** hidden: never listed (a test case); draft: listed only in the preview (?drafts) until the owner has reviewed the
+   *  text; reviewed: listed under Procedures */
+  status: 'hidden' | 'draft' | 'reviewed';
   title: string;
   summary: string;
   state: StateVars;
