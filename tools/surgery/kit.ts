@@ -7,10 +7,12 @@ import * as THREE from 'three';
 import type { Vec3 } from '../../src/anatomy/frame.ts';
 import { boundary, neighbours, tcount, vcount } from '../../src/anatomy/mesh.ts';
 import type { BinRef, KitCheck, KitMotion, SurgeryKit } from '../../src/surgery/kit.ts';
+import { walk } from '../../src/surgery/logic.ts';
 import type { SurgeryDef } from '../../src/surgery/types.ts';
 import { Model, ROOT } from '../scene/model.ts';
 import { buildField, type Check } from './field.ts';
 import { geometryOf, insideOf, planMechanics } from './mechanics.ts';
+import { MeshBVH } from 'three-mesh-bvh';
 import { checkVisibility } from './visibility.ts';
 
 const r3 = (v: THREE.Vector3): Vec3 => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
@@ -37,6 +39,7 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
   const m = model ?? (await Model.load());
   const f = buildField(m, d.field);
   const mech = planMechanics(m, f);
+
   const bin = new Bin();
   const { M, B, O } = f.frame;
 
@@ -114,9 +117,21 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === (side === 'left' ? 3 : 4)) || /^(inferior_alveolar|lingual|incisive|mental)_nerve|^(inferior_alveolar_nerve|incisive_nerve|mental_nerve)/.test(s.id)))
     .map((s) => s.id);
 
-  const flapPeel = peelOf(m, f);
-  const vis = checkVisibility(m, d, f, mech, flapPeel.peel);
-  const checks = [...f.checks, ...mech.checks, ...flapPeel.checks, ...vis.checks];
+  const flapPeel = peelOf(m, f, mech);
+  const vis = checkVisibility(m, d, f, mech, flapPeel.peel, tris, (type, data) => bin.add(type, data));
+  // bone removal must be justified: the procedure removes bone exactly when no way out exists without it
+  const removesBone = walk(d).states.some((s) => (d.visual!(s).bone ?? 0) > 0);
+  const needsBone = mech.crownBone > 0;
+  const boneWhy: Check = {
+    layer: 'mechanics',
+    what: !Number.isFinite(mech.crownBone)
+      ? 'bone removal: no way out found at all (see the crown check)'
+      : needsBone
+        ? `bone removal is needed: the crown is held by bone — even the best of ${mech.crownPaths} ways out crosses ${mech.crownBone} bone triangles`
+        : `bone removal is NOT needed: the crown has a way out without removing bone`,
+    ok: Number.isFinite(mech.crownBone) && needsBone === removesBone,
+  };
+  const checks = [...f.checks, ...mech.checks, boneWhy, ...flapPeel.checks, ...vis.checks];
   const kit: SurgeryKit = {
     version: 2,
     id: d.id,
@@ -139,7 +154,7 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
       bend: bin.add('f32', bendA),
       raw: bin.add('f32', rawA),
       owner: bin.add('f32', ownerA),
-      peel: bin.add('f32', [...flapPeel.peel, ...flapPeel.peel]),
+      peel: bin.add('f32', flapPeel.peel),
     },
     incision: inc.map(r3),
     section: { point: r3(mech.section.point), normal: r3(mech.section.normal) },
@@ -151,6 +166,7 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     sutures,
     checks: checks.map((c) => ({ ...c, value: c.value !== undefined && Number.isFinite(c.value) ? +c.value.toFixed(2) : undefined })),
     stats: { ...f.stats, binBytes: bin.size, removedBone: mech.removed.reduce((a, b) => a + b, 0) },
+    views: vis.views,
   };
   void M;
   const dir = path.join(ROOT, 'public/models/surgery');
@@ -160,97 +176,151 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
   return { kit, checks: kit.checks };
 }
 
-/** How the flap is raised: it peels off the bone, it is not turned as one rigid piece. Every flap vertex gets
- *  its full displacement: away from the bone along the (smoothed) bone normal, rolled towards the cheek and down,
- *  growing with the distance from the flap's base (bend 0 at the base stays attached, the free edge moves most).
- *  A smooth, monotone field cannot fold through itself the way a rigid turn of a curved flap did. Checked: the
- *  raised flap passes through no tooth and no bone. */
-function peelOf(m: Model, f: ReturnType<typeof buildField>) {
-  const { B, O } = f.frame;
-  const NP = vcount(f.patch);
-  // smooth the bone normals over the flap so neighbouring vertices move alike
-  let n = Float32Array.from(f.patchNormals as ArrayLike<number>);
-  const inFlap = (v: number) => f.flapV[v] > 0;
-  for (let it = 0; it < 12; it++) {
-    const nx = new Float32Array(n);
-    for (let v = 0; v < NP; v++) {
-      if (!inFlap(v)) continue;
-      let x = n[3 * v], y = n[3 * v + 1], z = n[3 * v + 2];
-      for (const { v: u } of f.adjP[v]) if (inFlap(u)) { x += n[3 * u]; y += n[3 * u + 1]; z += n[3 * u + 2]; }
-      const l = Math.hypot(x, y, z) || 1;
-      nx[3 * v] = x / l; nx[3 * v + 1] = y / l; nx[3 * v + 2] = z / l;
-    }
-    n = nx;
-  }
+/** How the flap is raised: it is REFLECTED — turned about its base line (the uncut edge in the vestibule), the
+ *  tissue near the base turning less (it bends there), as it is lifted off the bone and held back to the cheek.
+ *  Each vertex's turn is scaled down where its way would touch a tooth or the bone. The angle is not chosen by hand:
+ *  the smallest angle (in 10° steps) is searched for which the raised flap leaves the bone window open, touching
+ *  nothing. Per tissue vertex and layer the full displacement is stored ([outer 0…N-1, inner N…2N-1]). */
+function peelOf(m: Model, f: ReturnType<typeof buildField>, mech: ReturnType<typeof planMechanics>) {
   const N = vcount(f.tissue);
-  const peel = new Float32Array(3 * N);
-  const LIFT = 0.3, ROLL = 0.35, DROP = 0.25; // cm at the free edge
-  for (let i = 0; i < N; i++) {
-    if (!f.inFlapT[i]) continue;
-    const s = f.srcOf[i], b = f.bend[i];
-    const d = new THREE.Vector3(n[3 * s], n[3 * s + 1], n[3 * s + 2]).multiplyScalar(LIFT * b).addScaledVector(B, ROLL * b * b).addScaledVector(O, -DROP * b * b);
-    peel[3 * i] = d.x; peel[3 * i + 1] = d.y; peel[3 * i + 2] = d.z;
-  }
-  // keep clear of the teeth: each flap vertex's peel is scaled down until every point on its way stays outside
-  // every lower tooth and never comes closer to one than CLEAR (or than it started, where the flap lies on the
-  // crown of 38); the scale is then smoothed by a filter that can only shrink it
+  const [h0, h1] = f.hinge;
+  const axis = h1.clone().sub(h0).normalize();
+  const layers = [f.outer, f.inner] as const;
+  const P = (arr: ArrayLike<number>, i: number) => new THREE.Vector3(arr[3 * i], arr[3 * i + 1], arr[3 * i + 2]);
+  // turning the free edge (the incision's middle) must take it towards the cheek, not the tongue
+  const mid = f.incisionPoints[Math.floor(f.incisionPoints.length / 2)] ?? h0;
+  const sign = mid.clone().sub(h0).applyAxisAngle(axis, 0.2).add(h0).sub(mid).dot(f.frame.B) > 0 ? 1 : -1;
+  const adjT = neighbours(f.tissue);
+
   const CLEAR = 0.05;
   const teethIds = m.structures.filter((s) => s.fdi && Math.floor(s.fdi / 10) >= 3).map((s) => s.id);
-  const boxes = new Map(teethIds.map((id) => { const g = m.geometries.get(id)!; g.computeBoundingBox(); return [id, g.boundingBox!.clone().expandByScalar(CLEAR)]; }));
-  const inside = new Map(teethIds.map((id) => [id, insideOf(m.bvh(id))]));
+  const solidIds = [...teethIds, 'mandible'];
+  const boxes = new Map(solidIds.map((id) => { const g = m.geometries.get(id)!; g.computeBoundingBox(); return [id, g.boundingBox!.clone().expandByScalar(CLEAR)]; }));
+  const inside = new Map(solidIds.map((id) => [id, insideOf(m.bvh(id))]));
   const dist = (id: string, p: THREE.Vector3) => m.bvh(id).closestPointToPoint(p, {} as never, 0, CLEAR)?.distance ?? CLEAR;
-  const scale = new Float32Array(N).fill(1);
-  for (let i = 0; i < N; i++) {
-    if (!f.inFlapT[i] || f.bend[i] <= 0) continue;
-    for (const arr of [f.outer, f.inner]) {
-      const p0 = new THREE.Vector3(arr[3 * i], arr[3 * i + 1], arr[3 * i + 2]);
-      const d = new THREE.Vector3(peel[3 * i], peel[3 * i + 1], peel[3 * i + 2]);
-      const ids = teethIds.filter((id) => boxes.get(id)!.distanceToPoint(p0) < d.length() + CLEAR);
-      const d0 = new Map(ids.map((id) => [id, Math.min(CLEAR, dist(id, p0))]));
-      for (let k = 1; k <= 8; k++) {
-        const p = p0.clone().addScaledVector(d, (k / 8) * scale[i]);
-        if (ids.some((id) => boxes.get(id)!.containsPoint(p) && (dist(id, p) < d0.get(id)! - 0.005 || inside.get(id)!(p)))) {
-          scale[i] *= (k - 1) / 8;
-          break;
-        }
-      }
-    }
-  }
-  const adjT = neighbours(f.tissue);
-  for (let it = 0; it < 10; it++) {
-    const nx = Float32Array.from(scale);
+
+  const raise = (deg: number) => {
+    const peel = new Float32Array(6 * N);
     for (let i = 0; i < N; i++) {
       if (!f.inFlapT[i]) continue;
-      let sum = scale[i], c = 1;
-      for (const { v: u } of adjT[i]) if (f.inFlapT[u]) { sum += scale[u]; c++; }
-      nx[i] = Math.min(scale[i], sum / c);
+      const ang = sign * THREE.MathUtils.degToRad(deg) * f.bend[i];
+      layers.forEach((arr, l) => {
+        const p = P(arr, i);
+        p.clone().sub(h0).applyAxisAngle(axis, ang).add(h0).sub(p).toArray(peel, 3 * (l * N + i));
+      });
     }
-    scale.set(nx);
-  }
-  for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) peel[3 * i + k] *= scale[i];
-  // collision: the raised flap (its part off the bone) against the teeth and the bone
-  const pos: number[] = [];
-  const lift = (arr: ArrayLike<number>, i: number) => [arr[3 * i] + peel[3 * i], arr[3 * i + 1] + peel[3 * i + 1], arr[3 * i + 2] + peel[3 * i + 2]];
-  // (a triangle already lying on a tooth before the flap moves — the gum over 38's crown — is not a collision)
-  const restOn = (t: number) => [f.outer, f.inner].some((arr) => [0, 1, 2].some((k) => { const v = f.tissue.tris[3 * t + k]; return teethIds.some((id) => dist(id, new THREE.Vector3(arr[3 * v], arr[3 * v + 1], arr[3 * v + 2])) < 0.01); }));
-  const tris: number[] = [];
-  for (let t = 0; t < tcount(f.tissue); t++) {
-    const vs = [0, 1, 2].map((k) => f.tissue.tris[3 * t + k]);
-    if (!vs.every((v) => f.inFlapT[v] && f.bend[v] > 0.2) || restOn(t)) continue;
-    for (const arr of [f.outer, f.inner]) {
-      const base = pos.length / 3;
-      for (const v of vs) pos.push(...lift(arr, v));
-      tris.push(base, base + 1, base + 2);
+    // keep clear of the teeth and the bone: scale each vertex's move down until every point on its way stays
+    // outside them and never comes closer to one than CLEAR (or than it started: the gum lies on the bone and on
+    // 38's crown); then smooth the scale with a filter that can only shrink it
+    const scale = new Float32Array(N).fill(1);
+    for (let i = 0; i < N; i++) {
+      if (!f.inFlapT[i] || f.bend[i] <= 0) continue;
+      layers.forEach((arr, l) => {
+        const p0 = P(arr, i);
+        const d = new THREE.Vector3(peel[3 * (l * N + i)], peel[3 * (l * N + i) + 1], peel[3 * (l * N + i) + 2]);
+        const ids = solidIds.filter((id) => boxes.get(id)!.distanceToPoint(p0) < d.length() + CLEAR);
+        const d0 = new Map(ids.map((id) => [id, Math.min(CLEAR, dist(id, p0))]));
+        for (let k = 1; k <= 8; k++) {
+          const p = p0.clone().addScaledVector(d, (k / 8) * scale[i]);
+          if (ids.some((id) => boxes.get(id)!.containsPoint(p) && (dist(id, p) < d0.get(id)! - 0.005 || inside.get(id)!(p)))) {
+            scale[i] *= (k - 1) / 8;
+            break;
+          }
+        }
+      });
+    }
+    for (let it = 0; it < 10; it++) {
+      const nx = Float32Array.from(scale);
+      for (let i = 0; i < N; i++) {
+        if (!f.inFlapT[i]) continue;
+        let sum = scale[i], c = 1;
+        for (const { v: u } of adjT[i]) if (f.inFlapT[u]) { sum += scale[u]; c++; }
+        nx[i] = Math.min(scale[i], sum / c);
+      }
+      scale.set(nx);
+    }
+    for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) {
+      peel[3 * i + k] *= scale[i];
+      peel[3 * (N + i) + k] *= scale[i];
+    }
+    const lift = (l: number, i: number) => P(layers[l], i).add(new THREE.Vector3(peel[3 * (l * N + i)], peel[3 * (l * N + i) + 1], peel[3 * (l * N + i) + 2]));
+
+    // the raised flap as triangles (both layers), for the window check
+    const all: number[] = [], allT: number[] = [];
+    for (let t = 0; t < tcount(f.tissue); t++) {
+      const vs = [0, 1, 2].map((k) => f.tissue.tris[3 * t + k]);
+      if (!vs.every((v) => f.inFlapT[v])) continue;
+      for (let l = 0; l < 2; l++) {
+        const b0 = all.length / 3;
+        for (const v of vs) all.push(...lift(l, v).toArray());
+        allT.push(b0, b0 + 1, b0 + 2);
+      }
+    }
+    // passing through = a point of the raised flap more than 0.3 mm inside bone or a tooth (lying on the bone at
+    // the base, where the flap stays attached, is not)
+    const deep = (id: string, p: THREE.Vector3) => boxes.get(id)!.containsPoint(p) && inside.get(id)!(p) && (m.bvh(id).closestPointToPoint(p, {} as never, 0, 0.03) === null);
+    const hits: string[] = [];
+    for (let i = 0; i < N && hits.length < solidIds.length; i++) {
+      if (!f.inFlapT[i] || f.bend[i] <= 0) continue;
+      for (let l = 0; l < 2; l++) {
+        const q = lift(l, i);
+        for (const id of solidIds) if (!hits.includes(id) && deep(id, q)) hits.push(id);
+      }
+    }
+
+    // the window must be open: looking straight out of each window triangle (along the bone's outward normal),
+    // nothing of the raised flap may be in the way
+    const flapBvh = new MeshBVH(geometryOf(all, allT));
+    const pn = f.patchNormals as ArrayLike<number>;
+    let open = 0, win = 0;
+    for (let t = 0; t < tcount(f.patch); t++) {
+      if (!mech.removed[t]) continue;
+      const p = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let k = 0; k < 3; k++) {
+        const v = f.patch.tris[3 * t + k];
+        p.add(P(f.patch.pos, v));
+        n.add(P(pn, v));
+      }
+      p.divideScalar(3);
+      n.normalize();
+      win++;
+      const hit = flapBvh.raycastFirst(new THREE.Ray(p.addScaledVector(n, 0.02), n), THREE.DoubleSide);
+      if (!hit || hit.distance > 1.5) open++;
+    }
+    let maxMove = 0;
+    for (let i = 0; i < 2 * N; i++) maxMove = Math.max(maxMove, Math.hypot(peel[3 * i], peel[3 * i + 1], peel[3 * i + 2]));
+    return { deg, peel, hits, open: win ? open / win : 0, maxMove };
+  };
+
+  // the base stays attached: bone right at it can never be uncovered by reflecting the flap
+  let winAll = 0, winClear = 0;
+  for (let t = 0; t < tcount(f.patch); t++) {
+    if (!mech.removed[t]) continue;
+    for (let k = 0; k < 3; k++) {
+      const v = f.patch.tris[3 * t + k];
+      winAll++;
+      if (!(f.fromBase[v] < 0.12)) winClear++;
     }
   }
-  const g = geometryOf(pos, tris);
-  const checks: Check[] = [];
-  const hits: string[] = [];
-  const teeth = m.structures.filter((s) => s.fdi && Math.floor(s.fdi / 10) >= 3).map((s) => s.id);
-  for (const id of ['mandible', ...teeth]) if (m.bvh(id).intersectsGeometry(g, new THREE.Matrix4())) hits.push(id);
-  checks.push({ layer: 'mechanics', what: `raised flap passes through nothing (bone, ${teeth.length} lower teeth)${hits.length ? ': hits ' + hits.join(', ') : ''}`, ok: hits.length === 0, value: hits.length });
-  let maxMove = 0;
-  for (let i = 0; i < N; i++) maxMove = Math.max(maxMove, Math.hypot(peel[3 * i], peel[3 * i + 1], peel[3 * i + 2]));
-  checks.push({ layer: 'mechanics', what: 'flap free edge lifted off the bone', ok: maxMove > 0.3 && maxMove < 1, value: maxMove * 10, unit: 'mm' });
-  return { peel, checks };
+  // the smallest passing angle; if none passes, the best one (nothing hit first, then the most window open)
+  let r: ReturnType<typeof raise> | null = null;
+  const tried: string[] = [];
+  for (let deg = 60; deg <= 170; deg += 10) {
+    const x = raise(deg);
+    tried.push(`${deg}°: ${Math.round(x.open * 100)}% open${x.hits.length ? ', into ' + x.hits.join(', ') : ''}`);
+    if (process.env.KIT_DEBUG) console.log('flap reflection', tried.at(-1));
+    const better = !r || (x.hits.length === 0 && r.hits.length > 0) || (x.hits.length === 0) === (r.hits.length === 0) && x.open > r.open + 0.005;
+    if (better) r = x;
+    if (x.open >= 0.85 && !x.hits.length) break;
+  }
+  r = r!;
+  const checks: Check[] = [
+    { layer: 'mechanics', what: `flap reflected ${r.deg}° about its base (searched: the smallest angle that opens the bone window)`, ok: r.open >= 0.85 && !r.hits.length, value: r.deg, unit: '°' },
+    { layer: 'mechanics', what: `raised flap passes through nothing (bone, ${teethIds.length} lower teeth)${r.hits.length ? ': goes into ' + r.hits.join(', ') : ''}`, ok: r.hits.length === 0, value: r.hits.length },
+    { layer: 'mechanics', what: 'raised flap leaves the bone window open (nothing of it over the window)', ok: r.open >= 0.85, value: r.open * 100, unit: '% of the window open' },
+    { layer: 'region', what: 'bone window clear of the flap base (≥ 1.2 mm from where the flap stays attached)', ok: winClear / Math.max(1, winAll) >= 0.85, value: (100 * winClear) / Math.max(1, winAll), unit: '% of the window' },
+    { layer: 'mechanics', what: 'flap free edge moves (reflected, not torn away)', ok: r.maxMove > 0.3 && r.maxMove < 3, value: r.maxMove * 10, unit: 'mm' },
+  ];
+  if (!(r.open >= 0.85 && !r.hits.length)) checks[0].what += ` — tried ${tried.join('; ')}`;
+  return { peel: r.peel, checks };
 }

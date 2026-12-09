@@ -17,7 +17,7 @@ export interface Layout {
 /** Typical layouts while a guide runs: desktop card on the left, phone card at the bottom. */
 export const LAYOUTS: Layout[] = [
   { name: 'desktop', width: 1280, height: 720, covered: { left: 432, top: 70, right: 0, bottom: 30 } },
-  { name: 'phone', width: 440, height: 956, covered: { left: 0, top: 70, right: 0, bottom: 440 } },
+  { name: 'phone', width: 440, height: 956, covered: { left: 0, top: 70, right: 0, bottom: 440 } }, // 0.46 × 956
 ];
 
 /** Distance at which a sphere of `radius` fills the free part of the layout. */
@@ -68,4 +68,30 @@ export function project(p: Vec3, cam: THREE.PerspectiveCamera, layout: Layout) {
   const inFront = v.z < 1 && v.z > -1;
   const free = inFront && x >= c.left && x <= layout.width - c.right && y >= c.top && y <= layout.height - c.bottom;
   return { x, y, inFront, free };
+}
+
+/** A camera chosen for a subject, independent of the screen: look at `centre` from direction `dir`, standing
+ *  far enough that a sphere of `radius` fills the free part of whatever layout shows it. */
+export interface View {
+  centre: Vec3;
+  dir: Vec3;
+  radius: number;
+}
+
+export function viewPose(v: View, layout: Layout): { position: Vec3; target: Vec3 } {
+  const d = new THREE.Vector3(...v.dir).normalize();
+  const p = new THREE.Vector3(...v.centre).addScaledVector(d, fitDistance(v.radius, layout));
+  return { position: [p.x, p.y, p.z], target: v.centre };
+}
+
+/** Which of the checked layouts a live screen is (phones and narrow windows use the bottom card). */
+export function layoutClass(width: number): 'phone' | 'desktop' {
+  return width <= 1100 ? 'phone' : 'desktop';
+}
+
+/** What a guide covers on a live screen — the same numbers as LAYOUTS, so checks and app agree. */
+export function guideCovered(width: number, height: number, cardRight: number | null) {
+  return layoutClass(width) === 'phone'
+    ? { left: 0, top: 70, right: 0, bottom: Math.round(height * 0.46) }
+    : { left: (cardRight ?? 416) + 16, top: 70, right: 0, bottom: 30 };
 }

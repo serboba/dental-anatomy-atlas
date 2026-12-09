@@ -6,6 +6,7 @@
 // A VISUAL STATE says how far each effect has gone (0 → 1). It is a pure function of the surgery's state
 // variables (SurgeryDef.visual), so every frame of the animation shows a state the checker has proven safe;
 // stepping to the next state animates each changed effect in turn.
+import type { View } from '../anatomy/camera';
 import type { Vec3 } from '../anatomy/frame';
 
 /** A typed array inside the .bin file. */
@@ -29,6 +30,34 @@ export interface KitCheck {
   ok: boolean;
   value?: number;
   unit?: string;
+}
+
+/** What a step must show, and how it is scored (tools/surgery/visibility.ts, and in the app src/atlas/seen.ts).
+ *  The `probe` is the exact geometry scored in both: a surface (scored by visible AREA, so an edge-on view fails)
+ *  or a curve (points; scored by its length on screen). */
+export interface SeenTarget {
+  /** needle | numb | incision | flap | window | cut | crown | roots | sutures | tooth | socket | orient */
+  key: string;
+  what: string;
+  kind: 'action' | 'orientation';
+  shape: 'surface' | 'curve';
+  /** the visual state in which it is measured (the middle of its own effect, or the step's end) */
+  at: Partial<VisualState>;
+  /** the app's own objects that draw this target (not counted as hiding it): userData.seen tags */
+  hide: string[];
+  probe: { mesh: string } | { pos: BinRef; tris: BinRef } | { pts: Vec3[] };
+}
+
+/** Thresholds of the visibility score. seen = share of the target clearly visible (in the picture, not behind
+ *  anything solid, not under the interface). size = for a surface √(visible area / free screen area), for a curve
+ *  its on-screen bounding-box diagonal / the free area's diagonal. Score = the smaller ratio; ≥ 1 passes. */
+export function seenNeed(kind: 'action' | 'orientation', shape: 'surface' | 'curve') {
+  if (kind === 'orientation') return { seen: 0.15, size: 0.08 };
+  return { seen: 0.6, size: shape === 'surface' ? 0.2 : 0.25 };
+}
+export function seenScore(kind: 'action' | 'orientation', shape: 'surface' | 'curve', seen: number, size: number) {
+  const n = seenNeed(kind, shape);
+  return Math.min(seen / n.seen, size / n.size);
 }
 
 export interface SurgeryKit {
@@ -57,6 +86,8 @@ export interface SurgeryKit {
   sutures: { p: Vec3; n: Vec3; t: Vec3 }[];
   checks: KitCheck[];
   stats: Record<string, number>;
+  /** per main step: the camera chosen by the visibility search for each screen type, and what must be seen */
+  views?: { phone: View; desktop: View; targets: SeenTarget[] }[];
 }
 
 /** How far each effect has gone: 0 = not yet, 1 = complete. */
@@ -74,6 +105,34 @@ export interface VisualState {
   rootsOut: number;
   wholeOut?: number;
   sutures: number;
+}
+
+/** The effects in the order they play within one step, with their durations (s). */
+export const VISUAL_ORDER: [keyof VisualState, number][] = [
+  ['solid', 0.9],
+  ['needle', 2.4],
+  ['numb', 2.2],
+  ['incision', 2.8],
+  ['flap', 2.4],
+  ['bone', 3.0],
+  ['cut', 2.4],
+  ['crownOut', 2.2],
+  ['rootsOut', 2.4],
+  ['wholeOut', 2.2],
+  ['sutures', 2.6],
+];
+
+/** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */
+export function midState(prev: VisualState, next: VisualState, key: keyof VisualState): VisualState {
+  const out = { ...prev };
+  for (const [k] of VISUAL_ORDER) {
+    if (k === key) {
+      out[k] = ((prev[k] ?? 0) + (next[k] ?? 0)) / 2;
+      break;
+    }
+    out[k] = next[k] ?? 0;
+  }
+  return out;
 }
 
 export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, sutures: 0 };

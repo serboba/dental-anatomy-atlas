@@ -7,6 +7,8 @@
 //                                              (needs `npm run build && npm run preview:local` running)
 //   npm run surgery -- kit <id>                measure the 3D kit (flap, incision, bone window, section, sutures) on the
 //                                              model → public/models/surgery/<id>.json, with its anatomy checks
+//   npm run surgery -- seen <id> [--url U]     EXACT visibility in the real app (phone + desktop): every step's targets
+//                                              scored in the live renderer → docs/surgery/<id>/seen.md (needs preview)
 //   npm run surgery -- guide <id>              print the steps as a #scene= guide JSON (for the app / scene shot)
 //
 // Exit 0 = all good, 1 = a rule breaks / a check fails, 2 = bad input.
@@ -39,6 +41,7 @@ if (cmd === 'check') process.exit(await check(pick()));
 else if (cmd === 'guide') console.log(JSON.stringify(toGuide(pick()[0])));
 else if (cmd === 'kit') process.exit(await kit(pick()[0]))
 else if (cmd === 'shots') process.exit(shots(pick()[0]));
+else if (cmd === 'seen') process.exit(await (await import('./seen.ts')).seenInApp(pick()[0], args.includes('--url') ? args[args.indexOf('--url') + 1] : undefined));
 else {
   console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));
   process.exit(cmd ? 2 : 0);
