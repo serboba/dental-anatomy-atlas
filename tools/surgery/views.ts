@@ -4,7 +4,7 @@
 // targets (visibility.ts: the flap surgery; extraction.ts: a simple extraction).
 import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
-import { FOV, LAYOUTS, makeCamera, project, viewPose, type Layout, type View } from '../../src/anatomy/camera.ts';
+import { FOV, LAYOUTS, MIN_DISTANCE_SURGERY, fitDistance, makeCamera, project, viewPose, type Layout, type View } from '../../src/anatomy/camera.ts';
 import { parseDir, type Vec3 } from '../../src/anatomy/frame.ts';
 import { GUIDE_DIRS, resolveGuides } from '../../src/atlas/guides.ts';
 import type { Manifest } from '../../src/atlas/types.ts';
@@ -192,7 +192,8 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
     const y = 1 - (k / 159) * 2, r = Math.sqrt(1 - y * y), th = k * 2.399963;
     if (y > -0.3) DIRS.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
   }
-  const MULT = [0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
+  const PASS = 1.15;
+  const MULT = [0.6, 0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
   const authored = (i: number) => {
     const gs = guide.steps[i];
     return new THREE.Vector3(...((gs.look ? parseDir(gs.look, centres) : null) ?? GUIDE_DIRS[gs.view])).normalize();
@@ -214,7 +215,7 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
     const box = new THREE.Box3();
     for (const t of targets) if (t.kind === 'action') for (const s of t.samples) box.expandByPoint(s.p);
     const centre = box.getCenter(new THREE.Vector3());
-    const base = Math.max(0.3, box.getSize(new THREE.Vector3()).length() / 2);
+    const base = Math.max(0.2, box.getSize(new THREE.Vector3()).length() / 2);
     const o37 = new THREE.Box3().setFromPoints(targets.find((t) => t.kind === 'orientation')!.samples.map((s) => s.p)).getCenter(new THREE.Vector3());
     const centresTried = [centre, centre.clone().lerp(o37, 0.25), centre.clone().lerp(o37, 0.45)];
     const want = authored(i);
@@ -228,13 +229,14 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
         for (const dir of DIRS)
           for (let r = 0; r < MULT.length; r++) {
             const view: View = { centre: c0.toArray() as Vec3, dir: dir.toArray() as Vec3, radius: base * MULT[r] };
-            if (!eyeFree(view, layout)) continue;
+            if (fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;
             const scores = measure(view, layout, targets);
             const worst = Math.min(...scores.map((s) => s.score));
             // passing first (preferences never buy a failing score); among passing views prefer the authored
             // direction, no jump from the last step's view, and closer
             const pref = 0.12 * dir.dot(want) + (prevDir[name] ? 0.08 * dir.dot(prevDir[name]!) : 0) - 0.03 * r;
-            const value = worst >= 1 ? Math.min(worst, 1.25) + pref : worst - 10 + 0.001 * pref;
+            // passing with a margin (the fast model reads small targets ~15 % larger than the renderer does)
+            const value = worst >= PASS ? Math.min(worst, 1.4) + pref : worst - 10 + 0.001 * pref;
             ranked.push({ view, value });
             if (!best || value > best.value) best = { view, value, scores };
           }

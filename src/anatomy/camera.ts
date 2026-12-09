@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import type { Vec3 } from './frame';
 
 export const FOV = 32;
+/** the closest the camera comes during a procedure walkthrough (cm; OrbitControls minDistance) — kit cameras respect it */
+export const MIN_DISTANCE_SURGERY = 1;
 
 /** A screen layout: size and the parts covered by interface (px from each edge). */
 export interface Layout {

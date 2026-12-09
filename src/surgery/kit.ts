@@ -101,6 +101,27 @@ export interface SurgeryKit {
     /** the socket's lining (triangles, unindexed; front faces look into the socket) */
     lining: BinRef;
   };
+  /** filling: the biting surface of the tooth as a fine patch, with the cavity carved into it */
+  restoration?: {
+    /** the tooth's triangles the patch replaces */
+    drop: BinRef;
+    /** patch: original surface, prepared cavity (same vertices), caries stain (0…1), cavity depth (cm), triangles */
+    pos: BinRef;
+    cav: BinRef;
+    caries: BinRef;
+    depth: BinRef;
+    /** 1 where the cavity's surface lies in dentin (below the enamel–dentin junction) */
+    dentin: BinRef;
+    /** the tooth's own smooth normal at each patch vertex (the untouched surface is shaded like the rest) */
+    nrm: BinRef;
+    tris: BinRef;
+    /** the bur's path over the cavity floor, in cutting order */
+    bur: Vec3[];
+    /** direction the instruments come from (along the long axis, up) */
+    up: Vec3;
+    /** the cotton rolls: end points and radius */
+    rolls: { a: Vec3; b: Vec3; r: number }[];
+  };
   needle: { entry: Vec3; tip: Vec3; barrel: Vec3 } | null;
   /** structures the nerve block numbs (tinted while numb) */
   numb: string[];
@@ -142,6 +163,18 @@ export interface VisualState {
   /** gauze on the socket */
   gauze?: number;
   sutures: number;
+  /** filling: isolation (cotton rolls) in place */
+  isolate?: number;
+  /** filling: the cavity prepared (caries removed) */
+  prep?: number;
+  /** filling: etch gel on (0 → 0.5), rinsed and dried (→ 1) */
+  etch?: number;
+  /** filling: bonding agent applied and cured */
+  bond?: number;
+  /** filling: composite placed, layer by layer, each cured */
+  fill?: number;
+  /** filling: shaped and polished */
+  finish?: number;
 }
 
 /** The effects in the order they play within one step, with their durations (s). */
@@ -161,6 +194,12 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['away', 0.8],
   ['gauze', 1.8],
   ['sutures', 2.6],
+  ['isolate', 1.6],
+  ['prep', 3.2],
+  ['etch', 2.4],
+  ['bond', 1.8],
+  ['fill', 3.6],
+  ['finish', 1.8],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */
@@ -176,4 +215,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0 };

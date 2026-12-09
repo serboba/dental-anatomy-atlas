@@ -12,18 +12,18 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 100%, size 45%
 - ✓ step 2 "Numb the area" (desktop): the teeth going numb (31–37) — seen 94%, size 22%
 - ✓ step 2 "Numb the area" (desktop): orientation: 34 and 36 — seen 82%, size 14%
-- ✓ step 3 "Release the gum" (desktop): the release cut (cheek side, as far as it has gone) — seen 83%, size 32%
-- ✓ step 3 "Release the gum" (desktop): orientation: 34 and 36 — seen 30%, size 61%
+- ✓ step 3 "Release the gum" (desktop): the release cut (cheek side, as far as it has gone) — seen 82%, size 35%
+- ✓ step 3 "Release the gum" (desktop): orientation: 34 and 36 — seen 27%, size 63%
 - ✓ step 4 "Loosen the tooth" (desktop): 35 being loosened — seen 73%, size 30%
 - ✓ step 4 "Loosen the tooth" (desktop): orientation: 34 and 36 — seen 51%, size 54%
 - ✓ step 5 "Lift it out" (desktop): 35 coming out — seen 100%, size 36%
 - ✓ step 5 "Lift it out" (desktop): orientation: 34 and 36 — seen 39%, size 42%
-- ✓ step 6 "Check the root" (desktop): the root tip (complete?) — seen 99%, size 26%
-- ✓ step 6 "Check the root" (desktop): orientation: 34 and 36 — seen 40%, size 49%
+- ✓ step 6 "Check the root" (desktop): the root tip (complete?) — seen 99%, size 46%
+- ✓ step 6 "Check the root" (desktop): orientation: 34 and 36 — seen 30%, size 56%
 - ✓ step 7 "Check the socket" (desktop): the empty socket (its inside) — seen 77%, size 31%
 - ✓ step 7 "Check the socket" (desktop): orientation: 34 and 36 — seen 48%, size 59%
-- ✓ step 8 "Bite on gauze" (desktop): gauze on the socket — seen 100%, size 36%
-- ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 36%, size 65%
+- ✓ step 8 "Bite on gauze" (desktop): gauze on the socket — seen 99%, size 55%
+- ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 18%, size 64%
 - ✓ step 1 "Assess the tooth" (phone): the tooth (35) — seen 70%, size 28%
 - ✓ step 1 "Assess the tooth" (phone): orientation: 34 and 36 — seen 77%, size 54%
 - ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 83%, size 41%

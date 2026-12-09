@@ -236,3 +236,18 @@ the file). Hidden link: `/#g=surgery-simple-extraction/1`. Please check:
   beyond the model's own overlap — are these sensible?
 - The rocking is shown cheek–tongue only (no rotation), and the tooth is lifted straight up; is that how you'd want
   a premolar shown, or with a little rotation / buccal delivery?
+
+## Filling in 36 (2026-12-09) — PLEASE REVIEW before it goes public
+Text in `src/surgery/filling.ts` (written by us from standard operative-dentistry teaching, paraphrased; sources in
+the file). Hidden link: `/#g=surgery-filling/1`. Please check:
+- Steps: assess (look at dried fissures, bitewing; stained intact fissures may only need sealing) → IANB (buccal
+  articaine infiltration named as an alternative) → isolate (rubber dam preferred; shown: cotton rolls + saliva
+  ejector) → prepare (small bur, high speed with water; low-speed round bur/excavator for soft dentin; keep the
+  marginal ridges; "no extension for prevention" for composite) → etch 35–37 % phosphoric acid on enamel 15–30 s,
+  rinse, dry, bond, cure → composite in ~2 mm layers, each cured (~20 s) → remove isolation, articulating paper,
+  adjust, finish and polish.
+- The cavity's numbers (computed on the model): enamel under the fossa 1.5 mm; floor 0.5 mm into dentin where the
+  pulp allows; ≥ 1 mm dentin over the pulp everywhere (so the floor rises over the pulp horns and mostly stays in
+  enamel — the model's pulp horns sit high); walls ≥ 2.5 mm; ≥ 2.8 mm from 35/37. Is the outline (an oval along the
+  central groove, 5 × 2.6 mm) a sensible picture of a small Class I cavity?
+- Is anaesthesia expected for a small occlusal filling, or should the step say "usually"?

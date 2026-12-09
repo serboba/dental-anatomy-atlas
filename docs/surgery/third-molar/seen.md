@@ -18,11 +18,11 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 4 "Raise the flap" (desktop): orientation: 37 — seen 71%, size 25%
 - ✓ step 5 "Remove bone" (desktop): bone being removed over 38 — seen 61%, size 43%
 - ✓ step 5 "Remove bone" (desktop): orientation: 37 — seen 35%, size 25%
-- ✓ step 6 "Section the tooth" (desktop): the cut line on the tooth (where the bur works) — seen 91%, size 31%
-- ✓ step 6 "Section the tooth" (desktop): orientation: 37 — seen 32%, size 32%
-- ✓ step 7 "Deliver crown and roots" (desktop): the crown coming out — seen 83%, size 43%
-- ✓ step 7 "Deliver crown and roots" (desktop): the roots coming out — seen 64%, size 53%
-- ✓ step 7 "Deliver crown and roots" (desktop): orientation: 37 — seen 25%, size 30%
+- ✓ step 6 "Section the tooth" (desktop): the cut line on the tooth (where the bur works) — seen 88%, size 44%
+- ✓ step 6 "Section the tooth" (desktop): orientation: 37 — seen 24%, size 35%
+- ✓ step 7 "Deliver crown and roots" (desktop): the crown coming out — seen 83%, size 45%
+- ✓ step 7 "Deliver crown and roots" (desktop): the roots coming out — seen 63%, size 54%
+- ✓ step 7 "Deliver crown and roots" (desktop): orientation: 37 — seen 26%, size 31%
 - ✓ step 8 "Clean the socket" (desktop): the empty socket — seen 73%, size 29%
 - ✓ step 8 "Clean the socket" (desktop): orientation: 37 — seen 39%, size 17%
 - ✓ step 9 "Close" (desktop): the flap lifting — seen 95%, size 43%
