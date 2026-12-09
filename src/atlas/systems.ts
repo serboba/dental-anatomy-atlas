@@ -162,4 +162,11 @@ export const SURGERY_COLORS = {
   steel: '#b8c0c8',
   bur: '#d9b54a',
   debug: '#22cc44',
+  debugOwn: '#e08a3c',
+  debugNb1: '#3c7be0',
+  debugNb2: '#8a3ce0',
+  debugNone: '#9a9a9a',
+  bone: '#e3d8c6',
+  numb: '#5b8fd9',
+  syringe: '#d8e4ec',
 } as const;

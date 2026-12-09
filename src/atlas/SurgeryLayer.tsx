@@ -1,12 +1,14 @@
-// Surgery walkthroughs in 3D: draws a surgery's kit (src/surgery/kit.ts) — solid bone with its window, the tooth
-// in pieces, the flap, the incision, sutures and the instruments — and animates each effect from the visual
-// state of the previous step to the one of the current step. Every visual state comes from a checked surgery
-// state (SurgeryDef.visual), so the animation can only show what the state machine allows.
+// Surgery walkthroughs in 3D, drawn from the surgery's kit (src/surgery/kit.ts, built and checked by
+// `npm run surgery -- kit`): the bone with its refined window, the soft-tissue shell with its flap (split along
+// the incision, so it lifts cleanly), the tooth in pieces moving along their collision-checked paths, the needle
+// of the nerve block, the bur, the incision and the sutures. Each effect animates from the visual state of the
+// previous step to the current one; every visual state comes from a checked surgery state.
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import type { SurgeryKit, VisualState } from '../surgery/kit';
+import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ZERO } from '../surgery/kit';
+import { poseAt } from '../surgery/motion';
 import { SHOT_MODE, useAtlas } from './store';
 import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
@@ -15,33 +17,52 @@ type Key = keyof VisualState;
 /** effects animate one after another in this order (forward steps); seconds each */
 const ORDER: [Key, number][] = [
   ['solid', 0.9],
-  ['incision', 2.6],
-  ['flap', 2.2],
-  ['bone', 2.6],
+  ['needle', 2.4],
+  ['numb', 2.2],
+  ['incision', 2.8],
+  ['flap', 2.4],
+  ['bone', 3.0],
   ['cut', 2.4],
-  ['crownOut', 1.8],
-  ['rootsOut', 2.0],
-  ['wholeOut', 2.0],
-  ['sutures', 2.4],
+  ['crownOut', 2.2],
+  ['rootsOut', 2.4],
+  ['wholeOut', 2.2],
+  ['sutures', 2.6],
 ];
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const V = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const GHOST = 0.07;
+const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('kitdebug');
 
-const kitCache = new Map<string, Promise<SurgeryKit>>();
-/** Load a surgery kit (public/models/surgery/<id>.json). */
-export function useSurgeryKit(id: string | undefined): SurgeryKit | null {
-  const [kit, setKit] = useState<SurgeryKit | null>(null);
+export interface LoadedKit {
+  kit: SurgeryKit;
+  arr: (r: BinRef) => Float32Array | Uint32Array;
+}
+
+const kitCache = new Map<string, Promise<LoadedKit>>();
+/** Load a surgery kit (public/models/surgery/<id>.json + .bin). */
+export function useSurgeryKit(id: string | undefined): LoadedKit | null {
+  const [kit, setKit] = useState<LoadedKit | null>(null);
   useEffect(() => {
     if (!id) return setKit(null);
     let live = true;
-    if (!kitCache.has(id)) kitCache.set(id, fetch(`${import.meta.env.BASE_URL}models/surgery/${id}.json`).then((r) => r.json()));
+    const base = `${import.meta.env.BASE_URL}models/surgery/`;
+    if (!kitCache.has(id))
+      kitCache.set(
+        id,
+        fetch(`${base}${id}.json`)
+          .then((r) => r.json() as Promise<SurgeryKit>)
+          .then(async (k) => {
+            if (k.version !== 2) throw new Error('old kit');
+            const buf = await (await fetch(`${base}${k.bin}`)).arrayBuffer();
+            return { kit: k, arr: (r: BinRef) => (r.type === 'f32' ? new Float32Array(buf, r.offset, r.length) : new Uint32Array(buf, r.offset, r.length)) };
+          }),
+      );
     kitCache.get(id)!.then((k) => live && setKit(k)).catch(() => live && setKit(null));
     return () => {
       live = false;
     };
   }, [id]);
-  return kit && kit.id === id ? kit : null;
+  return kit && kit.kit.id === id ? kit : null;
 }
 
 /** Some source meshes (the left side: mirrored in the source data) wind their triangles inwards. */
@@ -64,57 +85,58 @@ function insideOut(g: THREE.BufferGeometry): boolean {
   return r;
 }
 
-/** Shared shader patch: world-space ellipsoid cut-out (bone window) and a flat colour for back faces (cut
- *  surfaces, the raw side of the flap). */
-function patch(mat: THREE.MeshStandardMaterial, back: string, flip = false, bend = false) {
+/** Shader patch: a flat colour for back faces (cut surfaces), and optionally per-vertex removal (bone window:
+ *  `aRemove` < uBone is drilled away), the flap motion (vertices with aFlap turn about the hinge) and a raw
+ *  colour for the tissue's inner layer and cut walls. */
+function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean }) {
   const u = {
-    uWinC: { value: new THREE.Vector3() },
-    uWinM: { value: new THREE.Matrix3() },
-    uWinS: { value: 0 },
-    uBack: { value: new THREE.Color(back) },
-    // flap: vertices with aFlap = 1 turn about the hinge (uHinge, uAxis) by up to uAngle × aBend as uF goes 0 → 1
+    uBack: { value: new THREE.Color(opts.back) },
+    uBone: { value: 0 },
     uHinge: { value: new THREE.Vector3() },
     uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uAngle: { value: 0 },
-    // …and are pulled away from the bone (towards the cheek and the vestibule) by up to uPull
     uPull: { value: new THREE.Vector3() },
     uF: { value: 0 },
+    uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
   };
-  const BEND_V = `attribute float aFlap;
-attribute float aBend;
-uniform vec3 uHinge;
-uniform vec3 uAxis;
-uniform float uAngle;
-uniform vec3 uPull;
-uniform float uF;
-varying float vFlap;
-varying float vBend;
-vec3 surgRot(vec3 v, float a) { return v * cos(a) + cross(uAxis, v) * sin(a) + uAxis * dot(uAxis, v) * (1.0 - cos(a)); }
-`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     let vs = sh.vertexShader;
-    if (bend) {
-      vs = BEND_V + vs
-        .replace(
-          '#include <beginnormal_vertex>',
-          '#include <beginnormal_vertex>\nfloat surgAmt = clamp((uF - (1.0 - aBend) * 0.35) / 0.65, 0.0, 1.0);\nfloat surgA = uAngle * smoothstep(0.0, 1.0, surgAmt) * aBend * aFlap;\nobjectNormal = surgRot(objectNormal, surgA);\nvFlap = aFlap;\nvBend = aBend * aFlap;',
-        )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = uHinge + surgRot(transformed - uHinge, surgA) + uPull * smoothstep(0.0, 1.0, surgAmt) * aBend * aFlap;');
+    let fs = sh.fragmentShader;
+    const vHead: string[] = [];
+    const fHead = ['uniform vec3 uBack;'];
+    if (opts.remove) {
+      vHead.push('attribute float aRemove;', 'varying float vRemove;');
+      fHead.push('uniform float uBone;', 'varying float vRemove;');
+      vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRemove = aRemove;');
+      fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vRemove < uBone) discard;');
     }
-    sh.vertexShader = 'varying vec3 vSurgW;\n' + vs.replace(/#include <begin_vertex>(\n.*surgRot.*)?/, (m0) => m0 + '\nvSurgW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader =
-      'varying vec3 vSurgW;\nuniform vec3 uWinC;\nuniform mat3 uWinM;\nuniform float uWinS;\nuniform vec3 uBack;\n' +
-      (bend ? 'uniform float uF;\nvarying float vFlap;\nvarying float vBend;\n' : '') +
-      sh.fragmentShader
-        .replace(
-          '#include <clipping_planes_fragment>',
-          '#include <clipping_planes_fragment>\nif (uWinS > 0.001) { vec3 wd = uWinM * (vSurgW - uWinC); if (dot(wd, wd) < uWinS * uWinS) discard; }' +
-            (bend ? '\nif (uF > 0.001 && vFlap > 0.02 && vFlap < 0.98 && vBend > 0.12) discard; // torn along the incision\nif (uF > 0.001 && vBend > 0.3 && !gl_FrontFacing) discard; // the moved flap: outer surface only (its inner shell would show as shards)' : ''),
-        )
-        .replace('#include <color_fragment>', `#include <color_fragment>\nif (${flip ? '' : '!'}gl_FrontFacing) diffuseColor.rgb = uBack;`);
+    if (opts.flap) {
+      vHead.push(
+        'attribute float aFlap;',
+        'attribute float aBend;',
+        'uniform vec3 uHinge;',
+        'uniform vec3 uAxis;',
+        'uniform float uAngle;',
+        'uniform vec3 uPull;',
+        'uniform float uF;',
+        'vec3 surgRot(vec3 v, float a) { return v * cos(a) + cross(uAxis, v) * sin(a) + uAxis * dot(uAxis, v) * (1.0 - cos(a)); }',
+      );
+      vs = vs
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat surgAmt = smoothstep(0.0, 1.0, clamp((uF - (1.0 - aBend) * 0.3) / 0.7, 0.0, 1.0)) * aFlap;\nfloat surgA = uAngle * surgAmt * aBend;\nobjectNormal = surgRot(objectNormal, surgA);')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = uHinge + surgRot(transformed - uHinge, surgA) + uPull * surgAmt * aBend;');
+    }
+    if (opts.raw) {
+      vHead.push('attribute float aRaw;', 'varying float vRaw;');
+      fHead.push('uniform vec3 uRaw;', 'varying float vRaw;');
+      vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRaw = aRaw;');
+      fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRaw, clamp(vRaw, 0.0, 1.0));');
+    }
+    fs = fs.replace('#include <color_fragment>', `#include <color_fragment>\nif (${opts.flip ? '' : '!'}gl_FrontFacing) diffuseColor.rgb = uBack;`);
+    sh.vertexShader = vHead.join('\n') + '\n' + vs;
+    sh.fragmentShader = fHead.join('\n') + '\n' + fs;
   };
-  mat.customProgramCacheKey = () => `surgery-patch-${flip}-${bend}`;
+  mat.customProgramCacheKey = () => `surg-${!!opts.flip}-${!!opts.remove}-${!!opts.flap}-${!!opts.raw}`;
   return u;
 }
 
@@ -128,7 +150,8 @@ function setOpacity(mat: THREE.Material, o: number) {
   }
 }
 
-export function SurgeryLayer({ kit, nodes, byId }: { kit: SurgeryKit; nodes: Record<string, THREE.Mesh>; byId: Record<string, StructureEntry> }) {
+export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nodes: Record<string, THREE.Mesh>; byId: Record<string, StructureEntry> }) {
+  const { kit } = loaded;
   const { activeGuide, state, guideStep } = useAtlas();
   const { gl } = useThree();
   useEffect(() => {
@@ -140,7 +163,7 @@ export function SurgeryLayer({ kit, nodes, byId }: { kit: SurgeryKit; nodes: Rec
   const visuals = activeGuide?.surgery?.visual ?? [];
   const step = Math.min(state.guide?.step ?? 0, visuals.length - 1);
   const target = visuals[step] ?? VISUAL_ZERO;
-  const cur = useRef<VisualState>({ ...target });
+  const cur = useRef<VisualState>({ ...VISUAL_ZERO, ...target });
   const prevStep = useRef(step);
   const queue = useRef<{ key: Key; from: number; to: number; dur: number; t: number }[]>([]);
 
@@ -150,15 +173,11 @@ export function SurgeryLayer({ kit, nodes, byId }: { kit: SurgeryKit; nodes: Rec
     prevStep.current = step;
     const changed = ORDER.filter(([k]) => (cur.current[k] ?? 0) !== (target[k] ?? 0));
     if (SHOT_MODE && !new URLSearchParams(location.search).has('anim')) {
-      cur.current = { ...target };
+      cur.current = { ...VISUAL_ZERO, ...target };
       queue.current = [];
       return;
     }
     queue.current = changed.map(([k, dur]) => ({ key: k, from: cur.current[k] ?? 0, to: target[k] ?? 0, dur: forward ? dur : 0.35, t: 0 }));
-    if (!forward) {
-      // all at once
-      for (const q of queue.current) q.dur = 0.35;
-    }
   }, [step, target]);
 
   useFrame((_, dt) => {
@@ -173,141 +192,166 @@ export function SurgeryLayer({ kit, nodes, byId }: { kit: SurgeryKit; nodes: Rec
     queue.current = q.filter((x) => x.t < 1);
   });
 
-  // for recorders and agents: is an animation running?
+  // for recorders and agents: is an animation running, and where is it?
   useEffect(() => {
-    const w = window as unknown as { __odontSurgery?: { busy: () => boolean; state: () => VisualState } };
-    w.__odontSurgery = { busy: () => queue.current.length > 0, state: () => ({ ...cur.current }) };
+    const w = window as unknown as { __odontSurgery?: { busy: () => boolean; state: () => VisualState; checks: SurgeryKit['checks'] } };
+    w.__odontSurgery = { busy: () => queue.current.length > 0, state: () => ({ ...cur.current }), checks: kit.checks };
     return () => void delete w.__odontSurgery;
-  }, []);
+  }, [kit]);
 
   const colors = guideStep?.colorOf ?? {};
+  const numb = useMemo(() => new Set(kit.numb), [kit]);
   return (
     <>
       {kit.solid.map((id) =>
-        nodes[id] && byId[id] ? <SolidPart key={id} entry={byId[id]} geometry={nodes[id].geometry} kit={kit} cur={cur} highlight={colors[id]} /> : null,
+        nodes[id] && byId[id] ? <SolidPart key={id} entry={byId[id]} geometry={nodes[id].geometry} loaded={loaded} cur={cur} highlight={colors[id]} numb={numb.has(id)} /> : null,
       )}
+      <BonePatch loaded={loaded} cur={cur} />
+      <TissueShell loaded={loaded} cur={cur} />
       {nodes[kit.tooth.id] && <ToothPieces kit={kit} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colors[kit.tooth.id] ?? colorOf(byId[kit.tooth.id])} />}
       <Incision kit={kit} cur={cur} />
       <Sutures kit={kit} cur={cur} />
-      <Bur kit={kit} cur={cur} />
+      <Bur loaded={loaded} cur={cur} />
+      {kit.needle && <Needle needle={kit.needle} cur={cur} />}
     </>
   );
 }
 
 type Cur = React.MutableRefObject<VisualState>;
 
-/** Bone and the other lower teeth: see-through before the surgery starts, solid in the surgical view. */
-function SolidPart({ entry, geometry, kit, cur, highlight }: { entry: StructureEntry; geometry: THREE.BufferGeometry; kit: SurgeryKit; cur: Cur; highlight?: string }) {
-  const isBone = entry.id === kit.window.bone;
-  const isFlapSource = entry.id === kit.flap.source;
-  const base = isFlapSource ? SURGERY_COLORS.mucosa : colorOf(entry);
-  // the flap's source (gingiva): its flap vertices carry how far they turn; the upper gingiva is left out
+/** Bone, gingiva and the lower teeth: see-through before the surgery starts, solid in the surgical view. The
+ *  mandible leaves out the triangles the refined bone patch replaces; the gingiva leaves out the field. */
+function SolidPart({ entry, geometry, loaded, cur, highlight, numb }: { entry: StructureEntry; geometry: THREE.BufferGeometry; loaded: LoadedKit; cur: Cur; highlight?: string; numb: boolean }) {
+  const { kit, arr } = loaded;
+  const drop = entry.id === kit.bone.source ? kit.bone : entry.id === kit.gingiva.source ? kit.gingiva : null;
+  const base = entry.id === kit.gingiva.source ? SURGERY_COLORS.mucosa : colorOf(entry);
   const geo = useMemo(() => {
     const ix = geometry.getIndex();
-    if (!isFlapSource || !ix || ix.count / 3 !== kit.flap.sourceTris) return geometry;
-    const p = geometry.getAttribute('position');
-    const nAttr = geometry.getAttribute('normal');
-    const flapOf = new Float32Array(p.count), bendOf = new Float32Array(p.count);
-    kit.flap.verts.forEach((k, i) => {
-      flapOf[k] = 1;
-      bendOf[k] = kit.flap.bend[i];
-    });
-    // non-indexed copy; triangles in or next to the flap are subdivided (twice) so the flap bends smoothly and
-    // tears along a fine line
-    type Vx = { p: THREE.Vector3; n: THREE.Vector3; f: number; b: number };
-    const vx = (k: number): Vx => ({ p: new THREE.Vector3().fromBufferAttribute(p, k), n: nAttr ? new THREE.Vector3().fromBufferAttribute(nAttr, k) : new THREE.Vector3(0, 1, 0), f: flapOf[k], b: bendOf[k] });
-    const mid = (x: Vx, y: Vx): Vx => ({ p: x.p.clone().lerp(y.p, 0.5), n: x.n.clone().add(y.n).normalize(), f: (x.f + y.f) / 2, b: (x.b + y.b) / 2 });
-    const pos: number[] = [], nor: number[] = [], fl: number[] = [], bd: number[] = [];
-    const emit = (t: Vx[], level: number) => {
-      if (level > 0) {
-        const [a1, b1, c1] = t;
-        const ab = mid(a1, b1), bc = mid(b1, c1), ca = mid(c1, a1);
-        for (const q of [[a1, ab, ca], [ab, b1, bc], [ca, bc, c1], [ab, bc, ca]]) emit(q, level - 1);
-        return;
-      }
-      for (const v of t) {
-        pos.push(v.p.x, v.p.y, v.p.z);
-        nor.push(v.n.x, v.n.y, v.n.z);
-        fl.push(v.f);
-        bd.push(v.b);
-      }
-    };
-    const [pa, pb, pd] = kit.flap.sourcePlane;
-    for (let t = 0; t < ix.count / 3; t++) {
-      const a = ix.getX(3 * t), b = ix.getX(3 * t + 1), c = ix.getX(3 * t + 2);
-      const cx = (p.getX(a) + p.getX(b) + p.getX(c)) / 3, cy = (p.getY(a) + p.getY(b) + p.getY(c)) / 3, cz = (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3;
-      if (cy > pa * cx + pb * cz + pd + 0.05) continue;
-      const near = flapOf[a] + flapOf[b] + flapOf[c] > 0;
-      emit([vx(a), vx(b), vx(c)], near ? 3 : 0);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute('aFlap', new THREE.Float32BufferAttribute(fl, 1));
-    g.setAttribute('aBend', new THREE.Float32BufferAttribute(bd, 1));
+    if (!drop || !ix || ix.count / 3 !== drop.sourceTris) return geometry;
+    const gone = new Set(arr(drop.drop));
+    const keep: number[] = [];
+    for (let t = 0; t < ix.count / 3; t++) if (!gone.has(t)) keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
+    const g = geometry.clone();
+    g.setIndex(keep);
     return g;
-  }, [geometry, isFlapSource, kit]);
+  }, [geometry, drop, arr]);
   useEffect(() => () => void (geo !== geometry && geo.dispose()), [geo, geometry]);
-  const { mat, u } = useMemo(() => {
+  const mat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: base, roughness: entry.system === 'teeth' ? 0.32 : 0.7, side: THREE.DoubleSide, forceSinglePass: true });
-    const bends = isFlapSource && geo !== geometry;
-    const u = patch(m, isFlapSource ? SURGERY_COLORS.mucosaUnder : SURGERY_COLORS.boneCut, isFlapSource ? false : insideOut(geometry), bends);
-    if (bends) {
-      const h0 = V(kit.flap.hinge[0]);
-      u.uHinge.value.copy(h0);
-      u.uAxis.value.copy(V(kit.flap.hinge[1]).sub(h0).normalize());
-      u.uAngle.value = THREE.MathUtils.degToRad(kit.flap.angle);
-      u.uPull.value.copy(V(kit.window.axes[2]).multiplyScalar(0.3)).add(new THREE.Vector3(0, -0.12, 0));
-    }
-    if (isBone) {
-      const w = kit.window;
-      const [a, b, c] = w.axes.map(V);
-      const [ra, rb, rc] = w.radii;
-      u.uWinC.value.copy(V(w.centre));
-      u.uWinM.value.set(a.x / ra, a.y / ra, a.z / ra, b.x / rb, b.y / rb, b.z / rb, c.x / rc, c.y / rc, c.z / rc);
-    }
-    return { mat: m, u };
-  }, [entry, kit, isBone, geometry, base, geo, isFlapSource]);
+    patch(m, { back: SURGERY_COLORS.boneCut, flip: insideOut(geometry) });
+    return m;
+  }, [entry, geometry, base]);
   useEffect(() => () => mat.dispose(), [mat]);
-  // highlighted teeth (e.g. 37 at risk) are tinted, not painted over: the surgical view stays readable
+  // highlighted teeth (e.g. 37 at risk) are tinted, not painted over; numb teeth turn faintly blue
   const target = useMemo(() => (highlight && entry.system === 'teeth' ? new THREE.Color(base).lerp(new THREE.Color(highlight), 0.45) : new THREE.Color(highlight ?? base)), [highlight, base, entry.system]);
+  const numbC = useMemo(() => new THREE.Color(SURGERY_COLORS.numb), []);
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
-    const s = cur.current.solid;
+    const c = cur.current;
     mat.color.copy(target);
-    setOpacity(mat, highlight ? 1 : GHOST + (1 - GHOST) * s);
-    if (isBone) u.uWinS.value = ease(cur.current.bone);
-    u.uF.value = cur.current.flap;
+    if (numb) mat.color.lerp(numbC, 0.35 * c.numb);
+    setOpacity(mat, highlight ? 1 : GHOST + (1 - GHOST) * c.solid);
+    if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
+  });
+  if (DEBUG && entry.id === kit.gingiva.source) return null; // ?kitdebug: only the field's own tissue
+  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
+}
+
+/** The refined bone over the tooth: its triangles are drilled away in order as the bone effect runs. */
+function BonePatch({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
+  const { kit, arr } = loaded;
+  const geo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(arr(kit.bone.patchPos) as Float32Array, 3));
+    g.setAttribute('aRemove', new THREE.BufferAttribute(arr(kit.bone.patchRemoveAt) as Float32Array, 1));
+    g.computeVertexNormals();
+    return g;
+  }, [kit, arr]);
+  const { mat, u } = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bone, roughness: 0.7, side: THREE.DoubleSide, forceSinglePass: true });
+    return { mat: m, u: patch(m, { back: SURGERY_COLORS.boneCut, remove: true }) };
+  }, []);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      mat.dispose();
+    },
+    [geo, mat],
+  );
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const c = cur.current;
+    setOpacity(mat, GHOST + (1 - GHOST) * c.solid);
+    u.uBone.value = c.bone <= 0 ? -1 : c.bone * 1.0001;
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
   return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
 }
 
-/** Point along a polyline of offsets, t in 0..1 (by segment). */
-function along(path: THREE.Vector3[], t: number) {
-  if (t <= 0) return path[0].clone();
-  if (t >= 1) return path[path.length - 1].clone();
-  const x = t * (path.length - 1);
-  const i = Math.floor(x);
-  return path[i].clone().lerp(path[i + 1], x - i);
+/** The soft tissue of the field: outer surface (mucosa), inner surface and walls (raw); the flap part turns
+ *  about its base when raised. `?kitdebug` colours it by the tooth each part belongs to. */
+function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
+  const { kit, arr } = loaded;
+  const geo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(arr(kit.tissue.pos) as Float32Array, 3));
+    g.setIndex(new THREE.BufferAttribute(arr(kit.tissue.tris) as Uint32Array, 1));
+    g.setAttribute('aFlap', new THREE.BufferAttribute(arr(kit.tissue.flap) as Float32Array, 1));
+    g.setAttribute('aBend', new THREE.BufferAttribute(arr(kit.tissue.bend) as Float32Array, 1));
+    g.setAttribute('aRaw', new THREE.BufferAttribute(arr(kit.tissue.raw) as Float32Array, 1));
+    if (DEBUG) {
+      const own = arr(kit.tissue.owner);
+      const pal = [SURGERY_COLORS.debugOwn, SURGERY_COLORS.debugNb1, SURGERY_COLORS.debugNb2];
+      const col = new Float32Array(own.length * 3);
+      own.forEach((o, i) => new THREE.Color(o === 9 ? SURGERY_COLORS.debug : pal[o] ?? SURGERY_COLORS.debugNone).toArray(col, 3 * i));
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    g.computeVertexNormals();
+    return g;
+  }, [kit, arr]);
+  const { mat, u } = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color: DEBUG ? '#ffffff' : SURGERY_COLORS.mucosa, vertexColors: DEBUG, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
+    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG });
+    const h0 = V(kit.flap.hinge[0]);
+    u.uHinge.value.copy(h0);
+    u.uAxis.value.copy(V(kit.flap.hinge[1]).sub(h0).normalize());
+    u.uAngle.value = THREE.MathUtils.degToRad(kit.flap.angle);
+    u.uPull.value.copy(V(kit.flap.pull));
+    return { mat: m, u };
+  }, [kit]);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      mat.dispose();
+    },
+    [geo, mat],
+  );
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const c = cur.current;
+    setOpacity(mat, GHOST + (1 - GHOST) * c.solid);
+    u.uF.value = c.flap;
+    if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
+  });
+  return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} />;
 }
 
-/** The tooth: whole until sectioned, then crown and roots as two clipped copies that leave along their paths. */
+/** The tooth: whole until sectioned, then crown and roots as two clipped copies, each moving along the path
+ *  the mechanics check proved collision-free. */
 function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
   const n = useMemo(() => V(kit.section.normal), [kit]);
   const p = useMemo(() => V(kit.section.point), [kit]);
-  const paths = useMemo(() => ({ crown: kit.deliver.crown.map(V), roots: kit.deliver.roots.map(V) }), [kit]);
   const make = () => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
-    patch(m, SURGERY_COLORS.toothCut, insideOut(geometry));
+    patch(m, { back: SURGERY_COLORS.toothCut, flip: insideOut(geometry) });
     return m;
   };
   const crownMat = useMemo(make, [color, geometry]);
   const rootsMat = useMemo(make, [color, geometry]);
   const crownPlane = useMemo(() => new THREE.Plane(), []);
   const rootsPlane = useMemo(() => new THREE.Plane(), []);
-  const crown = useRef<THREE.Group>(null);
-  const roots = useRef<THREE.Group>(null);
+  const crown = useRef<THREE.Mesh>(null);
+  const roots = useRef<THREE.Mesh>(null);
   useEffect(
     () => () => {
       crownMat.dispose();
@@ -318,75 +362,77 @@ function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry:
   useFrame(() => {
     const c = cur.current;
     const cut = c.cut > 0.001;
-    const gap = 0.025 * Math.min(1, c.cut * 1.5);
-    // a whole-tooth elevation moves both pieces together along the roots' path
     const whole = c.wholeOut ?? 0;
-    const offC = whole > 0 ? along(paths.roots, whole) : along(paths.crown, c.crownOut).addScaledVector(n, gap);
-    const offR = whole > 0 ? along(paths.roots, whole) : along(paths.roots, c.rootsOut);
-    crown.current?.position.copy(offC);
-    roots.current?.position.copy(offR);
-    crownPlane.setFromNormalAndCoplanarPoint(n, p.clone().add(offC));
-    rootsPlane.setFromNormalAndCoplanarPoint(n.clone().negate(), p.clone().add(offR));
-    crownMat.clippingPlanes = cut ? [crownPlane] : null;
-    rootsMat.clippingPlanes = cut ? [rootsPlane] : [];
-    if (roots.current) roots.current.visible = cut && c.rootsOut < 0.999;
+    const mC = whole > 0 && kit.whole ? poseAt(kit.whole, kit.whole.pivot, whole) : kit.crown ? poseAt(kit.crown, kit.crown.pivot, c.crownOut) : new THREE.Matrix4();
+    const mR = whole > 0 && kit.whole ? poseAt(kit.whole, kit.whole.pivot, whole) : kit.roots ? poseAt(kit.roots, kit.roots.pivot, c.rootsOut) : new THREE.Matrix4();
+    // a thin kerf opens while the bur cuts
+    const kerf = new THREE.Matrix4().makeTranslation(n.x * 0.012 * c.cut, n.y * 0.012 * c.cut, n.z * 0.012 * c.cut);
+    const mCk = kerf.clone().multiply(mC);
+    if (crown.current) {
+      crown.current.matrixAutoUpdate = false;
+      crown.current.matrix.copy(mCk);
+    }
+    if (roots.current) {
+      roots.current.matrixAutoUpdate = false;
+      roots.current.matrix.copy(mR);
+    }
+    crownPlane.setFromNormalAndCoplanarPoint(n, p).applyMatrix4(mCk);
+    rootsPlane.setFromNormalAndCoplanarPoint(n.clone().negate(), p).applyMatrix4(mR);
+    crownMat.clippingPlanes = cut && whole <= 0 ? [crownPlane] : null;
+    rootsMat.clippingPlanes = cut && whole <= 0 ? [rootsPlane] : [];
+    if (roots.current) roots.current.visible = cut && whole <= 0 && c.rootsOut < 0.999;
     if (crown.current) crown.current.visible = c.crownOut < 0.999 && whole < 0.999;
     setOpacity(crownMat, c.crownOut > 0.85 ? (1 - c.crownOut) / 0.15 : whole > 0.85 ? (1 - whole) / 0.15 : 1);
     setOpacity(rootsMat, c.rootsOut > 0.85 ? (1 - c.rootsOut) / 0.15 : 1);
   });
   return (
     <>
-      <group ref={crown}>
-        <mesh geometry={geometry} material={crownMat} raycast={() => null} />
-      </group>
-      <group ref={roots}>
-        <mesh geometry={geometry} material={rootsMat} raycast={() => null} />
-      </group>
+      <mesh ref={crown} geometry={geometry} material={crownMat} raycast={() => null} />
+      <mesh ref={roots} geometry={geometry} material={rootsMat} raycast={() => null} visible={false} />
     </>
   );
 }
 
-/** The incision: drawn as the blade moves; hidden while the flap is up (its edges are the cut). */
+/** The incision: drawn as the blade moves along it; hidden while the flap is up (its edges are the cut). */
 function Incision({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
-  const TUB = 240, RAD = 6;
+  const TUB = 300, RAD = 6;
   const { geo, curve } = useMemo(() => {
     const curve = new THREE.CatmullRomCurve3(kit.incision.map(V), false, 'centripetal');
-    return { geo: new THREE.TubeGeometry(curve, TUB, 0.014, RAD, false), curve };
+    return { geo: new THREE.TubeGeometry(curve, TUB, 0.012, RAD, false), curve };
   }, [kit]);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.incision, roughness: 0.6 }), []);
-  const blade = useMemo(() => new THREE.ConeGeometry(0.05, 0.5, 4), []);
-  const bladeMat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.7, roughness: 0.25 }), []);
+  const blade = useMemo(() => new THREE.ConeGeometry(0.05, 0.45, 4).translate(0, 0.225, 0), []);
+  const handle = useMemo(() => new THREE.CylinderGeometry(0.07, 0.07, 1.6, 10).translate(0, 1.25, 0), []);
+  const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.7, roughness: 0.25 }), []);
   const mesh = useRef<THREE.Mesh>(null);
-  const tip = useRef<THREE.Mesh>(null);
+  const tool = useRef<THREE.Group>(null);
   useEffect(
     () => () => {
-      geo.dispose();
-      mat.dispose();
-      blade.dispose();
-      bladeMat.dispose();
+      for (const x of [geo, mat, blade, handle, steel]) x.dispose();
     },
-    [geo, mat, blade, bladeMat],
+    [geo, mat, blade, handle, steel],
   );
   useFrame(() => {
     const c = cur.current;
-    const show = c.incision > 0.001 && c.flap < 0.02;
-    if (mesh.current) mesh.current.visible = show;
+    if (mesh.current) mesh.current.visible = c.incision > 0.001 && c.flap < 0.02;
     geo.setDrawRange(0, Math.floor(c.incision * TUB) * RAD * 6);
     const cutting = c.incision > 0.001 && c.incision < 0.999;
-    if (tip.current) {
-      tip.current.visible = cutting;
+    if (tool.current) {
+      tool.current.visible = cutting;
       if (cutting) {
-        const p = curve.getPointAt(c.incision);
-        const up = new THREE.Vector3(0, 1, 0);
-        tip.current.position.copy(p).addScaledVector(up, 0.25);
-        tip.current.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), up.clone().negate());
+        tool.current.position.copy(curve.getPointAt(c.incision));
+        // blade tip on the line, handle up and towards the cheek
+        tool.current.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.35, 1, 0.25).normalize());
       }
     }
   });
   return (
     <>
       <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} renderOrder={3} />
-      <mesh ref={tip} geometry={blade} material={bladeMat} raycast={() => null} visible={false} />
+      <group ref={tool} visible={false}>
+        <mesh geometry={blade} material={steel} raycast={() => null} />
+        <mesh geometry={handle} material={steel} raycast={() => null} />
+      </group>
     </>
   );
 }
@@ -402,7 +448,6 @@ function Sutures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
         const n = V(s.n).normalize();
         const t = V(s.t).normalize();
         const across = new THREE.Vector3().crossVectors(n, t).normalize();
-        // torus lies in its local XY plane, arc from +X over +Y: X = across the incision, Y = out of the tissue
         const m = new THREE.Matrix4().makeBasis(across, n, t);
         return { p: V(s.p), q: new THREE.Quaternion().setFromRotationMatrix(m) };
       }),
@@ -417,10 +462,9 @@ function Sutures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
   );
   useFrame(() => {
     const s = cur.current.sutures;
-    const n = poses.length;
     refs.current.forEach((m, i) => {
       if (!m) return;
-      const k = Math.min(1, Math.max(0, s * n - i));
+      const k = Math.min(1, Math.max(0, s * poses.length - i));
       m.visible = k > 0.01;
       m.scale.setScalar(ease(k));
     });
@@ -434,13 +478,21 @@ function Sutures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
   );
 }
 
-/** Surgical bur: traces the bone window while bone is removed, then crosses the tooth while it is sectioned. */
-function Bur({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
+/** Surgical bur: follows the drilling front of the bone window, then crosses the tooth along the section. */
+function Bur({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
+  const { kit, arr } = loaded;
+  // the drilling front: removed patch triangles in removal order
+  const front = useMemo(() => {
+    const pos = arr(kit.bone.patchPos), at = arr(kit.bone.patchRemoveAt);
+    const pts: { t: number; p: THREE.Vector3 }[] = [];
+    for (let k = 0; k < at.length; k += 3) if (at[k] <= 1) pts.push({ t: at[k], p: new THREE.Vector3(pos[3 * k], pos[3 * k + 1], pos[3 * k + 2]) });
+    pts.sort((a, b) => a.t - b.t);
+    return pts;
+  }, [kit, arr]);
   const group = useRef<THREE.Group>(null);
-  const [M, O, B] = useMemo(() => kit.window.axes.map(V), [kit]);
-  const head = useMemo(() => new THREE.CylinderGeometry(0.05, 0.05, 0.3, 12), []);
-  const shank = useMemo(() => new THREE.CylinderGeometry(0.035, 0.035, 1.2, 10), []);
-  const hand = useMemo(() => new THREE.CylinderGeometry(0.14, 0.12, 1.6, 16), []);
+  const head = useMemo(() => new THREE.CylinderGeometry(0.05, 0.05, 0.3, 12).translate(0, 0.15, 0), []);
+  const shank = useMemo(() => new THREE.CylinderGeometry(0.035, 0.035, 1.2, 10).translate(0, 0.9, 0), []);
+  const hand = useMemo(() => new THREE.CylinderGeometry(0.14, 0.12, 1.6, 16).translate(0, 2.3, 0), []);
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.75, roughness: 0.25 }), []);
   const gold = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bur, metalness: 0.6, roughness: 0.35 }), []);
   useEffect(
@@ -449,37 +501,72 @@ function Bur({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
     },
     [head, shank, hand, steel, gold],
   );
+  const n = useMemo(() => V(kit.section.normal), [kit]);
+  const sp = useMemo(() => V(kit.section.point), [kit]);
   useFrame(({ clock }) => {
     const c = cur.current;
     const g = group.current;
     if (!g) return;
-    const drilling = c.bone > 0.001 && c.bone < 0.999;
+    const drilling = c.bone > 0.001 && c.bone < 0.999 && front.length > 0;
     const sectioning = c.cut > 0.001 && c.cut < 0.999;
     g.visible = drilling || sectioning;
     if (!g.visible) return;
     let tip: THREE.Vector3;
     if (drilling) {
-      // round the window rim, widening as the window opens
-      const a = c.bone * Math.PI * 6;
-      const r = 0.55 * ease(c.bone);
-      tip = V(kit.window.centre).addScaledVector(M, Math.cos(a) * r * kit.window.radii[0] / 0.55 * 0.8).addScaledVector(O, Math.sin(a) * r * 0.8).addScaledVector(B, -0.15);
+      const i = front.findIndex((x) => x.t >= c.bone);
+      tip = front[i < 0 ? front.length - 1 : i].p.clone();
     } else {
-      // across the tooth in the section plane, buccal → lingual
-      const n = V(kit.section.normal);
-      const dirIn = B.clone().negate().projectOnPlane(n).normalize();
-      tip = V(kit.section.point).addScaledVector(dirIn, -0.35 + 0.6 * c.cut);
+      // across the tooth in the section plane, from the cheek side inwards
+      const across = new THREE.Vector3(0.9, 0.1, 0.4).projectOnPlane(n).normalize();
+      tip = sp.clone().addScaledVector(across, 0.35 - 0.6 * c.cut);
     }
-    // shaft comes in from buccal and above, with a slight spin wobble
-    const shaft = B.clone().multiplyScalar(0.8).addScaledVector(O, 0.6).normalize();
     g.position.copy(tip);
-    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), shaft);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.8, 0.6, 0.15).normalize());
     g.rotateY(clock.elapsedTime * 20);
   });
   return (
     <group ref={group} visible={false}>
-      <mesh geometry={head} material={gold} position={[0, 0.15, 0]} raycast={() => null} />
-      <mesh geometry={shank} material={steel} position={[0, 0.9, 0]} raycast={() => null} />
-      <mesh geometry={hand} material={steel} position={[0, 2.3, 0]} raycast={() => null} />
+      <mesh geometry={head} material={gold} raycast={() => null} />
+      <mesh geometry={shank} material={steel} raycast={() => null} />
+      <mesh geometry={hand} material={steel} raycast={() => null} />
+    </group>
+  );
+}
+
+/** Nerve block: the needle advances from the insertion point to the target over the opposite premolars,
+ *  stays while the anaesthetic is given, and is withdrawn as the area goes numb. */
+function Needle({ needle, cur }: { needle: NonNullable<SurgeryKit['needle']>; cur: Cur }) {
+  const entry = useMemo(() => V(needle.entry), [needle]);
+  const tip = useMemo(() => V(needle.tip), [needle]);
+  const dir = useMemo(() => tip.clone().sub(entry).normalize(), [entry, tip]);
+  const len = useMemo(() => tip.distanceTo(entry), [entry, tip]);
+  const group = useRef<THREE.Group>(null);
+  // needle (shaft along -y from the tip), then the syringe barrel behind it
+  const shaft = useMemo(() => new THREE.CylinderGeometry(0.012, 0.012, len + 0.8, 8).translate(0, -(len + 0.8) / 2, 0), [len]);
+  const barrel = useMemo(() => new THREE.CylinderGeometry(0.22, 0.22, 3.2, 20).translate(0, -(len + 0.8) - 1.6, 0), [len]);
+  const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.8, roughness: 0.2 }), []);
+  const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.syringe, roughness: 0.2, transparent: true, opacity: 0.55 }), []);
+  useEffect(
+    () => () => {
+      for (const x of [shaft, barrel, steel, glass]) x.dispose();
+    },
+    [shaft, barrel, steel, glass],
+  );
+  useFrame(() => {
+    const c = cur.current;
+    const g = group.current;
+    if (!g) return;
+    g.visible = c.needle > 0.001 && c.numb < 0.999;
+    if (!g.visible) return;
+    // the tip enters at the insertion point, advances to the target, and comes back out as the area goes numb
+    const depth = c.needle * (1 - c.numb);
+    g.position.copy(entry.clone().addScaledVector(dir, len * depth));
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  });
+  return (
+    <group ref={group} visible={false}>
+      <mesh geometry={shaft} material={steel} raycast={() => null} />
+      <mesh geometry={barrel} material={glass} raycast={() => null} />
     </group>
   );
 }

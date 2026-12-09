@@ -1,0 +1,71 @@
+// One camera model for the app and the tools: where a guide step's camera stands, how the picture is shifted
+// so the subject sits in the part of the screen not covered by the step card, and what a point projects to.
+// The visibility checks (tools/surgery) use exactly this, so "visible in the check" means "visible in the app".
+import * as THREE from 'three';
+import type { Vec3 } from './frame';
+
+export const FOV = 32;
+
+/** A screen layout: size and the parts covered by interface (px from each edge). */
+export interface Layout {
+  name: string;
+  width: number;
+  height: number;
+  covered: { left: number; top: number; right: number; bottom: number };
+}
+
+/** Typical layouts while a guide runs: desktop card on the left, phone card at the bottom. */
+export const LAYOUTS: Layout[] = [
+  { name: 'desktop', width: 1280, height: 720, covered: { left: 432, top: 70, right: 0, bottom: 30 } },
+  { name: 'phone', width: 440, height: 956, covered: { left: 0, top: 70, right: 0, bottom: 440 } },
+];
+
+/** Distance at which a sphere of `radius` fills the free part of the layout. */
+export function fitDistance(radius: number, layout: Layout, fov = FOV) {
+  const f = THREE.MathUtils.degToRad(fov);
+  const freeW = Math.max(1, layout.width - layout.covered.left - layout.covered.right - 40);
+  const freeH = Math.max(1, layout.height - layout.covered.top - layout.covered.bottom);
+  // vertical field of the free area
+  const fH = 2 * Math.atan(Math.tan(f / 2) * (freeH / layout.height));
+  const aspect = freeW / freeH;
+  const fitH = radius / Math.sin(fH / 2);
+  const fitW = radius / Math.sin(Math.atan(Math.tan(fH / 2) * aspect));
+  return Math.max(fitH, fitW) * 1.05;
+}
+
+/** Camera for a guide step: look at the box's centre from direction `dir`, far enough to fit it. */
+export function frameBox(min: Vec3, max: Vec3, dir: Vec3, minRadius: number, layout: Layout): { position: Vec3; target: Vec3 } {
+  const c = new THREE.Vector3(...min).add(new THREE.Vector3(...max)).multiplyScalar(0.5);
+  const radius = Math.max(new THREE.Vector3(...max).sub(new THREE.Vector3(...min)).length() / 2, minRadius);
+  const p = c.clone().addScaledVector(new THREE.Vector3(...dir).normalize(), fitDistance(radius, layout) * 1.08);
+  return { position: [p.x, p.y, p.z], target: [c.x, c.y, c.z] };
+}
+
+/** Shift (px) that moves the centre of the picture into the centre of the free area. */
+export function viewShift(layout: Layout) {
+  const { left, right, top, bottom } = layout.covered;
+  return { x: (left - right) / 2, y: (top - bottom) / 2 };
+}
+
+/** A three.js camera for a pose in a layout (with the same view offset the app applies). */
+export function makeCamera(pose: { position: Vec3; target: Vec3 }, layout: Layout): THREE.PerspectiveCamera {
+  const cam = new THREE.PerspectiveCamera(FOV, layout.width / layout.height, 0.1, 500);
+  cam.position.set(...pose.position);
+  cam.lookAt(new THREE.Vector3(...pose.target));
+  const s = viewShift(layout);
+  cam.setViewOffset(layout.width, layout.height, -s.x, -s.y, layout.width, layout.height);
+  cam.updateProjectionMatrix();
+  cam.updateMatrixWorld();
+  return cam;
+}
+
+/** Screen position (px) of a point, and whether it lies in the free (uncovered) part of the screen. */
+export function project(p: Vec3, cam: THREE.PerspectiveCamera, layout: Layout) {
+  const v = new THREE.Vector3(...p).project(cam);
+  const x = ((v.x + 1) / 2) * layout.width;
+  const y = ((1 - v.y) / 2) * layout.height;
+  const c = layout.covered;
+  const inFront = v.z < 1 && v.z > -1;
+  const free = inFront && x >= c.left && x <= layout.width - c.right && y >= c.top && y <= layout.height - c.bottom;
+  return { x, y, inFront, free };
+}

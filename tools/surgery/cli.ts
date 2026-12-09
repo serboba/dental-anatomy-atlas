@@ -46,10 +46,10 @@ else {
 
 async function kit(d: SurgeryDef): Promise<number> {
   const { buildKit } = await import('./kit.ts');
-  const rep = await buildKit(d.id);
-  console.log(`kit ${d.id}: flap ${rep.kit.flap.tris.length} triangles of the ${rep.kit.flap.source}, incision ${rep.kit.incision.length} points, ${rep.kit.sutures.length} sutures`);
-  for (const f of rep.facts) console.log(`  ${f.ok ? '✓' : '✗'} ${f.what}: ${round(f.mm, 1)}`);
-  return rep.facts.every((f) => f.ok) ? 0 : 1;
+  const rep = await buildKit(d);
+  console.log(`kit ${d.id}: ${JSON.stringify(rep.kit.stats)}`);
+  for (const c of rep.checks) console.log(`  ${c.ok ? '✓' : '✗'} [${c.layer}] ${c.what}${c.value !== undefined ? `: ${c.value}${c.unit ? ' ' + c.unit : ''}` : ''}`);
+  return rep.checks.every((c) => c.ok) ? 0 : 1;
 }
 
 async function check(list: SurgeryDef[]): Promise<number> {
