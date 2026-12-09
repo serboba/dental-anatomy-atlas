@@ -102,6 +102,8 @@ export function buildField(m: Model, spec: FieldSpec) {
   const toothB = m.bvh(toothId);
   const nbB = nbIds.map((id) => m.bvh(id));
   const thick = new Float64Array(NP);
+  // where the tissue lies on the covered crown, its inner surface is the crown's surface (not the bone)
+  const innerOff = new Float64Array(NP).fill(0.004);
   const covered = new Uint8Array(NP);
   const holeOf = new Int32Array(NP).fill(-1); // index into spec.neighbours: an erupted crown stands here
   const overTooth = new Uint8Array(NP);
@@ -120,7 +122,8 @@ export function buildField(m: Model, spec: FieldSpec) {
     const ray = new THREE.Ray(p.clone().addScaledVector(n, 0.003), n);
     const gh = ging.raycast(ray, THREE.DoubleSide).filter((h) => h.distance < 0.6);
     const l = loc(p);
-    let t = gh.length ? Math.max(...gh.map((h) => h.distance)) : 0;
+    // mucosa is 1–3 mm thick: the first exit through the gingiva (capped), not a far part of it
+    let t = gh.length ? Math.min(0.3, Math.max(...gh.filter((h) => h.distance < 0.35).map((h) => h.distance), 0)) : 0;
     // behind and beside the tooth the source has no gingiva: retromolar mucosa, attached mucosa of the ramus
     const h = hc(p);
     // where the source has no gingiva (behind the tooth, gaps): attached mucosa of default thickness
@@ -128,7 +131,9 @@ export function buildField(m: Model, spec: FieldSpec) {
     // the impacted tooth is covered: the tissue passes over its crown
     const th = toothB.raycast(ray, THREE.DoubleSide).filter((h) => h.distance < 1.2);
     if (th.length) {
-      t = Math.max(t, Math.max(...th.map((h) => h.distance)) + 0.12);
+      const exit = Math.max(...th.map((h) => h.distance));
+      t = Math.max(t, exit + 0.15);
+      innerOff[i] = exit + 0.004;
       overTooth[i] = 1;
     }
     // an erupted neighbour's crown here: no tissue (a hole = its sulcus) — unless the covered tooth comes first
@@ -360,7 +365,7 @@ export function buildField(m: Model, spec: FieldSpec) {
     const s = srcOf[i];
     const p = pp(s), n = pn(s);
     const o = p.clone().addScaledVector(n, thick[s]);
-    const q = p.clone().addScaledVector(n, 0.004);
+    const q = p.clone().addScaledVector(n, Math.min(innerOff[s], thick[s] - 0.03));
     outer.push(o.x, o.y, o.z);
     inner.push(q.x, q.y, q.z);
   }
@@ -369,6 +374,9 @@ export function buildField(m: Model, spec: FieldSpec) {
     frame: { M, B, O, c, crestY, uTooth, side, hc },
     inROI,
     /** per refined bone triangle: the source mandible triangle it came from (2 subdivision levels → 16 each) */
+    occlusalPlane: occ,
+    /** incision vertex → its copy on the flap side */
+    dupOf: dup,
     patchOrig: Array.from({ length: tcount(patch) }, (_, r) => mand.tmap[patch0.tmap[Math.floor(r / 16)]]),
     thick,
     toothId,

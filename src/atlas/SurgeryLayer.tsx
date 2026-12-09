@@ -238,9 +238,10 @@ function SolidPart({ entry, geometry, loaded, cur, highlight, numb }: { entry: S
   useEffect(() => () => void (geo !== geometry && geo.dispose()), [geo, geometry]);
   const mat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: base, roughness: entry.system === 'teeth' ? 0.32 : 0.7, side: THREE.DoubleSide, forceSinglePass: true });
-    patch(m, { back: SURGERY_COLORS.boneCut, flip: insideOut(geometry) });
+    // the gingiva's inside shows at the edge of the field: draw it in its own colour, not as a cut
+    patch(m, { back: entry.id === kit.gingiva.source ? SURGERY_COLORS.mucosa : SURGERY_COLORS.boneCut, flip: insideOut(geometry) });
     return m;
-  }, [entry, geometry, base]);
+  }, [entry, geometry, base, kit]);
   useEffect(() => () => mat.dispose(), [mat]);
   // highlighted teeth (e.g. 37 at risk) are tinted, not painted over; numb teeth turn faintly blue
   const target = useMemo(() => (highlight && entry.system === 'teeth' ? new THREE.Color(base).lerp(new THREE.Color(highlight), 0.45) : new THREE.Color(highlight ?? base)), [highlight, base, entry.system]);

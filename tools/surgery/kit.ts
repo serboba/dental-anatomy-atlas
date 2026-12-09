@@ -11,6 +11,7 @@ import type { SurgeryDef } from '../../src/surgery/types.ts';
 import { Model, ROOT } from '../scene/model.ts';
 import { buildField } from './field.ts';
 import { planMechanics } from './mechanics.ts';
+import { checkVisibility } from './visibility.ts';
 
 const r3 = (v: THREE.Vector3): Vec3 => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
 
@@ -61,7 +62,10 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     const cen = new THREE.Vector3();
     for (let k = 0; k < 3; k++) cen.add(new THREE.Vector3().fromBufferAttribute(gp, gi.getX(3 * t + k)));
     cen.divideScalar(3);
-    if (f.inROI(cen) && f.frame.hc(cen) < 0.6) gDrop.push(t);
+    // the field (our tissue shell replaces it) and the upper gingiva (above the occlusal plane: it would hide the
+    // surgical view)
+    const [oa, ob, od] = f.occlusalPlane;
+    if ((f.inROI(cen) && f.frame.hc(cen) < 0.6) || cen.y > oa * cen.x + ob * cen.z + od - 0.2) gDrop.push(t);
   }
 
   // ---- tissue shell: outer layer, inner layer, walls along every edge of the tissue (cuts and sulci)
@@ -72,7 +76,10 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     const [a, b, c] = [f.tissue.tris[3 * t], f.tissue.tris[3 * t + 1], f.tissue.tris[3 * t + 2]];
     tris.push(a, b, c, N + a, N + c, N + b);
   }
-  for (const e of boundary(f.tissue, () => true)) tris.push(e.a, N + e.b, e.b, e.a, N + e.a, N + e.b);
+  // walls only along the cut (both sides): elsewhere the field's edge meets the model's own gingiva
+  const onCut = new Set<number>(f.incision);
+  for (const [o, n2] of f.dupOf) if (onCut.has(o)) onCut.add(n2);
+  for (const e of boundary(f.tissue, () => true)) if (onCut.has(e.a) && onCut.has(e.b)) tris.push(e.a, N + e.b, e.b, e.a, N + e.a, N + e.b);
   const flapA: number[] = [], bendA: number[] = [], rawA: number[] = [], ownerA: number[] = [];
   for (let layer = 0; layer < 2; layer++)
     for (let i = 0; i < N; i++) {
@@ -107,8 +114,9 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
     .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === (side === 'left' ? 3 : 4)) || /^(inferior_alveolar|lingual|incisive|mental)_nerve|^(inferior_alveolar_nerve|incisive_nerve|mental_nerve)/.test(s.id)))
     .map((s) => s.id);
 
-  const checks = [...f.checks, ...mech.checks];
   const pull = B.clone().multiplyScalar(0.25).addScaledVector(O, -0.1);
+  const vis = checkVisibility(m, d, f, mech, { hinge: f.hinge, angle: flapAngle(f), pull });
+  const checks = [...f.checks, ...mech.checks, ...vis.checks];
   const kit: SurgeryKit = {
     version: 2,
     id: d.id,

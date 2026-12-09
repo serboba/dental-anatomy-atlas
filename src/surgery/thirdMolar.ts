@@ -92,7 +92,8 @@ export const THIRD_MOLAR: SurgeryDef = {
       scene: {
         title: 'Assess the tooth and the nerve',
         caption: 'How the tooth lies and how close its roots are to the inferior alveolar canal decide the plan.',
-        look: 'buccal@38',
+        look: '0.63,0.75,0.23', // chosen by the visibility check (npm run surgery -- kit)
+        radius: 1.8,
         groups: [
           { label: '38 (impacted)', color: 'sky', fdi: [38] },
           { label: '37', color: 'grey', fdi: [37] },
@@ -115,14 +116,18 @@ export const THIRD_MOLAR: SurgeryDef = {
       scene: {
         title: 'Numb the area',
         caption: 'IAN block (lingual nerve with it) and a long buccal injection.',
-        look: 'lingual+superior@38',
+        // from the opposite side, above and behind: along the needle's path, with the teeth it numbs in view
+        look: '-0.6,0.37,-0.71', // chosen by the visibility check (npm run surgery -- kit)
+        radius: 1.4,
         groups: [
+          { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37, 38] },
           { label: 'Inferior alveolar nerve', color: 'orange', ids: [RISK_IAN] },
           { label: 'Lingual nerve', color: 'green', ids: [RISK_LINGUAL] },
           { label: 'Buccal nerve', color: 'sky', ids: [RISK_BUCCAL] },
           { label: 'Pterygomandibular raphe', color: 'yellow', ids: ['pterygomandibular_raphe_left'] },
         ],
         context: LOWER_LEFT_BONE,
+        frameOn: [0, 1],
       },
     },
     {
@@ -205,8 +210,8 @@ export const THIRD_MOLAR: SurgeryDef = {
       scene: {
         title: 'Section the tooth',
         caption: 'Crown separated from the roots, so each comes out along its own path.',
-        look: 'buccal@38',
-        radius: 1.8,
+        look: '0.63,0.75,0.23', // chosen by the visibility check (npm run surgery -- kit)
+        radius: 1.4,
         groups: [{ label: '38', color: 'sky', fdi: [38] }],
         context: LOWER_LEFT_BONE,
         frameOn: [0],
@@ -245,8 +250,8 @@ export const THIRD_MOLAR: SurgeryDef = {
       scene: {
         title: 'Deliver crown and roots',
         caption: 'Crown first, then the roots into the space it left.',
-        look: 'buccal@38',
-        radius: 1.8,
+        look: '0.79,0.59,-0.17', // chosen by the visibility check (npm run surgery -- kit)
+        radius: 1.4,
         groups: [
           { label: '38', color: 'sky', fdi: [38] },
           { label: '37 (do not lever against it)', color: 'grey', fdi: [37] },
