@@ -62,6 +62,14 @@ export interface FieldSpec {
   sulcular?: number[];
 }
 
+/** A simple (closed) extraction: the tooth is loosened and lifted out of its socket (tools/surgery/extraction.ts). */
+export interface ExtractionSpec {
+  /** the tooth (FDI) */
+  tooth: number;
+  /** its neighbours (FDI): they must not be pushed or entered */
+  neighbours: number[];
+}
+
 export interface SurgeryDef {
   id: string;
   title: string;
@@ -80,5 +88,7 @@ export interface SurgeryDef {
   visual?: (s: Record<string, string>) => VisualState;
   /** the surgical field: which tissue belongs to the operated tooth and may be cut */
   field?: FieldSpec;
+  /** or a simple extraction (no flap, no bone removal) */
+  extraction?: ExtractionSpec;
   sources: { title: string; url: string }[];
 }

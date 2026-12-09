@@ -1,0 +1,22 @@
+---
+title: "Simple extraction of a lower premolar (35)"
+---
+stateDiagram-v2
+  s0: Not yet assessed
+  s1: Assessed
+  s2: Numb
+  s3: Gum released around the neck
+  s4: Tooth loosened
+  s5: Tooth out, not yet checked
+  s6: Root checked complete
+  s7: Root and socket checked
+  s8: Biting on gauze #8212; finished
+  [*] --> s0
+  s0 --> s1: assess the tooth
+  s1 --> s2: numb the area
+  s2 --> s3: release the gum
+  s3 --> s4: loosen the tooth
+  s4 --> s5: lift it out
+  s5 --> s6: check the root
+  s6 --> s7: check the socket
+  s7 --> s8: bite on gauze

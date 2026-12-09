@@ -90,7 +90,8 @@ export class Model {
     if (!b) {
       const g = this.geometries.get(id);
       if (!g) throw new Error(`no mesh for ${id}`);
-      b = new MeshBVH(g);
+      // indirect: never reorder the geometry's own triangles (kits store triangle numbers the app must read alike)
+      b = new MeshBVH(g, { indirect: true });
       this.bvhs.set(id, b);
     }
     return b;
