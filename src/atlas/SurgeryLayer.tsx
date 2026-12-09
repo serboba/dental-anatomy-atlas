@@ -76,6 +76,8 @@ function patch(mat: THREE.MeshStandardMaterial, back: string, flip = false, bend
     uHinge: { value: new THREE.Vector3() },
     uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uAngle: { value: 0 },
+    // …and are pulled away from the bone (towards the cheek and the vestibule) by up to uPull
+    uPull: { value: new THREE.Vector3() },
     uF: { value: 0 },
   };
   const BEND_V = `attribute float aFlap;
@@ -83,6 +85,7 @@ attribute float aBend;
 uniform vec3 uHinge;
 uniform vec3 uAxis;
 uniform float uAngle;
+uniform vec3 uPull;
 uniform float uF;
 varying float vFlap;
 varying float vBend;
@@ -97,7 +100,7 @@ vec3 surgRot(vec3 v, float a) { return v * cos(a) + cross(uAxis, v) * sin(a) + u
           '#include <beginnormal_vertex>',
           '#include <beginnormal_vertex>\nfloat surgAmt = clamp((uF - (1.0 - aBend) * 0.35) / 0.65, 0.0, 1.0);\nfloat surgA = uAngle * smoothstep(0.0, 1.0, surgAmt) * aBend * aFlap;\nobjectNormal = surgRot(objectNormal, surgA);\nvFlap = aFlap;\nvBend = aBend * aFlap;',
         )
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = uHinge + surgRot(transformed - uHinge, surgA);');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = uHinge + surgRot(transformed - uHinge, surgA) + uPull * smoothstep(0.0, 1.0, surgAmt) * aBend * aFlap;');
     }
     sh.vertexShader = 'varying vec3 vSurgW;\n' + vs.replace(/#include <begin_vertex>(\n.*surgRot.*)?/, (m0) => m0 + '\nvSurgW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader =
@@ -107,7 +110,7 @@ vec3 surgRot(vec3 v, float a) { return v * cos(a) + cross(uAxis, v) * sin(a) + u
         .replace(
           '#include <clipping_planes_fragment>',
           '#include <clipping_planes_fragment>\nif (uWinS > 0.001) { vec3 wd = uWinM * (vSurgW - uWinC); if (dot(wd, wd) < uWinS * uWinS) discard; }' +
-            (bend ? '\nif (uF > 0.001 && vFlap > 0.02 && vFlap < 0.98 && vBend > 0.12) discard; // torn along the incision' : ''),
+            (bend ? '\nif (uF > 0.001 && vFlap > 0.02 && vFlap < 0.98 && vBend > 0.12) discard; // torn along the incision\nif (uF > 0.001 && vBend > 0.3 && !gl_FrontFacing) discard; // the moved flap: outer surface only (its inner shell would show as shards)' : ''),
         )
         .replace('#include <color_fragment>', `#include <color_fragment>\nif (${flip ? '' : '!'}gl_FrontFacing) diffuseColor.rgb = uBack;`);
   };
@@ -254,6 +257,7 @@ function SolidPart({ entry, geometry, kit, cur, highlight }: { entry: StructureE
       u.uHinge.value.copy(h0);
       u.uAxis.value.copy(V(kit.flap.hinge[1]).sub(h0).normalize());
       u.uAngle.value = THREE.MathUtils.degToRad(kit.flap.angle);
+      u.uPull.value.copy(V(kit.window.axes[2]).multiplyScalar(0.3)).add(new THREE.Vector3(0, -0.12, 0));
     }
     if (isBone) {
       const w = kit.window;
@@ -265,7 +269,8 @@ function SolidPart({ entry, geometry, kit, cur, highlight }: { entry: StructureE
     return { mat: m, u };
   }, [entry, kit, isBone, geometry, base, geo, isFlapSource]);
   useEffect(() => () => mat.dispose(), [mat]);
-  const target = useMemo(() => new THREE.Color(highlight ?? base), [highlight, base]);
+  // highlighted teeth (e.g. 37 at risk) are tinted, not painted over: the surgical view stays readable
+  const target = useMemo(() => (highlight && entry.system === 'teeth' ? new THREE.Color(base).lerp(new THREE.Color(highlight), 0.45) : new THREE.Color(highlight ?? base)), [highlight, base, entry.system]);
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const s = cur.current.solid;

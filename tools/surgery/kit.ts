@@ -146,13 +146,36 @@ export function lowerMolarBuccalKit(m: Model, id: string, fdi: number, neighbour
     const h = mand.raycastFirst(new THREE.Ray(q, new THREE.Vector3(0, -1, 0)), THREE.DoubleSide);
     if (h && Math.abs(h.point.y - first.y) < 0.5) distal.push(h.point.clone());
   }
-  const path = [...distal, ...topEdge, ...release];
+  // a clean surgical line through designed control points: distal (on the bone, turning buccally) → crest over the
+  // tooth → buccal sulcus of the neighbour (its buccal-most neck points) → vertical release down and mesially
+  const gB = m.bvh('gingiva');
+  const snap = (q: THREE.Vector3) => {
+    const t1 = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+    const t2 = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+    gB.closestPointToPoint(q, t1);
+    mand.closestPointToPoint(q, t2);
+    return (t1.distance <= t2.distance ? t1.point : t2.point).clone();
+  };
+  const neck = nv.filter((p) => p.y > nTop - 0.95 && p.y < nTop - 0.5);
+  const sulc: THREE.Vector3[] = [];
+  for (let u = uNeck0 + 0.08; u <= uRel; u += 0.15) {
+    const bin = neck.filter((p) => Math.abs(loc(p).u - u) < 0.08);
+    if (!bin.length) continue;
+    sulc.push(bin.reduce((b2, p) => (loc(p).w > loc(b2).w ? p : b2)).clone().addScaledVector(B, 0.04));
+  }
+  const crest38 = topEdge.filter((p) => loc(p).u < uNeck0 - 0.05);
+  const crestPts = crest38.length > 2 ? [crest38[0], crest38[crest38.length >> 1], crest38[crest38.length - 1]] : crest38;
+  const sEnd = sulc[sulc.length - 1] ?? topEdge[topEdge.length - 1];
+  const releasePts = [1, 2, 3, 4, 5].map((k) => snap(sEnd.clone().addScaledVector(O, -0.13 * k).addScaledVector(M, 0.03 * k).addScaledVector(B, 0.03 * k)));
+  const ctrl = [...(distal.length ? [distal[0], distal[distal.length >> 1]] : []), ...crestPts, ...sulc, ...releasePts];
+  const curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+  const path = curve.getSpacedPoints(90).map((q, k, arr) => (k > arr.length * 0.15 ? snap(q) : q));
   if (process.env.KIT_DEBUG) { const ln = m.bvh(`lingual_nerve_${side}`); const t = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 }; path.forEach((p, k) => { if (k % 3) return; ln.closestPointToPoint(p, t); const l = loc(p); console.log(k, 'u', l.u.toFixed(2), 'w', l.w.toFixed(2), 'y', l.y.toFixed(2), 'LN mm', (t.distance * 10).toFixed(1)); }); console.log({ uTooth, uRel, uD, distal: distal.length, top: topEdge.length, rel: release.length }); }
   // smooth + lift a little off the surface
   const inc: THREE.Vector3[] = [];
   const nrm: THREE.Vector3[] = [];
   for (let k = 0; k < path.length; k++) {
-    const win = path.slice(Math.max(0, k - 2), k + 3);
+    const win = path.slice(Math.max(0, k - 1), k + 2);
     const p = win.reduce((acc, q) => acc.add(q.clone()), new THREE.Vector3()).divideScalar(win.length);
     mand.closestPointToPoint(p, tmpN);
     const n = p.clone().sub(tmpN.point).normalize();
@@ -170,7 +193,11 @@ export function lowerMolarBuccalKit(m: Model, id: string, fdi: number, neighbour
   }
   const fv = vIdx.map(gv);
   const yLo = Math.min(...fv.map((p) => p.y));
-  const bend = fv.map((p) => +Math.pow(Math.min(1, Math.max(0, (p.y - yLo) / (yTopF - yLo))), 0.8).toFixed(3));
+  // the flap moves almost as one piece; only its lowest part (near the base) bends
+  const bend = fv.map((p) => {
+    const h = Math.min(1, Math.max(0, (p.y - yLo) / (yTopF - yLo) / 0.45));
+    return +(h * h * (3 - 2 * h)).toFixed(3);
+  });
   const lowS = fv.filter((p) => p.y < yLo + 0.15);
   const h0 = lowS.reduce((b2, p) => (loc(p).u < loc(b2).u ? p : b2));
   const h1 = lowS.reduce((b2, p) => (loc(p).u > loc(b2).u ? p : b2));
@@ -178,7 +205,7 @@ export function lowerMolarBuccalKit(m: Model, id: string, fdi: number, neighbour
   const axis = h1.clone().sub(h0).normalize();
   const topP = fv.reduce((b2, p) => (p.y > b2.y ? p : b2));
   const test = topP.clone().sub(h0).applyAxisAngle(axis, 0.2).add(h0);
-  const angle = test.clone().sub(topP).dot(B) > 0 ? 70 : -70;
+  const angle = test.clone().sub(topP).dot(B) > 0 ? 40 : -40;
 
   // ---- tooth: crown/root split along its long axis
   const ax = m.longAxis(toothId);
