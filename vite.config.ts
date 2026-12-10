@@ -45,7 +45,9 @@ function seoPages(): Plugin {
       const guideShots = new Set(fs.existsSync(gDir) ? fs.readdirSync(gDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
       const pDir = path.join(shotDir, 'procedures');
       const procShots = new Set(fs.existsSync(pDir) ? fs.readdirSync(pDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
-      const files = generateSite({ manifest, neighbours, shots, guideShots, procShots, date: new Date().toISOString().slice(0, 10) });
+      const tDir = path.join(shotDir, 'topics');
+      const topicShots = new Set(fs.existsSync(tDir) ? fs.readdirSync(tDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
+      const files = generateSite({ manifest, neighbours, shots, guideShots, procShots, topicShots, date: new Date().toISOString().slice(0, 10) });
       for (const [rel, content] of Object.entries(files)) {
         const file = path.join(outDir, rel);
         fs.mkdirSync(path.dirname(file), { recursive: true });

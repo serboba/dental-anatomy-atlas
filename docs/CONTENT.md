@@ -251,3 +251,25 @@ the file). Hidden link: `/#g=surgery-filling/1`. Please check:
   enamel — the model's pulp horns sit high); walls ≥ 2.5 mm; ≥ 2.8 mm from 35/37. Is the outline (an oval along the
   central groove, 5 × 2.6 mm) a sensible picture of a small Class I cavity?
 - Is anaesthesia expected for a small occlusal filling, or should the step say "usually"?
+
+## Topic pages for search (2026-12-10) — PLEASE REVIEW (live; owner said "write them, don't wait")
+Text in `src/atlas/topics.ts` (written by Claude from Wheeler's, Gray's and Malamed, paraphrased) and the table pages
+in `src/seo/generate.ts` (`universalPage`, `nerveSupplyPage`, `quizPage`). An independent AI fact-check ran before
+publishing (fixes applied); a person has not checked them yet. Each page says "under review by a dental student".
+- `/anatomy/muscles-of-mastication/` — origin / insertion / action / nerve table, blood supply, movements table
+  (esp. the side-to-side row), dental relevance (trismus after IANB, lateral pterygoid and the TMJ disc).
+- `/anatomy/pterygomandibular-space/` — boundaries table, contents, dental relevance (IANB entry point, parotid/facial
+  palsy, trismus, spread of infection).
+- `/anatomy/mandibular-nerve/` — branch table and the "which injection numbs which branch" table.
+- `/teeth/compare/…` (8 pages) — trait tables: upper 1st vs 2nd premolar, lower 1st vs 2nd premolar, upper vs lower
+  first molar, upper central vs lateral incisor, lower central vs lateral incisor, upper vs lower canine, lower 1st
+  vs 2nd molar, upper 1st vs 2nd molar. Check canal counts and the "quickest way to tell them apart" lines.
+- `/teeth/nerve-supply/`, `/teeth/universal-to-fdi/`, `/teeth/numbering-quiz/` — from existing data (`toothNerves`,
+  numbering); check the intro paragraph of the nerve-supply page.
+- Fact-check fixes applied (AI, 2026-12-10): lower premolar tip (2-cusp second premolar), chorda tympani joins the
+  lingual nerve above the space, upper second premolar canals (2 canals common), mental/incisive block reliability,
+  peg/missing lateral incisor wording, MSA "when present", masseter "one of the two strongest".
+- Longer notes (2026-12-10) so these pages pass the length bar for search: palatine bone, posterior division of V3,
+  superficial masseter, inferior head of lateral pterygoid, maxillary artery, temporal / zygomatic / buccal /
+  cervical / marginal mandibular branches of the facial nerve, nerve to mylohyoid, carotid triangle, mandibular
+  foramen, coronoid process, condylar process, oblique line — PLEASE REVIEW the added sentences in `dental.ts`.

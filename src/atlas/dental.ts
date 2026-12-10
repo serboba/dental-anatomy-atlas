@@ -52,7 +52,7 @@ export const DENTAL_NOTES: Record<string, string> = {
     'Holds the lower teeth. Key dental landmarks: mental foramen (below the premolars), mandibular foramen and lingula on the inner ramus (target of the inferior alveolar nerve block), external oblique ridge and retromolar area behind the last molar.',
   Maxilla:
     'Carries the upper teeth and forms most of the hard palate. Thin buccal bone allows infiltration anaesthesia for upper teeth. Molar and premolar roots relate closely to the maxillary sinus — risk of oro-antral communication after extraction.',
-  'Palatine bone': 'Forms the back of the hard palate; the greater palatine foramen (near the upper third molar) transmits the greater palatine nerve and vessels.',
+  'Palatine bone': 'Forms the back of the hard palate; the greater palatine foramen (near the upper third molar) transmits the greater palatine nerve and vessels. The greater palatine block is given just in front of this foramen, and the lesser palatine foramina behind it carry the nerves to the soft palate. Its pyramidal process gives origin to part of the medial pterygoid.',
   'Inferior alveolar nerve':
     'Supplies all lower teeth on its side and, through the mental nerve, the lower lip and chin. Blocked for lower tooth anaesthesia (IANB). Close to lower third molar roots — injury causes lip/chin numbness.',
   'Lingual nerve':
@@ -60,19 +60,19 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Mental nerve': 'Exits the mental foramen, usually below the second premolar, to supply lower lip and chin. Avoid it with incisions and implants in the premolar region.',
   'Buccal nerve': 'Supplies buccal gingiva of the lower molars; not covered by the IAN block, so it needs a separate long buccal injection.',
   'Maxillary nerve': 'V2: supplies the upper teeth, palate, upper lip and cheek through its superior alveolar, palatine and infra-orbital branches.',
-  'Posterior division of mandibular nerve': 'Mostly sensory branch of V3 that gives off the inferior alveolar, lingual and auriculotemporal nerves.',
+  'Posterior division of mandibular nerve': 'Mostly sensory branch of V3 that gives off the inferior alveolar, lingual and auriculotemporal nerves. Its only motor fibres travel in the nerve to mylohyoid (mylohyoid and anterior digastric). The Gow-Gates block deposits anaesthetic higher up, near the condylar neck, to reach these branches together.',
   'Anterior division of mandibular nerve': 'Mostly motor branch of V3 (muscles of mastication); its only sensory branch is the buccal nerve.',
   'Trigeminal nerve (V)': 'The main sensory nerve of the face and all teeth, and motor to the muscles of mastication. Divisions: ophthalmic (V1), maxillary (V2), mandibular (V3).',
   'Facial nerve (VII)': 'Motor to the muscles of facial expression. Passes through the parotid gland — anaesthetic injected too far posteriorly in an IAN block can cause temporary facial palsy.',
   'Chorda tympani': 'Branch of the facial nerve joining the lingual nerve: taste from the front of the tongue and secretomotor supply to the submandibular and sublingual glands.',
-  'Nerve to mylohyoid muscle': 'Branches from the IAN before it enters the mandibular foramen; can give accessory sensory supply to lower teeth, a cause of incomplete IAN blocks.',
+  'Nerve to mylohyoid muscle': 'Branches from the IAN before it enters the mandibular foramen; can give accessory sensory supply to lower teeth, a cause of incomplete IAN blocks. It runs in the mylohyoid groove on the inner surface of the mandible to supply the mylohyoid and the anterior belly of the digastric. A lingual infiltration below the lower molars can cover this accessory supply.',
   'Hypoglossal nerve (XII)': 'Motor to the tongue muscles.',
-  'Superficial part of masseter': 'Powerful elevator of the mandible. Masseter hypertrophy is linked to bruxism; spasm contributes to trismus after third molar surgery.',
+  'Superficial part of masseter': 'Powerful elevator of the mandible. Masseter hypertrophy is linked to bruxism; spasm contributes to trismus after third molar surgery. It runs from the zygomatic arch down and back to the angle of the mandible and is supplied by the masseteric nerve (V3); you can feel it harden over the ramus when the patient clenches.',
   'Deep part of masseter': 'Deep layer of the masseter, inserted higher on the ramus; elevates the mandible.',
   'Temporalis muscle': 'Elevates and retracts the mandible; inserts on the coronoid process. Tender in temporomandibular disorders and bruxism.',
   'Medial pterygoid muscle': 'Elevates the mandible; lies on the inner ramus. The IAN block needle passes through the pterygomandibular space just lateral to it — injection into it can cause trismus.',
   'Superior head of lateral pterygoid muscle': 'Inserts mainly into the condylar neck (pterygoid fovea), with some fibres into the TMJ capsule and disc. Classically described as steadying the condyle and disc during closing and the chewing power stroke; the two heads probably work together with graded activity.',
-  'Inferior head of lateral pterygoid muscle': 'Protrudes the mandible and opens the mouth; acts on the condyle.',
+  'Inferior head of lateral pterygoid muscle': 'Protrudes the mandible and opens the mouth; acts on the condyle. It arises from the outer surface of the lateral pterygoid plate and inserts into the pterygoid fovea on the condylar neck, pulling the condyle forward onto the articular eminence. One side working alone moves the jaw to the opposite side.',
   'Mylohyoid muscle': 'Forms the floor of the mouth. Its attachment (mylohyoid line) divides sublingual and submandibular spaces — important for the spread of dental infections.',
   Buccinator: 'Muscle of the cheek; keeps food between the teeth. Pierced by the parotid duct opposite the upper second molar. Its attachment influences spread of molar infections.',
   'Articular disc of temporomandibular joint': 'Fibrous disc between the condyle and the mandibular fossa / articular eminence of the temporal bone (it sits on top of the condyle and slides forward onto the eminence when the mouth opens). Anterior disc displacement causes clicking and locking in temporomandibular disorders.',
@@ -85,7 +85,7 @@ export const DENTAL_NOTES: Record<string, string> = {
   Gingiva: 'Gum tissue around the teeth: attached gingiva is firmly bound to bone; marginal gingiva forms the sulcus.',
   Tongue: 'Sensation of the front two thirds via the lingual nerve; taste of the front two thirds via chorda tympani; motor via the hypoglossal nerve (except palatoglossus — vagus).',
   'Inferior alveolar artery': 'Runs with the IAN in the mandibular canal; aspiration before an IAN block reduces the risk of injecting into a vessel.',
-  'Maxillary artery': 'Main arterial supply to the teeth and jaws (inferior and posterior superior alveolar, palatine branches).',
+  'Maxillary artery': 'Main arterial supply to the teeth and jaws (inferior and posterior superior alveolar, palatine branches). A terminal branch of the external carotid, it runs forward behind the condylar neck and through the infratemporal fossa to the pterygopalatine fossa. The pterygoid venous plexus and the posterior superior alveolar vessels lie close to the needle path of a PSA block, which is why that injection can cause a haematoma.',
   'Posterior superior alveolar artery': 'Supplies upper molars and the maxillary sinus; the pterygoid venous plexus nearby can cause haematoma after a PSA block.',
   'Greater palatine artery': 'Runs forward in the palate from the greater palatine foramen — avoid it when harvesting palatal grafts.',
   'Facial artery': 'Arches over (or through) the back of the submandibular gland, then crosses the lower border of the mandible just in front of the masseter, where its pulse can be felt. Can bleed in surgery near the submandibular gland.',
@@ -105,12 +105,12 @@ export const DENTAL_NOTES: Record<string, string> = {
   'Nasopalatine nerve':
     'Runs down the nasal septum to the incisive foramen and supplies the palatal mucosa behind the upper incisors and canines. Nasopalatine block at the incisive papilla is one of the most painful dental injections.',
   'Incisive nerve': 'Continuation of the inferior alveolar nerve beyond the mental foramen, supplying the first premolar, canine and incisors (often the second premolar too). Incisive block is given at the mental foramen. Its fibres can cross the midline to the other side’s incisors.',
-  'Temporal branches of facial nerve': 'Supply the frontalis and upper orbicularis oculi. A misplaced IAN block in the parotid can paralyse them temporarily (cannot raise the eyebrow).',
-  'Zygomatic branches of facial nerve': 'Supply orbicularis oculi — temporary inability to close the eye after an anaesthetic diffuses into the parotid requires eye protection.',
-  'Buccal branches of facial nerve': 'Supply buccinator, upper lip and nose muscles; at risk with cheek and parotid surgery.',
+  'Temporal branches of facial nerve': 'Supply the frontalis and upper orbicularis oculi. A misplaced IAN block in the parotid can paralyse them temporarily (cannot raise the eyebrow). They leave the upper border of the parotid gland and cross the zygomatic arch, where they lie superficially and are at risk in surgery of the temple and TMJ.',
+  'Zygomatic branches of facial nerve': 'Supply orbicularis oculi — temporary inability to close the eye after an anaesthetic diffuses into the parotid requires eye protection. They run forward across the zygomatic bone from the parotid gland. Testing eye closure is a quick check of these branches after an injection that went too far back.',
+  'Buccal branches of facial nerve': 'Supply buccinator, upper lip and nose muscles; at risk with cheek and parotid surgery. They run forward across the masseter with the parotid duct. Weakness of the buccinator lets food collect in the cheek pouch, and smiling becomes one-sided.',
   'Marginal mandibular branch of facial nerve':
-    'Runs along (sometimes below) the lower border of the mandible to the lower-lip depressors — at risk in submandibular incisions, e.g. draining a submandibular abscess.',
-  'Cervical branch of facial nerve': 'Supplies the platysma.',
+    'Runs along (sometimes below) the lower border of the mandible to the lower-lip depressors — at risk in submandibular incisions, e.g. draining a submandibular abscess. That is why such incisions are placed well below the lower border of the mandible. Injury makes the lower lip on that side unable to move down and out, so the smile looks uneven.',
+  'Cervical branch of facial nerve': 'Supplies the platysma. It leaves the lower end of the parotid gland and runs down behind the angle of the mandible into the neck. Injury in neck incisions weakens the platysma, which can look like a mild lower-lip weakness (a pseudo-palsy of the marginal mandibular branch).',
   'Glossopharyngeal nerve (IX)': 'Sensation and taste from the posterior third of the tongue and oropharynx; afferent limb of the gag reflex.',
   'Vagus nerve (X)': 'Motor to the soft palate (except tensor veli palatini), pharynx and larynx; efferent limb of the gag reflex.',
 
@@ -133,7 +133,7 @@ export const DENTAL_NOTES: Record<string, string> = {
     'Bounded by the mandible and the two bellies of digastric; contains the submandibular gland, facial vessels and lymph nodes. The submandibular space lies here — infections from lower molars whose apices are below the mylohyoid line spread into it.',
   'Submental triangle':
     'Between the anterior bellies of digastric and the hyoid; contains submental nodes (drain the lower lip, chin and lower incisors). Bilateral submandibular + submental + sublingual involvement is Ludwig’s angina — an airway emergency.',
-  'Carotid triangle': 'Contains the carotid bifurcation, internal jugular vein and the hypoglossal and vagus nerves; deep cervical (jugulodigastric) nodes are palpated here.',
+  'Carotid triangle': 'Contains the carotid bifurcation, internal jugular vein and the hypoglossal and vagus nerves; deep cervical (jugulodigastric) nodes are palpated here. It is bounded by the sternocleidomastoid, the posterior belly of the digastric and the superior belly of the omohyoid. The carotid pulse is felt here, at the level of the upper border of the thyroid cartilage.',
   'Muscular triangle': 'Lower part of the anterior triangle, containing the infrahyoid muscles over the thyroid gland and larynx.',
   'Investing layer of deep cervical fascia':
     'Outermost layer of the deep cervical fascia, lying deep to platysma and enclosing sternocleidomastoid, trapezius, the submandibular and parotid glands. Its layers define the fascial spaces through which odontogenic infections spread.',
@@ -151,10 +151,10 @@ export const DENTAL_NOTES: Record<string, string> = {
 
 /** Notes for bony landmarks, keyed by name without the side suffix. */
 export const LANDMARK_NOTES: Record<string, string> = {
-  'Mandibular foramen': 'Opening on the inner ramus where the inferior alveolar nerve and vessels enter the mandibular canal — the target of the IAN block (needle tip just above it, near the lingula).',
+  'Mandibular foramen': 'Opening on the inner ramus where the inferior alveolar nerve and vessels enter the mandibular canal — the target of the IAN block (needle tip just above it, near the lingula). It lies roughly in the middle of the ramus from front to back, a little above the level of the lower occlusal plane in adults; in children it sits lower, so the needle is aimed lower too.',
   'Lingula of mandible': 'Bony tongue in front of the mandibular foramen; the sphenomandibular ligament attaches to it.',
-  'Coronoid process': 'Front upward projection of the ramus where temporalis inserts. Its anterior border (coronoid notch) is palpated with the thumb during an IAN block.',
-  'Condylar process — head of mandible': 'Articulates with the temporal bone at the TMJ; the lateral pterygoid inserts on its neck. Condylar neck fractures are common after a blow to the chin.',
+  'Coronoid process': 'Front upward projection of the ramus where temporalis inserts. Its anterior border (coronoid notch) is palpated with the thumb during an IAN block. When the mouth opens wide it moves forward under the zygomatic arch, and on upper posterior radiographs it can appear as a triangular shadow behind the maxillary tuberosity.',
+  'Condylar process — head of mandible': 'Articulates with the temporal bone at the TMJ; the lateral pterygoid inserts on its neck. Condylar neck fractures are common after a blow to the chin. On opening, the head first rotates and then glides forward onto the articular eminence; you can feel it move just in front of the ear.',
   'Mandibular notch': 'Concavity between coronoid and condyle; the masseteric nerve and vessels pass through it.',
   'Angle of mandible — gonion': 'Junction of body and ramus; masseter and medial pterygoid attach here. A weak point for fractures, especially with an impacted lower third molar.',
   'Pterygoid hamulus': 'Hook at the lower end of the medial pterygoid plate, just behind and inside the maxillary tuberosity; the pterygomandibular raphe hangs from it. Palpable in the mouth; the posterior edge of an upper denture should not press on it.',
@@ -166,7 +166,7 @@ export const LANDMARK_NOTES: Record<string, string> = {
   'Anterior nasal spine': 'Midline projection at the base of the nasal aperture; cephalometric landmark (ANS).',
   'Mental foramen': 'Usually below the second premolar or between the premolars; exit of the mental nerve. Avoid it with incisions and implants; incisive/mental block is given here.',
   'Mylohyoid line': 'Ridge on the inner mandible for the mylohyoid muscle. Infections of teeth whose apices lie above it spread to the sublingual space; below it, to the submandibular space.',
-  'Oblique line of mandible': 'External oblique ridge running from the ramus onto the body; buccal bone is thick here. Landmark for the distal incision in lower third molar surgery.',
+  'Oblique line of mandible': 'External oblique ridge running from the ramus onto the body; buccal bone is thick here. Landmark for the distal incision in lower third molar surgery. It continues up into the front border of the ramus and the coronoid process, and the buccinator attaches along it next to the molars.',
 };
 
 export function landmarkNote(name: string) {
