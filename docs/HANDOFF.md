@@ -62,6 +62,10 @@
 | Videos at iPhone 17 Pro Max resolution | User's phone; asked explicitly |
 
 ## Backlog (ordered)
+1. **SEO round 2026-12-10 (live):** procedure pages, Universal↔FDI, nerve-supply table, numbering quiz, muscles of
+   mastication, pterygomandibular space, V3, 8 tooth comparisons, longer notes (214 URLs in the sitemap, IndexNow
+   pinged). All new text AI-fact-checked, waiting for the owner's review (`docs/CONTENT.md`). See `docs/SEO.md`.
+   Still blocked on the owner: Google Search Console (nothing is indexed yet).
 1. **Waiting for the user:** Search Console + Bing verification (`docs/SEO.md`), pick the first roadmap
    feature (`docs/ROADMAP.md`), teaser end card with "odont.app", corrections contact for About (`SITE.contact` in `src/atlas/site.ts`; suggest
    Cloudflare Email Routing e.g. hello@odont.app → their inbox).
