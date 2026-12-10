@@ -59,6 +59,16 @@ Hosting (`wrangler.jsonc`): `html_handling: auto-trailing-slash` (one URL per pa
   tooth comparison pages ("maxillary 1st vs 2nd premolar"), pterygomandibular space, mandibular nerve (V3) page,
   tooth numbering quiz, eruption chart page. Most need new clinical text → owner review first.
 
+## Topic pages (2026-12-10, second round)
+Content in `src/atlas/topics.ts` (`TOPICS`: path, title, lead, sections with tables/lists using `[[Name]]` links,
+a 3D `scene`, related structures, sources); rendered by `topicPage` in `generate.ts`. Pictures
+`public/shots/topics/<path-with-dashes>.jpg`, rendered from each page's "See it in 3D" `#scene=` link by
+`node tools/seo/topic_shots.mjs [slug-part]` (needs build + preview) (logic: open `/?shot#scene=…`, wait for `window.__odontScene`, screenshot 1200×630).
+Pages: muscles of mastication, pterygomandibular space, mandibular nerve (V3), 8 tooth comparisons
+(`/teeth/compare/<slug>/`), tooth numbering quiz (`Quiz` JSON-LD). Linked from hubs (`Tables` on the system hub that
+is the topic's parent), /teeth/, and "Tables and comparisons" on every structure page the topic lists.
+Wide tables (≥ 4 columns) stack into one card per row below 620 px.
+
 ## Getting links (the other half of ranking) — suggestions, owner decides
 - Reddit r/DentalSchool, r/Dentistry, r/predental, r/dentalhygiene (read each sub's self-promotion rules; a short
   screen recording + "made by a dental student, free, no ads" works best).

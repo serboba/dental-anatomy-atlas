@@ -637,3 +637,60 @@ details[open] {
   display: block;
   margin-top: 12px;
 }
+.facts.topic td,
+.facts.topic th[scope='row'] {
+  min-width: 9em;
+}
+.topic-list li {
+  margin: 6px 0;
+}
+.quiz {
+  padding-left: 1.4em;
+}
+.quiz summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+}
+.quiz details p {
+  margin: 4px 0 12px;
+}
+/* wide topic tables become one card per row on phones */
+@media (max-width: 620px) {
+  .facts.stack thead {
+    display: none;
+  }
+  .facts.stack tr,
+  .facts.stack th[scope='row'],
+  .facts.stack td {
+    display: block;
+    width: auto;
+  }
+  .facts.stack th[scope='row'] {
+    font-size: 17px;
+    font-weight: 600;
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .facts.stack td {
+    border-bottom: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .facts.stack td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .facts.stack tr {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .facts.stack tr:last-child {
+    border-bottom: 0;
+  }
+}
