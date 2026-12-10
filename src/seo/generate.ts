@@ -1,11 +1,14 @@
 // Build-time generator for the static, crawlable pages (one per structure / tooth / landmark, hubs,
 // sitemap, robots). Runs inside Vite's build (see vite.config.ts) — plain strings, no React, no DOM.
 // The 3D app stays at "/"; every page links into it with `/#s=<id>`.
-import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS, palmerOf, universalOf } from '../atlas/dental';
+import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS, palmerOf, toothNerves, universalOf } from '../atlas/dental';
 import { WIKI_DROP_SECTIONS, fixLines, paragraphs, parseDefinition, splitSource } from '../atlas/definition';
 import { SITE } from '../atlas/site';
 import { resolveGuides, type Guide } from '../atlas/guides';
 import { TOUR, TOUR_IMAGES } from '../atlas/tour';
+import { SURGERIES } from '../surgery/index';
+import { mainSteps } from '../surgery/logic';
+import type { SurgeryDef } from '../surgery/types';
 import { NEIGHBOUR_UNRELIABLE, SYSTEMS } from '../atlas/systems';
 import type { LandmarkEntry, Manifest, StructureEntry, SystemId } from '../atlas/types';
 import { SITE_URL, landmarkBase, pagePath, toothDisplayName } from './slug';
@@ -24,6 +27,8 @@ export interface GenerateInput {
   date: string;
   /** "<guide>-<step>" that have a picture at /shots/guides/<guide>-<step>.jpg */
   guideShots: Set<string>;
+  /** "<procedure slug>-<step>" that have a picture at /shots/procedures/<slug>-<step>.jpg */
+  procShots?: Set<string>;
 }
 
 // ---------------------------------------------------------------- page model
@@ -108,7 +113,7 @@ function sentences(s: string, n: number) {
     if ((out + p).trim().length > n) break;
     out += p;
   }
-  return out.trim() || clip(s, n);
+  return (out.trim() || clip(s, n)).replace(/(^|[.!?]\s+)([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
 }
 
 const PLURAL: Record<string, string> = { 'Bony landmark': 'bony landmarks', 'TMJ & ligaments': 'TMJ structures', 'Glands & soft tissue': 'glands & soft tissues', 'Regions & triangles': 'regions & triangles', 'Lymph nodes': 'lymph nodes' };
@@ -182,7 +187,7 @@ ${o.bare ? '' : `<script type="application/ld+json">${JSON.stringify(ld.length =
 <body>
 <header class="top">
   <a class="brand" href="/"><span class="logo" aria-hidden="true"></span><span><strong>Odont</strong><small>3D dental anatomy atlas</small></span></a>
-  <nav aria-label="Main"><a href="/guides/">Guides</a><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="${o.appLink ?? '/'}">Open 3D atlas</a></nav>
+  <nav aria-label="Main"><a href="/guides/">Guides</a><a href="/procedures/">Procedures</a><a href="/anatomy/">Anatomy</a><a href="/teeth/">Teeth</a><a class="btn" href="${o.appLink ?? '/'}">Open 3D atlas</a></nav>
 </header>
 <main>
 <nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>
@@ -191,7 +196,7 @@ ${o.body}
 <footer class="foot">
   <p><strong>Odont</strong> is a free, non-profit 3D atlas of the head and jaws for dental students. No ads, no tracking, no sign-up.</p>
   <p>Educational use only — not medical advice. 3D models: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0), based on <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" rel="noopener">BodyParts3D</a> © DBCLS (CC BY 4.0). Anatomy text adapted from Wikipedia (CC BY-SA 4.0). Pictures on this site: CC BY-SA 4.0.</p>
-  <nav aria-label="Site"><a href="/how-to-use/">How to use</a><a href="/guides/">Visual guides</a><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
+  <nav aria-label="Site"><a href="/how-to-use/">How to use</a><a href="/guides/">Visual guides</a><a href="/procedures/">Procedures</a><a href="/anatomy/">All structures</a><a href="/teeth/">Teeth &amp; numbering</a><a href="/anatomy/nerves/">Nerves</a><a href="/anatomy/muscles/">Muscles</a><a href="/anatomy/landmarks/">Landmarks</a><a href="/#about">About &amp; licences</a></nav>
 </footer>
 </body>
 </html>
@@ -275,7 +280,7 @@ function renderPage(p: Page, ctx: Ctx) {
     return d.length < 90 && d.length + fill.length <= 158 ? d + fill : d;
   };
   if (p.kind === 'tooth') {
-    title = `${p.name} (FDI ${fdis.join(', ')}) – 3D Tooth Anatomy | Odont`;
+    title = `${titleCase(altName)} (${fdis.join(', ')} · ${fdis.map((f) => '#' + universal(f)).join(', ')}) – 3D Anatomy | Odont`;
     description = withText(`${p.name} in free 3D: FDI ${fdis.join(' & ')} = Universal ${fdis.map((f) => '#' + universal(f)).join(' & ')}.`, facts ? `${facts.roots}. Erupts at ${facts.eruption}.` : '');
   } else if (isLm) {
     title = `${tName} – ${dental ? 'Location & Dental Relevance' : 'Location in 3D'} | Odont`;
@@ -284,7 +289,7 @@ function renderPage(p: Page, ctx: Ctx) {
     title = `${tName} – 3D Anatomy${dental ? ' & Dental Relevance' : ''} | Odont`;
     description = withText(`${p.name} in free 3D for dental students.`, note ?? lead[0] ?? '');
   }
-  for (const [a, b] of [[' – Location & Dental Relevance', ' – Location in 3D'], [' & Dental Relevance', ''], [' – 3D Tooth Anatomy', ' – 3D'], [' – Location in 3D', ''], [' – 3D Anatomy', '']]) {
+  if (p.kind !== 'tooth') for (const [a, b] of [[' – Location & Dental Relevance', ' – Location in 3D'], [' & Dental Relevance', ''], [' – Location in 3D', ''], [' – 3D Anatomy', '']]) {
     if (title.length > 66) title = title.replace(a, b);
   }
 
@@ -319,8 +324,16 @@ ${facts ? `<tr><th scope="row">Roots</th><td>${esc(facts.roots)}</td></tr>
 <tr><th scope="row">Crown</th><td>${esc(facts.cusps)}</td></tr>
 <tr><th scope="row">Eruption</th><td>${esc(facts.eruption)} (typical; varies)</td></tr>
 <tr><th scope="row">Clinical note</th><td>${esc(facts.note)}</td></tr>` : ''}
+${(() => {
+  const tn = fdis.length ? toothNerves(fdis[0]) : null;
+  if (!tn) return '';
+  const nl = (names: string[]) => names.map((n) => nerveLink(n, ctx.pages)).join(', ');
+  return `<tr><th scope="row">Nerve to the tooth</th><td>${nl(tn.tooth)}${tn.toothNote ? `<br><span class="small">${esc(tn.toothNote)}</span>` : ''}</td></tr>
+<tr><th scope="row">Gum, cheek/lip side</th><td>${nl(tn.outer)}</td></tr>
+<tr><th scope="row">${esc(tn.innerLabel)}</th><td>${nl(tn.inner)}</td></tr>`;
+})()}
 </tbody></table>
-<p class="small">Numbering converted from FDI. <a href="/teeth/">Full tooth numbering chart (FDI, Universal, Palmer) →</a></p></section>`
+<p class="small">Numbering converted from FDI; nerve supply is the typical pattern (variations exist). <a href="/teeth/">Tooth numbering chart →</a> · <a href="/teeth/universal-to-fdi/">Universal ↔ FDI →</a> · <a href="/teeth/nerve-supply/">Nerve supply of all teeth →</a></p></section>`
       : '';
 
   const toothLead =
@@ -362,6 +375,10 @@ ${sections
   const guideBlock = inGuides.length
     ? `<section><h2>See it in a visual guide</h2><ul class="links">${inGuides.map(({ g, n }) => `<li><a href="/guides/${g.id}/#step-${n + 1}">${esc(g.title)}</a></li>`).join('')}</ul></section>`
     : '';
+  const inProcs = ALL_PROCS.filter((x) => p.entries.some((e) => x.toothFdi === (e as StructureEntry).fdi || x.risks.has(e.id)));
+  const procBlock = inProcs.length
+    ? `<section><h2>In a procedure</h2><ul class="links">${inProcs.map((x) => `<li><a href="${x.path}">${esc(x.d.title)}</a></li>`).join('')}</ul></section>`
+    : '';
   const related = ctx.pages.filter((q) => q.system === p.system && q !== p);
   // Nearby in alphabetical order keeps links stable and spreads link equity across the hub.
   const i = related.findIndex((q) => q.name.localeCompare(p.name) > 0);
@@ -373,8 +390,8 @@ ${sections
   const body = `<article>
 <header class="page-head">
 <div class="chips">${chips}</div>
-<h1>${esc(p.name)}</h1>
-${altName ? `<p class="alt">${esc(altName)} · tooth ${fdis.join(' / ')}</p>` : ''}
+<h1>${esc(altName || p.name)}</h1>
+${altName ? `<p class="alt">${esc(p.name)} · FDI ${fdis.join(' / ')} · Universal ${fdis.map((f) => '#' + universal(f)).join(' / ')}</p>` : ''}
 </header>
 ${figure}
 <div class="cta"><a class="btn big" href="${deep}">Explore in 3D</a><span>Free · works on phones · no sign-up</span></div>
@@ -384,6 +401,7 @@ ${noteBlock}
 ${lead.length ? `<section class="lead">${lead.map((t) => `<p>${esc(t)}</p>`).join('')}${wikiUrl ? `<p class="small">Text adapted from <a href="${esc(wikiUrl)}" rel="noopener">Wikipedia</a> (CC BY-SA 4.0).</p>` : ''}</section>` : ''}
 ${ctx.dupText.has(p.path) ? `<section class="lead"><p class="small">For the general description see <a href="${ctx.dupText.get(p.path)!.path}">${esc(ctx.dupText.get(p.path)!.name)}</a>.</p></section>` : ''}
 ${guideBlock}
+${procBlock}
 ${nbBlock}
 ${secBlock}
 ${relBlock}
@@ -549,6 +567,7 @@ ${eruptionRows('Upper')}
 <div class="table-wrap"><table class="facts wide"><thead><tr><th>Lower tooth</th><th>FDI</th><th>Erupts</th><th>Roots</th></tr></thead><tbody>
 ${eruptionRows('Lower')}
 </tbody></table></div></section>
+<section><h2>More tooth tables</h2><ul class="links"><li><a href="/teeth/universal-to-fdi/">Universal to FDI conversion (#1–#32)</a></li><li><a href="/teeth/nerve-supply/">Nerve supply of the teeth</a></li><li><a href="/procedures/">Procedures in 3D</a></li></ul></section>
 <div class="cta"><a class="btn big" href="/">See the teeth in 3D</a><span>Search a tooth by its FDI number, e.g. “36”</span></div>`;
   return {
     path,
@@ -559,6 +578,110 @@ ${eruptionRows('Lower')}
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Teeth', path }],
       body,
       type: 'website',
+    }),
+  };
+}
+
+
+/** Link a nerve name (manifest base name) to its page, if there is one. */
+function nerveLink(name: string, pages: Page[]) {
+  const q = pages.find((p) => p.name.toLowerCase() === name.toLowerCase());
+  return q ? `<a href="${q.path}">${esc(name)}</a>` : esc(name);
+}
+
+// ---------------------------------------------------------------- teeth: conversion + nerve supply tables
+
+const TOOTH_ORDER = ['central incisor', 'lateral incisor', 'canine', 'first premolar', 'second premolar', 'first molar', 'second molar', 'third molar'];
+const POS_NAME = (n: number) => TOOTH_ORDER[n - 1];
+const SIDE = (f: number) => ([1, 4].includes(Math.floor(f / 10)) ? 'right' : 'left');
+const JAW = (f: number) => (Math.floor(f / 10) <= 2 ? 'upper' : 'lower');
+
+function toothByFdi(pages: Page[]) {
+  const m = new Map<number, Page>();
+  for (const p of pages) if (p.kind === 'tooth') for (const e of p.entries) if ((e as StructureEntry).fdi) m.set((e as StructureEntry).fdi!, p);
+  return m;
+}
+
+function universalPage(pages: Page[]) {
+  const path = '/teeth/universal-to-fdi/';
+  const byFdi = toothByFdi(pages);
+  const all: number[] = [];
+  for (const q of [1, 2, 3, 4]) for (let n = 1; n <= 8; n++) all.push(q * 10 + n);
+  const byU = new Map(all.map((f) => [universal(f), f]));
+  const rows = [...Array(32)].map((_, i) => {
+    const u = i + 1;
+    const f = byU.get(u)!;
+    const n = f % 10;
+    const name = `${cap(JAW(f))} ${SIDE(f)} ${POS_NAME(n)}`;
+    const pg = byFdi.get(f);
+    return `<tr id="u${u}"><th scope="row">#${u}</th><td><strong>${f}</strong></td><td>${palmer(f)}</td><td>${pg ? `<a href="${pg.path}">${esc(name)}</a>` : esc(name)}</td></tr>`;
+  }).join('\n');
+  const body = `<header class="page-head"><h1>Universal to FDI tooth numbers</h1><p class="alt">All 32 permanent teeth: Universal (1–32) ↔ FDI (11–48) ↔ Palmer</p></header>
+<section class="lead"><p>The <strong>Universal</strong> system (used in the USA) counts the permanent teeth from <strong>#1</strong>, the upper right third molar, along the upper arch to <strong>#16</strong> (upper left third molar), then drops to the lower left third molar (<strong>#17</strong>) and runs back to <strong>#32</strong>, the lower right third molar. The <strong>FDI</strong> system (ISO 3950, used in most other countries) uses two digits: quadrant, then position from the midline. Example: Universal <strong>#19</strong> = FDI <strong>36</strong> = lower left first molar; <strong>#30</strong> = <strong>46</strong>, its partner on the right.</p></section>
+<section><h2>Conversion table</h2>
+<div class="table-wrap"><table class="facts wide"><thead><tr><th>Universal</th><th>FDI</th><th>Palmer</th><th>Tooth</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+<p class="small">“Right” and “left” are the patient’s. Third molars are approximate models in the 3D atlas.</p></section>
+<section><h2>Quick rules</h2><ul>
+<li>Upper right: Universal 1–8 = FDI 18 → 11 (Universal = 19 − FDI).</li>
+<li>Upper left: Universal 9–16 = FDI 21 → 28 (Universal = FDI − 12).</li>
+<li>Lower left: Universal 17–24 = FDI 38 → 31 (Universal = 55 − FDI).</li>
+<li>Lower right: Universal 25–32 = FDI 41 → 48 (Universal = FDI − 16).</li>
+</ul></section>
+<section><h2>More</h2><ul class="links"><li><a href="/teeth/">Tooth numbering chart with Palmer</a></li><li><a href="/teeth/nerve-supply/">Nerve supply of the teeth</a></li><li><a href="/anatomy/">All structures A–Z</a></li></ul></section>
+<div class="cta"><a class="btn big" href="/">See the teeth in 3D</a><span>Search a tooth by its number, e.g. “36”</span></div>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: 'Universal to FDI Tooth Numbers: Conversion Chart (1–32) | Odont',
+      description: 'Convert Universal tooth numbers (#1–#32) to FDI (11–48) and Palmer: a table of all 32 permanent teeth, quick rules and every tooth in free 3D.',
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Teeth', path: '/teeth/' }, { name: 'Universal to FDI', path }],
+      body,
+      type: 'article',
+    }),
+  };
+}
+
+function nerveSupplyPage(pages: Page[]) {
+  const path = '/teeth/nerve-supply/';
+  const byFdi = toothByFdi(pages);
+  const table = (q: number) =>
+    [1, 2, 3, 4, 5, 6, 7, 8]
+      .map((n) => {
+        const f = q * 10 + n;
+        const tn = toothNerves(f);
+        const pg = byFdi.get(f);
+        const label = cap(POS_NAME(n));
+        const nl = (xs: string[]) => xs.map((x) => nerveLink(x, pages)).join('<br>');
+        return `<tr><th scope="row">${pg ? `<a href="${pg.path}">${label}</a>` : label}<span class="small sub">${f} · #${universal(f)}</span></th><td>${nl(tn.tooth)}</td><td>${nl(tn.outer)}</td><td>${nl(tn.inner)}</td></tr>`;
+      })
+      .join('\n');
+  const notes = [...new Set([1, 2, 3, 4, 5, 6, 7, 8].flatMap((n) => [toothNerves(10 + n), toothNerves(30 + n)]).map((t) => t.toothNote).filter((x): x is string => !!x))];
+  const body = `<header class="page-head"><h1>Nerve supply of the teeth</h1><p class="alt">Maxillary and mandibular teeth and their gums — a table, with every nerve in 3D</p></header>
+<section class="lead"><p>All teeth are supplied by the <strong>trigeminal nerve</strong>. The <strong>upper teeth</strong> get their supply from the maxillary nerve (V2) through the anterior, middle and posterior superior alveolar nerves; the palatal gum from the greater palatine and nasopalatine nerves. The <strong>lower teeth</strong> get theirs from the mandibular nerve (V3) through the inferior alveolar nerve (continuing as the incisive nerve in front of the mental foramen); the cheek-side gum from the buccal and mental nerves and the tongue-side gum from the lingual nerve.</p></section>
+<section><h2>Maxillary (upper) teeth</h2>
+<div class="table-wrap"><table class="facts wide"><thead><tr><th>Tooth (FDI · Universal)</th><th>Tooth (pulp)</th><th>Gum, cheek/lip side</th><th>Gum, palate side</th></tr></thead><tbody>
+${table(2)}
+</tbody></table></div></section>
+<section><h2>Mandibular (lower) teeth</h2>
+<div class="table-wrap"><table class="facts wide"><thead><tr><th>Tooth (FDI · Universal)</th><th>Tooth (pulp)</th><th>Gum, cheek/lip side</th><th>Gum, tongue side</th></tr></thead><tbody>
+${table(3)}
+</tbody></table></div>
+<p class="small">Left-side numbers shown; the right side is the mirror image (upper 1x, lower 4x).</p></section>
+${notes.length ? `<section><h2>Variations worth knowing</h2><ul>${notes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+<section><h2>See it in 3D</h2><ul class="links"><li><a href="/guides/nerve-supply-of-the-teeth/">Visual guide: which nerve supplies which tooth?</a></li><li><a href="/guides/inferior-alveolar-nerve-block/">Visual guide: the IAN block</a></li><li><a href="/anatomy/nerves/">All nerves</a></li><li><a href="/teeth/">Tooth numbering chart</a></li></ul></section>
+<section class="note"><p class="small">Typical pattern from standard dental anatomy texts; variations exist. Under review by a dental student — not clinical advice.</p></section>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: 'Nerve Supply of the Teeth: Maxillary & Mandibular Table | Odont',
+      description: 'Which nerve supplies each upper and lower tooth and its gum: superior alveolar, inferior alveolar, palatine, buccal, mental and lingual nerves — table and 3D.',
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Teeth', path: '/teeth/' }, { name: 'Nerve supply', path }],
+      body,
+      type: 'article',
     }),
   };
 }
@@ -585,7 +708,7 @@ function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
         ? `<a href="/#g=${g.id}/${n}" aria-label="Open step ${n} in 3D"><img src="${guideShot(g, n)}" width="1200" height="630" alt="${esc(`${st.title}: ${st.groups.map((gr) => gr.label).join(', ')} highlighted in colour on a 3D skull`)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a>`
         : '';
       return `<li class="step" id="step-${n}">
-<h2><span class="num">${n}</span>${esc(st.title)}</h2>
+<h2><span class="num">${n}</span> ${esc(st.title)}</h2>
 <figure class="shot">${img}</figure>
 <p class="caption">${esc(st.caption)}</p>
 <ul class="key">${legend}</ul>
@@ -601,6 +724,7 @@ function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
 <section><h2>More visual guides</h2>${`<ul class="links">${resolvedOthers(g)}</ul>`}</section>`;
   return {
     path,
+    img: input.guideShots.has(`${g.id}-1`) ? guideShot(g, 1) : undefined,
     html: layout({
       path,
       title: `${g.title} – Visual Guide in 3D | Odont`.replace(/ – Visual Guide in 3D \| Odont$/, (m) => (g.title.length > 44 ? ' | Odont' : m)),
@@ -657,13 +781,148 @@ function guidesHub(guides: Guide[], input: GenerateInput) {
   };
 }
 
+// ---------------------------------------------------------------- procedures (reviewed surgery walkthroughs)
+
+/** URL slug and search title per procedure (ids are short internal names). */
+const PROC_SEO: Record<string, { slug: string; title: string; short: string }> = {
+  'simple-extraction': { slug: 'simple-tooth-extraction', title: 'Simple Tooth Extraction Steps in 3D (Lower Premolar)', short: 'Simple tooth extraction' },
+  filling: { slug: 'composite-filling', title: 'Composite Filling Steps in 3D (Class I, Lower Molar)', short: 'Composite filling (Class I)' },
+};
+interface Proc {
+  d: SurgeryDef;
+  path: string;
+  slug: string;
+  seoTitle: string;
+  toothFdi?: number;
+  risks: Set<string>;
+}
+let ALL_PROCS: Proc[] = [];
+function listProcedures(): Proc[] {
+  return SURGERIES.filter((d) => d.status === 'reviewed').map((d) => {
+    const seo = PROC_SEO[d.id] ?? { slug: d.id, title: d.title, short: d.title };
+    return {
+      d,
+      slug: seo.slug,
+      path: `/procedures/${seo.slug}/`,
+      seoTitle: seo.title,
+      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth,
+      risks: new Set(d.steps.flatMap((st) => st.atRisk ?? [])),
+    };
+  });
+}
+const procShot = (x: Proc, n: number) => `/shots/procedures/${x.slug}-${n}.jpg`;
+
+function procedurePage(x: Proc, input: GenerateInput, byId: Map<string, Page>, toothPage: Map<number, Page>) {
+  const { d, path } = x;
+  const steps = mainSteps(d);
+  const appId = `surgery-${d.id}`;
+  const shots = input.procShots ?? new Set<string>();
+  const linkTo = (id: string) => {
+    const q = byId.get(id);
+    return q ? `<a href="${q.path}">${esc(q.name)}</a>` : '';
+  };
+  const tooth = x.toothFdi ? toothPage.get(x.toothFdi) : undefined;
+  const instruments = [...new Set(steps.flatMap((st) => st.instruments))];
+  const riskLinks = [...x.risks].map(linkTo).filter(Boolean);
+  const stepHtml = steps
+    .map((st, i) => {
+      const n = i + 1;
+      const img = shots.has(`${x.slug}-${n}`)
+        ? `<figure class="shot"><a href="/#g=${appId}/${n}" aria-label="Open step ${n} in 3D"><img src="${procShot(x, n)}" width="1200" height="630" alt="${esc(`${d.title}, step ${n}: ${st.scene.title} — 3D model`)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a></figure>`
+        : '';
+      const atRisk = (st.atRisk ?? []).map(linkTo).filter(Boolean);
+      return `<li class="step" id="step-${n}">
+<h2><span class="num">${n}</span> ${esc(st.scene.title)}</h2>
+${img}
+<p class="caption">${esc(st.scene.caption)}</p>
+<dl class="proc">
+<dt>Goal</dt><dd>${esc(st.goal)}</dd>
+<dt>What you do</dt><dd>${esc(st.actions)}</dd>
+<dt>Instruments</dt><dd>${esc(st.instruments.join(', '))}</dd>
+<dt>Risks</dt><dd>${esc(st.risks)}</dd>
+${st.pearl ? `<dt>Tip</dt><dd>${esc(st.pearl)}</dd>` : ''}
+${atRisk.length ? `<dt>Structures at risk</dt><dd>${atRisk.join(', ')}</dd>` : ''}
+</dl>
+<p class="small"><a href="/#g=${appId}/${n}">See this step in 3D →</a></p>
+</li>`;
+    })
+    .join('\n');
+  const others = ALL_PROCS.filter((y) => y !== x);
+  const body = `<header class="page-head"><div class="chips"><a class="chip" href="/procedures/">Procedure</a><span class="chip quiet">${steps.length} steps</span>${tooth ? `<a class="chip quiet" href="${tooth.path}">Tooth ${x.toothFdi}</a>` : ''}</div>
+<h1>${esc(d.title)}</h1><p class="alt">Step by step on a 3D model</p></header>
+<section class="lead"><p>${esc(d.summary)}</p></section>
+<div class="cta"><a class="btn big" href="/#g=${appId}/1">Watch it in 3D</a><span>Animated on the atlas model · free · works on phones</span></div>
+<section><h2>Steps at a glance</h2><ol class="glance">${steps.map((st, i) => `<li><a href="#step-${i + 1}">${esc(st.scene.title)}</a></li>`).join('')}</ol></section>
+<ol class="steps">${stepHtml}</ol>
+<section><h2>The order that must be kept</h2><ul>${d.rules.map((r) => `<li>${esc(r.text)}.</li>`).join('')}</ul>
+<p class="small">Every possible order of the steps is checked by a program against these rules, so the walkthrough cannot skip one.</p></section>
+<section><h2>Instruments used</h2><p>${esc(instruments.join(' · '))}</p></section>
+${riskLinks.length || tooth ? `<section><h2>Anatomy for this procedure</h2><ul class="links">${tooth ? `<li><a href="${tooth.path}">${esc(tooth.name)}</a></li>` : ''}${riskLinks.map((l) => `<li>${l}</li>`).join('')}</ul></section>` : ''}
+<section class="note"><p class="small">A teaching overview written for Odont from the textbooks below and reviewed by a dental student — not clinical guidance; follow your school's protocol and your supervisor. The 3D model is schematic: the gum, socket and cavity are computed on an anatomy model, not scanned from a patient.</p>
+<p class="small">Sources: ${d.sources.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</p></section>
+${others.length ? `<section><h2>More procedures</h2><ul class="links">${others.map((y) => `<li><a href="${y.path}">${esc(y.d.title)}</a></li>`).join('')}</ul></section>` : ''}`;
+  return {
+    path,
+    img: shots.has(`${x.slug}-1`) ? procShot(x, 1) : undefined,
+    html: layout({
+      path,
+      title: `${x.seoTitle} | Odont`,
+      description: sentences(`${d.summary} ${steps.length} illustrated steps, free.`, 158),
+      image: shots.has(`${x.slug}-1`) ? procShot(x, 1) : undefined,
+      imageAlt: d.title,
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Procedures', path: '/procedures/' }, { name: PROC_SEO[d.id]?.short ?? d.title, path }],
+      body,
+      appLink: `/#g=${appId}/1`,
+      jsonld: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'LearningResource',
+          name: d.title,
+          description: d.summary,
+          url: SITE_URL + path,
+          learningResourceType: 'Procedure walkthrough',
+          educationalLevel: 'Undergraduate dental students',
+          isAccessibleForFree: true,
+          inLanguage: 'en',
+          license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+          citation: d.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
+          hasPart: steps.map((st, i) => ({ '@type': 'CreativeWork', position: i + 1, name: st.scene.title, text: `${st.goal} ${st.actions}`, ...(shots.has(`${x.slug}-${i + 1}`) ? { image: SITE_URL + procShot(x, i + 1) } : {}) })),
+        },
+      ],
+    }),
+  };
+}
+
+function proceduresHub(input: GenerateInput) {
+  const path = '/procedures/';
+  const shots = input.procShots ?? new Set<string>();
+  const body = `<header class="page-head"><h1>Dental procedures in 3D</h1><p class="alt">Common procedures, step by step, animated on the atlas model</p></header>
+<section class="lead"><p>Each walkthrough shows one step per picture: what you do, which instruments, what is at risk and why the order matters. Open any step in the 3D atlas to turn it around.</p></section>
+<ul class="guide-cards">${ALL_PROCS.map(
+    (x) => `<li><a href="${x.path}">${shots.has(`${x.slug}-1`) ? `<img src="${procShot(x, 1)}" width="1200" height="630" alt="" loading="lazy">` : ''}<strong>${esc(x.d.title)}</strong><span>${mainSteps(x.d).length} steps · ${esc(x.d.summary)}</span></a></li>`,
+  ).join('')}</ul>
+<section><h2>More</h2><ul class="links"><li><a href="/guides/">Visual guides to dental anatomy</a></li><li><a href="/teeth/">Tooth numbering chart</a></li><li><a href="/anatomy/nerves/">Nerves</a></li></ul></section>`;
+  return {
+    path,
+    html: layout({
+      path,
+      title: 'Dental Procedures Step by Step in 3D | Odont',
+      description: 'Simple tooth extraction and composite filling, step by step on a 3D model: instruments, risks and the anatomy at each step. Free for dental students.',
+      crumbs: [{ name: 'Odont', path: '/' }, { name: 'Procedures', path }],
+      body,
+      type: 'website',
+      jsonld: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Dental procedures in 3D', url: SITE_URL + path, isPartOf: { '@type': 'WebSite', name: 'Odont', url: SITE_URL + '/' } }],
+    }),
+  };
+}
+
 // ---------------------------------------------------------------- how to use (same content as the in-app tour)
 
 function howToPage() {
   const path = '/how-to-use/';
   const steps = TOUR.map((st, i) => {
     const img = TOUR_IMAGES[st.art];
-    return `<li class="step"><h2><span class="num">${i + 1}</span>${esc(st.title)}</h2>
+    return `<li class="step"><h2><span class="num">${i + 1}</span> ${esc(st.title)}</h2>
 ${img ? `<figure class="shot"><img src="${img}" width="1200" height="630" alt="" loading="${i === 0 ? 'eager' : 'lazy'}"></figure>` : ''}
 <p class="caption"><strong>Phone:</strong> ${esc(st.touch)}</p>${st.mouse !== st.touch ? `<p class="caption"><strong>Computer:</strong> ${esc(st.mouse)}</p>` : ''}</li>`;
   }).join('\n');
@@ -717,6 +976,9 @@ export function generateSite(input: GenerateInput): Record<string, string> {
 
   const guides = resolveGuides(input.manifest);
   ALL_GUIDES = guides;
+  ALL_PROCS = listProcedures();
+  const toothPage = new Map<number, Page>();
+  for (const p of pages) for (const e of p.entries) if ((e as StructureEntry).fdi) toothPage.set((e as StructureEntry).fdi!, p);
   const files: Record<string, string> = {};
   const add = (path: string, html: string) => {
     const file = path.replace(/^\//, '') + 'index.html';
@@ -730,18 +992,23 @@ export function generateSite(input: GenerateInput): Record<string, string> {
     if (r.indexable) indexable.add(p.path);
     add(p.path, r.html);
   }
-  const hubs = [anatomyIndex(pages), teethHub(pages)];
+  const hubs: { path: string; html: string; img?: string }[] = [anatomyIndex(pages), teethHub(pages)];
   for (const sys of Object.keys(HUBS) as (SystemId | 'landmarks')[]) if (sys !== 'attachments' && sys !== 'teeth') hubs.push(hubPage(sys, pages));
+  hubs.push(universalPage(pages), nerveSupplyPage(pages));
   hubs.push(guidesHub(guides, input));
   hubs.push(howToPage());
   for (const g of guides) hubs.push(guidePage(g, input, byId));
+  if (ALL_PROCS.length) {
+    hubs.push(proceduresHub(input));
+    for (const x of ALL_PROCS) hubs.push(procedurePage(x, input, byId, toothPage));
+  }
   for (const h of hubs) add(h.path, h.html);
   files['404.html'] = notFound();
 
   // sitemap with images
   const urls: { loc: string; img?: string; cap?: string; pri: string }[] = [
     { loc: '/', pri: '1.0', img: '/og-image.jpg', cap: 'Odont 3D dental anatomy atlas' },
-    ...hubs.map((h) => ({ loc: h.path, pri: '0.8' })),
+    ...hubs.map((h) => ({ loc: h.path, pri: '0.8', img: h.img })),
     ...pages.filter((p) => indexable.has(p.path)).map((p) => ({ loc: p.path, pri: '0.6', img: input.shots.has(p.rep.id) ? `/shots/${p.rep.id}.jpg` : undefined, cap: `${p.name} on a 3D skull model` })),
   ];
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>

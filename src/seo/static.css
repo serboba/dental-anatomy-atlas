@@ -609,3 +609,31 @@ details[open] {
   color: var(--muted);
   font-size: 14px;
 }
+
+/* procedures */
+.proc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 0 0 8px;
+}
+.proc dt {
+  font-weight: 600;
+  margin-top: 10px;
+}
+.proc dd {
+  margin: 0;
+}
+.glance {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.glance li {
+  min-height: 44px;
+  display: list-item;
+  line-height: 44px;
+}
+.facts .sub {
+  display: block;
+  margin-top: 12px;
+}
