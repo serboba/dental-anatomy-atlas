@@ -221,7 +221,7 @@ neck, crown then roots delivered, interrupted sutures.
   occlusal level; every one of 1,079 tried ways out crosses bone. Partly bony impaction → bone removal; an erupted
   or soft-tissue-only 38 would not need it. **Please check this explanation.**
 
-## Simple extraction of 35 (2026-12-09) — PLEASE REVIEW before it goes public
+## Simple extraction of 35 (2026-12-09) — published by the owner 2026-12-10 ("publish all"); points below kept for a later read-through
 Text in `src/surgery/simpleExtraction.ts` (written by us from standard exodontia teaching, paraphrased; sources in
 the file). Hidden link: `/#g=surgery-simple-extraction/1`. Please check:
 - Steps: assess (periapical film, crown strength, root form, mental foramen) → IANB (lingual nerve on the same pass;
@@ -237,7 +237,7 @@ the file). Hidden link: `/#g=surgery-simple-extraction/1`. Please check:
 - The rocking is shown cheek–tongue only (no rotation), and the tooth is lifted straight up; is that how you'd want
   a premolar shown, or with a little rotation / buccal delivery?
 
-## Filling in 36 (2026-12-09) — PLEASE REVIEW before it goes public
+## Filling in 36 (2026-12-09) — published by the owner 2026-12-10 ("publish all"); points below kept for a later read-through
 Text in `src/surgery/filling.ts` (written by us from standard operative-dentistry teaching, paraphrased; sources in
 the file). Hidden link: `/#g=surgery-filling/1`. Please check:
 - Steps: assess (look at dried fissures, bitewing; stained intact fissures may only need sealing) → IANB (buccal
