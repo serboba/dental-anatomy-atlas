@@ -172,5 +172,6 @@ Menu pictures: `public/shots/guides/surgery-<id>-1.jpg` (480 px wide, taken from
   35 (8 steps, every layer passes, exact app visibility 34/34); the third molar stays hidden as a stress test.
 - Done (2026-12-09): a Class I composite filling in 36 (7 steps, every layer passes, exact app visibility 32/32).
 - Done (2026-12-09): Procedures section in the guides menu, gated by `status` (extraction + filling are drafts).
-- Next: owner review → `status: 'reviewed'`; more simple procedures (e.g. an upper extraction, a fissure sealant,
+- Done (2026-12-10): owner said "publish all" → extraction + filling are `reviewed` (public); third molar stays `hidden`.
+- Next: more simple procedures (e.g. an upper extraction, a fissure sealant,
   a scaling step), then flap designs, apicectomy, implant placement.
