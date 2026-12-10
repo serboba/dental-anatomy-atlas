@@ -31,7 +31,7 @@ function seoPages(): Plugin {
         `<div class="seo-home"><h1>Odont — free 3D dental anatomy atlas</h1>
 <p>Interactive 3D anatomy of the head and jaws for dental students: ${count} structures — teeth, nerves, muscles, vessels and bony landmarks — with dental notes and FDI tooth numbers. Free, no sign-up, works on phones.</p>
 <p class="seo-loading">Loading the 3D model…</p>
-<nav aria-label="Browse"><a href="/guides/">Visual guides</a> · <a href="/anatomy/">All structures A–Z</a> · <a href="/teeth/">Tooth numbering chart</a> · <a href="/anatomy/nerves/">Nerves</a> · <a href="/anatomy/muscles/">Muscles</a> · <a href="/anatomy/landmarks/">Landmarks</a></nav>
+<nav aria-label="Browse"><a href="/guides/">Visual guides</a> · <a href="/procedures/">Procedures in 3D</a> · <a href="/anatomy/">All structures A–Z</a> · <a href="/teeth/">Tooth numbering chart</a> · <a href="/teeth/universal-to-fdi/">Universal ↔ FDI</a> · <a href="/teeth/nerve-supply/">Nerve supply of the teeth</a> · <a href="/anatomy/nerves/">Nerves</a> · <a href="/anatomy/muscles/">Muscles</a> · <a href="/anatomy/landmarks/">Landmarks</a></nav>
 <ul>${links}</ul></div>`,
       );
     },
@@ -43,7 +43,9 @@ function seoPages(): Plugin {
       const shots = new Set(fs.existsSync(shotDir) ? fs.readdirSync(shotDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
       const gDir = path.join(shotDir, 'guides');
       const guideShots = new Set(fs.existsSync(gDir) ? fs.readdirSync(gDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
-      const files = generateSite({ manifest, neighbours, shots, guideShots, date: new Date().toISOString().slice(0, 10) });
+      const pDir = path.join(shotDir, 'procedures');
+      const procShots = new Set(fs.existsSync(pDir) ? fs.readdirSync(pDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)) : []);
+      const files = generateSite({ manifest, neighbours, shots, guideShots, procShots, date: new Date().toISOString().slice(0, 10) });
       for (const [rel, content] of Object.entries(files)) {
         const file = path.join(outDir, rel);
         fs.mkdirSync(path.dirname(file), { recursive: true });
