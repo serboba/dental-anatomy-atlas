@@ -273,3 +273,16 @@ publishing (fixes applied); a person has not checked them yet. Each page says "u
   superficial masseter, inferior head of lateral pterygoid, maxillary artery, temporal / zygomatic / buccal /
   cervical / marginal mandibular branches of the facial nerve, nerve to mylohyoid, carotid triangle, mandibular
   foramen, coronoid process, condylar process, oblique line — PLEASE REVIEW the added sentences in `dental.ts`.
+
+## Root canal treatment of 36 (2026-12-12) — PLEASE REVIEW before it goes public (status: draft)
+Text in `src/surgery/rootCanal.ts` (written by us from Cohen's Pathways of the Pulp and the ESE 2006 quality
+guidelines, paraphrased). Preview: `https://odont.app/?drafts` → Guides → Procedures. Please check:
+- Diagnosis wording (irreversible pulpitis / necrosis; cold and electric tests, percussion, periapical radiograph).
+- Anaesthesia: IANB + buccal articaine; intrapulpal / intraligamentary top-up for a "hot" pulp.
+- Rubber dam "considered mandatory"; clamp on 36.
+- Access: round bur then safe-ended bur, trapezoidal outline wider mesially; perforation risk.
+- Working length 0.5–1 mm short of the radiographic apex with apex locator + radiograph.
+- Shaping: NiTi files, sodium hypochlorite, EDTA final rinse; risks (separated file, ledge, hypochlorite accident).
+- Obturation: paper points, gutta-percha + sealer, lateral or warm vertical compaction.
+- Seal: composite / GIC in the access; cuspal coverage (crown/onlay) usually advised later.
+- The 3D model has ONE canal per root; the text says most lower first molars have two mesial canals.

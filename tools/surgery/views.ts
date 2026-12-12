@@ -216,8 +216,10 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
     for (const t of targets) if (t.kind === 'action') for (const s of t.samples) box.expandByPoint(s.p);
     const centre = box.getCenter(new THREE.Vector3());
     const base = Math.max(0.2, box.getSize(new THREE.Vector3()).length() / 2);
-    const o37 = new THREE.Box3().setFromPoints(targets.find((t) => t.kind === 'orientation')!.samples.map((s) => s.p)).getCenter(new THREE.Vector3());
-    const centresTried = [centre, centre.clone().lerp(o37, 0.25), centre.clone().lerp(o37, 0.45)];
+    // (a step may have no orientation target, e.g. under a rubber dam the neighbours are covered)
+    const orient = targets.find((t) => t.kind === 'orientation');
+    const o37 = orient ? new THREE.Box3().setFromPoints(orient.samples.map((s) => s.p)).getCenter(new THREE.Vector3()) : null;
+    const centresTried = o37 ? [centre, centre.clone().lerp(o37, 0.25), centre.clone().lerp(o37, 0.45)] : [centre];
     const want = authored(i);
     const chosen: Partial<Record<'phone' | 'desktop', View>> = {};
     const altOf: Partial<Record<'phone' | 'desktop', View[]>> = {};
