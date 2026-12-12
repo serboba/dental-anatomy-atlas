@@ -350,6 +350,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.extraction && <Gauze ex={kit.extraction} cur={cur} />}
       {kit.extraction && <SocketLining loaded={loaded} cur={cur} />}
       {kit.restoration && nodes[kit.tooth.id] && <RestoredTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
+      {kit.endo && nodes[kit.tooth.id] && <EndoTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
     </>
   );
@@ -906,6 +907,211 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
         <mesh geometry={lightGeo[0]} material={steel} raycast={() => null} />
         <mesh geometry={lightGeo[1]} material={glow} raycast={() => null} />
       </group>
+    </>
+  );
+}
+
+/** Root canal treatment: the tooth (see-through while its inside is shown), the pulp (red, cleared from the top
+ *  down as the canals are shaped), the files on their canal lines, gutta-percha rising from the root tips, the access
+ *  cavity (opened by a bur, later sealed with composite) and the rubber dam. */
+function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
+  const { kit, arr } = loaded;
+  const e = kit.endo!;
+  const up = useMemo(() => V(e.up).normalize(), [e]);
+  const upQ = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), [up]);
+  const c0 = useMemo(() => V(e.centre), [e]);
+  const hAt = (h: number) => c0.dot(up) + h; // plane constant for a height along the axis
+  const geos = useMemo(() => {
+    const sub = (tris: ArrayLike<number>) => {
+      const g = geometry.clone();
+      g.setIndex(Array.from(tris));
+      g.computeVertexNormals();
+      return g;
+    };
+    const outer = sub(arr(e.outerTris));
+    const pulpT = arr(e.pulpTris) as Uint32Array;
+    const pulp = sub(pulpT);
+    // the canals only (below the orifices): what the gutta-percha fills
+    const pos = geometry.getAttribute('position');
+    const p = new THREE.Vector3();
+    const canalT: number[] = [];
+    for (let t = 0; t < pulpT.length; t += 3) {
+      let low = true;
+      for (let k = 0; k < 3; k++) if (p.fromBufferAttribute(pos, pulpT[t + k]).sub(c0).dot(up) > e.heights.orifice + 0.01) low = false;
+      if (low) canalT.push(pulpT[t], pulpT[t + 1], pulpT[t + 2]);
+    }
+    const canals = sub(canalT);
+    // the access cavity (elliptical, tapered) and its top cap (the seal)
+    const a = e.access;
+    const am = V(a.mesial), ab = V(a.buccal), bot = V(a.bottom), topP = V(a.top);
+    const seg = 48, rings = 6;
+    const ap: number[] = [], at: number[] = [];
+    for (let j = 0; j <= rings; j++) {
+      const t = j / rings;
+      const cc = bot.clone().lerp(topP, t);
+      const rm = a.bottomR[0] + (a.topR[0] - a.bottomR[0]) * t, rb = a.bottomR[1] + (a.topR[1] - a.bottomR[1]) * t;
+      for (let i = 0; i < seg; i++) {
+        const ang = (i / seg) * Math.PI * 2;
+        const q = cc.clone().addScaledVector(am, Math.cos(ang) * rm).addScaledVector(ab, Math.sin(ang) * rb);
+        ap.push(q.x, q.y, q.z);
+      }
+    }
+    for (let j = 0; j < rings; j++)
+      for (let i = 0; i < seg; i++) {
+        const v0 = j * seg + i, v1 = j * seg + ((i + 1) % seg), v2 = (j + 1) * seg + i, v3 = (j + 1) * seg + ((i + 1) % seg);
+        at.push(v0, v2, v1, v1, v2, v3);
+      }
+    const access = new THREE.BufferGeometry();
+    access.setAttribute('position', new THREE.Float32BufferAttribute(ap, 3));
+    access.setIndex(at);
+    access.computeVertexNormals();
+    const cap = new THREE.BufferGeometry();
+    const cp = ap.slice(seg * rings * 3);
+    cp.push(topP.x, topP.y, topP.z);
+    const ct: number[] = [];
+    for (let i = 0; i < seg; i++) ct.push(seg, i, (i + 1) % seg);
+    // wound to face up (out of the tooth)
+    {
+      const p0 = topP, p1 = new THREE.Vector3(cp[0], cp[1], cp[2]), p2 = new THREE.Vector3(cp[3], cp[4], cp[5]);
+      if (new THREE.Vector3().crossVectors(p1.clone().sub(p0), p2.clone().sub(p0)).dot(up) < 0) for (let i = 0; i < ct.length; i += 3) [ct[i + 1], ct[i + 2]] = [ct[i + 2], ct[i + 1]];
+    }
+    cap.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
+    cap.setIndex(ct);
+    cap.computeVertexNormals();
+    // the dam
+    const dam = new THREE.BufferGeometry();
+    dam.setAttribute('position', new THREE.BufferAttribute(arr(e.dam.pos) as Float32Array, 3));
+    dam.setIndex(new THREE.BufferAttribute(arr(e.dam.tris) as Uint32Array, 1));
+    dam.computeVertexNormals();
+    // files: a thin tapered tube along each canal line, a shank and a coloured handle above the tooth
+    const files = e.canals.map((c) => {
+      const pts = c.path.map(V);
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const tube = new THREE.TubeGeometry(curve, Math.max(24, pts.length * 3), 0.016, 8, false);
+      const handle = new THREE.CylinderGeometry(0.075, 0.075, 0.42, 16);
+      handle.applyQuaternion(upQ);
+      handle.translate(pts[0].x, pts[0].y, pts[0].z);
+      handle.translate(up.x * 0.21, up.y * 0.21, up.z * 0.21);
+      return { tube, handle, length: curve.getLength() };
+    });
+    return { outer, pulp, canals, access, cap, dam, files };
+  }, [geometry, e, arr, c0, up, upQ]);
+  const planes = useMemo(
+    () => ({
+      pulpBelow: new THREE.Plane(up.clone().negate(), 0),
+      guttaBelow: new THREE.Plane(up.clone().negate(), 0),
+      accessAbove: new THREE.Plane(up.clone(), 0),
+    }),
+    [up],
+  );
+  const mats = useMemo(() => {
+    const tooth = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
+    const pulp = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.pulp, roughness: 0.55, emissive: SURGERY_COLORS.pulp, emissiveIntensity: 0.25, side: THREE.DoubleSide, forceSinglePass: true, clippingPlanes: [planes.pulpBelow] });
+    const empty = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.canalEmpty, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+    const gutta = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.gutta, roughness: 0.45, emissive: SURGERY_COLORS.gutta, emissiveIntensity: 0.3, side: THREE.DoubleSide, clippingPlanes: [planes.guttaBelow], polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    const access = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.accessWall, roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.55, depthWrite: false, clippingPlanes: [planes.accessAbove] });
+    const seal = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.composite, roughness: 0.4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const dam = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.dam, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
+    const steel = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.8, roughness: 0.22 });
+    const handles = [SURGERY_COLORS.fileHandle, SURGERY_COLORS.fileHandle2].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 }));
+    const gold = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bur, metalness: 0.6, roughness: 0.35 });
+    return { tooth, pulp, empty, gutta, access, seal, dam, steel, handles, gold };
+  }, [color, planes]);
+  const burGeo = useMemo(() => [new THREE.SphereGeometry(0.05, 12, 8), new THREE.CylinderGeometry(0.03, 0.03, 0.9, 10).translate(0, 0.45, 0), new THREE.CylinderGeometry(0.13, 0.11, 1.4, 16).translate(0, 1.6, 0)], []);
+  useEffect(
+    () => () => {
+      const g = geos;
+      for (const x of [g.outer, g.pulp, g.canals, g.access, g.cap, g.dam, ...g.files.flatMap((f) => [f.tube, f.handle]), ...burGeo]) x.dispose();
+      for (const m of [mats.tooth, mats.pulp, mats.empty, mats.gutta, mats.access, mats.seal, mats.dam, mats.steel, mats.gold, ...mats.handles]) m.dispose();
+    },
+    [geos, mats, burGeo],
+  );
+  const refs = {
+    tooth: useRef<THREE.Mesh>(null),
+    pulp: useRef<THREE.Mesh>(null),
+    empty: useRef<THREE.Mesh>(null),
+    gutta: useRef<THREE.Mesh>(null),
+    access: useRef<THREE.Mesh>(null),
+    seal: useRef<THREE.Mesh>(null),
+    dam: useRef<THREE.Mesh>(null),
+    files: useRef<THREE.Group>(null),
+    bur: useRef<THREE.Group>(null),
+  };
+  const H = e.heights;
+  const accTop = useMemo(() => V(e.access.top), [e]);
+  const accTopH = accTop.clone().sub(c0).dot(up);
+  const accBotH = V(e.access.bottom).sub(c0).dot(up);
+  useFrame(({ clock }) => {
+    const c = cur.current;
+    const xray = c.xray ?? 0, dam = c.dam ?? 0, access = c.access ?? 0, files = c.files ?? 0, shape = c.shape ?? 0, obt = c.obturate ?? 0, seal = c.seal ?? 0;
+    // the tooth: see-through while its inside is shown
+    // (the tooth is the subject: never fainter than 0.35 in the planning view, 0.2 when see-through)
+    const opSolid = c.solid >= 0.999 ? 1 : Math.max(GHOST + (1 - GHOST) * c.solid, 0.35);
+    setOpacity(mats.tooth, opSolid * (1 - xray) + 0.2 * xray);
+    const inside = xray > 0.01;
+    // pulp: cleared from the roof down to the root tips as the canals are shaped
+    const level = H.roof + 0.01 - (H.roof - H.apex + 0.02) * shape;
+    planes.pulpBelow.constant = hAt(level);
+    if (refs.pulp.current) refs.pulp.current.visible = inside && shape < 0.999;
+    // the files show through the pulp while they are in it
+    setOpacity(mats.pulp, 1 - 0.5 * files);
+    if (refs.empty.current) refs.empty.current.visible = inside && shape > 0.001 && obt < 0.999;
+    // gutta-percha: from the root tips up to the orifices
+    planes.guttaBelow.constant = hAt(H.apex + (H.orifice + 0.01 - H.apex) * obt);
+    if (refs.gutta.current) refs.gutta.current.visible = obt > 0.001;
+    // access: drilled from the surface down to the chamber floor
+    planes.accessAbove.constant = -hAt(accTopH - (accTopH - accBotH) * access);
+    if (refs.access.current) refs.access.current.visible = access > 0.001 && inside;
+    if (refs.seal.current) {
+      refs.seal.current.visible = seal > 0.001;
+      mats.seal.opacity = Math.min(1, seal * 1.5);
+      mats.seal.transparent = mats.seal.opacity < 0.995;
+    }
+    if (refs.bur.current) {
+      const on = access > 0.001 && access < 0.999;
+      refs.bur.current.visible = on;
+      if (on) {
+        refs.bur.current.position.copy(accTop).addScaledVector(up, -(accTopH - accBotH) * access);
+        refs.bur.current.quaternion.copy(upQ);
+        refs.bur.current.rotateY(clock.elapsedTime * 25);
+      }
+    }
+    // dam: lowered onto the teeth
+    if (refs.dam.current) {
+      refs.dam.current.visible = dam > 0.001;
+      refs.dam.current.position.copy(up).multiplyScalar(1.2 * (1 - ease(dam)));
+      setOpacity(mats.dam, Math.min(1, dam * 1.4) * (1 - 0.6 * xray)); // see-through with the tooth
+    }
+    // files: lowered into the canals; while shaping they work up and down
+    if (refs.files.current) {
+      refs.files.current.visible = files > 0.001;
+      const work = shape > 0.001 && shape < 0.999 ? 0.025 * Math.sin(clock.elapsedTime * 9) : 0;
+      refs.files.current.position.copy(up).multiplyScalar(0.9 * (1 - ease(files)) + work);
+    }
+    if (refs.tooth.current) refs.tooth.current.visible = mats.tooth.opacity > 0.01;
+  });
+  return (
+    <>
+      <mesh ref={refs.pulp} geometry={geos.pulp} material={mats.pulp} raycast={() => null} renderOrder={1} userData={{ seen: 'pulp' }} />
+      <mesh ref={refs.empty} geometry={geos.pulp} material={mats.empty} raycast={() => null} renderOrder={2} visible={false} userData={{ seen: 'pulp' }} />
+      <mesh ref={refs.gutta} geometry={geos.canals} material={mats.gutta} raycast={() => null} renderOrder={1} visible={false} userData={{ seen: 'gutta' }} />
+      <mesh ref={refs.access} geometry={geos.access} material={mats.access} raycast={() => null} renderOrder={2} visible={false} userData={{ seen: 'access' }} />
+      <group ref={refs.files} visible={false} userData={{ seen: 'files' }}>
+        {geos.files.map((f, i) => (
+          <group key={i}>
+            <mesh geometry={f.tube} material={mats.steel} raycast={() => null} />
+            <mesh geometry={f.handle} material={mats.handles[i % 2]} raycast={() => null} />
+          </group>
+        ))}
+      </group>
+      <group ref={refs.bur} visible={false} userData={{ seen: 'bur' }}>
+        <mesh geometry={burGeo[0]} material={mats.gold} raycast={() => null} />
+        <mesh geometry={burGeo[1]} material={mats.steel} raycast={() => null} />
+        <mesh geometry={burGeo[2]} material={mats.steel} raycast={() => null} />
+      </group>
+      <mesh ref={refs.tooth} geometry={geos.outer} material={mats.tooth} raycast={() => null} renderOrder={3} userData={{ seen: 'crown' }} />
+      <mesh ref={refs.seal} geometry={geos.cap} material={mats.seal} raycast={() => null} renderOrder={4} visible={false} userData={{ seen: 'seal' }} />
+      <mesh ref={refs.dam} geometry={geos.dam} material={mats.dam} raycast={() => null} renderOrder={4} visible={false} userData={{ seen: 'dam' }} />
     </>
   );
 }

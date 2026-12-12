@@ -179,4 +179,11 @@ export const SURGERY_COLORS = {
   composite: '#efe6cf',
   cotton: '#fbfaf6',
   cureLight: '#4f7dff',
+  pulp: '#c8423c',
+  canalEmpty: '#f2e3c4',
+  gutta: '#e46f2e',
+  dam: '#2f9e86',
+  fileHandle: '#e9c23a',
+  fileHandle2: '#d9534f',
+  accessWall: '#a8875a',
 } as const;

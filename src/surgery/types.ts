@@ -95,5 +95,7 @@ export interface SurgeryDef {
   extraction?: ExtractionSpec;
   /** or a filling: a cavity in the tooth's biting surface, restored (tools/surgery/filling.ts) */
   restoration?: { tooth: number; neighbours: number[] };
+  /** or a root canal treatment: the pulp opened, cleaned, shaped, filled and sealed (tools/surgery/endo.ts) */
+  endo?: { tooth: number; neighbours: number[] };
   sources: { title: string; url: string }[];
 }

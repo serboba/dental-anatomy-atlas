@@ -122,6 +122,23 @@ export interface SurgeryKit {
     /** the cotton rolls: end points and radius */
     rolls: { a: Vec3; b: Vec3; r: number }[];
   };
+  /** root canal treatment */
+  endo?: {
+    /** the tooth's triangles of each shell (the outer surface is drawn see-through; the pulp is drawn inside it) */
+    outerTris: BinRef;
+    pulpTris: BinRef;
+    /** the long axis (up, towards the bite) and the heights along it (cm from the tooth's centre): root tips,
+     *  canal orifices (where the chamber floor turns into the canals), chamber roof, top of the crown */
+    up: Vec3;
+    centre: Vec3;
+    heights: { apex: number; orifice: number; roof: number; top: number };
+    /** each canal's centre line from the orifice to the working length (0.5–1 mm short of the root tip) */
+    canals: { name: string; path: Vec3[]; lengthMm: number }[];
+    /** the access cavity: an elliptical tapered opening from the biting surface into the chamber */
+    access: { top: Vec3; bottom: Vec3; topR: [number, number]; bottomR: [number, number]; mesial: Vec3; buccal: Vec3 };
+    /** the rubber dam sheet (triangles, indexed) */
+    dam: { pos: BinRef; tris: BinRef };
+  };
   needle: { entry: Vec3; tip: Vec3; barrel: Vec3 } | null;
   /** structures the nerve block numbs (tinted while numb) */
   numb: string[];
@@ -175,6 +192,20 @@ export interface VisualState {
   fill?: number;
   /** filling: shaped and polished */
   finish?: number;
+  /** root canal: the tooth drawn see-through (radiograph look; the pulp and the files inside it show) */
+  xray?: number;
+  /** root canal: rubber dam on */
+  dam?: number;
+  /** root canal: access cavity opened into the pulp chamber */
+  access?: number;
+  /** root canal: files in the canals to the working length */
+  files?: number;
+  /** root canal: the pulp removed from the canals (cleaned and shaped) */
+  shape?: number;
+  /** root canal: the canals filled with gutta-percha (from the tips up) */
+  obturate?: number;
+  /** root canal: the access sealed (and the tooth solid again) */
+  seal?: number;
 }
 
 /** The effects in the order they play within one step, with their durations (s). */
@@ -200,6 +231,13 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['bond', 1.8],
   ['fill', 3.6],
   ['finish', 1.8],
+  ['xray', 1.0],
+  ['dam', 1.8],
+  ['access', 3.0],
+  ['files', 2.6],
+  ['shape', 3.4],
+  ['obturate', 3.2],
+  ['seal', 2.2],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */
@@ -215,4 +253,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0 };

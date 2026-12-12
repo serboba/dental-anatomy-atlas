@@ -150,6 +150,18 @@ Open: `/#g=surgery-filling/1` (not listed yet). Video: `node pipeline/record_sur
 Procedures get no static SEO pages (`resolveGuides(manifest)` in `src/seo` takes the ordinary guides only).
 Menu pictures: `public/shots/guides/surgery-<id>-1.jpg` (480 px wide, taken from the app).
 
+### Root canal treatment of 36 (`tools/surgery/endo.ts`, 2026-12-12)
+The tooth mesh of 36 has a pulp shell (chamber + one canal per root). The builder slices the pulp along the long
+axis; below the chamber each slice splits into one cross-section per canal, linked bottom-up into centre lines
+(mesial and distal). Checked: canal lines inside the pulp; files stop 0.5–1 mm short of the root tips (0.78 / 0.75
+mm); the access (elliptical, tapered, from the biting surface to the chamber floor) keeps walls ≥ 1 mm (1.79) and
+contains every orifice (straight-line entry); the rubber dam sheet is a heightfield over a polar grid round 36's
+neck, draped over the other lower teeth (smoothed, never below them, held at the neck under 36's crown bulge) and
+cuts no part of 36. Renderer `EndoTooth`: tooth see-through (`xray`), pulp cleared top-down and gutta-percha raised
+bottom-up with clipping planes, access walls clipped from the top while a bur descends, files lowered along the
+axis (they work up and down while shaping), dam lowered (see-through while the tooth is). With the dam on there is
+no orientation target (the neighbours are under it; `planViews` now allows that). Text is a draft for review.
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.
