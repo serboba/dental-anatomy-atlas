@@ -286,3 +286,33 @@ guidelines, paraphrased). Preview: `https://odont.app/?drafts` → Guides → Pr
 - Obturation: paper points, gutta-percha + sealer, lateral or warm vertical compaction.
 - Seal: composite / GIC in the access; cuspal coverage (crown/onlay) usually advised later.
 - The 3D model has ONE canal per root; the text says most lower first molars have two mesial canals.
+
+## Caldwell-Luc: root tip of 26 out of the left maxillary sinus (2026-12-12) — PLEASE REVIEW before it goes public (status: draft)
+Text in `src/surgery/caldwellLuc.ts` (written by us from standard oral-surgery teaching — Peterson's, Wikipedia
+"Caldwell-Luc surgery" / "Maxillary sinus", paraphrased). Preview: `https://odont.app/?drafts` → Guides → Procedures.
+Please check:
+- The scenario: a root tip of 26 (here the apical 3.5 mm of the palatal root) pushed into the sinus during extraction,
+  retrieved by a Caldwell-Luc approach because it lies away from the socket (through-the-socket retrieval mentioned
+  as the alternative when it lies close).
+- Imaging: cone-beam CT before surgery.
+- Anaesthesia: "often general anaesthesia"; under local: infra-orbital + PSA blocks, greater palatine block,
+  vestibular infiltration.
+- Incision: horizontal, in the vestibule from the canine to the first molar region, a few mm above the attached gum
+  (alternative: trapezoidal flap with releases); the suture line must not lie over the bony window.
+- Flap: mucoperiosteum raised to the infra-orbital foramen; the nerve stays in the flap under a broad retractor;
+  "foramen roughly in line with the pupil, about 6–10 mm below the orbital rim".
+- Window: canine fossa, above the premolar root tips, below the foramen; round bur / chisel, Kerrison rongeurs;
+  risks named: roots of 23–25, anterior superior alveolar nerve, infra-orbital nerve. "Bone often only about a
+  millimetre thick here."
+- Retrieval: suction, curette, mosquito forceps, saline rinse; "count the root tip against the extracted tooth".
+- Closure + aftercare: resorbable sutures, window left open; no nose-blowing, sneeze with the mouth open (~2 weeks),
+  cold packs, decongestant + antibiotics "where prescribed"; risks: swelling, oroantral fistula, numb cheek/lip/teeth.
+- 3D, computed (marked in the text): the **maxillary sinus is derived** (no free model has it): the hollow of the
+  model's solid maxilla keeping 1 mm bony walls and 0.5 mm from the roots, in front no further than the canine —
+  9.4 ml, 32 mm high, 36 mm long (adults vary widely, often 10–20 ml). The infra-orbital nerve's lip branches are
+  drawn by the model over the canine fossa; in reality they run in the soft tissue (the flap), so the flap and window
+  steps show only the foramen.
+- Checked on the model: window 6 × 5 mm (big enough for the tip), ≤ 1.2 mm of bone to the sinus, ≥ 4.5 mm from
+  every root (23, 24, 25, 27), ≥ 4 mm from the foramen, ≥ 3 mm from the nerve trunk, ≥ 3.5 mm above the incision;
+  the raised flap (turned up to 132°, less under the zygomatic buttress) enters no bone and uncovers the window; the
+  root tip lies inside the sinus on its floor and its way to the window runs inside the sinus.

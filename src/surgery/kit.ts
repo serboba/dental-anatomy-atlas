@@ -77,7 +77,7 @@ export interface SurgeryKit {
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva?: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef };
+  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef };
   /** incision, in cutting order, on the tissue surface */
   /** the flap turns about this line (its base) */
   flap?: { hinge: [Vec3, Vec3] };
@@ -138,6 +138,15 @@ export interface SurgeryKit {
     access: { top: Vec3; bottom: Vec3; topR: [number, number]; bottomR: [number, number]; mesial: Vec3; buccal: Vec3 };
     /** the rubber dam sheet (triangles, indexed) */
     dam: { pos: BinRef; tris: BinRef };
+  };
+  /** Caldwell-Luc: the (derived, schematic) maxillary sinus, the bony window into it, its wall, and the root tip
+   *  (local mesh, its resting place on the sinus floor, and its way out: to just behind the window, then out) */
+  antrum?: {
+    sinus: { pos: BinRef; tris: BinRef };
+    volumeMl: number;
+    window: { centre: Vec3; normal: Vec3; u: Vec3; v: Vec3; a: number; b: number };
+    wall: { pos: BinRef; tris: BinRef };
+    fragment: { pos: BinRef; tris: BinRef; rest: Vec3; quat: [number, number, number, number]; behind: Vec3; out: Vec3 };
   };
   needle: { entry: Vec3; tip: Vec3; barrel: Vec3 } | null;
   /** structures the nerve block numbs (tinted while numb) */
@@ -206,6 +215,8 @@ export interface VisualState {
   obturate?: number;
   /** root canal: the access sealed (and the tooth solid again) */
   seal?: number;
+  /** Caldwell-Luc: the root tip lifted out of the sinus through the window */
+  retrieve?: number;
 }
 
 /** The effects in the order they play within one step, with their durations (s). */
@@ -238,6 +249,7 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['shape', 3.4],
   ['obturate', 3.2],
   ['seal', 2.2],
+  ['retrieve', 3.0],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */
@@ -253,4 +265,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0 };

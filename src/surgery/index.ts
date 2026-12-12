@@ -1,8 +1,9 @@
 // All surgeries (checked by `npm run surgery -- check`). Add new ones here.
+import { CALDWELL_LUC } from './caldwellLuc.ts';
 import { FILLING } from './filling.ts';
 import { ROOT_CANAL } from './rootCanal.ts';
 import { SIMPLE_EXTRACTION } from './simpleExtraction.ts';
 import { THIRD_MOLAR } from './thirdMolar.ts';
 import type { SurgeryDef } from './types';
 
-export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL];
+export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL, CALDWELL_LUC];
