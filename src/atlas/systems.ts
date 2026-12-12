@@ -186,4 +186,7 @@ export const SURGERY_COLORS = {
   fileHandle: '#e9c23a',
   fileHandle2: '#d9534f',
   accessWall: '#a8875a',
+  sinusAir: '#8fc3e8',
+  sinusLining: '#c97a74',
+  rootTip: '#efe3c2',
 } as const;

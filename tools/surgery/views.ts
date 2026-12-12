@@ -96,6 +96,8 @@ export interface PlanViews {
   partsAt: (vs: VisualState, i: number) => Part[];
   /** a camera never stands inside (or within 3 mm of) these structures */
   solidIds: string[];
+  /** optional: directions a camera may look from (e.g. only from in front of the face for an upper-jaw procedure) */
+  dirOk?: (dir: THREE.Vector3) => boolean;
   store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef;
 }
 
@@ -105,7 +107,7 @@ export function resolvedGuide(m: Model, d: SurgeryDef) {
   return resolveGuides(manifest, [toGuide(d)])[0];
 }
 
-export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, store }: PlanViews) {
+export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, dirOk, store }: PlanViews) {
   const checks: Check[] = [];
   const guide = resolvedGuide(m, d);
   const states = walk(d).states;
@@ -228,7 +230,7 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
       let best: { view: View; value: number; scores: Score[] } | null = null;
       const ranked: { view: View; value: number }[] = [];
       for (const c0 of centresTried)
-        for (const dir of DIRS)
+        for (const dir of DIRS.filter((x) => !dirOk || dirOk(x)))
           for (let r = 0; r < MULT.length; r++) {
             const view: View = { centre: c0.toArray() as Vec3, dir: dir.toArray() as Vec3, radius: base * MULT[r] };
             if (fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;

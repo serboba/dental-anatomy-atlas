@@ -162,6 +162,32 @@ bottom-up with clipping planes, access walls clipped from the top while a bur de
 axis (they work up and down while shaping), dam lowered (see-through while the tooth is). With the dam on there is
 no orientation target (the neighbours are under it; `planViews` now allows that). Text is a draft for review.
 
+### Caldwell-Luc (`tools/surgery/antrum.ts`, `tools/surgery/sinus.ts`, 2026-12-12)
+A root tip of 26 retrieved from the left maxillary sinus through its front wall. The model has **no sinus** (no free
+model does; the maxilla mesh is a solid block), so `sinus.ts` derives one: voxels (0.5 mm) inside the maxilla that keep
+a 1 mm wall to its surface and 0.5 mm to the roots, in front no further than the canine/first premolar contact, the
+largest connected space, blurred and meshed (surface nets) — 9.4 ml, 32 × 35 × 36 mm (checked against the adult
+range; shown as schematic). The builder then:
+- grows a soft-tissue shell (mucoperiosteum, 1.3 mm) on the front of the maxilla: a grid along the arch (in front of
+  the canine → 27) × height (from the attached gum's top, found by raycasts, to above the infra-orbital foramen);
+- cuts the incision 3.5 mm above the attached gum from 23 to 26 (the row is duplicated there, walls on both sides);
+- lifts the flap about its top edge just above the foramen: the edge curves with the arch, so **each column turns
+  about its own piece of it** (per-vertex pivot + axis, `tissue.hingeP/hingeA`, read by the flap shader with
+  `localHinge`), as far as it can without entering bone or a tooth on the way (≤ 132°, less under the zygomatic
+  buttress), smoothed;
+- searches the bony window: the largest ellipse (short axis ≥ 5.2 mm so the tip passes) in the canine fossa that
+  opens the sinus through ≤ 3 mm of bone, keeps ≥ 2 mm from the roots of 23/24/25/27, ≥ 4 mm from the foramen,
+  ≥ 3 mm from the nerve trunk, ≥ 3 mm above the incision (closure on sound bone), and is uncovered by the raised
+  flap; the maxilla's triangles round it are refined into a bone patch drilled from the centre out (`bone.patchRemoveAt`
+  = elliptical radius) with a wall from the rim to the sinus;
+- the root tip: the apical 3.5 mm of 26's palatal root (roots separated by connectivity), capped, placed by search
+  at the lowest place on the sinus floor near the socket where it lies wholly inside the sinus; its way out (to just
+  behind the window, then out) is checked inside the sinus, and it must fit through the window.
+Renderer `Antrum`: the sinus as a see-through air space in the planning view (the tip glows, drawn last) and as its
+lining seen through the window; the window wall, a round bur spiralling out, a curette carrying the tip. 26 is not
+drawn. The infra-orbital nerve's lip branches lie over the canine fossa in the model (in reality in the flap): the flap
+and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras only from in front of the face).
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.

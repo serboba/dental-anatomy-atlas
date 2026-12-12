@@ -97,5 +97,8 @@ export interface SurgeryDef {
   restoration?: { tooth: number; neighbours: number[] };
   /** or a root canal treatment: the pulp opened, cleaned, shaped, filled and sealed (tools/surgery/endo.ts) */
   endo?: { tooth: number; neighbours: number[] };
+  /** or the maxillary sinus opened through its front wall (Caldwell-Luc) to retrieve a root tip of `tooth`
+   *  (tools/surgery/antrum.ts); `teeth`: whose roots the window must keep clear of */
+  antrum?: { tooth: number; teeth: number[] };
   sources: { title: string; url: string }[];
 }
