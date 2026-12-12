@@ -44,3 +44,12 @@ puppeteer-core. They write JPEG frames + `list.ffconcat` (real timestamps), then
 - Frames take ~100–400 MB; write them to a temp dir and delete after encoding. Final files go to `media/`
   (git-ignored). Review by extracting stills (`ffmpeg -ss T -frames:v 1`) and tiling them with `hstack`.
 - `pipeline/record_walkthrough.mjs` records the older 16:9 surgery-prototype walkthrough.
+
+### Cinematic reels (2026-12-12)
+`pipeline/cine/` renders a vertical 1080×1920 reel frame by frame on a virtual clock, with the app UI and labels
+hidden: per frame it sets the surgery's visual state (`__odontSurgery.pose`) and the camera (`__odontSurgery.lookAt`),
+plus an HTML caption with a soft fade behind it. Shots are data in `extraction.mjs` (step, duration, start/end
+camera in the tooth's own directions, state as a function of t). `--stills` renders start/middle/end of each shot
+for checking the camera; `--only=2,5` limits to shots. About 1 s per frame without a GPU (30 s reel ≈ 20 min).
+Encode: `ffmpeg -framerate 30 -i <out>/frames-ext/%05d.jpg -f lavfi -i anullsrc -vf "scale=1080:1920,format=yuv420p"
+-c:v libx264 -crf 18 -c:a aac -shortest media/extraction-reel.mp4`. Needs build + preview.
