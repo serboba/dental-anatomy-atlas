@@ -20,7 +20,7 @@ export async function open(surgery, step = 1) {
     await new Promise((r) => setTimeout(r, 100));
   }
   await p.addStyleTag({ content: '.atlas-guide-label, .atlas-label, .atlas-guide, .atlas-status { display: none !important; }' });
-  await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 500));
+  await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 3000)); // margin: a slow frame can pass a short target
   await p.clock.runFor(2000);
   return { b, p };
 }
