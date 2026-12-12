@@ -53,3 +53,7 @@ camera in the tooth's own directions, state as a function of t). `--stills` rend
 for checking the camera; `--only=2,5` limits to shots. About 1 s per frame without a GPU (30 s reel ≈ 20 min).
 Encode: `ffmpeg -framerate 30 -i <out>/frames-ext/%05d.jpg -f lavfi -i anullsrc -vf "scale=1080:1920,format=yuv420p"
 -c:v libx264 -crf 18 -c:a aac -shortest media/extraction-reel.mp4`. Needs build + preview.
+`rootcanal.mjs` (root canal of 36, frames in `<out>/frames-rc`) jumps the virtual clock with `clock.fastForward`
+instead of `runFor`: one rendered frame per video frame and one per step change (the app's 0.9 s camera move is
+finished in a single frame). That is several times faster than `runFor`, which renders every 16 ms of virtual time;
+opening the page still takes ~2 min.
