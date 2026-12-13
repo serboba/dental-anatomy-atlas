@@ -72,8 +72,13 @@ export default function AtlasViewer() {
 function GuideLandmarks({ colors }: { colors: Record<string, string> }) {
   const { landmarkById } = useAtlas();
   const geom = useMemo(() => new THREE.SphereGeometry(0.3, 20, 14), []);
+  // keep the marker about the same size on screen: in close-ups a fixed 3 mm ball covers the field
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ camera }) => {
+    for (const m of group.current?.children ?? []) m.scale.setScalar(Math.min(1, Math.max(0.12, camera.position.distanceTo(m.position) / 16)));
+  });
   return (
-    <>
+    <group ref={group}>
       {Object.entries(colors).map(([id, color]) =>
         landmarkById[id] ? (
           <mesh key={id} position={landmarkById[id].position} geometry={geom} renderOrder={25} raycast={() => null}>
@@ -81,7 +86,7 @@ function GuideLandmarks({ colors }: { colors: Record<string, string> }) {
           </mesh>
         ) : null,
       )}
-    </>
+    </group>
   );
 }
 
