@@ -6,10 +6,10 @@ const S = process.env.CINE_OUT ?? '/tmp/odont-cine/'; fs.mkdirSync(S, { recursiv
 const STILLS = process.argv.includes('--stills');
 const FPS = 30;
 const ID = 'caldwell-luc';
-// geometry from the kit (public/models/surgery/caldwell-luc.json → antrum.window, views)
-const WIN = [3.0613, 2.1381, 2.5733], WN = [0.2837, -0.3297, 0.9004];
-const SINUS = [2.3954, 2.5018, 1.6411], INC = [2.791, 1.2808, 3.0076], FLAP = [2.9741, 1.4855, 2.7828];
-const TIP = [3.1469, 2.0387, 2.8449];
+// geometry read from the kit (window, and the centres the app's own step views frame)
+const KIT = JSON.parse(fs.readFileSync(new URL('../../public/models/surgery/caldwell-luc.json', import.meta.url)));
+const WIN = KIT.antrum.window.centre;
+const [SINUS, , INC, FLAP, , TIP] = KIT.views.map((v) => v.phone.centre);
 const goStep = async (p, id, step) => {
   await p.evaluate((h) => { location.hash = h; }, `#g=surgery-${id}/${step}`);
   for (let i = 0; i < 3; i++) await p.clock.fastForward(1500);

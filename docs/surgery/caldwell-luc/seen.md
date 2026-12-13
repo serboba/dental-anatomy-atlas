@@ -11,27 +11,27 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 1 "Locate the root tip" (desktop): orientation: 25 — seen 35%, size 19%
 - ✓ step 2 "Anaesthesia" (desktop): the upper left teeth going numb (23, 24, 25, 27) — seen 60%, size 21%
 - ✓ step 2 "Anaesthesia" (desktop): orientation: 23 — seen 54%, size 11%
-- ✓ step 3 "Incision in the vestibule" (desktop): the incision in the vestibule — seen 96%, size 75%
-- ✓ step 3 "Incision in the vestibule" (desktop): orientation: 23 — seen 38%, size 20%
-- ✓ step 4 "Raise the flap" (desktop): the raised flap and the canine fossa under it — seen 62%, size 65%
-- ✓ step 4 "Raise the flap" (desktop): orientation: 25 — seen 20%, size 15%
-- ✓ step 5 "Bony window" (desktop): the bony window into the sinus — seen 93%, size 66%
-- ✓ step 5 "Bony window" (desktop): orientation: the canine fossa round the window — seen 32%, size 85%
-- ✓ step 6 "Retrieve the root tip" (desktop): the root tip coming out through the window — seen 63%, size 32%
-- ✓ step 6 "Retrieve the root tip" (desktop): orientation: the canine fossa round the window — seen 54%, size 29%
-- ✓ step 7 "Close" (desktop): the sutures along the incision — seen 93%, size 53%
-- ✓ step 7 "Close" (desktop): orientation: 23 — seen 32%, size 20%
+- ✓ step 3 "Incision in the vestibule" (desktop): the incision in the vestibule — seen 94%, size 53%
+- ✓ step 3 "Incision in the vestibule" (desktop): orientation: 23 — seen 30%, size 18%
+- ✓ step 4 "Raise the flap" (desktop): the raised flap and the canine fossa under it — seen 81%, size 34%
+- ✓ step 4 "Raise the flap" (desktop): orientation: 25 — seen 29%, size 12%
+- ✓ step 5 "Bony window" (desktop): the bony window into the sinus — seen 82%, size 79%
+- ✓ step 5 "Bony window" (desktop): orientation: the canine fossa round the window — seen 21%, size 67%
+- ✓ step 6 "Retrieve the root tip" (desktop): the root tip coming out through the window — seen 66%, size 35%
+- ✓ step 6 "Retrieve the root tip" (desktop): orientation: the canine fossa round the window — seen 74%, size 34%
+- ✓ step 7 "Close" (desktop): the sutures along the incision — seen 93%, size 52%
+- ✓ step 7 "Close" (desktop): orientation: 23 — seen 33%, size 20%
 - ✓ step 1 "Locate the root tip" (phone): the sinus with the root tip of 26 on its floor — seen 90%, size 60%
 - ✓ step 1 "Locate the root tip" (phone): orientation: 25 — seen 100%, size 27%
 - ✓ step 2 "Anaesthesia" (phone): the upper left teeth going numb (23, 24, 25, 27) — seen 61%, size 30%
 - ✓ step 2 "Anaesthesia" (phone): orientation: 23 — seen 54%, size 16%
-- ✓ step 3 "Incision in the vestibule" (phone): the incision in the vestibule — seen 91%, size 70%
-- ✓ step 3 "Incision in the vestibule" (phone): orientation: 23 — seen 43%, size 22%
-- ✓ step 4 "Raise the flap" (phone): the raised flap and the canine fossa under it — seen 85%, size 55%
+- ✓ step 3 "Incision in the vestibule" (phone): the incision in the vestibule — seen 100%, size 55%
+- ✓ step 3 "Incision in the vestibule" (phone): orientation: 23 — seen 60%, size 21%
+- ✓ step 4 "Raise the flap" (phone): the raised flap and the canine fossa under it — seen 94%, size 57%
 - ✓ step 4 "Raise the flap" (phone): orientation: 25 — seen 29%, size 17%
-- ✓ step 5 "Bony window" (phone): the bony window into the sinus — seen 100%, size 46%
-- ✓ step 5 "Bony window" (phone): orientation: the canine fossa round the window — seen 50%, size 70%
-- ✓ step 6 "Retrieve the root tip" (phone): the root tip coming out through the window — seen 70%, size 43%
-- ✓ step 6 "Retrieve the root tip" (phone): orientation: the canine fossa round the window — seen 40%, size 40%
+- ✓ step 5 "Bony window" (phone): the bony window into the sinus — seen 99%, size 54%
+- ✓ step 5 "Bony window" (phone): orientation: the canine fossa round the window — seen 37%, size 64%
+- ✓ step 6 "Retrieve the root tip" (phone): the root tip coming out through the window — seen 78%, size 37%
+- ✓ step 6 "Retrieve the root tip" (phone): orientation: the canine fossa round the window — seen 48%, size 35%
 - ✓ step 7 "Close" (phone): the sutures along the incision — seen 100%, size 58%
-- ✓ step 7 "Close" (phone): orientation: 23 — seen 56%, size 22%
+- ✓ step 7 "Close" (phone): orientation: 23 — seen 55%, size 22%

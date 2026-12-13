@@ -173,8 +173,11 @@ range; shown as schematic). The builder then:
 - cuts the incision 3.5 mm above the attached gum from 23 to 26 (the row is duplicated there, walls on both sides);
 - lifts the flap about its top edge just above the foramen: the edge curves with the arch, so **each column turns
   about its own piece of it** (per-vertex pivot + axis, `tissue.hingeP/hingeA`, read by the flap shader with
-  `localHinge`), as far as it can without entering bone or a tooth on the way (≤ 132°, less under the zygomatic
-  buttress), smoothed;
+  `localHinge`), as far as it can without entering bone or a tooth on the way (≤ 132°; tissue pressed ≤ 0.3 mm
+  against a bump next to its base is allowed). The flap is one piece: its turn changes by ≤ 0.13 rad (7.5°) from
+  one column to the next and is eased, so it stretches towards the uncut ends instead of tearing into strips (an
+  earlier version let one blocked column stay flat between columns at 131° — the video showed boxes and gaps);
+- the shell thins out over its outer 6 rows/columns (no cut-out edge where it meets the rest of the face);
 - searches the bony window: the largest ellipse (short axis ≥ 5.2 mm so the tip passes) in the canine fossa that
   opens the sinus through ≤ 3 mm of bone, keeps ≥ 2 mm from the roots of 23/24/25/27, ≥ 4 mm from the foramen,
   ≥ 3 mm from the nerve trunk, ≥ 3 mm above the incision (closure on sound bone), and is uncovered by the raised

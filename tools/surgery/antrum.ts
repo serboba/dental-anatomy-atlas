@@ -114,7 +114,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   };
 
   // ---- the shell: grid over u (along the arch) × height, from just under the gum's top edge to above the foramen
-  const U0 = Math.max(0, uOfTooth(q * 10 + 3) - 0.03), U1 = 1, NU = 64;
+  const U0 = Math.max(0, uOfTooth(q * 10 + 3) - 0.03), U1 = Math.min(1, uOfTooth(q * 10 + 6) + 0.13), NU = 56; // to just past the incision's back end (further back the shell would lie on the curve of the tuberosity)
   const yTop = foramen.y + 0.45;
   const gumTop: number[] = [];
   for (let i = 0; i <= NU; i++) {
@@ -128,7 +128,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   }
   // smooth the gum line a little
   for (let it = 0; it < 3; it++) for (let i = 1; i < NU; i++) gumTop[i] = (gumTop[i - 1] + 2 * gumTop[i] + gumTop[i + 1]) / 4;
-  const uInc0 = uOfTooth(q * 10 + 3), uInc1 = Math.min(1, uOfTooth(q * 10 + 6) + 0.04);
+  const uInc0 = uOfTooth(q * 10 + 3) - 0.015, uInc1 = Math.min(1, uOfTooth(q * 10 + 6) + 0.04);
   const incY = (i: number) => gumTop[i] + INC_ABOVE_GUM;
   // rows: NB below the incision, NA above (up to the top); the incision row is duplicated inside the cut
   const NB = 8, NA = 40;
@@ -151,6 +151,17 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       kind[i].push(h.what);
     }
   }
+  // smooth the surface over the grid: the zygomatic bone's coarse facets would make the shell step (the lift below
+  // puts any point that sinks into the bone back on its surface)
+  for (let it = 0; it < 6; it++) {
+    const c = base.map((col) => col.map((p) => p.clone()));
+    for (let i = 1; i < NU; i++)
+      for (let j = 1; j < NR - 1; j++) {
+        if (j === NB) continue; // the incision row stays where it was measured
+        base[i][j] = c[i - 1][j].clone().add(c[i + 1][j]).add(c[i][j - 1]).add(c[i][j + 1]).add(c[i][j].clone().multiplyScalar(4)).multiplyScalar(1 / 8);
+      }
+    for (const i of [0, NU]) for (let j = 1; j < NR - 1; j++) if (j !== NB) base[i][j] = c[i][j - 1].clone().add(c[i][j + 1]).add(c[i][j].clone().multiplyScalar(2)).multiplyScalar(0.25);
+  }
   // smooth normals over the grid
   for (let it = 0; it < 4; it++) {
     const nn = nrm.map((col) => col.map((n) => n.clone()));
@@ -165,6 +176,16 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       }
     nrm.splice(0, nrm.length, ...nn);
   }
+  // the tissue lies on the bone, never in it: where the bone curves away from the ray (back of the jaw), the shell's
+  // inner surface could dip into it and the bone would show through in steps — lift those points out along the normal
+  const inSolid = [insideOf(boneBvh), insideOf(zygBvh)];
+  for (let i = 0; i <= NU; i++)
+    for (let j = 0; j < NR; j++) {
+      let off = 0;
+      const at = (o: number) => base[i][j].clone().addScaledVector(nrm[i][j], o);
+      while (off < 0.3 && (inSolid.some((f) => f(at(0.012 + off))) || inSolid.some((f) => f(at(0.012 + TISSUE / 2 + off))))) off += 0.01;
+      if (off > 0) base[i][j] = at(off);
+    }
   const inFlapCol = (i: number) => {
     const u = U0 + ((U1 - U0) * i) / NU;
     return u >= uInc0 && u <= uInc1;
@@ -184,13 +205,20 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   };
   const flapW = (i: number, j: number) => (inFlapCol(i) && j >= NB && j <= hingeJ ? 1 : 0);
   const bendOf = (j: number) => 1 - (j - NB) / Math.max(1, hingeJ - NB);
+  // the tissue thins out towards the shell's border (it carries on as the cheek's mucosa): no cut-out edge
+  const BORDER = 6;
+  const edgeW = (i: number, j: number) => {
+    const e = Math.min(i, NU - i, NR - 1 - j) / BORDER;
+    const t = Math.min(1, Math.max(0, e));
+    return 0.08 + 0.92 * t * t * (3 - 2 * t);
+  };
   for (let i = 0; i <= NU; i++) {
     outerId.push([]);
     innerId.push([]);
     for (let j = 0; j < NR; j++) {
       const b = base[i][j], n = nrm[i][j];
       const fl = flapW(i, j), bend = fl ? bendOf(j) : 0;
-      outerId[i].push(push(b.clone().addScaledVector(n, 0.012 + TISSUE), fl, bend, 0));
+      outerId[i].push(push(b.clone().addScaledVector(n, 0.012 + TISSUE * (fl ? 1 : edgeW(i, j))), fl, bend, 0));
       innerId[i].push(push(b.clone().addScaledVector(n, 0.012), fl, bend, 1));
     }
     if (inFlapCol(i)) {
@@ -263,13 +291,12 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     if (i < 0) return p.clone();
     return flapPoint(p, flapA[k], bendA[k], F, turn, hP[i], hA[i]);
   };
-  const inBone = [insideOf(boneBvh), insideOf(zygBvh), ...teethBvh.map((b) => insideOf(b))];
-  const blocked = (p: THREE.Vector3) => inBone.some((f) => f(p));
-  // taper the turn towards the flap's ends (the tissue beyond them is not cut)
-  const taper = (i: number) => {
-    const u = U0 + ((U1 - U0) * i) / NU;
-    return smooth(uInc0, uInc0 + 0.12, u) * (1 - smooth(uInc1 - 0.12, uInc1, u));
-  };
+  const solids = [boneBvh, zygBvh, ...teethBvh];
+  const inBone = solids.map((b) => insideOf(b));
+  const PRESS = 0.03; // soft tissue pressed ≤ 0.3 mm against the bone is not a collision
+  const blocked = (p: THREE.Vector3) => inBone.some((f, k) => f(p) && solids[k].closestPointToPoint(p)!.distance > PRESS);
+  // the flap's columns (its ends ramp down through DA below: the tissue beyond them is not cut)
+  const taper = (i: number) => (inFlapCol(i) ? 1 : 0);
   const restBlocked = new Set<number>();
   for (let i = 0; i <= NU; i++) for (let j = NB; j <= hingeJ; j++) if (flapW(i, j)) for (const id of [outerId[i][j], innerId[i][j]]) if (blocked(V(pos, 3 * id))) restBlocked.add(id);
   // each column of the flap turns as far as it can (≤ AMAX) without any of its points entering bone or a tooth on
@@ -289,16 +316,29 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     if (inFlapCol(i)) for (let x = AMAX; x > 0; x -= 0.1) if (colOk(i, x * taper(i))) { A = x * taper(i); break; }
     colA.push(A);
   }
-  let sm = colA.slice();
-  for (let it = 0; it < 6; it++) sm = sm.map((v, i) => Math.min(colA[i], (sm[Math.max(0, i - 1)] + 2 * v + sm[Math.min(NU, i + 1)]) / 4));
+  // the flap is one piece of tissue: the turn changes by at most DA from one column to the next (the free edge
+  // stretches, it never tears); every column stays within its own limit
+  const DA = 0.13;
+  const sm = colA.slice();
+  for (let it = 0; it < 2; it++) {
+    for (let i = 1; i <= NU; i++) sm[i] = Math.min(sm[i], sm[i - 1] + DA);
+    for (let i = NU - 1; i >= 0; i--) sm[i] = Math.min(sm[i], sm[i + 1] + DA);
+  }
+  // and eased: no kinks where the ramps meet the plateau
+  for (let it = 0; it < 6; it++) {
+    const c = sm.slice();
+    for (let i = 1; i < NU; i++) sm[i] = Math.min(colA[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4);
+  }
   for (let i = 0; i <= NU; i++)
     for (let j = NB; j <= hingeJ; j++) if (flapW(i, j)) for (const id of [outerId[i][j], innerId[i][j]]) turnA[id] = sm[i];
   let enter = 0;
   for (let k = 0; k < pos.length / 3; k++) if (flapA[k] && !restBlocked.has(k) && blocked(turnPt(k, V(pos, 3 * k), 1, turnA[k]))) enter++;
-  const flapCols = sm.filter((_, i) => inFlapCol(i) && taper(i) > 0.9);
+  // the turn over the flap's middle third (its ends ramp down to the uncut tissue)
+  const fc = [...Array(NU + 1).keys()].filter(inFlapCol);
+  const flapCols = fc.slice(Math.floor(fc.length / 3), Math.ceil((2 * fc.length) / 3)).map((i) => sm[i]);
   const turnBest = flapCols.length ? Math.max(...flapCols) : 0;
   const turnMin = flapCols.length ? Math.min(...flapCols) : 0;
-  checks.push({ layer: 'mechanics', what: `flap lifted up to the infra-orbital foramen and turned outwards (${((turnMin * 180) / Math.PI).toFixed(0)}–${((turnBest * 180) / Math.PI).toFixed(0)}°, less under the zygomatic buttress) without entering bone or a tooth`, ok: turnBest >= 1.2 && enter === 0, value: enter, unit: 'points inside bone' });
+  checks.push({ layer: 'mechanics', what: `flap lifted up to the infra-orbital foramen and turned outwards (${((turnMin * 180) / Math.PI).toFixed(0)}–${((turnBest * 180) / Math.PI).toFixed(0)}°, middle third; it eases off towards both ends) without entering bone or a tooth (tissue pressed ≤ 0.3 mm against a bump next to its base allowed)`, ok: turnBest >= 1.2 && enter === 0, value: enter, unit: 'points inside bone' });
   const flapAt = (F: number) => {
     const out = new Float32Array(pos.length);
     for (let k = 0; k < pos.length / 3; k++) turnPt(k, V(pos, 3 * k), F, turnA[k]).toArray(out, 3 * k);

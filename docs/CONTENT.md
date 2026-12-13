@@ -312,7 +312,8 @@ Please check:
   9.4 ml, 32 mm high, 36 mm long (adults vary widely, often 10–20 ml). The infra-orbital nerve's lip branches are
   drawn by the model over the canine fossa; in reality they run in the soft tissue (the flap), so the flap and window
   steps show only the foramen.
-- Checked on the model: window 6 × 5 mm (big enough for the tip), ≤ 1.2 mm of bone to the sinus, ≥ 4.5 mm from
-  every root (23, 24, 25, 27), ≥ 4 mm from the foramen, ≥ 3 mm from the nerve trunk, ≥ 3.5 mm above the incision;
-  the raised flap (turned up to 132°, less under the zygomatic buttress) enters no bone and uncovers the window; the
+- Checked on the model: window 7 × 6 mm (big enough for the tip), ≤ 1.2 mm of bone to the sinus, ≥ 5.8 mm from
+  every root (23, 24, 25, 27), ≥ 5 mm from the foramen, ≥ 4 mm from the nerve trunk, ≥ 3.5 mm above the incision;
+  the raised flap (about 120–130° in its middle, easing off smoothly towards both ends of the incision, which are not
+  released) enters no bone and uncovers the window; the
   root tip lies inside the sinus on its floor and its way to the window runs inside the sinus.
