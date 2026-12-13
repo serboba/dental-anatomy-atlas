@@ -291,29 +291,39 @@ guidelines, paraphrased). Preview: `https://odont.app/?drafts` → Guides → Pr
 Text in `src/surgery/caldwellLuc.ts` (written by us from standard oral-surgery teaching — Peterson's, Wikipedia
 "Caldwell-Luc surgery" / "Maxillary sinus", paraphrased). Preview: `https://odont.app/?drafts` → Guides → Procedures.
 Please check:
-- The scenario: a root tip of 26 (here the apical 3.5 mm of the palatal root) pushed into the sinus during extraction,
-  retrieved by a Caldwell-Luc approach because it lies away from the socket (through-the-socket retrieval mentioned
-  as the alternative when it lies close).
-- Imaging: cone-beam CT before surgery.
-- Anaesthesia: "often general anaesthesia"; under local: infra-orbital + PSA blocks, greater palatine block,
-  vestibular infiltration.
-- Incision: horizontal, in the vestibule from the canine to the first molar region, a few mm above the attached gum
-  (alternative: trapezoidal flap with releases); the suture line must not lie over the bony window.
-- Flap: mucoperiosteum raised to the infra-orbital foramen; the nerve stays in the flap under a broad retractor;
+- The scenario: a root tip of 26 (here the apical 3.5 mm of the palatal root) pushed into the sinus during extraction
+  and now lying on the sinus floor about 1 cm in front of the socket — out of reach through it, so the sinus is opened
+  from the front (a tip right above the socket is first sought through the socket). Two reviewers (agents) noted that
+  many surgeons today open a lateral window right over the tip rather than in the canine fossa — **please say which
+  you want taught**.
+- Imaging and planning: cone-beam CT; the socket of 26 looked at for an opening into the sinus "without probing deep
+  into it"; consent.
+- Anaesthesia: "often general anaesthesia"; under local (now shown with two needles, checked on the model):
+  infra-orbital block from the vestibule over 24, up along the tooth to just in front of the foramen; PSA block from
+  the vestibule over 27, up, back and in round the tuberosity, ~16 mm deep; then vestibular infiltration, and a
+  greater palatine block "when the socket or the palate is worked on".
+- Incision (changed): horizontal in the vestibule from the canine to the first molar, a few mm above the attached
+  gum, **with a short vertical release at each end (trapezoid flap)** so the flap turns well up, clear of the window
+  (variants in the pearl: horizontal incision alone, retracted; releases down to the gum margin).
+- Flap: raised with a periosteal elevator to the infra-orbital foramen, held up by a broad retractor (both shown);
   "foramen roughly in line with the pupil, about 6–10 mm below the orbital rim".
 - Window: canine fossa, above the premolar root tips, below the foramen; round bur / chisel, Kerrison rongeurs;
   risks named: roots of 23–25, anterior superior alveolar nerve, infra-orbital nerve. "Bone often only about a
-  millimetre thick here."
+  millimetre thick here." The neighbours' roots are shown through the bone while the window is cut.
 - Retrieval: suction, curette, mosquito forceps, saline rinse; "count the root tip against the extracted tooth".
-- Closure + aftercare: resorbable sutures, window left open; no nose-blowing, sneeze with the mouth open (~2 weeks),
-  cold packs, decongestant + antibiotics "where prescribed"; risks: swelling, oroantral fistula, numb cheek/lip/teeth.
+- Closure + aftercare (extended): flap sutured (along the releases too), window left open; **the socket of 26: a small
+  opening heals under the clot, a larger one closed at the same visit (e.g. buccal advancement flap)**; check X-ray;
+  no nose-blowing, sneeze with the mouth open (~2 weeks), no straws/smoking, chlorhexidine, cold packs, decongestant +
+  antibiotics "where prescribed", review at 7–10 days; risks: swelling, nosebleed, sinusitis, oroantral fistula,
+  numb cheek/lip/teeth, loss of vitality of the canine/premolars.
 - 3D, computed (marked in the text): the **maxillary sinus is derived** (no free model has it): the hollow of the
   model's solid maxilla keeping 1 mm bony walls and 0.5 mm from the roots, in front no further than the canine —
   9.4 ml, 32 mm high, 36 mm long (adults vary widely, often 10–20 ml). The infra-orbital nerve's lip branches are
   drawn by the model over the canine fossa; in reality they run in the soft tissue (the flap), so the flap and window
-  steps show only the foramen.
-- Checked on the model: window 7 × 6 mm (big enough for the tip), ≤ 1.2 mm of bone to the sinus, ≥ 5.8 mm from
-  every root (23, 24, 25, 27), ≥ 5 mm from the foramen, ≥ 4 mm from the nerve trunk, ≥ 3.5 mm above the incision;
-  the raised flap (about 120–130° in its middle, easing off smoothly towards both ends of the incision, which are not
-  released) enters no bone and uncovers the window; the
-  root tip lies inside the sinus on its floor and its way to the window runs inside the sinus.
+  steps show only the foramen. The socket of 26 is the shape of its roots.
+- Checked on the model: window 9 × 7 mm (big enough for the tip; classic windows are often about 1 cm), ≤ 2.5 mm of
+  bone to the sinus, ≥ 6.9 mm from every root (23, 24, 25, 27), ≥ 6 mm from the foramen, ≥ 4.5 mm from the nerve
+  trunk, ≥ 3.3 mm above the incision; the flap turns up ~160° (folded against the cheek) without entering bone and
+  uncovers the window; the root tip lies inside the sinus on its floor, 10 mm forward of the socket, and its way to
+  the window (lifted off the floor, then across) runs inside the sinus; the two needles reach their targets without
+  touching bone or teeth.

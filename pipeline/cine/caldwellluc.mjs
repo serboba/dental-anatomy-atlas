@@ -24,26 +24,26 @@ const lerpCam = (a, b, t) => {
 const Z = { solid: 1, xray: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, retrieve: 0, sutures: 0 };
 const N1 = { ...Z, numb: 1 };
 const SHOTS = [
-  { step: 1, dur: 5, cap: ['Root tip in the sinus', 'pushed up while extracting 26'],
-    a: cam(SINUS, [0.45, 0.05, 1], 20), b: cam(SINUS, [0.727, 0.107, 0.679], 11.5),
-    pose: (t) => ({ ...Z, solid: 1 - ease((t - 0.1) / 0.4), xray: ease((t - 0.2) / 0.4) }) },
-  { step: 2, dur: 4, cap: ['Numb it', 'infra-orbital + superior alveolar nerves'],
-    a: cam([2.13, 0.2, 2.35], [0.95, -0.05, 0.3], 19), b: cam([2.13, 0.2, 2.35], [0.86, -0.06, 0.51], 16),
-    pose: (t) => ({ ...Z, numb: ease((t - 0.1) / 0.7) }) },
+  { step: 1, dur: 5.5, cap: ['Root tip in the sinus', '1 cm in front of the empty socket of 26'],
+    a: cam(SINUS, [0.45, 0.05, 1], 20), b: cam(SINUS, [0.727, 0.107, 0.679], 11),
+    pose: (t) => ({ ...Z, solid: 1 - ease(t / 0.3), xray: ease(t / 0.3) }) },
+  { step: 2, dur: 6.5, cap: ['Numb it', 'infra-orbital + posterior superior alveolar blocks'],
+    a: cam([2.4, 1.2, 1.9], [0.95, -0.15, 0.35], 17), b: cam([2.4, 1.2, 1.9], [0.9, -0.2, 0.45], 14),
+    pose: (t) => ({ ...Z, needle: ease(t / 0.8), numb: ease((t - 0.55) / 0.4) }) },
   { step: 3, dur: 4, cap: ['Incision', 'high in the vestibule, canine to first molar'],
     a: cam(INC, [0.6, 0.3, 0.75], 11), b: cam(INC, [0.85, 0.472, 0.233], 9),
     pose: (t) => ({ ...N1, incision: ease((t - 0.1) / 0.75) }) },
-  { step: 4, dur: 4, cap: ['Raise the flap', 'up to the infra-orbital foramen'],
-    a: cam(FLAP, [0.85, 0.3, 0.45], 10), b: cam(FLAP, [0.757, 0.371, 0.538], 9.5),
-    pose: (t) => ({ ...N1, incision: 1, flap: ease((t - 0.05) / 0.8) }) },
-  { step: 5, dur: 5, cap: ['Open a bony window', 'canine fossa, clear of the roots'],
-    a: cam(lerp(FLAP, WIN, 0.5), [0.6, 0.0, 0.8], 8), b: cam(WIN, [0.318, -0.258, 0.912], 4.2),
-    pose: (t) => ({ ...N1, incision: 1, flap: 1, bone: ease((t - 0.25) / 0.7) }) },
-  { step: 6, dur: 5, cap: ['Lift out the root tip', 'a curette through the window'],
-    a: cam(TIP, [0.318, -0.258, 0.912], 4.2), b: cam(TIP, [-0.2, -0.25, 0.9], 4.2),
-    pose: (t) => ({ ...N1, incision: 1, flap: 1, bone: 1, retrieve: ease((t - 0.1) / 0.8) }) },
+  { step: 4, dur: 4.5, cap: ['Raise the flap', 'periosteal elevator, up to the foramen'],
+    a: cam(FLAP, [0.85, 0.3, 0.45], 10.5), b: cam(FLAP, [0.757, 0.371, 0.538], 10),
+    pose: (t) => ({ ...N1, incision: 1, flap: Math.min(1, ease((t - 0.05) / 0.8)) }) },
+  { step: 5, dur: 5.5, cap: ['Open a bony window', 'above the roots (grey), below the foramen'],
+    a: cam(lerp(FLAP, WIN, 0.5), [0.6, 0.0, 0.8], 9), b: cam(WIN, [0.318, -0.258, 0.912], 6.2),
+    pose: (t) => ({ ...N1, incision: 1, flap: 1, bone: ease((t - 0.2) / 0.7) }) },
+  { step: 6, dur: 5.5, cap: ['Lift out the root tip', 'curette and suction through the window'],
+    a: cam(TIP, [0.318, -0.258, 0.912], 6), b: cam(TIP, [-0.1, -0.25, 0.9], 5.6),
+    pose: (t) => ({ ...N1, incision: 1, flap: 1, bone: 1, retrieve: ease((t - 0.08) / 0.84) }) },
   { step: 7, dur: 5.5, cap: ['Close over sound bone', 'free 3D dental anatomy · odont.app'],
-    a: cam(INC, [0.452, 0.006, 0.892], 9), b: cam(SINUS, [0.55, 0.1, 0.85], 16),
+    a: cam(INC, [0.452, 0.006, 0.892], 9.5), b: cam(SINUS, [0.55, 0.1, 0.85], 16),
     pose: (t) => ({ ...N1, incision: 1, bone: 1, retrieve: 1, flap: 1 - ease(t / 0.35), sutures: ease((t - 0.3) / 0.4) }) },
 ];
 
@@ -68,7 +68,7 @@ for (const [i, sh] of SHOTS.entries()) {
   if (ONLY && !ONLY.includes(i + 1)) continue;
   await goStep(p, ID, sh.step);
   const N = Math.round(sh.dur * FPS);
-  const ts = STILLS ? [0, 0.5, 1] : [...Array(N).keys()].map((k) => k / (N - 1));
+  const ts = STILLS ? (process.argv.find((x) => x.startsWith('--ts='))?.slice(5).split(',').map(Number) ?? [0, 0.5, 1]) : [...Array(N).keys()].map((k) => k / (N - 1));
   for (const t of ts) {
     const c = lerpCam(sh.a, sh.b, ease(t));
     await set(p, c, sh.pose(t));

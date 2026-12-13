@@ -189,4 +189,5 @@ export const SURGERY_COLORS = {
   sinusAir: '#8fc3e8',
   sinusLining: '#c97a74',
   rootTip: '#efe3c2',
+  rootGhost: '#7d93a3',
 } as const;

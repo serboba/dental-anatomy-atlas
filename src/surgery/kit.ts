@@ -146,9 +146,17 @@ export interface SurgeryKit {
     volumeMl: number;
     window: { centre: Vec3; normal: Vec3; u: Vec3; v: Vec3; a: number; b: number };
     wall: { pos: BinRef; tris: BinRef };
-    fragment: { pos: BinRef; tris: BinRef; rest: Vec3; quat: [number, number, number, number]; behind: Vec3; out: Vec3 };
+    /** the extracted tooth's socket (unindexed; front faces look into it) and the neighbours' roots (unindexed) */
+    /** periosteal elevator tip on the flap's free edge as the flap rises (11 samples, flap 0 → 1), and the retractor
+     *  blade holding the raised flap (centre, outward normal, direction away from the hinge, along the arch) */
+    tools?: { elevator: { p: Vec3; n: Vec3 }[]; retractor: { p: Vec3; n: Vec3; up: Vec3; along: Vec3 } };
+    socket?: BinRef;
+    roots?: BinRef;
+    fragment: { pos: BinRef; tris: BinRef; rest: Vec3; quat: [number, number, number, number]; via?: Vec3; behind: Vec3; out: Vec3 };
   };
   needle: { entry: Vec3; tip: Vec3; barrel: Vec3 } | null;
+  /** several injections, given one after the other while `needle` runs 0 → 1 (each goes in, stays, comes out) */
+  needles?: { label: string; entry: Vec3; tip: Vec3; barrel: Vec3 }[];
   /** structures the nerve block numbs (tinted while numb) */
   numb: string[];
   sutures: { p: Vec3; n: Vec3; t: Vec3 }[];

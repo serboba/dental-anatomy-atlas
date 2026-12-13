@@ -208,7 +208,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   // the tissue thins out towards the shell's border (it carries on as the cheek's mucosa): no cut-out edge
   const BORDER = 6;
   const edgeW = (i: number, j: number) => {
-    const e = Math.min(i, NU - i, NR - 1 - j) / BORDER;
+    const e = Math.min(i / BORDER, (NU - i) / BORDER, (NR - 1 - j) / BORDER, j / 3);
     const t = Math.min(1, Math.max(0, e));
     return 0.08 + 0.92 * t * t * (3 - 2 * t);
   };
@@ -237,16 +237,33 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   })();
   const vO = (i: number, j: number, lower: boolean) => (lower && j === NB && dupO.has(i) ? dupO.get(i)! : outerId[i][j]);
   const vI = (i: number, j: number, lower: boolean) => (lower && j === NB && dupI.has(i) ? dupI.get(i)! : innerId[i][j]);
+  // a short vertical release at the flap's front end (canine), from the incision up to the flap's base: there the
+  // flap is cut free of the tissue in front of it, so it can be turned right up over the window (without it, it eases
+  // off towards the end of the incision and stands out like a shelf over the window)
+  const i0 = [...Array(NU + 1).keys()].find(inFlapCol)!;
+  const i1 = [...Array(NU + 1).keys()].filter(inFlapCol).pop()!;
+  // and one at its back end (first molar): a trapezoid flap that turns up as one piece over its whole length
+  const inRelease = (i: number, j: number) => (i === i0 - 1 || i === i1) && j >= NB && j < hingeJ;
   for (let i = 0; i < NU; i++)
     for (let j = 0; j < NR - 1; j++) {
+      if (inRelease(i, j)) continue;
       const lower = j < NB; // the quad below the incision uses the lower copies of the incision row
       quad(vO(i, j, lower), vO(i + 1, j, lower), vO(i, j + 1, lower), vO(i + 1, j + 1, lower), testN);
       quad(vI(i, j, lower), vI(i + 1, j, lower), vI(i, j + 1, lower), vI(i + 1, j + 1, lower), !testN);
     }
   // walls: the shell's border and both sides of the incision
+  // the walls get their own copies of the vertices: shared with the surfaces, their normals would bend the surfaces'
+  // shading at the border and along the (still closed) incision — a dark line before anything is cut
+  const wallSrc = new Map<number, number>();
+  const dupV = (k: number) => {
+    const d2 = push(V(pos, 3 * k), flapA[k], bendA[k], rawA[k]);
+    wallSrc.set(d2, k);
+    return d2;
+  };
   const wall = (o1: number, o2: number, i1: number, i2: number) => {
+    [o1, o2, i1, i2] = [dupV(o1), dupV(o2), dupV(i1), dupV(i2)];
+    // one winding (the material is two-sided: both windings on the same vertices would cancel their normals)
     tris.push(o1, i1, o2, o2, i1, i2);
-    tris.push(o1, o2, i1, o2, i2, i1);
   };
   for (let i = 0; i < NU; i++) {
     wall(outerId[i][0], outerId[i + 1][0], innerId[i][0], innerId[i + 1][0]);
@@ -256,14 +273,34 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       wall(dupO.get(i)!, dupO.get(i + 1)!, dupI.get(i)!, dupI.get(i + 1)!);
     }
   }
+  for (let j = NB; j < hingeJ; j++) {
+    wall(outerId[i0 - 1][j], outerId[i0 - 1][j + 1], innerId[i0 - 1][j], innerId[i0 - 1][j + 1]);
+    wall(outerId[i0][j], outerId[i0][j + 1], innerId[i0][j], innerId[i0][j + 1]);
+    wall(outerId[i1][j], outerId[i1][j + 1], innerId[i1][j], innerId[i1][j + 1]);
+    wall(outerId[i1 + 1][j], outerId[i1 + 1][j + 1], innerId[i1 + 1][j], innerId[i1 + 1][j + 1]);
+  }
   for (let j = 0; j < NR - 1; j++) {
     wall(outerId[0][j], outerId[0][j + 1], innerId[0][j], innerId[0][j + 1]);
     wall(outerId[NU][j], outerId[NU][j + 1], innerId[NU][j], innerId[NU][j + 1]);
   }
-  const incisionPts: THREE.Vector3[] = [];
-  for (let i = 0; i <= NU; i++) if (inFlapCol(i)) incisionPts.push(V(pos, 3 * outerId[i][NB]));
+  // the incision in cutting order: down the release, then along the vestibule (with the tissue's normal at each point)
+  const incisionPts: THREE.Vector3[] = [], incN: THREE.Vector3[] = [];
+  for (let j = hingeJ - 1; j > NB; j--) {
+    incisionPts.push(V(pos, 3 * outerId[i0][j]).lerp(V(pos, 3 * outerId[i0 - 1][j]), 0.5));
+    incN.push(nrm[i0][j].clone());
+  }
+  const releaseLen = incisionPts.reduce((s2, p, k) => (k ? s2 + p.distanceTo(incisionPts[k - 1]) : 0), 0);
+  for (let i = 0; i <= NU; i++) if (inFlapCol(i)) {
+    incisionPts.push(V(pos, 3 * outerId[i][NB]));
+    incN.push(nrm[i][NB].clone());
+  }
+  for (let j = NB + 1; j < hingeJ; j++) {
+    incisionPts.push(V(pos, 3 * outerId[i1][j]).lerp(V(pos, 3 * outerId[i1 + 1][j]), 0.5));
+    incN.push(nrm[i1][j].clone());
+  }
   const incLen = incisionPts.reduce((s, p, k) => (k ? s + p.distanceTo(incisionPts[k - 1]) : 0), 0);
   checks.push({ layer: 'region', what: `incision in the vestibule, ${(INC_ABOVE_GUM * 10).toFixed(1)} mm above the attached gum, from the canine to the first molar`, ok: incisionPts.length > 4 && incLen > 1.5, value: incLen * 10, unit: 'mm long' });
+  checks.push({ layer: 'region', what: 'vertical releases at both ends (canine, first molar), from the incision up to the flap\'s base: a trapezoid flap', ok: releaseLen > 0.4, value: releaseLen * 10, unit: 'mm' });
   checks.push({ layer: 'region', what: 'the incision runs through soft tissue lying on bone (not on a tooth or the attached gum)', ok: [...Array(NU + 1).keys()].filter(inFlapCol).every((i) => kind[i][NB] === 'bone' || kind[i][NB] === 'zyg') });
 
   // ---- the flap turns outwards about its top edge (just above the foramen), the free edge (incision) first. The top
@@ -301,7 +338,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   for (let i = 0; i <= NU; i++) for (let j = NB; j <= hingeJ; j++) if (flapW(i, j)) for (const id of [outerId[i][j], innerId[i][j]]) if (blocked(V(pos, 3 * id))) restBlocked.add(id);
   // each column of the flap turns as far as it can (≤ AMAX) without any of its points entering bone or a tooth on
   // the way (checked at 6 angles along the arc); then smoothed along the incision (never above a column's own limit)
-  const AMAX = 2.3;
+  const AMAX = 2.8; // (≈ 160°: folded right up against the cheek, out of the way)
   const colOk = (i: number, A: number) => {
     for (let j = NB; j <= hingeJ; j++)
       for (const id of [outerId[i][j], innerId[i][j]]) {
@@ -321,16 +358,20 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const DA = 0.13;
   const sm = colA.slice();
   for (let it = 0; it < 2; it++) {
-    for (let i = 1; i <= NU; i++) sm[i] = Math.min(sm[i], sm[i - 1] + DA);
-    for (let i = NU - 1; i >= 0; i--) sm[i] = Math.min(sm[i], sm[i + 1] + DA);
+    for (let i = 1; i <= NU; i++) if (i !== i0) sm[i] = Math.min(sm[i], sm[i - 1] + DA); // (no ramp at the release)
+    for (let i = NU - 1; i >= 0; i--) if (i !== i1) sm[i] = Math.min(sm[i], sm[i + 1] + DA);
   }
   // and eased: no kinks where the ramps meet the plateau
   for (let it = 0; it < 6; it++) {
     const c = sm.slice();
-    for (let i = 1; i < NU; i++) sm[i] = Math.min(colA[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4);
+    for (let i = 1; i < NU; i++) sm[i] = Math.min(colA[i], i === i0 ? (2 * c[i] + c[i + 1]) / 3 : i === i1 ? (c[i - 1] + 2 * c[i]) / 3 : i === i0 - 1 || i === i1 + 1 ? c[i] : (c[i - 1] + 2 * c[i] + c[i + 1]) / 4);
   }
   for (let i = 0; i <= NU; i++)
     for (let j = NB; j <= hingeJ; j++) if (flapW(i, j)) for (const id of [outerId[i][j], innerId[i][j]]) turnA[id] = sm[i];
+  for (const [d2, src] of wallSrc) {
+    turnA[d2] = turnA[src];
+    colOfVert[d2] = colOfVert[src];
+  }
   let enter = 0;
   for (let k = 0; k < pos.length / 3; k++) if (flapA[k] && !restBlocked.has(k) && blocked(turnPt(k, V(pos, 3 * k), 1, turnA[k]))) enter++;
   // the turn over the flap's middle third (its ends ramp down to the uncut tissue)
@@ -338,7 +379,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const flapCols = fc.slice(Math.floor(fc.length / 3), Math.ceil((2 * fc.length) / 3)).map((i) => sm[i]);
   const turnBest = flapCols.length ? Math.max(...flapCols) : 0;
   const turnMin = flapCols.length ? Math.min(...flapCols) : 0;
-  checks.push({ layer: 'mechanics', what: `flap lifted up to the infra-orbital foramen and turned outwards (${((turnMin * 180) / Math.PI).toFixed(0)}–${((turnBest * 180) / Math.PI).toFixed(0)}°, middle third; it eases off towards both ends) without entering bone or a tooth (tissue pressed ≤ 0.3 mm against a bump next to its base allowed)`, ok: turnBest >= 1.2 && enter === 0, value: enter, unit: 'points inside bone' });
+  checks.push({ layer: 'mechanics', what: `flap lifted up to the infra-orbital foramen and turned outwards (${((turnMin * 180) / Math.PI).toFixed(0)}–${((turnBest * 180) / Math.PI).toFixed(0)}°, middle third; free at both releases) without entering bone or a tooth (tissue pressed ≤ 0.3 mm against a bump next to its base allowed)`, ok: turnBest >= 1.2 && enter === 0, value: enter, unit: 'points inside bone' });
   const flapAt = (F: number) => {
     const out = new Float32Array(pos.length);
     for (let k = 0; k < pos.length / 3; k++) turnPt(k, V(pos, 3 * k), F, turnA[k]).toArray(out, 3 * k);
@@ -554,14 +595,16 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     fragL = Math.max(fragL, p.length());
     fragR = Math.max(fragR, Math.hypot(p.x, p.z));
   }
-  // rest: lying on the sinus floor above the socket, its long axis turned horizontal along the arch
-  // the floor point: the lowest point of the sinus within 8 mm (horizontally) of the tooth's root tips
+  // rest: displaced away from the socket (the case for opening the sinus from the front — a tip right above the
+  // socket is first sought through the socket): on the sinus floor 8–14 mm in front of the socket, towards the window
   const apexP = tpts.reduce((hi, p) => (p.y > hi.y ? p : hi), tpts[0]);
   let floor = new THREE.Vector3(0, Infinity, 0);
   for (let k = 0; k < sinus.pos.length / 3; k++) {
     const p = V(sinus.pos, 3 * k);
-    if (Math.hypot(p.x - apexP.x, p.z - apexP.z) < 0.8 && p.y < floor.y) floor = p;
+    const dh = Math.hypot(p.x - apexP.x, p.z - apexP.z);
+    if (dh >= 0.8 && dh <= 1.4 && p.z > apexP.z && p.y < floor.y) floor = p;
   }
+  const fromSocket = Math.hypot(floor.x - apexP.x, floor.z - apexP.z);
   floor.y += 0.02;
   const fragInside = (P: THREE.Vector3, Q: THREE.Quaternion) => {
     let out = 0;
@@ -589,14 +632,25 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
           }
     }
   const outAtRest = fragInside(restP, restQ);
-  checks.push({ layer: 'anatomy', what: `root tip lies inside the sinus on its floor, above the socket of ${spec.tooth}`, ok: outAtRest === 0, value: restP.distanceTo(floor) * 10, unit: 'mm from the floor point' });
+  checks.push({ layer: 'anatomy', what: `root tip lies inside the sinus on its floor, displaced ${(fromSocket * 10).toFixed(0)} mm forward from the socket of ${spec.tooth} (out of reach through the socket)`, ok: outAtRest === 0 && fromSocket >= 0.8, value: restP.distanceTo(floor) * 10, unit: 'mm from the floor point' });
   // way out: to just behind the window, then straight out through it
   const centreIn = sinus.bvh.raycastFirst(new THREE.Ray(win.c.clone(), win.n.clone().negate()), THREE.DoubleSide);
   const behind = win.c.clone().addScaledVector(win.n, -(centreIn ? centreIn.distance : win.bone) - 0.2);
   const outside = win.c.clone().addScaledVector(win.n, 0.9);
-  const wayIn: THREE.Vector3[] = [];
-  for (let k = 0; k <= 20; k++) wayIn.push(restP.clone().lerp(behind, k / 20));
-  const wayInside = wayIn.filter((p) => inSinus(p)).length / wayIn.length;
+  // lifted off the floor first (the floor dips between the roots' bulges), then across to just behind the window
+  const insideShare = (a2: THREE.Vector3, b2: THREE.Vector3) => {
+    let n2 = 0;
+    for (let k = 0; k <= 20; k++) if (inSinus(a2.clone().lerp(b2, k / 20))) n2++;
+    return n2 / 21;
+  };
+  let via = restP.clone(), wayInside = insideShare(restP, behind);
+  for (let h = 0.1; h <= 1.5 && wayInside < 0.98; h += 0.05)
+    for (const k2 of [0, 0.2, 0.4]) {
+      const v2 = restP.clone().lerp(behind, k2).add(new THREE.Vector3(0, h, 0));
+      const sh = Math.min(insideShare(restP, v2), insideShare(v2, behind));
+      if (sh > wayInside) [via, wayInside] = [v2, sh];
+      if (wayInside >= 0.98) break;
+    }
   checks.push({ layer: 'mechanics', what: 'the way from the root tip to the window runs inside the sinus (seen and reached in a straight line)', ok: wayInside >= 0.95, value: wayInside * 100, unit: '% inside' });
   checks.push({ layer: 'mechanics', what: 'the root tip fits through the window', ok: fragR * 2 + 0.06 < Math.min(win.a, win.b) * 2, value: fragR * 20, unit: 'mm thick' });
 
@@ -609,18 +663,139 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       if (acc + l >= s) {
         const p = incisionPts[k - 1].clone().lerp(incisionPts[k], (s - acc) / l);
         const t = incisionPts[k].clone().sub(incisionPts[k - 1]).normalize();
-        const ii = [...Array(NU + 1).keys()].filter(inFlapCol)[k];
-        sutures.push({ p: r3(p), n: r3(nrm[ii][NB]), t: r3(t) });
+        sutures.push({ p: r3(p), n: r3(incN[k]), t: r3(t) });
         break;
       }
       acc += l;
     }
   }
 
-  // ---- numb: the quadrant's teeth and the nerves of the area
+  // ---- numb: the quadrant's teeth (26 is gone) and the nerves of the area
   const numb = m.structures
-    .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === q) || /^(infra_orbital|anterior_superior_alveolar|middle_superior_alveolar|posterior_superior_alveolar)_nerve/.test(s.id)))
+    .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === q && s.id !== toothId) || /^(infra_orbital|anterior_superior_alveolar|middle_superior_alveolar|posterior_superior_alveolar)_nerve/.test(s.id)))
     .map((s) => s.id);
+
+  // ---- the injections, one after the other: an infra-orbital block (from the vestibule over the first premolar, up
+  // along the tooth's long axis to just in front of the foramen) and a posterior superior alveolar block (from the
+  // vestibule over the second molar, up, back and in, round the tuberosity to the nerve). Each needle's whole way in is
+  // checked clear of bone and teeth, and its syringe clear of the lower jaw and teeth.
+  const lowerObs = [m.bvh('mandible'), ...m.structures.filter((s) => s.fdi && Math.floor(s.fdi / 10) >= 3).map((s) => m.bvh(s.id))];
+  const inLower = lowerObs.map((b) => insideOf(b));
+  const segClear = (a2: THREE.Vector3, b2: THREE.Vector3, test: (p: THREE.Vector3) => boolean) => {
+    const n2 = Math.max(2, Math.ceil(a2.distanceTo(b2) / 0.04));
+    for (let k = 0; k <= n2; k++) if (test(a2.clone().lerp(b2, k / n2))) return false;
+    return true;
+  };
+  const hitLower = (p: THREE.Vector3) => inLower.some((f) => f(p));
+  const SHAFT = 0.8, BARREL = 3.2; // the renderer draws the needle 8 mm beyond the entry, then the 32 mm syringe
+  const needleOk = (entry: THREE.Vector3, tip: THREE.Vector3) => {
+    if (blocked(tip) || !segClear(entry, tip, blocked)) return false;
+    const back = entry.clone().sub(tip).normalize();
+    const hub = entry.clone().addScaledVector(back, SHAFT);
+    return segClear(entry, hub.clone().addScaledVector(back, BARREL), (p) => hitLower(p) || blocked(p));
+  };
+  const nerveDist = (id: string) => {
+    const b = m.bvh(id);
+    return (p: THREE.Vector3) => (b.closestPointToPoint(p, tmp), tmp.distance);
+  };
+  type Inj = { entry: THREE.Vector3; tip: THREE.Vector3; d: number };
+  const injections: { label: string; entry: Vec3; tip: Vec3; barrel: Vec3 }[] = [];
+  // infra-orbital block
+  {
+    const dION = nerveDist(ionId);
+    const u24 = uOfTooth(q * 10 + 4);
+    const fa = archAt(u24);
+    let best: Inj | null = null;
+    for (const du of [0, -0.02, 0.02, -0.04, 0.04])
+      for (const out of [0.2, 0.35, 0.5, 0.7]) {
+        const h = surfaceHit(u24 + du, incY(colOf(u24 + du)) - 0.05);
+        if (!h) continue;
+        const entry = h.point.clone().addScaledVector(h.n, out);
+        for (const o1 of [0.08, 0.12, 0.18, 0.25])
+          for (const o2 of [0, 0.06, 0.12]) {
+            const tip = foramen.clone().addScaledVector(fa.b, o1).add(new THREE.Vector3(0, -o2, 0));
+            const L = tip.distanceTo(entry);
+            if (L < 1 || L > 2.4 || !needleOk(entry, tip)) continue;
+            const d = o1 + o2 + Math.abs(du) + out * 0.2;
+            if (!best || d < best.d) best = { entry, tip, d };
+          }
+      }
+    checks.push({ layer: 'mechanics', what: 'infra-orbital block: the needle reaches the foramen from the vestibule over the first premolar without touching bone or teeth (syringe clear of the lower jaw)', ok: !!best });
+    if (best) {
+      checks.push({ layer: 'anatomy', what: 'infra-orbital block: needle tip ↔ foramen (just in front of it, not in the canal)', ok: best.tip.distanceTo(foramen) <= 0.35, value: best.tip.distanceTo(foramen) * 10, unit: 'mm' });
+      checks.push({ layer: 'anatomy', what: 'infra-orbital block: needle tip ↔ infra-orbital nerve', ok: dION(best.tip) < 0.4, value: dION(best.tip) * 10, unit: 'mm' });
+      injections.push({ label: 'infra-orbital block', entry: r3(best.entry), tip: r3(best.tip), barrel: r3(best.entry.clone().addScaledVector(best.entry.clone().sub(best.tip).normalize(), SHAFT + BARREL)) });
+    }
+  }
+  // posterior superior alveolar block
+  {
+    const psaId = `posterior_superior_alveolar_nerve_${side}`;
+    const dPSA = nerveDist(psaId);
+    const medial = new THREE.Vector3(side === 'left' ? -1 : 1, 0, 0);
+    const up = new THREE.Vector3(0, 1, 0), backW = new THREE.Vector3(0, 0, -1);
+    let best: Inj | null = null;
+    for (const uu of [1, 0.97, 0.94])
+      for (const out of [0.2, 0.35, 0.5]) {
+        const h = surfaceHit(uu, gumTop[NU] + INC_ABOVE_GUM);
+        if (!h) continue;
+        const entry = h.point.clone().addScaledVector(h.n, out);
+        for (let a1 = 20; a1 <= 70; a1 += 5)
+          for (let a2 = 0; a2 <= 60; a2 += 10)
+            for (const L of [1.2, 1.4, 1.6, 1.8]) {
+              // up by a1 from the horizontal, turned in by a2 from straight back
+              const r1 = (a1 * Math.PI) / 180, r2 = (a2 * Math.PI) / 180;
+              const dir = backW.clone().multiplyScalar(Math.cos(r2)).addScaledVector(medial, Math.sin(r2)).multiplyScalar(Math.cos(r1)).addScaledVector(up, Math.sin(r1)).normalize();
+              const tip = entry.clone().addScaledVector(dir, L);
+              const dn = dPSA(tip);
+              if (dn < 0.08 || dn > 0.45) continue;
+              if (!needleOk(entry, tip)) continue;
+              const d = Math.abs(dn - 0.2) + Math.abs(a1 - 45) / 200 + Math.abs(a2 - 45) / 200 + Math.abs(L - 1.6) / 4;
+              if (!best || d < best.d) best = { entry, tip, d };
+            }
+      }
+    checks.push({ layer: 'mechanics', what: 'posterior superior alveolar block: the needle passes up, back and in round the tuberosity without touching bone or teeth (syringe clear of the lower jaw)', ok: !!best });
+    if (best) {
+      checks.push({ layer: 'anatomy', what: 'posterior superior alveolar block: needle tip ↔ the nerve (1–4.5 mm: close, not in it)', ok: dPSA(best.tip) >= 0.08 && dPSA(best.tip) <= 0.45, value: dPSA(best.tip) * 10, unit: 'mm' });
+      checks.push({ layer: 'anatomy', what: 'posterior superior alveolar block: depth of the needle (about 16 mm)', ok: best.tip.distanceTo(best.entry) >= 1.1 && best.tip.distanceTo(best.entry) <= 1.9, value: best.tip.distanceTo(best.entry) * 10, unit: 'mm' });
+      injections.push({ label: 'posterior superior alveolar block', entry: r3(best.entry), tip: r3(best.tip), barrel: r3(best.entry.clone().addScaledVector(best.entry.clone().sub(best.tip).normalize(), SHAFT + BARREL)) });
+    }
+  }
+
+  // ---- instruments that handle the flap, at the column over the window: the periosteal elevator under the flap's
+  // free edge while it is raised (its tip on the edge's inner side, against the bone), the retractor holding the raised
+  // flap up (its blade on the flap's outer surface near the free edge)
+  const iWin = [...Array(NU + 1).keys()].filter(inFlapCol).sort((x, y) => base[x][NB].distanceTo(win.c) - base[y][NB].distanceTo(win.c))[0];
+  const edgeAt = (F: number) => {
+    const o = outerId[iWin][NB], i2 = innerId[iWin][NB];
+    const po = turnPt(o, V(pos, 3 * o), F, turnA[o]), pi = turnPt(i2, V(pos, 3 * i2), F, turnA[i2]);
+    return { inner: pi, outer: po, n: po.clone().sub(pi).normalize() };
+  };
+  const elevator = Array.from({ length: 11 }, (_, k) => {
+    const e = edgeAt(k / 10);
+    return { p: r3(e.inner.clone().addScaledVector(e.n, -0.01)), n: r3(e.n) };
+  });
+  const e1 = edgeAt(1);
+  const hingeMid = hP[iWin];
+  const retractor = { p: r3(e1.outer.clone().addScaledVector(e1.n, 0.02)), n: r3(e1.n), up: r3(e1.outer.clone().sub(hingeMid).normalize()), along: r3(hA[iWin]) };
+  checks.push({ layer: 'mechanics', what: 'retractor blade on the raised flap stays clear of the window (the flap is held away from the bone being drilled)', ok: e1.outer.distanceTo(win.c) > Math.max(win.a, win.b) + 0.2, value: e1.outer.distanceTo(win.c) * 10, unit: 'mm from the window centre' });
+
+  // ---- the socket of 26 (the tooth is out; its root tip is in the sinus) and the roots of its neighbours: the part
+  // of each tooth above the gum line, in the bone. The socket is the roots' surface turned inside out (it is looked
+  // into); the neighbours' roots are shown through the bone where the sinus floor and the window are planned.
+  const rootPart = (id: string, n: number, inside: boolean) => {
+    const a2 = geoArrays(m.geometries.get(id)!);
+    const yCut = gumTop[Math.max(0, Math.min(NU, colOf(uOfTooth(n))))] + 0.05;
+    const out: number[] = [];
+    for (let t = 0; t < a2.tris.length; t += 3) {
+      const tri = [a2.tris[t], a2.tris[t + 1], a2.tris[t + 2]];
+      if (!tri.every((k2) => a2.pos[3 * k2 + 1] > yCut)) continue;
+      for (const k2 of inside ? [tri[0], tri[2], tri[1]] : tri) out.push(a2.pos[3 * k2], a2.pos[3 * k2 + 1], a2.pos[3 * k2 + 2]);
+    }
+    return out;
+  };
+  const socketLining = rootPart(toothId, spec.tooth, true);
+  const neighbourRoots = spec.teeth.flatMap((n) => rootPart(byFdi.get(n)!, n, false));
+  checks.push({ layer: 'region', what: `the socket of ${spec.tooth} (its roots' shape, open to the sinus where the tip went through) and the roots of ${spec.teeth.join(', ')} drawn`, ok: socketLining.length > 900 && neighbourRoots.length > 900 * spec.teeth.length });
 
   // ---- visibility
   const guide = resolvedGuide(m, d);
@@ -649,8 +824,9 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     return { pos: out, tris: fragTris };
   };
   const retrievePos = (t: number) => {
-    // inside: to just behind the window (0 → 0.7), then out through it (0.7 → 1)
-    if (t <= 0.7) return restP.clone().lerp(behind, smooth(0, 0.7, t));
+    // inside: lifted off the floor (0 → 0.35), to just behind the window (→ 0.7), then out through it (0.7 → 1)
+    if (t <= 0.35) return restP.clone().lerp(via, smooth(0, 0.35, t));
+    if (t <= 0.7) return via.clone().lerp(behind, smooth(0.35, 0.7, t));
     return behind.clone().lerp(outside, smooth(0.7, 1, t));
   };
   const gumArr = meshOf('gingiva');
@@ -674,16 +850,29 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       if ((prev[k] ?? 0) === (next[k] ?? 0) || k === 'solid' || k === 'xray') continue;
       const mid = midState(prev, next, k);
       if (k === 'numb') {
-        const fdis = [3, 4, 5, 7].map((n) => q * 10 + n);
-        // their crowns (the roots are in the bone)
+        const fdis = [3, 4, 5].map((n) => q * 10 + n); // (27 lies behind them from the front)
+        // the cheek side of their crowns (the roots are in the bone; the palatal side faces away from any view here)
         const crowns = fdis.map((n) => {
           const a2 = meshOf(byFdi.get(n)!);
+          const fr = toothFrame(n, centres)!;
+          const cc = V(centres[n]), bd = V(fr.buccal);
           const keepT: number[] = [];
-          for (let t = 0; t < a2.tris.length; t += 3) if ([0, 1, 2].every((k2) => a2.pos[3 * a2.tris[t + k2] + 1] < gumTop[NU >> 1] - 0.15)) keepT.push(a2.tris[t], a2.tris[t + 1], a2.tris[t + 2]);
+          for (let t = 0; t < a2.tris.length; t += 3) {
+            const tri = [0, 1, 2].map((k2) => V(a2.pos, 3 * a2.tris[t + k2]));
+            if (tri.every((p2) => p2.y < gumTop[NU >> 1] - 0.15) && tri[0].clone().add(tri[1]).add(tri[2]).divideScalar(3).sub(cc).dot(bd) > 0) keepT.push(a2.tris[t], a2.tris[t + 1], a2.tris[t + 2]);
+          }
           return { pos: a2.pos, tris: keepT };
         });
-        add('numb', `the upper left teeth going numb (${fdis.join(', ')})`, mid, surfaceTarget(mergeArrays(crowns)), fdis.map((n) => byFdi.get(n)!), fdis.map((n) => `tooth:${n}`));
+        add('numb', `the upper left teeth going numb (${fdis.join(', ')}, cheek side)`, mid, surfaceTarget(mergeArrays(crowns)), fdis.map((n) => byFdi.get(n)!), fdis.map((n) => `tooth:${n}`));
       }
+      if (k === 'needle' && (next.needle ?? 0) > (prev.needle ?? 0))
+        injections.forEach((inj, ii) => {
+          // the needle while it is held in (its way in from the mucosa; the tip of a block lies deep, behind bone)
+          // the syringe and the needle up to where it disappears into the tissue
+          const e = V(inj.entry), t2 = V(inj.tip), bar = V(inj.barrel);
+          const ps = [...Array.from({ length: 12 }, (_, j) => bar.clone().lerp(e, j / 11)), ...Array.from({ length: 5 }, (_, j) => e.clone().lerp(t2, (0.4 * (j + 1)) / 5))];
+          add(`needle${ii}`, `syringe and needle: ${inj.label}`, { ...next, numb: 0, needle: (ii + 0.6) / injections.length }, curveTarget(ps), [], ['needle']);
+        });
       if (k === 'incision' && (next.incision ?? 0) > (prev.incision ?? 0)) add('incision', 'the incision in the vestibule', next, curveTarget(incisionPts), ['tissue'], ['incision', 'tissue']);
       if (k === 'flap' && (next.flap ?? 0) > (prev.flap ?? 0)) {
         // what the raised flap shows: the canine fossa (bone under the flap, round the window)
@@ -777,9 +966,13 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       volumeMl: +sinus.volume.toFixed(1),
       window: { centre: r3(win.c), normal: r3(win.n), u: r3(win.tu), v: r3(win.tv), a: +win.a.toFixed(4), b: +win.b.toFixed(4) },
       wall: { pos: store('f32', wallPos), tris: store('u32', wallTris) },
-      fragment: { pos: store('f32', fragPos), tris: store('u32', fragTris), rest: r3(restP), quat: [restQ.x, restQ.y, restQ.z, restQ.w].map((x) => +x.toFixed(5)) as [number, number, number, number], behind: r3(behind), out: r3(outside) },
+      tools: { elevator, retractor },
+      socket: store('f32', socketLining),
+      roots: store('f32', neighbourRoots),
+      fragment: { pos: store('f32', fragPos), tris: store('u32', fragTris), rest: r3(restP), quat: [restQ.x, restQ.y, restQ.z, restQ.w].map((x) => +x.toFixed(5)) as [number, number, number, number], via: r3(via), behind: r3(behind), out: r3(outside) },
     },
     needle: null,
+    needles: injections,
     numb,
     sutures,
     views: vis.views,

@@ -170,13 +170,17 @@ largest connected space, blurred and meshed (surface nets) — 9.4 ml, 32 × 35 
 range; shown as schematic). The builder then:
 - grows a soft-tissue shell (mucoperiosteum, 1.3 mm) on the front of the maxilla: a grid along the arch (in front of
   the canine → 27) × height (from the attached gum's top, found by raycasts, to above the infra-orbital foramen);
-- cuts the incision 3.5 mm above the attached gum from 23 to 26 (the row is duplicated there, walls on both sides);
+- cuts the incision 3.5 mm above the attached gum from 23 to 26 (the row is duplicated there, walls on both sides)
+  with a vertical release at each end up to the flap's base (a trapezoid flap: no quads across the release, walls
+  on both sides; without releases the flap had to ease off towards its ends and stood out like a shelf over the
+  window); walls get their own vertex copies with one winding (shared vertices bent the surfaces' shading into a
+  dark line before the cut; two windings on the same vertices cancelled their normals into stripes);
 - lifts the flap about its top edge just above the foramen: the edge curves with the arch, so **each column turns
   about its own piece of it** (per-vertex pivot + axis, `tissue.hingeP/hingeA`, read by the flap shader with
-  `localHinge`), as far as it can without entering bone or a tooth on the way (≤ 132°; tissue pressed ≤ 0.3 mm
-  against a bump next to its base is allowed). The flap is one piece: its turn changes by ≤ 0.13 rad (7.5°) from
-  one column to the next and is eased, so it stretches towards the uncut ends instead of tearing into strips (an
-  earlier version let one blocked column stay flat between columns at 131° — the video showed boxes and gaps);
+  `localHinge`), as far as it can without entering bone or a tooth on the way (≤ 160°, folded against the cheek;
+  tissue pressed ≤ 0.3 mm against a bump next to its base is allowed). The flap is one piece: its turn changes by
+  ≤ 0.13 rad (7.5°) from one column to the next (except across a release) and is eased (an earlier version let one
+  blocked column stay flat between columns at 131° — the video showed boxes and gaps);
 - the shell thins out over its outer 6 rows/columns (no cut-out edge where it meets the rest of the face);
 - searches the bony window: the largest ellipse (short axis ≥ 5.2 mm so the tip passes) in the canine fossa that
   opens the sinus through ≤ 3 mm of bone, keeps ≥ 2 mm from the roots of 23/24/25/27, ≥ 4 mm from the foramen,
@@ -184,11 +188,19 @@ range; shown as schematic). The builder then:
   flap; the maxilla's triangles round it are refined into a bone patch drilled from the centre out (`bone.patchRemoveAt`
   = elliptical radius) with a wall from the rim to the sinus;
 - the root tip: the apical 3.5 mm of 26's palatal root (roots separated by connectivity), capped, placed by search
-  at the lowest place on the sinus floor near the socket where it lies wholly inside the sinus; its way out (to just
-  behind the window, then out) is checked inside the sinus, and it must fit through the window.
+  on the sinus floor 8–14 mm in front of the socket (out of reach through it — the case for the front approach),
+  wholly inside the sinus; its way out (lifted off the floor to `fragment.via`, across to just behind the window,
+  then out) is checked inside the sinus, and it must fit through the window;
+- two injections (`kit.needles`, given in turn while `needle` runs 0 → 1): an infra-orbital block (vestibule over
+  24 → just in front of the foramen) and a PSA block (vestibule over 27, up/back/in ~16 mm to beside the nerve),
+  searched so each needle's way in is clear of bone and teeth and its syringe clear of the lower jaw;
+- the socket of 26 (its roots above the gum line, turned inside out) and the neighbours' roots (shown through the
+  bone in the planning view and while the window is cut); the periosteal elevator's path on the flap's free edge,
+  the retractor blade on the raised flap (`antrum.tools`).
 Renderer `Antrum`: the sinus as a see-through air space in the planning view (the tip glows, drawn last) and as its
-lining seen through the window; the window wall, a round bur spiralling out, a curette carrying the tip. 26 is not
-drawn. The infra-orbital nerve's lip branches lie over the canine fossa in the model (in reality in the flap): the flap
+lining seen through the window; the window wall, a round bur spiralling out, a curette carrying the tip (put away
+before closure), suction during retrieval, elevator and retractor; the socket of 26 and the neighbours' roots. The
+tissue shell shows only its outer surface while see-through (`seeOuter`: two layers 1 mm apart gave stripes). The infra-orbital nerve's lip branches lie over the canine fossa in the model (in reality in the flap): the flap
 and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras only from in front of the face).
 
 ## Adding a surgery

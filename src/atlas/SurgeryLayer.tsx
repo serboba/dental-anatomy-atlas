@@ -117,7 +117,7 @@ function insideOut(g: THREE.BufferGeometry): boolean {
 /** Shader patch: a flat colour for back faces (cut surfaces), and optionally per-vertex removal (bone window:
  *  `aRemove` < uBone is drilled away), the flap motion (flap vertices turn about the hinge by `aTurn`, the free edge first) and a raw
  *  colour for the tissue's inner layer and cut walls. */
-function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean; localHinge?: boolean }) {
+function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean; localHinge?: boolean; seeOuter?: boolean }) {
   const u = {
     uBack: { value: new THREE.Color(opts.back) },
     uBone: { value: 0 },
@@ -126,6 +126,7 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
     uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uPart: { value: 0 },
     uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
+    uSee: { value: 0 },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -164,12 +165,17 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
       fHead.push('uniform vec3 uRaw;', 'varying float vRaw;');
       vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRaw = aRaw;');
       fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uRaw, clamp(vRaw, 0.0, 1.0));');
+      if (opts.seeOuter) {
+        // see-through: only the outer surface (the two layers 1 mm apart would show as stripes)
+        fHead.push('uniform float uSee;');
+        fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uSee > 0.5 && (vRaw > 0.5 || !gl_FrontFacing)) discard;');
+      }
     }
     fs = fs.replace('#include <color_fragment>', `#include <color_fragment>\nif (${opts.flip ? '' : '!'}gl_FrontFacing) diffuseColor.rgb = uBack;`);
     sh.vertexShader = vHead.join('\n') + '\n' + vs;
     sh.fragmentShader = fHead.join('\n') + '\n' + fs;
   };
-  mat.customProgramCacheKey = () => `surg-${!!opts.flip}-${!!opts.remove}-${!!opts.flap}-${!!opts.raw}-${!!opts.localHinge}`;
+  mat.customProgramCacheKey = () => `surg-${!!opts.flip}-${!!opts.remove}-${!!opts.flap}-${!!opts.raw}-${!!opts.localHinge}-${!!opts.seeOuter}`;
   return u;
 }
 
@@ -354,6 +360,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.endo && nodes[kit.tooth.id] && <EndoTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.antrum && <Antrum loaded={loaded} cur={cur} />}
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
+      {kit.needles?.map((n, k) => <Needle key={k} needle={n} cur={cur} slot={[k, kit.needles!.length]} />)}
     </>
   );
 }
@@ -459,7 +466,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   }, [kit, arr]);
   const { mat, u } = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: DEBUG ? 'white' : SURGERY_COLORS.mucosa, vertexColors: DEBUG, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
-    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP });
+    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP, seeOuter: !!kit.antrum });
     // every flap vertex turns about the hinge (the flap's base) by its own angle (aTurn), as the kit planned it
     const h0 = V(kit.flap!.hinge[0]);
     u.uHinge.value.copy(h0);
@@ -477,6 +484,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   useFrame(() => {
     const c = cur.current;
     setOpacity(mat, GHOST + (1 - GHOST) * c.solid);
+    u.uSee.value = mat.transparent ? 1 : 0;
     u.uF.value = c.flap;
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
@@ -1253,7 +1261,7 @@ function Bur({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
 
 /** Nerve block: the needle advances from the insertion point to the target over the opposite premolars,
  *  stays while the anaesthetic is given, and is withdrawn as the area goes numb. */
-function Needle({ needle, cur }: { needle: NonNullable<SurgeryKit['needle']>; cur: Cur }) {
+function Needle({ needle, cur, slot }: { needle: NonNullable<SurgeryKit['needle']>; cur: Cur; slot?: [number, number] }) {
   const entry = useMemo(() => V(needle.entry), [needle]);
   const tip = useMemo(() => V(needle.tip), [needle]);
   const dir = useMemo(() => tip.clone().sub(entry).normalize(), [entry, tip]);
@@ -1274,10 +1282,19 @@ function Needle({ needle, cur }: { needle: NonNullable<SurgeryKit['needle']>; cu
     const c = cur.current;
     const g = group.current;
     if (!g) return;
-    g.visible = c.needle > 0.001 && c.numb < 0.999;
+    let depth: number;
+    if (slot) {
+      // one of several injections given in turn while `needle` runs 0 → 1: in, held (aspirate, inject), out
+      const t = Math.min(1, Math.max(0, c.needle * slot[1] - slot[0]));
+      const sm = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+      depth = t >= 1 ? 0 : t < 0.4 ? sm(t / 0.4) : t < 0.75 ? 1 : 1 - sm((t - 0.75) / 0.25);
+      g.visible = depth > 0.001;
+    } else {
+      g.visible = c.needle > 0.001 && c.numb < 0.999;
+      // the tip enters at the insertion point, advances to the target, and comes back out as the area goes numb
+      depth = c.needle * (1 - c.numb);
+    }
     if (!g.visible) return;
-    // the tip enters at the insertion point, advances to the target, and comes back out as the area goes numb
-    const depth = c.needle * (1 - c.numb);
     g.position.copy(entry.clone().addScaledVector(dir, len * depth));
     g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   });
@@ -1303,7 +1320,13 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       g.computeVertexNormals();
       return g;
     };
-    return { sinus: mk(a.sinus.pos, a.sinus.tris), wall: mk(a.wall.pos, a.wall.tris), frag: mk(a.fragment.pos, a.fragment.tris) };
+    const soup = (p?: BinRef) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(p ? (arr(p) as Float32Array) : new Float32Array(0), 3));
+      g.computeVertexNormals();
+      return g;
+    };
+    return { sinus: mk(a.sinus.pos, a.sinus.tris), wall: mk(a.wall.pos, a.wall.tris), frag: mk(a.fragment.pos, a.fragment.tris), socket: soup(a.socket), roots: soup(a.roots) };
   }, [a, arr]);
   const mats = useMemo(
     () => ({
@@ -1313,6 +1336,10 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       frag: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.rootTip, emissive: SURGERY_COLORS.gutta, emissiveIntensity: 0, roughness: 0.35, side: THREE.DoubleSide }),
       steel: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.75, roughness: 0.25 }),
       gold: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bur, metalness: 0.6, roughness: 0.35 }),
+      // the empty socket of the extracted tooth (looked into), and the neighbours' roots seen through the bone
+      socket: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.socket, roughness: 0.6, side: THREE.DoubleSide, transparent: true, forceSinglePass: true }),
+      roots: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.rootGhost, roughness: 0.5, transparent: true, depthTest: false, depthWrite: false, opacity: 0 }),
+      plastic: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.syringe, roughness: 0.4 }),
     }),
     [],
   );
@@ -1324,6 +1351,15 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       // fine suction tip / curette: a thin steel shaft with a small cup
       shaft: new THREE.CylinderGeometry(0.018, 0.022, 2.4, 10).translate(0, 1.2, 0),
       cup: new THREE.SphereGeometry(0.035, 10, 8),
+      // periosteal elevator: a flat blade at the tip, then the handle (tip at the origin, handle along +y)
+      elevBlade: new THREE.BoxGeometry(0.09, 0.5, 0.015).translate(0, 0.25, 0),
+      elevHand: new THREE.CylinderGeometry(0.06, 0.05, 2.2, 12).translate(0, 1.6, 0),
+      // retractor: a broad blade on the flap, the handle leaving towards the operator
+      retBlade: new THREE.BoxGeometry(1.1, 0.45, 0.025),
+      retHand: new THREE.CylinderGeometry(0.05, 0.05, 2.6, 10).translate(0, 1.3, 0),
+      // suction tip: a thin tube, then the hose connector
+      sucTip: new THREE.CylinderGeometry(0.03, 0.04, 1.6, 12).translate(0, 0.8, 0),
+      sucHose: new THREE.CylinderGeometry(0.06, 0.06, 0.8, 12).translate(0, 2.0, 0),
     }),
     [],
   );
@@ -1337,19 +1373,31 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   const restP = useMemo(() => V(a.fragment.rest), [a]);
   const restQ = useMemo(() => new THREE.Quaternion(...a.fragment.quat), [a]);
   const behind = useMemo(() => V(a.fragment.behind), [a]);
+  const via = useMemo(() => V(a.fragment.via ?? a.fragment.rest), [a]);
   const out = useMemo(() => V(a.fragment.out), [a]);
   const air = useRef<THREE.Mesh>(null);
   const lining = useRef<THREE.Mesh>(null);
   const wall = useRef<THREE.Mesh>(null);
   const frag = useRef<THREE.Mesh>(null);
   const bur = useRef<THREE.Group>(null);
+  const socket = useRef<THREE.Mesh>(null);
+  const roots = useRef<THREE.Mesh>(null);
+  const elev = useRef<THREE.Group>(null);
+  const retr = useRef<THREE.Group>(null);
+  const retrH = useRef<THREE.Group>(null);
+  const suc = useRef<THREE.Group>(null);
+  const T = a.tools;
+  const Y = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  // towards the operator: out of the window and down (the instruments come in through the mouth)
+  const toOperator = useMemo(() => V(a.window.normal).add(new THREE.Vector3(0, -0.8, 0)).normalize(), [a]);
   const curette = useRef<THREE.Group>(null);
   const sm = (e0: number, e1: number, x: number) => {
     const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
     return t * t * (3 - 2 * t);
   };
   // the same way as the kit checked (tools/surgery/antrum.ts retrievePos)
-  const fragPos = (t: number) => (t <= 0.7 ? restP.clone().lerp(behind, sm(0, 0.7, t)) : behind.clone().lerp(out, sm(0.7, 1, t)));
+  const fragPos = (t: number) =>
+    t <= 0.35 ? restP.clone().lerp(via, sm(0, 0.35, t)) : t <= 0.7 ? via.clone().lerp(behind, sm(0.35, 0.7, t)) : behind.clone().lerp(out, sm(0.7, 1, t));
   useFrame(({ clock }) => {
     const c = cur.current;
     const xr = c.xray ?? 0, r = c.retrieve ?? 0;
@@ -1362,7 +1410,8 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     if (wall.current) wall.current.visible = c.solid > 0.5 && c.bone > 0.97 && c.flap > 0.01;
     if (frag.current) {
       const f = frag.current;
-      f.visible = r < 0.999 || c.flap > 0.5;
+      // out of the wound before it is closed (put away as the flap comes down)
+      f.visible = r < 0.999 || c.flap > 0.999;
       f.position.copy(fragPos(r));
       f.quaternion.copy(restQ);
       // in the planning view (see-through bone) it glows, drawn over the see-through sinus, so the small tip is found
@@ -1388,10 +1437,66 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
         g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), W.n.clone().add(new THREE.Vector3(0, -0.5, 0)).normalize());
       }
     }
+    // the socket: as solid as the rest in the surgical view; in the planning view clearly seen where the tip came from
+    if (socket.current) {
+      const o = Math.max(GHOST + (1 - GHOST) * c.solid, 0.8 * xr);
+      setOpacity(mats.socket, o);
+      socket.current.visible = o > 0.01;
+    }
+    // the neighbours' roots through the bone: in the planning view (their tips reach up to the sinus floor) and while
+    // the window is cut (it keeps clear of them); gone once the root tip is out
+    if (roots.current) {
+      const o = Math.max(0.55 * xr, 0.42 * Math.min(1, c.bone * 4) * (1 - r) * (c.flap > 0.999 ? 1 : 0));
+      mats.roots.opacity = o;
+      roots.current.visible = o > 0.01;
+    }
+    if (T && elev.current) {
+      // raising the flap (not when it is laid back at the end)
+      const g = elev.current;
+      const raising = c.flap > 0.001 && c.flap < 0.999 && r < 0.5;
+      g.visible = raising;
+      if (raising) {
+        const x = c.flap * 10, k = Math.min(9, Math.floor(x)), f = x - k;
+        g.position.copy(V(T.elevator[k].p).lerp(V(T.elevator[k + 1].p), f));
+        g.quaternion.setFromUnitVectors(Y, toOperator);
+      }
+    }
+    if (T && retr.current) {
+      // holding the raised flap until it is laid back
+      const g = retr.current;
+      const holding = c.flap > 0.999 && c.sutures < 0.001;
+      g.visible = holding;
+      if (retrH.current) {
+        // the handle from the blade's front end, out and forward (clear of the window below the blade)
+        retrH.current.visible = holding;
+        const fwd = V(T.retractor.along);
+        if (fwd.z < 0) fwd.negate();
+        retrH.current.position.copy(V(T.retractor.p).addScaledVector(fwd, 0.5));
+        retrH.current.quaternion.setFromUnitVectors(Y, V(T.retractor.n).addScaledVector(fwd, 0.8).add(new THREE.Vector3(0, -0.25, 0)).normalize());
+      }
+      if (holding) {
+        const n = V(T.retractor.n), up = V(T.retractor.up), along = V(T.retractor.along);
+        g.position.copy(V(T.retractor.p));
+        const up2 = up.clone().sub(n.clone().multiplyScalar(up.dot(n))).normalize();
+        const along2 = new THREE.Vector3().crossVectors(up2, n).normalize();
+        void along;
+        g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along2, up2, n));
+      }
+    }
+    if (suc.current) {
+      // suction at the window's lower edge while the tip is lifted out (the bur brings its own saline)
+      const g = suc.current;
+      const working = r > 0.001 && r < 0.999;
+      g.visible = working;
+      if (working) {
+        g.position.copy(W.c.clone().addScaledVector(W.v, -a.window.b * 0.75).addScaledVector(W.u, -a.window.a * 0.55).addScaledVector(W.n, 0.01));
+        g.quaternion.setFromUnitVectors(Y, W.n.clone().addScaledVector(W.v, -0.7).addScaledVector(W.u, -0.4).normalize());
+      }
+    }
     if (curette.current) {
       const g = curette.current;
       // in the tip's way out, and holding it once out (until the flap is closed)
-      const working = r > 0.001 && (r < 0.999 || c.flap > 0.5);
+      const working = r > 0.001 && (r < 0.999 || c.flap > 0.999);
       g.visible = working;
       if (working) {
         const p = fragPos(r);
@@ -1412,6 +1517,22 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
         <mesh geometry={tools.burHead} material={mats.gold} raycast={() => null} />
         <mesh geometry={tools.burShank} material={mats.steel} raycast={() => null} />
         <mesh geometry={tools.burHand} material={mats.steel} raycast={() => null} />
+      </group>
+      <mesh ref={socket} geometry={geos.socket} material={mats.socket} raycast={() => null} userData={{ seen: 'socket' }} />
+      <mesh ref={roots} geometry={geos.roots} material={mats.roots} raycast={() => null} renderOrder={9} userData={{ seen: 'roots' }} />
+      <group ref={elev} visible={false} userData={{ seen: 'elevator' }}>
+        <mesh geometry={tools.elevBlade} material={mats.steel} raycast={() => null} />
+        <mesh geometry={tools.elevHand} material={mats.steel} raycast={() => null} />
+      </group>
+      <group ref={retr} visible={false} userData={{ seen: 'retractor' }}>
+        <mesh geometry={tools.retBlade} material={mats.steel} raycast={() => null} />
+      </group>
+      <group ref={retrH} visible={false} userData={{ seen: 'retractor' }}>
+        <mesh geometry={tools.retHand} material={mats.steel} raycast={() => null} />
+      </group>
+      <group ref={suc} visible={false} userData={{ seen: 'suction' }}>
+        <mesh geometry={tools.sucTip} material={mats.steel} raycast={() => null} />
+        <mesh geometry={tools.sucHose} material={mats.plastic} raycast={() => null} />
       </group>
       <group ref={curette} visible={false} userData={{ seen: 'curette' }}>
         <mesh geometry={tools.cup} material={mats.steel} raycast={() => null} />
