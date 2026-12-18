@@ -5,12 +5,12 @@ Free, non-profit 3D atlas of the head & jaws for dental students. **Live at http
 
 Read in this order before doing anything substantial:
 1. This file (rules + map)
-2. `docs/HANDOFF.md` — who the user is, how they like to work, current status, backlog, open questions
+2. `docs/HANDOFF.md` — how to work with the owner, current status, backlog, open questions
 3. The doc for your task: `docs/SEO.md`, `docs/ROADMAP.md`, `docs/DEPLOY.md`, `docs/MODEL_PIPELINE.md`, `docs/TESTING.md`, `docs/CONTENT.md`, `docs/LESSONS.md`
 
-## The user
-A dental student (domain expert, not a programmer). Writes short, informal messages, often from a phone
-via remote control. Wants: plain-language answers, a professional/polished look, proof (screenshots,
+## The project owner
+The dental domain expert (not a programmer). Writes short, informal messages, often from a phone.
+Wants: plain-language answers, a professional/polished look, proof (screenshots,
 videos) rather than claims, and sensible defaults instead of many questions. Medical content must be
 flagged for their review — never present unverified clinical claims as fact.
 

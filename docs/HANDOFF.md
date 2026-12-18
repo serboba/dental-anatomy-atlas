@@ -1,14 +1,14 @@
 # Handoff — state of the project (last updated 2026-12-05)
 
 ## The user and how to work with them
-- Dental student; owner of the project and the medical expert. Not a programmer, but technically curious.
-- Messages are short, informal, sometimes typed on a phone (remote control). Infer intent generously,
+- The owner is the project's dental expert; not a programmer, but technically curious.
+- Messages are short, informal, sometimes typed on a phone. Infer intent generously,
   pick sensible defaults, ask only when it really changes the outcome (use concise multiple-choice).
 - Explain results in plain language, without jargon; lead with the outcome. Show screenshots or videos —
   the user evaluates visually and often spots bugs on their own iPhone.
 - Be honest about what was not verified (e.g. "tested in Chrome emulation, not on a real iPhone").
 - They care about: professional look, phone experience, accuracy for dentists, free & non-profit, low cost.
-- The old machine had little disk space (~16 GB free); still be frugal and clean up temp files.
+- Be frugal with disk space and clean up temp files.
 
 ## Product
 - **Odont** — https://odont.app (domain bought by the user at Cloudflare Registrar, Dec 2026).
