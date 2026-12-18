@@ -138,6 +138,13 @@ export function About({ open, onClose, onTour }: { open: boolean; onClose: () =>
           </p>
         </section>
 
+        <section>
+          <h3>Made by</h3>
+          <p>
+            <A href="https://www.linkedin.com/in/servet-bora-bayraktar">Servet Bora Bayraktar</A> (LinkedIn)
+          </p>
+        </section>
+
         {SITE.contact && (
           <section>
             <h3>Found a mistake?</h3>
