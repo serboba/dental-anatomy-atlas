@@ -149,6 +149,11 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   await wait(600);
   ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && !location.hash.startsWith('#g=')), 'guides: close returns to the atlas (and to what was selected before)');
 
+  // Unreviewed procedures must not be offered anywhere (the panel shows the IAN here, which every lower block uses)
+  const drafts = await p.evaluate(() => [...document.querySelectorAll('button, a')].map((x) => x.textContent.trim())
+    .filter((t) => /root canal treatment|caldwell|wisdom tooth \(38\)/i.test(t)));
+  ok(drafts.length === 0, 'unreviewed procedures are not offered', drafts.join(' | '));
+
   // The jaw moves: the toggle opens the mouth and closes it again
   const mouth = () => p.evaluate(() => {
     const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Open mouth');

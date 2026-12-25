@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DENTAL_NOTES, fdiLabel, landmarkNote, palmerOf, toothFacts, toothNerves, universalOf } from './dental';
 import { IconBack, IconChevron, IconClose, IconEye, IconFocus, IconIsolate, IconNeighbours, IconPage, IconShare } from './icons';
-import { useAtlas } from './store';
+import { isListed, useAtlas } from './store';
 import { SYSTEMS, SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry, SystemId } from './types';
 import { paragraphs, prepareDefinition } from './definition';
@@ -113,7 +113,7 @@ export function Details() {
         {b.replace(/ nerve$/, '')}
       </button>
     ));
-  const inGuides = guides
+  const inGuides = guides.filter(isListed)
     .map((g) => ({ g, n: g.steps.findIndex((st) => !!st.colorOf[id] || !!st.landmarkColor[id]) }))
     .filter((x) => x.n >= 0);
 
