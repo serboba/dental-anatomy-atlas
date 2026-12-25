@@ -30,17 +30,23 @@ const SHOTS = [
     a: cam(at(0, 0, 0.2), dir(0.8, 0.6, 0.45), 11), b: cam(at(0, 0, -0.2), dir(1, 0.1, 0.2), 7),
     pose: (t) => ({ ...Z, solid: 1 - ease(t / 0.4), xray: ease((t - 0.2) / 0.5) }) },
   { step: 2, dur: 4, cap: ['Numb it', 'inferior alveolar nerve block'],
-    a: cam([2.4, -0.6, 0.2], norm([-0.35, 0.55, 1]), 19), b: cam([2.9, -0.1, -0.6], norm([-0.25, 0.5, 1]), 14),
+    a: cam([1.9, -0.5, 0.6], norm([-0.35, 0.55, 1]), 24), b: cam([2.5, -0.2, 0], norm([-0.25, 0.5, 1]), 18),
     pose: (t) => ({ ...Z, needle: ease(t / 0.5), numb: ease((t - 0.35) / 0.6) }) },
   { step: 3, dur: 3.5, cap: ['Rubber dam', 'only the tooth comes through'],
     a: cam(at(0, 0, 0.6), dir(0.7, 0.5, 0.9), 13), b: cam(at(0, 0, 0.6), dir(0.6, -0.1, 1), 12),
-    pose: (t) => ({ ...Z, solid: 1, numb: 1, dam: ease(t / 0.8) }) },
-  { step: 4, dur: 4, cap: ['Open the pulp chamber', 'straight in through the biting surface'],
-    a: cam(at(0, 0, 0.5), dir(0.55, 0.1, 1), 8), b: cam(at(0, 0, 0.3), dir(0.5, 0.35, 1), 6.2),
-    pose: (t) => ({ ...OPEN, dam: 1 - 0.75 * ease((t - 0.6) / 0.4), xray: ease((t - 0.45) / 0.4), solid: 1 - ease((t - 0.45) / 0.4), access: ease(t / 0.7) }) },
+   
+    pose: (t) => ({ ...Z, solid: 1 - ease((t - 0.55) / 0.35), numb: 1, dam: ease(t / 0.8) }) },
+  { step: 4, dur: 4.5, cap: ['Open the pulp chamber', 'straight in through the biting surface'],
+    a: cam(at(0, 0, 0.7), dir(0.55, 0.15, 1), 10), b: cam(at(0, 0, 0.5), dir(0.22, 0.1, 1), 5.5),
+   
+    pose: (t) => ({ ...Z, numb: 1, dam: 1, access: Math.min(0.999, ease(t / 0.95)) }) },
+  { step: 4, dur: 3.5, cap: ['The chamber floor', 'here the canals begin'],
+    a: cam(at(0, 0, 0.5), dir(0.22, 0.1, 1), 5.5), b: cam(at(0, 0, 0.2), dir(0.1, 0.02, 1), 4.2),
+   
+    pose: (t) => ({ ...Z, numb: 1, dam: 1, access: 1, shape: 0.62 * ease((t - 0.1) / 0.5) }) },
   { step: 5, dur: 4.5, cap: ['Measure each canal', 'files stop just short of the root tip'],
     a: cam(at(0, 0, -0.3), dir(1, 0.25, 0.35), 6), b: cam(at(0, 0, -0.5), dir(1, -0.1, 0.15), 5.2),
-    pose: (t) => ({ ...OPEN, files: ease(t / 0.75) }) },
+    pose: (t) => ({ ...OPEN, xray: ease(t / 0.2), files: ease((t - 0.1) / 0.65) }) },
   { step: 6, dur: 4.5, cap: ['Clean and shape', 'the infected pulp is removed'],
     a: cam(at(0, 0, -0.5), dir(1, -0.1, 0.15), 5.2), b: cam(at(0, 0, -0.5), dir(0.95, 0.3, 0.1), 5.2),
     pose: (t) => ({ ...OPEN, files: 1, shape: ease(t / 0.9) }) },
@@ -77,6 +83,8 @@ for (const [i, sh] of SHOTS.entries()) {
   const ts = STILLS ? [0, 0.5, 1] : [...Array(N).keys()].map((k) => k / (N - 1));
   for (const t of ts) {
     const c = lerpCam(sh.a, sh.b, ease(t));
+    // from above: cut the upper jaw away in front of the camera
+    if (sh.near) c.near = Math.hypot(...c.eye.map((x, i) => x - c.target[i])) - sh.near;
     await set(p, c, sh.pose(t));
     await caption(sh.cap, Math.min(1, t * sh.dur / 0.35, (1 - t) * sh.dur / 0.25 + (i === SHOTS.length - 1 ? 1 : 0)));
     await p.clock.fastForward(1000 / FPS);

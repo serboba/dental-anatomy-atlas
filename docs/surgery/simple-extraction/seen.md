@@ -20,10 +20,10 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 5 "Lift it out" (desktop): orientation: 34 and 36 — seen 39%, size 42%
 - ✓ step 6 "Check the root" (desktop): the root tip (complete?) — seen 99%, size 46%
 - ✓ step 6 "Check the root" (desktop): orientation: 34 and 36 — seen 30%, size 56%
-- ✓ step 7 "Check the socket" (desktop): the empty socket (its inside) — seen 93%, size 35%
-- ✓ step 7 "Check the socket" (desktop): orientation: 34 and 36 — seen 48%, size 59%
-- ✓ step 8 "Bite on gauze" (desktop): gauze on the socket — seen 99%, size 55%
-- ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 18%, size 64%
+- ✓ step 7 "Check the socket" (desktop): the empty socket (its inside) — seen 91%, size 34%
+- ✓ step 7 "Check the socket" (desktop): orientation: 34 and 36 — seen 47%, size 59%
+- ✓ step 8 "Bite on gauze" (desktop): gauze on the socket — seen 98%, size 32%
+- ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 43%, size 57%
 - ✓ step 1 "Assess the tooth" (phone): the tooth (35) — seen 70%, size 28%
 - ✓ step 1 "Assess the tooth" (phone): orientation: 34 and 36 — seen 77%, size 54%
 - ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 83%, size 41%
@@ -34,10 +34,10 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 4 "Loosen the tooth" (phone): 35 being loosened — seen 66%, size 24%
 - ✓ step 4 "Loosen the tooth" (phone): orientation: 34 and 36 — seen 48%, size 42%
 - ✓ step 5 "Lift it out" (phone): 35 coming out — seen 98%, size 30%
-- ✓ step 5 "Lift it out" (phone): orientation: 34 and 36 — seen 80%, size 39%
+- ✓ step 5 "Lift it out" (phone): orientation: 34 and 36 — seen 79%, size 39%
 - ✓ step 6 "Check the root" (phone): the root tip (complete?) — seen 100%, size 38%
 - ✓ step 6 "Check the root" (phone): orientation: 34 and 36 — seen 61%, size 74%
-- ✓ step 7 "Check the socket" (phone): the empty socket (its inside) — seen 88%, size 27%
+- ✓ step 7 "Check the socket" (phone): the empty socket (its inside) — seen 87%, size 27%
 - ✓ step 7 "Check the socket" (phone): orientation: 34 and 36 — seen 41%, size 52%
-- ✓ step 8 "Bite on gauze" (phone): gauze on the socket — seen 85%, size 45%
-- ✓ step 8 "Bite on gauze" (phone): orientation: 34 and 36 — seen 45%, size 82%
+- ✓ step 8 "Bite on gauze" (phone): gauze on the socket — seen 88%, size 26%
+- ✓ step 8 "Bite on gauze" (phone): orientation: 34 and 36 — seen 71%, size 51%

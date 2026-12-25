@@ -220,8 +220,8 @@ export function buildExtraction(m: Model, d: SurgeryDef, store: (type: 'f32' | '
   const neck = loop.length ? loop.slice(0, -1).reduce((s, p) => s.add(p), new THREE.Vector3()).divideScalar(loop.length - 1) : pivot.clone();
   const gap = nbs.length === 2 ? Math.max(0.3, Math.min(0.5, nbs[0].bvh.closestPointToPoint(neck, tmp)!.distance, nbs[1].bvh.closestPointToPoint(neck, tmp)!.distance)) : 0.4;
   const gauze = {
-    centre: r3(neck.clone().addScaledVector(ax, 0.16)),
-    axes: [r3(mesial.clone().multiplyScalar(gap * 0.85)), r3(buccal.clone().multiplyScalar(0.42)), r3(ax.clone().multiplyScalar(0.22))] as [Vec3, Vec3, Vec3],
+    centre: r3(neck.clone().addScaledVector(ax, 0.27)),
+    axes: [r3(mesial.clone().multiplyScalar(gap * 0.85)), r3(buccal.clone().multiplyScalar(0.56)), r3(ax.clone().multiplyScalar(0.3))] as [Vec3, Vec3, Vec3],
   };
   const gauzeGeo = new THREE.SphereGeometry(1, 20, 12);
   gauzeGeo.applyMatrix4(new THREE.Matrix4().makeBasis(V(gauze.axes[0]), V(gauze.axes[2]), V(gauze.axes[1])).setPosition(V(gauze.centre)));

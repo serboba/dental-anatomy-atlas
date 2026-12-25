@@ -210,6 +210,12 @@ and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras
   leave along +Z, centimetres, nodes `<instrument>.<part>`. Draw them with `<Tool>`/`<Part>` from `src/atlas/instruments.tsx`.
   Big ones come from the side opposite the camera or are see-through, so they never hide the step.
 - **Peeling flap** (Caldwell-Luc): `peelPoint` in `src/surgery/motion.ts`; the shader in `SurgeryLayer.tsx` uses the same maths.
+- **Openings in teeth** (root canal access, filling cavity): `src/atlas/access.ts`. The tooth's surface is cut per pixel in its
+  shader (an ellipse round the kit's axis, down to the drilled depth), so the edge is clean whatever the mesh; walls, floor,
+  seal and composite are their own smooth meshes whose top edge is measured on the tooth's surface. Do **not** carve the source
+  mesh itself: its long thin fissure triangles give saw-tooth edges, and snapping them to the outline opens holes.
+- **Rebuilding a kit resets its cameras** to the estimated ones. Run `seen <id> --pick` again, or, if the subject has not moved,
+  keep the old `views` from git; then `seen <id>` must be all ✓. Look at the pictures too: a camera can pass and still be too close.
 - **Socket** (closed extraction): `src/atlas/socket.ts` builds cuff, walls and clot from the tooth's own cross-sections and trims
   the gum mesh. The cuff follows the model's gum; where the root bulges through that gum, the gum is lifted over it.
 - Pictures for the procedure pages, taken mid-action: `node pipeline/procedure_shots.mjs [slug]` (preview must be running).

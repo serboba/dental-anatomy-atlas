@@ -1,11 +1,15 @@
 // Cinematic reel: simple extraction of 35. node extraction.mjs [--stills]
 import fs from 'node:fs';
 import path from 'node:path';
-import { open, goStep, set, lerp, ease, norm, add } from './lib.mjs';
+import { open, set, lerp, ease, norm, add } from './lib.mjs';
 const S = process.env.CINE_OUT ?? '/tmp/odont-cine/'; fs.mkdirSync(S, { recursive: true });
 const STILLS = process.argv.includes('--stills');
 const FPS = 30;
-const C = [1.993, -1.907, 2.181];
+// jump the app's own step animation in one frame: each software-rendered frame is slow
+const goStep = async (p, id, step) => {
+  await p.evaluate((h) => { location.hash = h; }, `#g=surgery-${id}/${step}`);
+  for (let i = 0; i < 3; i++) await p.clock.fastForward(1500);
+};
 const B = [0.916, 0, 0.4], M = [-0.4, 0, 0.916], O = [0, 1, 0];
 const dir = (b, m, o) => norm([B[0] * b + M[0] * m + O[0] * o, B[1] * b + M[1] * m + O[1] * o, B[2] * b + M[2] * m + O[2] * o]);
 const cam = (target, d, dist) => ({ target, eye: add(target, d, dist) });
@@ -22,22 +26,25 @@ const SHOTS = [
     a: cam([1.7, -1.7, 2.3], dir(0.7, 0.75, 0.35), 15), b: cam([2.0, -1.85, 2.18], dir(1, 0.15, 0.18), 8.5),
     pose: () => ({ solid: 0 }) },
   { step: 2, dur: 4.5, cap: ['Numb it', 'inferior alveolar nerve block'],
-    a: cam([2.4, -0.6, 0.2], norm([-0.35, 0.55, 1]), 19), b: cam([2.9, -0.1, -0.6], norm([-0.25, 0.5, 1]), 14),
+    a: cam([1.9, -0.5, 0.6], norm([-0.35, 0.55, 1]), 24), b: cam([2.5, -0.2, 0], norm([-0.25, 0.5, 1]), 18),
     pose: (t) => ({ solid: 0, needle: ease(t / 0.5), numb: ease((t - 0.35) / 0.6) }) },
   { step: 3, dur: 3.5, cap: ['Release the gum', 'around the neck of the tooth'],
-    a: cam([2.0, -1.1, 2.2], dir(0.8, 0.6, 0.9), 5.2), b: cam([2.0, -1.1, 2.2], dir(0.9, -0.2, 0.85), 4.6),
+    a: cam([2.05, -0.75, 2.25], dir(0.85, 0.6, 0.75), 11), b: cam([2.0, -1.0, 2.2], dir(0.95, 0.1, 0.7), 7),
     pose: (t) => ({ ...BASE, luxate: 0, incision: ease(t / 0.85) }) },
   { step: 4, dur: 4, cap: ['Loosen it', 'gently, with an elevator'],
-    a: cam([2.0, -1.2, 2.2], dir(1, 0.5, 0.45), 5.8), b: cam([2.0, -1.2, 2.2], dir(1, 0.2, 0.35), 5.2),
+    a: cam([2.1, -0.95, 2.4], dir(1, 0.55, 0.45), 11), b: cam([2.0, -1.15, 2.25], dir(1, 0.25, 0.35), 7.5),
     pose: (t) => ({ ...BASE, luxate: Math.min(0.999, t) }) },
   { step: 5, dur: 5.5, cap: ['Lift it out', 'along the root — no bone removed'],
-    a: cam([2.0, -1.4, 2.2], dir(1, 0.45, 0.15), 7.5), b: cam([1.9, -0.55, 2.5], dir(1, 0.35, 0.3), 11),
+    a: cam([2.0, -1.4, 2.2], dir(1, 0.45, 0.15), 8.5), b: cam([1.9, -0.2, 2.5], dir(1, 0.35, 0.3), 14),
     pose: (t) => ({ ...BASE, wholeOut: ease((t - 0.1) / 0.85) }) },
   { step: 6, dur: 3.5, cap: ['Check the root', 'complete, nothing left behind'],
-    a: cam([2.6, -0.05, 3.1], dir(0.9, 0.2, 0.4), 6), b: cam([2.6, -0.05, 3.1], dir(0.9, -0.2, 0.35), 5.4),
+    a: cam([2.6, -0.05, 3.1], dir(0.9, 0.2, 0.4), 9), b: cam([2.6, -0.05, 3.1], dir(0.9, -0.2, 0.35), 7),
     pose: (t) => ({ ...BASE, wholeOut: 1, inspect: ease(t / 0.7) }) },
+  { step: 7, dur: 3.5, cap: ['Check the socket', 'clean, and filling with blood'],
+    a: cam([1.97, -1.15, 2.2], dir(0.75, 0.35, 1), 7), b: cam([1.97, -1.4, 2.2], dir(0.45, 0.1, 1), 5),
+    pose: () => ({ ...BASE, wholeOut: 1, inspect: 1, away: 1 }) },
   { step: 8, dur: 4.5, cap: ['Bite on gauze', 'free 3D dental anatomy · odont.app'],
-    a: cam([1.97, -1.3, 2.38], dir(0.6, 0.3, 1), 6.5), b: cam([1.8, -1.5, 2.3], dir(0.7, 0.55, 0.6), 11.5),
+    a: cam([1.97, -1.1, 2.3], dir(0.6, 0.3, 1), 7), b: cam([1.8, -1.2, 2.1], dir(0.75, 0.5, 0.75), 11),
     pose: (t) => ({ ...BASE, wholeOut: 1, inspect: 1, away: 1, gauze: 0.45 + 0.55 * ease(t / 0.4) }) },
 ];
 
@@ -65,10 +72,10 @@ for (const [i, sh] of SHOTS.entries()) {
     const c = lerpCam(sh.a, sh.b, ease(t));
     await set(p, c, sh.pose(t));
     await caption(sh.cap, Math.min(1, t * sh.dur / 0.35, (1 - t) * sh.dur / 0.25 + (i === SHOTS.length - 1 ? 1 : 0)));
-    await p.clock.runFor(1000 / FPS);
+    await p.clock.fastForward(1000 / FPS);
     await set(p, c, null);
-    if (STILLS) await p.clock.runFor(300);
-    await p.screenshot({ path: STILLS ? `${S}still-${i + 1}-${t}.jpg` : path.join(OUT, String(n++).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 90 });
+    if (STILLS) await p.clock.fastForward(300);
+    await p.screenshot({ path: STILLS ? `${S}ex-${i + 1}-${t}.jpg` : path.join(OUT, String(n++).padStart(5, '0') + '.jpg'), type: 'jpeg', quality: 90 });
   }
   console.log('shot', i + 1, 'frames', n);
 }

@@ -13,6 +13,7 @@ import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
 import { PEEL_BEND, extractionPose, poseAt } from '../surgery/motion';
 import { Part, Tool, preloadInstruments, toolQuat, useStudio } from './instruments';
 import { socketShape, trimGum, type SocketShape } from './socket';
+import { accessCavity, fillingCavity, glass } from './access';
 import { SHOT_MODE, useAtlas } from './store';
 import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
@@ -39,7 +40,7 @@ interface SurgeryHooks {
   view: (index: number) => number;
   camera: () => { position: number[]; look: number[] };
   /** put the camera somewhere (debugging views): eye and the point it looks at */
-  lookAt: (eye: number[], target: number[]) => void;
+  lookAt: (eye: number[], target: number[], near?: number) => void;
   /** what is drawn (visible, not see-through) along the ray from the camera to a point: for debugging views */
   along: (p: number[]) => { name: string; seen?: string; distance: number; opacity: number }[];
   checks: SurgeryKit['checks'];
@@ -287,7 +288,14 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
         return kit.views?.[stepRef.current]?.alt?.[layoutClass(three.size.width)]?.length ?? 0;
       },
       camera: () => ({ position: three.camera.position.toArray(), look: three.camera.getWorldDirection(new THREE.Vector3()).toArray() }),
-      lookAt: (eye, target) => {
+      lookAt: (eye, target, near) => {
+        // recordings: `near` cuts away what stands between the camera and the subject (the other jaw)
+        const pc = three.camera as THREE.PerspectiveCamera;
+        baseNear.current ??= pc.near;
+        if (pc.near !== (near ?? baseNear.current)) {
+          pc.near = near ?? baseNear.current;
+          pc.updateProjectionMatrix();
+        }
         const c = three.controls as unknown as { target: THREE.Vector3; update: () => void } | null;
         three.camera.position.set(eye[0], eye[1], eye[2]);
         c?.target.set(target[0], target[1], target[2]);
@@ -315,6 +323,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
   }, [kit, invalidate]);
 
   const three = useThree();
+  const baseNear = useRef<number | null>(null);
   const stepRef = useRef(step);
   stepRef.current = step;
   /** Pose each target's moment, measure it, then return to the step's end state. */
@@ -632,13 +641,15 @@ function Incision({ kit, cur, rim }: { kit: SurgeryKit; cur: Cur; rim?: THREE.Ve
     geo.setDrawRange(0, Math.floor(c.incision * TUB) * RAD * 6);
     const cutting = c.incision > 0.001 && c.incision < 0.999;
     if (tool.current) {
+      const appears = cutting && !tool.current.visible;
       tool.current.visible = cutting;
       if (cutting) {
         tool.current.position.copy(curve.getPointAt(c.incision));
         // blade tip on the line, the handle leaning the way the cut runs (the knife is drawn), its edge into the tissue
         const t = curve.getTangentAt(Math.min(0.99, Math.max(0.01, c.incision)));
         const y = handleDir.clone().addScaledVector(t, 0.45).normalize();
-        tool.current.quaternion.slerp(toolQuat(y, t.addScaledVector(handleDir, -0.4)), 0.25);
+        // it starts in its place (swinging in from anywhere else, it would pass through the bone)
+        tool.current.quaternion.slerp(toolQuat(y, t.addScaledVector(handleDir, -0.4)), appears ? 1 : 0.25);
       }
     }
   });
@@ -837,8 +848,8 @@ function SocketLining({ kit, nodes, cur }: { kit: SurgeryKit; nodes: Record<stri
   );
 }
 
-/** A filling: the tooth without its biting-surface patch, the patch carved as the caries is removed (stain gone,
- *  enamel at the rim, dentin deeper), etched (blue gel, then frosty), bonded, filled with composite in three cured
+/** A filling: the tooth with its biting surface as a finely stained patch, the cavity cut out of it as the caries is
+ *  removed (clean walls: enamel at the rim, dentin deeper), etched (blue gel, then frosty), bonded, filled with composite in three cured
  *  layers and polished; with the cotton rolls, the bur and the curing light. */
 function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
   const { kit, arr } = loaded;
@@ -849,7 +860,6 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
       cav: arr(r.cav) as Float32Array,
       caries: arr(r.caries) as Float32Array,
       depth: arr(r.depth) as Float32Array,
-      dentin: arr(r.dentin) as Float32Array,
       nrm: arr(r.nrm) as Float32Array,
       tris: arr(r.tris) as Uint32Array,
     }),
@@ -865,32 +875,62 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
     g.setIndex(keep);
     return g;
   }, [geometry, r, arr]);
-  const { patchGeo, fillGeo } = useMemo(() => {
+  // the biting surface (with the tooth's own shading; the caries as a stain) and the cavity cut into it
+  const { patchGeo, hole } = useMemo(() => {
     const n = data.orig.length / 3;
     const pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', new THREE.BufferAttribute(data.orig.slice(), 3));
-    pg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+    pg.setAttribute('position', new THREE.BufferAttribute(data.orig, 3));
+    const base = new THREE.Color(color), stain = new THREE.Color(SURGERY_COLORS.caries), t = new THREE.Color();
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) t.copy(base).lerp(stain, data.caries[i] * 0.85).toArray(col, 3 * i);
+    pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    pg.setAttribute('normal', new THREE.BufferAttribute(data.nrm, 3));
     pg.setIndex(new THREE.BufferAttribute(data.tris, 1));
-    pg.computeVertexNormals();
-    // the filling: the cavity's triangles, rising from the floor to the original surface
-    const cavT: number[] = [];
-    for (let t = 0; t < data.tris.length / 3; t++) if ([0, 1, 2].some((k) => data.depth[data.tris[3 * t + k]] > 0.002)) cavT.push(data.tris[3 * t], data.tris[3 * t + 1], data.tris[3 * t + 2]);
-    const fg = new THREE.BufferGeometry();
-    fg.setAttribute('position', new THREE.BufferAttribute(data.cav.slice(), 3));
-    fg.setIndex(cavT);
-    fg.computeVertexNormals();
-    return { patchGeo: pg, fillGeo: fg };
-  }, [data]);
+    // the floor's height, from the kit's carved floor (raised over the pulp horns)
+    const o = r.outline;
+    const bottom = V(o.bottom), up = V(o.top).sub(bottom).normalize(), m = V(o.mesial), b = V(o.buccal);
+    const pts: [number, number, number][] = [];
+    const p = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      if (data.depth[i] < 0.01) continue;
+      p.set(data.cav[3 * i], data.cav[3 * i + 1], data.cav[3 * i + 2]).sub(bottom);
+      const x = p.dot(m), y = p.dot(b);
+      if (Math.hypot(x / o.half[0], y / o.half[1]) < o.foot - 0.02) pts.push([x, y, p.dot(up)]);
+    }
+    const some = pts.filter((_, i) => i % Math.max(1, Math.floor(pts.length / 700)) === 0);
+    const floorAt = (q: THREE.Vector3) => {
+      p.copy(q).sub(bottom);
+      const x = p.dot(m), y = p.dot(b);
+      let w = 1e-9, h = 0;
+      for (const [px, py, ph] of some) {
+        const g = Math.exp(-((px - x) ** 2 + (py - y) ** 2) / 0.0008);
+        w += g;
+        h += g * ph;
+      }
+      return Math.max(0, h / w);
+    };
+    // the whole outer surface: the patch and the rest of the tooth (fissure walls reach into the outline)
+    const outer = new THREE.BufferGeometry();
+    const rp = rest.getAttribute('position').array as Float32Array, ri = rest.getIndex()!.array;
+    const all = new Float32Array(data.orig.length + rp.length);
+    all.set(data.orig);
+    all.set(rp, data.orig.length);
+    outer.setAttribute('position', new THREE.BufferAttribute(all, 3));
+    outer.setIndex([...data.tris, ...Array.from(ri, (x) => x + n)]);
+    return { patchGeo: pg, hole: fillingCavity(outer, o, floorAt) };
+  }, [data, r, color, rest]);
+  const planeUp = useMemo(() => new THREE.Plane(hole.up.clone(), 0), [hole]);
   const flip = insideOut(geometry);
   const mats = useMemo(() => {
     const restM = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
     patch(restM, { back: SURGERY_COLORS.toothCut, flip });
-    const patchM = new THREE.MeshStandardMaterial({ color: 'white', vertexColors: true, roughness: 0.35, side: THREE.DoubleSide, forceSinglePass: true });
-    const fillM = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.composite, roughness: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    return { restM, patchM, fillM };
-  }, [color, flip]);
-  const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.75, roughness: 0.25 }), []);
-  const gold = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bur, metalness: 0.6, roughness: 0.35 }), []);
+    hole.cut(restM);
+    const patchM = hole.cut(new THREE.MeshStandardMaterial({ color: 'white', vertexColors: true, roughness: 0.35, side: THREE.DoubleSide, forceSinglePass: true }));
+    const cavityM = new THREE.MeshStandardMaterial({ color: 'white', vertexColors: true, roughness: 0.5, side: THREE.DoubleSide, clippingPlanes: [planeUp] });
+    const discM = new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide });
+    const fillM = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.composite, roughness: 0.45, side: THREE.DoubleSide });
+    return { restM, patchM, cavityM, discM, fillM };
+  }, [color, flip, hole, planeUp]);
   const cotton = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.cotton, emissive: SURGERY_COLORS.cotton, emissiveIntensity: 0.15, roughness: 1 }), []);
   const glow = useMemo(() => new THREE.MeshBasicMaterial({ color: SURGERY_COLORS.cureLight, transparent: true, opacity: 0.85, toneMapped: false }), []);
   const rollGeos = useMemo(
@@ -909,9 +949,9 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
   const beam = useMemo(() => new THREE.CylinderGeometry(0.2, 0.34, 0.5, 24, 1, true).translate(0, -0.25, 0), []);
   useEffect(
     () => () => {
-      for (const x of [rest, patchGeo, fillGeo, mats.restM, mats.patchM, mats.fillM, steel, gold, cotton, glow, ...rollGeos, beam]) x.dispose();
+      for (const x of [rest, patchGeo, hole, ...Object.values(mats), cotton, glow, ...rollGeos, beam]) x.dispose();
     },
-    [rest, patchGeo, fillGeo, mats, steel, gold, cotton, glow, rollGeos, beam],
+    [rest, patchGeo, hole, mats, cotton, glow, rollGeos, beam],
   );
   const centre = useMemo(() => {
     const c = new THREE.Vector3();
@@ -927,6 +967,8 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
   const fillMesh = useRef<THREE.Mesh>(null);
   const restMesh = useRef<THREE.Mesh>(null);
   const patchMesh = useRef<THREE.Mesh>(null);
+  const cavityMesh = useRef<THREE.Mesh>(null);
+  const discMesh = useRef<THREE.Mesh>(null);
   const rolls = useRef<THREE.Group>(null);
   const bur = useRef<THREE.Group>(null);
   const light = useRef<THREE.Group>(null);
@@ -947,61 +989,47 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
     const op = c.solid >= 0.999 ? 1 : GHOST + (1 - GHOST) * c.solid;
     setOpacity(mats.restM, op);
     setOpacity(mats.patchM, op);
-    // the carved surface and its colours (recomputed only when they change)
-    const k = [prep, etch, bond, op].map((x) => x.toFixed(3)).join();
-    if (k !== last.current) {
-      last.current = k;
-      const pos = patchGeo.getAttribute('position') as THREE.BufferAttribute;
-      const col = patchGeo.getAttribute('color') as THREE.BufferAttribute;
-      const t = new THREE.Color();
-      const gelOn = etch < 0.5 ? etch * 2 : Math.max(0, 1 - (etch - 0.5) * 4);
+    // the cavity: cut downwards from the surface to the floor
+    const drill = hole.depth * (1 - prep);
+    hole.uniforms.uTo.value = prep > 0.001 ? drill : 1e3;
+    planeUp.constant = -(hole.up.dot(hole.bottom) + drill);
+    if (cavityMesh.current) cavityMesh.current.visible = prep > 0.001;
+    if (discMesh.current) {
+      discMesh.current.visible = prep > 0.001 && prep < 0.999;
+      hole.discAt(drill, discMesh.current.matrix);
+      // stained tooth at first, sound dentin at the end
+      mats.discM.color.copy(C.base).lerp(C.caries, 0.6).lerp(C.dentin, prep);
+    }
+    // what lies on the walls: etching gel, then the frosted enamel, then bond
+    const key = `${etch.toFixed(3)}/${bond.toFixed(3)}`;
+    if (key !== last.current) {
+      last.current = key;
+      const col = hole.cavity.getAttribute('color') as THREE.BufferAttribute;
+      const gelOn = etch <= 0.5 ? etch * 2 : Math.max(0, 1 - (etch - 0.5) * 4);
       const frost = etch > 0.5 ? Math.min(1, (etch - 0.5) * 2) * (1 - bond) : 0;
-      for (let i = 0; i < pos.count; i++) {
-        for (let a = 0; a < 3; a++) pos.setComponent(i, a, data.orig[3 * i + a] + (data.cav[3 * i + a] - data.orig[3 * i + a]) * prep);
-        const inCav = data.depth[i] > 0.002;
-        t.copy(C.base).lerp(C.caries, data.caries[i] * (inCav ? 1 - prep : 1) * 0.85);
-        if (inCav && prep > 0) {
-          // cut tooth: a little darker the deeper it lies (it reads as a cavity), dentin yellow
-          t.multiplyScalar(1 - 0.4 * Math.min(1, (data.depth[i] * prep) / 0.2));
-          t.lerp(C.dentin, data.dentin[i] * Math.min(1, prep * 1.5) * 0.9);
-          t.lerp(C.gel, gelOn * 0.75);
-          t.lerp(C.frost, (data.dentin[i] ? 0.3 : 0.8) * frost);
-          if (bond > 0) t.lerp(C.composite, 0.15 * bond);
-        }
+      const t = new THREE.Color();
+      for (let i = 0; i < col.count; i++) {
+        const d = hole.dentin[i];
+        t.copy(C.base).lerp(C.dentin, 0.9 * d);
+        t.lerp(C.gel, gelOn * 0.75);
+        t.lerp(C.frost, (0.8 - 0.5 * d) * frost);
+        if (bond > 0) t.lerp(C.composite, 0.15 * bond);
         col.setXYZ(i, t.r, t.g, t.b);
       }
-      pos.needsUpdate = true;
       col.needsUpdate = true;
-      patchGeo.computeVertexNormals();
-      // the untouched surface keeps the tooth's own normals; the cut surface its computed ones
-      const nr = patchGeo.getAttribute('normal') as THREE.BufferAttribute;
-      const v = new THREE.Vector3(), o = new THREE.Vector3();
-      for (let i = 0; i < nr.count; i++) {
-        const w = Math.min(1, (data.depth[i] * prep) / 0.03);
-        if (w >= 1) continue;
-        v.fromBufferAttribute(nr, i);
-        o.set(data.nrm[3 * i], data.nrm[3 * i + 1], data.nrm[3 * i + 2]);
-        if (v.dot(o) < 0) v.negate();
-        o.lerp(v, w).normalize();
-        nr.setXYZ(i, o.x, o.y, o.z);
-      }
-      nr.needsUpdate = true;
     }
-    mats.patchM.roughness = 0.35 - 0.2 * bond * (1 - fill);
+    mats.cavityM.roughness = 0.5 - 0.3 * bond * (1 - fill);
     // composite: three layers, each rising then cured
     const layers = 3;
     const f = Math.min(layers - 1e-6, fill * layers);
     const done = Math.floor(f), part = f - done;
     const level = fill >= 0.999 ? 1 : (done + Math.min(1, part / 0.6)) / layers;
     const curing = fill > 0 && fill < 0.999 && part > 0.6;
-    const fp = fillGeo.getAttribute('position') as THREE.BufferAttribute;
     if (fillMesh.current) {
       fillMesh.current.visible = fill > 0.01;
       if (fill > 0.01 && fillMesh.current.userData.level !== level) {
         fillMesh.current.userData.level = level;
-        for (let i = 0; i < fp.count; i++) for (let a = 0; a < 3; a++) fp.setComponent(i, a, data.cav[3 * i + a] + (data.orig[3 * i + a] - data.cav[3 * i + a]) * level);
-        fp.needsUpdate = true;
-        fillGeo.computeVertexNormals();
+        hole.setLevel(level);
       }
       // polished: the composite blends with the tooth (a hint of the margin stays visible)
       mats.fillM.color.copy(C.composite).lerp(C.base, 0.55 * finish);
@@ -1017,7 +1045,8 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
       bur.current.visible = on;
       if (on) {
         const p = burPts[Math.min(burPts.length - 1, Math.floor(prep * burPts.length))];
-        bur.current.position.copy(p);
+        // sweeping over the floor of the hole as it stands
+        bur.current.position.copy(p).addScaledVector(up, Math.max(0, drill - p.clone().sub(hole.bottom).dot(hole.up)));
         bur.current.quaternion.copy(toolQ);
         spin.current?.rotation.set(0, clock.elapsedTime * 25, 0);
       }
@@ -1038,7 +1067,9 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
     <>
       <mesh ref={restMesh} geometry={rest} material={mats.restM} raycast={() => null} userData={{ seen: 'crown' }} />
       <mesh ref={patchMesh} geometry={patchGeo} material={mats.patchM} raycast={() => null} userData={{ seen: 'crown' }} />
-      <mesh ref={fillMesh} geometry={fillGeo} material={mats.fillM} raycast={() => null} visible={false} userData={{ seen: 'filling' }} />
+      <mesh ref={cavityMesh} geometry={hole.cavity} material={mats.cavityM} raycast={() => null} visible={false} userData={{ seen: 'crown' }} />
+      <mesh ref={discMesh} geometry={hole.disc} material={mats.discM} raycast={() => null} visible={false} matrixAutoUpdate={false} userData={{ seen: 'crown' }} />
+      <mesh ref={fillMesh} geometry={hole.fill} material={mats.fillM} raycast={() => null} visible={false} userData={{ seen: 'filling' }} />
       <group ref={rolls} visible={false} userData={{ seen: 'rolls' }}>
         {rollGeos.map((g, i) => (
           <mesh key={i} geometry={g} material={cotton} raycast={() => null} />
@@ -1056,6 +1087,8 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
   );
 }
 
+const WALL = new THREE.Color(SURGERY_COLORS.accessWall), SEAL = new THREE.Color(SURGERY_COLORS.composite);
+
 /** Root canal treatment: the tooth (see-through while its inside is shown), the pulp (red, cleared from the top
  *  down as the canals are shaped), the files on their canal lines, gutta-percha rising from the root tips, the access
  *  cavity (opened by a bur, later sealed with composite) and the rubber dam. */
@@ -1063,7 +1096,6 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
   const { kit, arr } = loaded;
   const e = kit.endo!;
   const up = useMemo(() => V(e.up).normalize(), [e]);
-  const upQ = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), up), [up]);
   const c0 = useMemo(() => V(e.centre), [e]);
   const hAt = (h: number) => c0.dot(up) + h; // plane constant for a height along the axis
   const geos = useMemo(() => {
@@ -1076,53 +1108,8 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
     const outer = sub(arr(e.outerTris));
     const pulpT = arr(e.pulpTris) as Uint32Array;
     const pulp = sub(pulpT);
-    // the canals only (below the orifices): what the gutta-percha fills
-    const pos = geometry.getAttribute('position');
-    const p = new THREE.Vector3();
-    const canalT: number[] = [];
-    for (let t = 0; t < pulpT.length; t += 3) {
-      let low = true;
-      for (let k = 0; k < 3; k++) if (p.fromBufferAttribute(pos, pulpT[t + k]).sub(c0).dot(up) > e.heights.orifice + 0.01) low = false;
-      if (low) canalT.push(pulpT[t], pulpT[t + 1], pulpT[t + 2]);
-    }
-    const canals = sub(canalT);
-    // the access cavity (elliptical, tapered) and its top cap (the seal)
-    const a = e.access;
-    const am = V(a.mesial), ab = V(a.buccal), bot = V(a.bottom), topP = V(a.top);
-    const seg = 48, rings = 6;
-    const ap: number[] = [], at: number[] = [];
-    for (let j = 0; j <= rings; j++) {
-      const t = j / rings;
-      const cc = bot.clone().lerp(topP, t);
-      const rm = a.bottomR[0] + (a.topR[0] - a.bottomR[0]) * t, rb = a.bottomR[1] + (a.topR[1] - a.bottomR[1]) * t;
-      for (let i = 0; i < seg; i++) {
-        const ang = (i / seg) * Math.PI * 2;
-        const q = cc.clone().addScaledVector(am, Math.cos(ang) * rm).addScaledVector(ab, Math.sin(ang) * rb);
-        ap.push(q.x, q.y, q.z);
-      }
-    }
-    for (let j = 0; j < rings; j++)
-      for (let i = 0; i < seg; i++) {
-        const v0 = j * seg + i, v1 = j * seg + ((i + 1) % seg), v2 = (j + 1) * seg + i, v3 = (j + 1) * seg + ((i + 1) % seg);
-        at.push(v0, v2, v1, v1, v2, v3);
-      }
-    const access = new THREE.BufferGeometry();
-    access.setAttribute('position', new THREE.Float32BufferAttribute(ap, 3));
-    access.setIndex(at);
-    access.computeVertexNormals();
-    const cap = new THREE.BufferGeometry();
-    const cp = ap.slice(seg * rings * 3);
-    cp.push(topP.x, topP.y, topP.z);
-    const ct: number[] = [];
-    for (let i = 0; i < seg; i++) ct.push(seg, i, (i + 1) % seg);
-    // wound to face up (out of the tooth)
-    {
-      const p0 = topP, p1 = new THREE.Vector3(cp[0], cp[1], cp[2]), p2 = new THREE.Vector3(cp[3], cp[4], cp[5]);
-      if (new THREE.Vector3().crossVectors(p1.clone().sub(p0), p2.clone().sub(p0)).dot(up) < 0) for (let i = 0; i < ct.length; i += 3) [ct[i + 1], ct[i + 2]] = [ct[i + 2], ct[i + 1]];
-    }
-    cap.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3));
-    cap.setIndex(ct);
-    cap.computeVertexNormals();
+    // the access cavity: a real opening (walls, floor, canal openings) and the seal that closes it
+    const access = accessCavity(outer, e, { enamel: SURGERY_COLORS.toothEnamel, dentin: SURGERY_COLORS.dentin, floor: SURGERY_COLORS.chamberFloor, seal: SURGERY_COLORS.composite });
     // the dam
     const dam = new THREE.BufferGeometry();
     dam.setAttribute('position', new THREE.BufferAttribute(arr(e.dam.pos) as Float32Array, 3));
@@ -1137,8 +1124,8 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), pts[0].clone().sub(pts[1]).normalize());
       return { tube, top: pts[0], q, length: curve.getLength() };
     });
-    return { outer, pulp, canals, access, cap, dam, files };
-  }, [geometry, e, arr, c0, up, upQ]);
+    return { outer, pulp, access, dam, files };
+  }, [geometry, e, arr]);
   const planes = useMemo(
     () => ({
       pulpBelow: new THREE.Plane(up.clone().negate(), 0),
@@ -1148,25 +1135,28 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
     [up],
   );
   const mats = useMemo(() => {
-    const tooth = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
+    const tooth = geos.access.cut(new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true }));
     const pulp = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.pulp, roughness: 0.55, emissive: SURGERY_COLORS.pulp, emissiveIntensity: 0.25, side: THREE.DoubleSide, forceSinglePass: true, clippingPlanes: [planes.pulpBelow] });
-    const empty = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.canalEmpty, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
+    const empty = glass(new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.canalEmpty, roughness: 0.6, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
     const gutta = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.gutta, roughness: 0.45, emissive: SURGERY_COLORS.gutta, emissiveIntensity: 0.3, side: THREE.DoubleSide, clippingPlanes: [planes.guttaBelow], polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const access = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.accessWall, roughness: 0.6, side: THREE.DoubleSide, transparent: true, opacity: 0.55, depthWrite: false, clippingPlanes: [planes.accessAbove] });
-    const seal = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.composite, roughness: 0.4, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const access = glass(new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.accessWall, roughness: 0.4, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false, clippingPlanes: [planes.accessAbove] }));
+    const walls = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, clippingPlanes: [planes.accessAbove] });
+    const floor = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide });
+    const disc = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.dentin, roughness: 0.6, side: THREE.DoubleSide });
+    const dots = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.pulp, roughness: 0.5, side: THREE.DoubleSide });
+    const seal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, side: THREE.DoubleSide });
     const dam = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.dam, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
     const steel = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.8, roughness: 0.22 });
     const handles = [SURGERY_COLORS.fileHandle, SURGERY_COLORS.fileHandle2].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45 }));
-    const gold = new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.bur, metalness: 0.6, roughness: 0.35 });
-    return { tooth, pulp, empty, gutta, access, seal, dam, steel, handles, gold };
-  }, [color, planes]);
+    return { tooth, pulp, empty, gutta, access, walls, floor, disc, dots, seal, dam, steel, handles };
+  }, [color, planes, geos]);
   const toolQ = useMemo(() => toolQuat(up, across(V(e.access.top))), [up, e]);
   const spin = useRef<THREE.Group>(null);
   useEffect(
     () => () => {
       const g = geos;
-      for (const x of [g.outer, g.pulp, g.canals, g.access, g.cap, g.dam, ...g.files.map((f) => f.tube)]) x.dispose();
-      for (const m of [mats.tooth, mats.pulp, mats.empty, mats.gutta, mats.access, mats.seal, mats.dam, mats.steel, mats.gold, ...mats.handles]) m.dispose();
+      for (const x of [g.outer, g.pulp, g.access, g.dam, ...g.files.map((f) => f.tube)]) x.dispose();
+      for (const m of Object.values(mats).flat()) m.dispose();
     },
     [geos, mats],
   );
@@ -1176,46 +1166,63 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
     empty: useRef<THREE.Mesh>(null),
     gutta: useRef<THREE.Mesh>(null),
     access: useRef<THREE.Mesh>(null),
+    cavity: useRef<THREE.Group>(null),
+    floor: useRef<THREE.Group>(null),
+    disc: useRef<THREE.Mesh>(null),
     seal: useRef<THREE.Mesh>(null),
     dam: useRef<THREE.Mesh>(null),
     files: useRef<THREE.Group>(null),
     bur: useRef<THREE.Group>(null),
   };
   const H = e.heights;
-  const accTop = useMemo(() => V(e.access.top), [e]);
-  const accTopH = accTop.clone().sub(c0).dot(up);
-  const accBotH = V(e.access.bottom).sub(c0).dot(up);
+  const accBot = useMemo(() => V(e.access.bottom), [e]);
+  const accBotH = accBot.clone().sub(c0).dot(up);
   useFrame(({ clock }) => {
     const c = cur.current;
     const xray = c.xray ?? 0, dam = c.dam ?? 0, access = c.access ?? 0, files = c.files ?? 0, shape = c.shape ?? 0, obt = c.obturate ?? 0, seal = c.seal ?? 0;
     // the tooth: see-through while its inside is shown
     // (the tooth is the subject: never fainter than 0.35 in the planning view, 0.2 when see-through)
-    const opSolid = c.solid >= 0.999 ? 1 : Math.max(GHOST + (1 - GHOST) * c.solid, 0.35);
+    // (with the dam on, it is drilled as a solid tooth although bone and gum are see-through already)
+    const opGhost = c.solid >= 0.999 ? 1 : Math.max(GHOST + (1 - GHOST) * c.solid, 0.35);
+    const opSolid = opGhost + (1 - opGhost) * dam;
     setOpacity(mats.tooth, opSolid * (1 - xray) + 0.2 * xray);
     const inside = xray > 0.01;
     // pulp: cleared from the roof down to the root tips as the canals are shaped
     const level = H.roof + 0.01 - (H.roof - H.apex + 0.02) * shape;
     planes.pulpBelow.constant = hAt(level);
-    if (refs.pulp.current) refs.pulp.current.visible = inside && shape < 0.999;
+    if (refs.pulp.current) refs.pulp.current.visible = (inside || access > 0.3) && shape < 0.999;
     // the files show through the pulp while they are in it
     setOpacity(mats.pulp, 1 - 0.5 * files);
     if (refs.empty.current) refs.empty.current.visible = inside && shape > 0.001 && obt < 0.999;
     // gutta-percha: from the root tips up to the orifices
     planes.guttaBelow.constant = hAt(H.apex + (H.orifice + 0.01 - H.apex) * obt);
     if (refs.gutta.current) refs.gutta.current.visible = obt > 0.001;
-    // access: drilled from the surface down to the chamber floor
-    planes.accessAbove.constant = -hAt(accTopH - (accTopH - accBotH) * access);
+    // access: drilled from the surface down to the chamber floor — a real hole in the crown
+    const A = geos.access;
+    const drill = A.depth * (1 - access); // height of the hole's bottom over the chamber floor
+    planes.accessAbove.constant = -hAt(accBotH + drill);
+    A.uniforms.uTo.value = access > 0.001 ? drill : 1e3;
+    A.uniforms.uGlass.value = xray;
     if (refs.access.current) refs.access.current.visible = access > 0.001 && inside;
+    setOpacity(mats.access, 0.5 + 0.2 * seal);
+    mats.access.color.copy(WALL).lerp(SEAL, seal);
+    if (refs.cavity.current) refs.cavity.current.visible = access > 0.001 && xray < 0.99 && seal < 0.99;
+    for (const m of [mats.walls, mats.floor, mats.disc, mats.dots]) setOpacity(m, 1 - xray);
+    if (refs.floor.current) refs.floor.current.visible = access > 0.995;
+    if (refs.disc.current) {
+      refs.disc.current.visible = access <= 0.995;
+      A.discAt(drill, refs.disc.current.matrix);
+    }
+    mats.dots.color.set(obt > 0.5 ? SURGERY_COLORS.gutta : shape > 0.5 ? SURGERY_COLORS.canalDark : SURGERY_COLORS.pulp);
     if (refs.seal.current) {
       refs.seal.current.visible = seal > 0.001;
-      mats.seal.opacity = Math.min(1, seal * 1.5);
-      mats.seal.transparent = mats.seal.opacity < 0.995;
+      setOpacity(mats.seal, Math.min(1, seal * 1.5));
     }
     if (refs.bur.current) {
       const on = access > 0.001 && access < 0.999;
       refs.bur.current.visible = on;
       if (on) {
-        refs.bur.current.position.copy(accTop).addScaledVector(up, -(accTopH - accBotH) * access);
+        refs.bur.current.position.copy(accBot).addScaledVector(up, drill);
         refs.bur.current.quaternion.copy(toolQ);
         spin.current?.rotation.set(0, clock.elapsedTime * 25, 0);
       }
@@ -1238,8 +1245,18 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
     <>
       <mesh ref={refs.pulp} geometry={geos.pulp} material={mats.pulp} raycast={() => null} renderOrder={1} userData={{ seen: 'pulp' }} />
       <mesh ref={refs.empty} geometry={geos.pulp} material={mats.empty} raycast={() => null} renderOrder={2} visible={false} userData={{ seen: 'pulp' }} />
-      <mesh ref={refs.gutta} geometry={geos.canals} material={mats.gutta} raycast={() => null} renderOrder={1} visible={false} userData={{ seen: 'gutta' }} />
-      <mesh ref={refs.access} geometry={geos.access} material={mats.access} raycast={() => null} renderOrder={2} visible={false} userData={{ seen: 'access' }} />
+      <mesh ref={refs.gutta} geometry={geos.pulp} material={mats.gutta} raycast={() => null} renderOrder={1} visible={false} userData={{ seen: 'gutta' }} />
+      <mesh ref={refs.access} geometry={geos.access.walls} material={mats.access} raycast={() => null} renderOrder={2} visible={false} userData={{ seen: 'access' }} />
+      <group ref={refs.cavity} visible={false} userData={{ seen: 'access' }}>
+        <mesh geometry={geos.access.walls} material={mats.walls} raycast={() => null} renderOrder={1} />
+        <mesh ref={refs.disc} geometry={geos.access.disc} material={mats.disc} raycast={() => null} renderOrder={1} matrixAutoUpdate={false} />
+        <group ref={refs.floor} visible={false}>
+          <mesh geometry={geos.access.floor} material={mats.floor} raycast={() => null} renderOrder={1} />
+          {geos.access.dots.map((g, i) => (
+            <mesh key={i} geometry={g} material={mats.dots} raycast={() => null} renderOrder={1} />
+          ))}
+        </group>
+      </group>
       <group ref={refs.files} visible={false} userData={{ seen: 'files' }}>
         {geos.files.map((f, i) => (
           <group key={i}>
@@ -1256,23 +1273,92 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
         <Highspeed spin={spin} />
       </Tool>
       <mesh ref={refs.tooth} geometry={geos.outer} material={mats.tooth} raycast={() => null} renderOrder={3} userData={{ seen: 'crown' }} />
-      <mesh ref={refs.seal} geometry={geos.cap} material={mats.seal} raycast={() => null} renderOrder={4} visible={false} userData={{ seen: 'seal' }} />
+      <mesh ref={refs.seal} geometry={geos.access.seal} material={mats.seal} raycast={() => null} renderOrder={4} visible={false} userData={{ seen: 'seal' }} />
       <mesh ref={refs.dam} geometry={geos.dam} material={mats.dam} raycast={() => null} renderOrder={4} visible={false} userData={{ seen: 'dam' }} />
     </>
   );
 }
 
-/** Rolled gauze pressed onto the socket. */
+/** Weave of the gauze, drawn once (light threads over and under, the gaps darker). */
+let weave: THREE.CanvasTexture | undefined;
+function gauzeWeave() {
+  if (weave) return weave;
+  const N = 128, T = 16;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = N;
+  const c = cv.getContext('2d')!;
+  const px = c.createImageData(N, N);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const a = Math.abs(((x % T) / T) * 2 - 1), b = Math.abs(((y % T) / T) * 2 - 1); // 0 = middle of a thread
+      const over = (Math.floor(x / T) + Math.floor(y / T)) % 2 === 0;
+      const warp = Math.max(0, 1 - (a / 0.62) ** 2) * (over ? 1 : 0.72), weft = Math.max(0, 1 - (b / 0.62) ** 2) * (over ? 0.72 : 1);
+      const v = 214 + 41 * Math.sqrt(Math.max(warp, weft));
+      px.data.set([v, v, v, 255], (y * N + x) * 4);
+    }
+  c.putImageData(px, 0, 0);
+  weave = new THREE.CanvasTexture(cv);
+  weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
+  weave.colorSpace = THREE.SRGBColorSpace;
+  weave.anisotropy = 4;
+  return weave;
+}
+
+/** A folded gauze pad (rounded, with the edges of its layers showing), stained where it touches the socket. */
+type P3 = readonly [number, number, number];
+function gauzePad(ax: readonly [P3, P3, P3], centre: P3) {
+  const A = V(ax[0]), B = V(ax[1]), U = V(ax[2]); // half-axes: along the arch, across it, up
+  const size = [A.length(), U.length(), B.length()];
+  const LAYERS = 4, THREAD = 0.24; // cm of gauze per repeat of the weave (8 threads)
+  const g = new THREE.BoxGeometry(2, 2, 2, 28, 20, 28);
+  const pos = g.getAttribute('position'), nor = g.getAttribute('normal'), uv = g.getAttribute('uv');
+  const clean = new THREE.Color(SURGERY_COLORS.gauze), stain = new THREE.Color(SURGERY_COLORS.raw), col = new THREE.Color();
+  const colors = new Float32Array(pos.count * 3);
+  const p = new THREE.Vector3(), n = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    p.fromBufferAttribute(pos, i);
+    n.fromBufferAttribute(nor, i);
+    const side = Math.abs(n.y) < 0.5;
+    const [s, t] = Math.abs(n.x) > 0.5 ? [p.z * size[2], p.y * size[1]] : side ? [p.x * size[0], p.y * size[1]] : [p.x * size[0], p.z * size[2]];
+    uv.setXY(i, s / THREAD, t / THREAD);
+    // cube → rounded pillow (superellipsoid)
+    const h = p.y;
+    const E = 4;
+    p.multiplyScalar(1 / (Math.abs(p.x) ** E + Math.abs(p.y) ** E + Math.abs(p.z) ** E) ** (1 / E));
+    // folded edges: a groove between two layers, deepest at the rim; soft creases on top
+    const rim = Math.min(1, Math.hypot(p.x, p.z)) ** 6;
+    const groove = 1 - 0.1 * rim * Math.abs(Math.cos((h * 0.5 + 0.5) * Math.PI * LAYERS)) ** 6;
+    p.x *= groove;
+    p.z *= groove;
+    p.y += 0.07 * Math.sin(p.x * 3.1 + 1.2 * p.z) * Math.cos(p.z * 2.3 - 0.8 * p.x) - 0.12 * (1 - rim) * Math.max(0, h);
+    const wet = THREE.MathUtils.smoothstep(-h, 0.15, 1) * (1 - 0.35 * rim);
+    col.copy(clean).lerp(stain, wet * 0.75).toArray(colors, i * 3);
+    pos.setXYZ(i, p.x, p.y, p.z);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const m = new THREE.Matrix4().makeBasis(A, U, B);
+  // a mirrored basis would turn the pad inside out (its faces wound backwards)
+  if (m.determinant() < 0) m.makeBasis(A.negate(), U, B);
+  g.applyMatrix4(m.setPosition(V(centre)));
+  // smooth normals across the six faces of the cube (their edges are separate vertices because of the weave)
+  const key = (i: number) => `${pos.getX(i).toFixed(4)},${pos.getY(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`;
+  g.computeVertexNormals();
+  const sum = new Map<string, THREE.Vector3>();
+  for (let i = 0; i < pos.count; i++) {
+    const k = key(i);
+    sum.set(k, (sum.get(k) ?? new THREE.Vector3()).add(n.fromBufferAttribute(nor, i)));
+  }
+  for (let i = 0; i < pos.count; i++) {
+    n.copy(sum.get(key(i))!).normalize();
+    nor.setXYZ(i, n.x, n.y, n.z);
+  }
+  return g;
+}
+
+/** Folded gauze pressed onto the socket. */
 function Gauze({ ex, cur }: { ex: NonNullable<SurgeryKit['extraction']>; cur: Cur }) {
-  const geo = useMemo(() => {
-    const g = new THREE.SphereGeometry(1, 24, 14);
-    const m = new THREE.Matrix4().makeBasis(V(ex.gauze.axes[0]), V(ex.gauze.axes[2]), V(ex.gauze.axes[1]));
-    // a mirrored basis would turn the ellipsoid inside out (its faces wound backwards)
-    if (m.determinant() < 0) m.makeBasis(V(ex.gauze.axes[0]).negate(), V(ex.gauze.axes[2]), V(ex.gauze.axes[1]));
-    g.applyMatrix4(m.setPosition(V(ex.gauze.centre)));
-    return g;
-  }, [ex]);
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.gauze, emissive: SURGERY_COLORS.gauze, emissiveIntensity: 0.25, roughness: 0.95 }), []);
+  const geo = useMemo(() => gauzePad(ex.gauze.axes, ex.gauze.centre), [ex]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, map: gauzeWeave(), bumpMap: gauzeWeave(), bumpScale: 1.5, roughness: 0.95 }), []);
   useEffect(
     () => () => {
       geo.dispose();

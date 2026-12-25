@@ -96,7 +96,7 @@ export interface SurgeryKit {
     elevator: { tip: Vec3; dir: Vec3 };
     /** forceps beaks: grip points on the cheek and tongue side of the root (at rest) and the handle direction */
     forceps: { buccal: Vec3; lingual: Vec3; dir: Vec3 };
-    /** rolled gauze over the socket: centre and its three half-axes (cm) */
+    /** folded gauze over the socket: centre and its three half-axes (cm) */
     gauze: { centre: Vec3; axes: [Vec3, Vec3, Vec3] };
     /** the socket's lining (triangles, unindexed; front faces look into the socket) */
     lining: BinRef;
@@ -115,6 +115,9 @@ export interface SurgeryKit {
     /** the tooth's own smooth normal at each patch vertex (the untouched surface is shaded like the rest) */
     nrm: BinRef;
     tris: BinRef;
+    /** the cavity's shape: an ellipse round `top` (half-axes at the rim; × `foot` at the floor), the floor's middle, and
+     *  how far up its walls the dentin reaches (cm) — the renderer draws clean walls and floor from it */
+    outline: { bottom: Vec3; top: Vec3; half: [number, number]; foot: number; mesial: Vec3; buccal: Vec3; dentin: number };
     /** the bur's path over the cavity floor, in cutting order */
     bur: Vec3[];
     /** direction the instruments come from (along the long axis, up) */
@@ -250,13 +253,13 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['bond', 1.8],
   ['fill', 3.6],
   ['finish', 1.8],
-  ['xray', 1.0],
   ['dam', 1.8],
   ['access', 3.0],
   ['files', 2.6],
   ['shape', 3.4],
   ['obturate', 3.2],
   ['seal', 2.2],
+  ['xray', 1.0], // last: the crown is drilled (or sealed) as a solid tooth, then turns see-through (or solid)
   ['retrieve', 3.0],
 ];
 

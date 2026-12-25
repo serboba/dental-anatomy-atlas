@@ -20,7 +20,15 @@ export async function open(surgery, step = 1) {
     await new Promise((r) => setTimeout(r, 100));
   }
   await p.addStyleTag({ content: '.atlas-guide-label, .atlas-label, .atlas-guide, .atlas-status { display: none !important; }' });
-  await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + 3000)); // margin: a slow frame can pass a short target
+  // margin: a slow frame can pass a short target (more so on a busy machine)
+  for (const margin of [3000, 15000, 60000]) {
+    try {
+      await p.clock.pauseAt(new Date((await p.evaluate(() => Date.now())) + margin));
+      break;
+    } catch (e) {
+      if (margin === 60000) throw e;
+    }
+  }
   await p.clock.runFor(2000);
   return { b, p };
 }
@@ -35,7 +43,7 @@ export const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k);
 export async function set(p, cam, pose) {
   await p.evaluate(({ cam, pose }) => {
     if (pose) window.__odontSurgery.pose(pose);
-    if (cam) window.__odontSurgery.lookAt(cam.eye, cam.target);
+    if (cam) window.__odontSurgery.lookAt(cam.eye, cam.target, cam.near);
   }, { cam, pose });
 }
 export async function still(p, file, cam, pose) {

@@ -835,8 +835,21 @@ function quizPage(pages: Page[]) {
 
 const guideShot = (g: Guide, n: number) => `/shots/guides/${g.id}-${n}.jpg`;
 
+/** Path-traced film for a guide (rendered with pipeline/film/, self-hosted, loads only when played). */
+const FILMS: Record<string, { file: string; poster: string; seconds: number; uploaded: string; name: string; text: string }> = {
+  'how-the-jaw-moves': {
+    file: '/films/how-the-jaw-opens.mp4',
+    poster: '/films/how-the-jaw-opens.jpg',
+    seconds: 16,
+    uploaded: '2026-12-25T12:00:00+00:00',
+    name: 'How the jaw opens (3D film)',
+    text: 'A skull opens and closes its jaw: the condyle turns and glides forward, then the temporalis, masseter and digastric muscles appear, then the branches of the trigeminal nerve inside the transparent bone.',
+  },
+};
+
 function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
   const path = `/guides/${g.id}/`;
+  const film = FILMS[g.id];
   const steps = g.steps
     .map((st, i) => {
       const n = i + 1;
@@ -864,6 +877,7 @@ function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
   const body = `<header class="page-head"><div class="chips"><a class="chip" href="/guides/">Visual guide</a><span class="chip quiet">${g.steps.length} steps</span></div>
 <h1>${esc(g.title)}</h1><p class="alt">${esc(g.blurb)}</p></header>
 <div class="cta"><a class="btn big" href="/#g=${g.id}/1">Start in 3D</a><span>Swipe through the steps · colours link the names to the picture</span></div>
+${film ? `<section class="film"><h2>Watch the film</h2><figure><video controls playsinline preload="none" width="1080" height="1920" poster="${film.poster}" aria-label="${esc(film.name)}"><source src="${film.file}" type="video/mp4"></video><figcaption>${film.seconds} seconds, no sound. ${esc(film.text)}</figcaption></figure></section>` : ''}
 <ol class="steps">${steps}</ol>
 <section class="note"><p class="small">Written for Odont from standard dental anatomy and local anaesthesia texts and under review by a dental student. Paths marked schematic are drawn, not scanned. Not clinical advice.</p></section>
 <section><h2>More visual guides</h2>${`<ul class="links">${resolvedOthers(g)}</ul>`}</section>`;
@@ -893,6 +907,22 @@ function guidePage(g: Guide, input: GenerateInput, byId: Map<string, Page>) {
           license: 'https://creativecommons.org/licenses/by-sa/4.0/',
           hasPart: g.steps.map((st, i) => ({ '@type': 'CreativeWork', position: i + 1, name: st.title, text: st.caption, ...(input.guideShots.has(`${g.id}-${i + 1}`) ? { image: SITE_URL + guideShot(g, i + 1) } : {}) })),
         },
+        ...(film
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'VideoObject',
+                name: film.name,
+                description: film.text,
+                thumbnailUrl: SITE_URL + film.poster,
+                contentUrl: SITE_URL + film.file,
+                uploadDate: film.uploaded,
+                duration: `PT${film.seconds}S`,
+                isFamilyFriendly: true,
+                license: 'https://creativecommons.org/licenses/by-sa/4.0/',
+              },
+            ]
+          : []),
       ],
     }),
   };

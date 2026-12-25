@@ -340,7 +340,7 @@ export function AtlasProvider({ manifest, children }: { manifest: Manifest; chil
   const visOf = useMemo(() => {
     return (s: StructureEntry): Visibility => {
       // Visual guide: only the step's colour groups, plus faint context (bones/teeth)
-      if (guideStep) return guideStep.colorOf[s.id] ? 'on' : guideStep.context[s.system] ?? 'off';
+      if (guideStep) return guideStep.colorOf[s.id] ? 'on' : guideStep.omit?.has(s.id) ? 'off' : guideStep.context[s.system] ?? 'off';
       // the neighbour chip under the pointer is always shown
       if (s.id === state.peek) return 'on';
       if (state.hidden[s.id] && s.id !== state.selected) return 'off';

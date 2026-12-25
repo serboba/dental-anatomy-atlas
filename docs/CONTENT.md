@@ -356,3 +356,10 @@ Please check:
 - Caldwell-Luc: the flap is now peeled off the bone from the incision upwards with the elevator at the peeling front, and
   held up by the retractor in front of its raw side; the back release lies just in front of the zygomatic buttress;
   window 8 × 6 mm, 7 mm from the nearest root and from the foramen, 3 mm above the incision.
+- Root canal (still a draft, not public): the crown is now really opened. Drawn by rule, not measured: enamel 1.6 mm
+  thick at the walls, an oval access (a textbook lower-molar outline is more of a trapezoid/triangle, wider mesially), a chamber
+  floor with **two** canal openings joined by a groove — the 3D model only has one mesial and one distal canal, whereas
+  most lower first molars have two mesial canals (three canals in all). OK to teach like this, with a note?
+- Filling: same clean walls and floor (dentin in the lowest 0.5 mm, enamel above); shape and depth unchanged.
+- Extraction: gauze is a folded pad pressed between 34 and 36.
+- In steps seen from above, the upper jaw is left out (`omit: 'upper'`).

@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // per step: the pose the picture shows (null = the end of the step)
 const P = {
-  'simple-tooth-extraction': ['simple-extraction', [null, { needle: 1, numb: 0.3 }, { incision: 0.55 }, { luxate: 0.36 }, { wholeOut: 0.16 }, null, null, null]],
+  'simple-tooth-extraction': ['simple-extraction', [null, { needle: 1, numb: 0.3 }, { incision: 0.3 }, { luxate: 0.36 }, { wholeOut: 0.16 }, null, null, null]],
   'composite-filling': ['filling', [null, { needle: 1, numb: 0.3 }, null, { prep: 0.5 }, { etch: 0.4 }, { fill: 0.5 }, null]],
 };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });

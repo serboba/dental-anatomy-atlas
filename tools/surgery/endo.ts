@@ -287,9 +287,19 @@ export function buildEndo(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32', 
       const r = ringR(i, j);
       const p = base.clone().addScaledVector(dirOf((i / SEG) * Math.PI * 2), r);
       const c = crownAt(p);
+      // the highest point of the other teeth anywhere in the cells round this vertex (a cusp between two vertices
+      // would come through the sheet)
+      for (let u = -2; u <= 2; u++)
+        for (let w = -2; w <= 2; w++) {
+          if (!u && !w) continue;
+          const rr = hole[i] + (R_OUT - hole[i]) * (Math.max(0, Math.min(RINGS, j + u / 2)) / RINGS) ** 2;
+          const q = base.clone().addScaledVector(dirOf(((i + w / 2) / SEG) * Math.PI * 2), rr);
+          const cq = crownAt(q);
+          if (cq.own < neckH) c.other = Math.max(c.other, cq.other);
+        }
       // under 36's own crown bulge the sheet stays at its neck; over the other teeth it lies on them
       const floor = neckH - 0.25 * smooth(1.8, R_OUT, r);
-      const lift = c.other > -Infinity && c.own < neckH ? c.other + 0.03 : -Infinity;
+      const lift = c.other > -Infinity && c.own < neckH ? c.other + 0.045 : -Infinity;
       minH[j].push(lift);
       maxH[j].push(c.own >= neckH - 0.02 ? neckH + 0.01 : Infinity);
       H[j].push(Math.min(maxH[j][i], Math.max(floor, lift)));
@@ -394,7 +404,7 @@ export function buildEndo(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32', 
         add('numb', `the teeth going numb (${fdis[0]}–${fdis[fdis.length - 1]})`, mid, surfaceTarget(mergeArrays([...ids.map(meshOf), outerArr])), [...ids, 'tooth'], [...fdis.map((fd) => `tooth:${fd}`), 'crown']);
       }
       if (k === 'dam' && (next.dam ?? 0) > (prev.dam ?? 0)) add('dam', 'the rubber dam round 36', next, surfaceTarget({ pos: damPos, tris: damTris.slice(SEG * 6 * 4, SEG * 6 * 18) }), ['dam'], ['dam']);
-      if (k === 'access') add('access', 'the access cavity into the pulp chamber', mid, surfaceTarget(accArr), ['tooth', 'pulp'], ['access', 'crown']);
+      if (k === 'access') add('access', 'the access cavity into the pulp chamber', next, surfaceTarget(accArr), ['tooth', 'pulp'], ['access', 'crown']);
       if (k === 'files' && (next.files ?? 0) > (prev.files ?? 0)) add('files', 'the files in the canals', next, curveTarget(files.flatMap((f) => f.path.map((p) => V(p)))), ['tooth', 'pulp'], ['files', 'pulp', 'crown']);
       if (k === 'shape') add('canals', 'the canals being cleaned', mid, surfaceTarget(pulpArr), ['pulp'], ['pulp', 'crown']);
       if (k === 'obturate') add('gutta', 'the canals filling with gutta-percha', mid, surfaceTarget(mergeArrays([canalArr, accArr])), ['pulp'], ['gutta', 'pulp', 'crown', 'access']);

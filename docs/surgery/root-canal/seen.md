@@ -12,8 +12,8 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 2 "Numb the tooth" (desktop): syringe and needle going in — seen 100%, size 54%
 - ✓ step 2 "Numb the tooth" (desktop): the teeth going numb (31–37) — seen 83%, size 30%
 - ✓ step 2 "Numb the tooth" (desktop): orientation: 37 — seen 63%, size 13%
-- ✓ step 3 "Rubber dam on" (desktop): the rubber dam round 36 — seen 67%, size 60%
-- ✓ step 4 "Open the pulp chamber" (desktop): the access cavity into the pulp chamber — seen 65%, size 53%
+- ✓ step 3 "Rubber dam on" (desktop): the rubber dam round 36 — seen 69%, size 61%
+- ✓ step 4 "Open the pulp chamber" (desktop): the access cavity into the pulp chamber — seen 70%, size 55%
 - ✓ step 5 "Measure the canals" (desktop): the files in the canals — seen 100%, size 68%
 - ✓ step 6 "Clean and shape" (desktop): the canals being cleaned — seen 92%, size 50%
 - ✓ step 7 "Fill the canals" (desktop): the canals filling with gutta-percha — seen 94%, size 47%
@@ -24,8 +24,8 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 79%, size 52%
 - ✓ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 90%, size 26%
 - ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 85%, size 13%
-- ✓ step 3 "Rubber dam on" (phone): the rubber dam round 36 — seen 85%, size 52%
-- ✓ step 4 "Open the pulp chamber" (phone): the access cavity into the pulp chamber — seen 64%, size 33%
+- ✓ step 3 "Rubber dam on" (phone): the rubber dam round 36 — seen 86%, size 52%
+- ✓ step 4 "Open the pulp chamber" (phone): the access cavity into the pulp chamber — seen 73%, size 35%
 - ✓ step 5 "Measure the canals" (phone): the files in the canals — seen 100%, size 58%
 - ✓ step 6 "Clean and shape" (phone): the canals being cleaned — seen 82%, size 44%
 - ✓ step 7 "Fill the canals" (phone): the canals filling with gutta-percha — seen 88%, size 39%
