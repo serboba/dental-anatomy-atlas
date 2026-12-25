@@ -44,6 +44,7 @@ Details and recovery: `docs/DEPLOY.md`.
 | Surgeries as checked state machines | `src/surgery/` (format, logic, procedures), `npm run surgery -- check/shots/kit`, kit builder with 4 checked layers `tools/surgery/` (field = discrete gum owned per tooth, mechanics = collisions/paths, visibility = per layout; meshes `src/anatomy/mesh.ts`, cameras `src/anatomy/camera.ts`), 3D animation `src/atlas/SurgeryLayer.tsx` + kits in `public/models/surgery/`, video `pipeline/record_surgery.mjs`, `docs/SURGERY.md`, skill `odont-surgery`, statechart (TLA+) vendored in `.claude/skills/statechart` |
 | Moving jaw (guide "How the jaw opens", "Open mouth" button) | `src/atlas/jawMotion.ts` (maths), `src/atlas/jaw.tsx` (shader, playback, sliders), `src/atlas/CutCaps.tsx` (live sections), data + checks `npm run jaw` (`tools/jaw/build.ts` → `src/atlas/jaw.json`, `public/models/jaw.bin`) — see `docs/JAW.md` |
 | Dental instruments | modelled in Blender: `pipeline/build_instruments.py` → `public/models/instruments.glb`; used by `src/atlas/instruments.tsx` |
+| Path-traced jaw film (Blender Cycles) | `pipeline/film/` (README there) |
 | 3D queries for agents (where is X, distances, camera, screenshots) | `npm run scene -- …` (`tools/scene/`), directions in `src/anatomy/frame.ts`, `#scene=` preview links |
 | Old surgery prototype (hidden, `#/surgery`, superseded) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |
 | Test & recording tools | `tools/check.mjs`, `pipeline/record_*.mjs`, `pipeline/shot.sh` |
