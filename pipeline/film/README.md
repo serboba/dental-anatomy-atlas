@@ -16,3 +16,7 @@ node <repo>/pipeline/film/caps.mjs                       # captions (preview ser
 
 Finished frames are kept, so a stopped render goes on where it was (delete the last file if it was cut off).
 Any film shown must keep the credit line: 3D: Z-Anatomy / BodyParts3D © DBCLS, CC BY-SA 4.0.
+
+On the site: a 720p copy (`public/films/how-the-jaw-opens.mp4`, about 2 MB, loads only on play) with a frame as its poster, set
+up in `FILMS` in `src/seo/generate.ts` (also gives search engines the `VideoObject`). The two strands behind the jaw are the
+trigeminal **nuclei** in the brainstem, not branches — hence "from brainstem to teeth".

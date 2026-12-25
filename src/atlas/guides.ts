@@ -465,8 +465,8 @@ export interface Guide {
   surgery?: GuideSurgery;
 }
 
-/** The upper jaw with its teeth, and the bones behind it. */
-const UPPER_BONES = ['Maxilla', 'Palatine bone', 'Vomer', 'Ethmoid bone', 'Sphenoid bone', 'Zygomatic bone'];
+/** The upper jaw with its teeth, the bones behind it, and the hyoid (it floats behind the lower teeth). */
+const UPPER_BONES = ['Maxilla', 'Palatine bone', 'Vomer', 'Ethmoid bone', 'Sphenoid bone', 'Zygomatic bone', 'Hyoid bone'];
 const isUpper = (s: Manifest['structures'][number]) => (s.fdi ? s.fdi < 30 : UPPER_BONES.includes(s.base));
 
 /** Turn names / FDI numbers into model ids. Unknown names are reported in dev and skipped. */

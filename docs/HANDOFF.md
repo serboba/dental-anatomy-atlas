@@ -52,7 +52,8 @@
 9. 2026-12-25 (overnight, "surprise me"): dental instruments modelled in Blender (`pipeline/build_instruments.py`) replace the
    stick tools in every procedure; the jaw moves (guide "How the jaw opens", "Open mouth" button, `docs/JAW.md`); the
    Caldwell-Luc flap peels; the extraction socket has the shape of the root (`src/atlas/socket.ts`); path-traced film in
-   Blender. The new texts are on the review list in `docs/CONTENT.md`.
+   Blender (on `/guides/how-the-jaw-moves/`, `public/films/`; full size in `media/`, script `pipeline/film/`); teeth are really
+   opened in the root canal and the filling (`src/atlas/access.ts`). The new texts are on the review list in `docs/CONTENT.md`.
 
 ## Decisions & why
 | Decision | Why |

@@ -363,3 +363,5 @@ Please check:
 - Filling: same clean walls and floor (dentin in the lowest 0.5 mm, enamel above); shape and depth unchanged.
 - Extraction: gauze is a folded pad pressed between 34 and 36.
 - In steps seen from above, the upper jaw is left out (`omit: 'upper'`).
+- Jaw film (on the jaw guide page): "It turns and glides", "Moved by muscle: temporalis, masseter, digastric", "Wired by nerves:
+  the trigeminal nerve, from brainstem to teeth". The lateral pterygoid is not visible from this side and not named.
