@@ -203,6 +203,17 @@ before closure), suction during retrieval, elevator and retractor; the socket of
 tissue shell shows only its outer surface while see-through (`seeOuter`: two layers 1 mm apart gave stripes). The infra-orbital nerve's lip branches lie over the canine fossa in the model (in reality in the flap): the flap
 and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras only from in front of the face).
 
+## Instruments, flap and socket (2026-12-25)
+
+- **Instruments** are models (`pipeline/build_instruments.py`, Blender from pip: `pip install bpy`), packed with
+  `pipeline/pack_glb.mjs` into `public/models/instruments.glb`. Convention: working tip at the origin, handle along +Y, bent ones
+  leave along +Z, centimetres, nodes `<instrument>.<part>`. Draw them with `<Tool>`/`<Part>` from `src/atlas/instruments.tsx`.
+  Big ones come from the side opposite the camera or are see-through, so they never hide the step.
+- **Peeling flap** (Caldwell-Luc): `peelPoint` in `src/surgery/motion.ts`; the shader in `SurgeryLayer.tsx` uses the same maths.
+- **Socket** (closed extraction): `src/atlas/socket.ts` builds cuff, walls and clot from the tooth's own cross-sections and trims
+  the gum mesh. The cuff follows the model's gum; where the root bulges through that gum, the gum is lifted over it.
+- Pictures for the procedure pages, taken mid-action: `node pipeline/procedure_shots.mjs [slug]` (preview must be running).
+
 ## Adding a surgery
 1. `npm run scene -- find …` for every structure; `near`/`dist` to confirm relations you describe.
 2. Write `src/surgery/<name>.ts` (copy `thirdMolar.ts`), add it to `src/surgery/index.ts`.

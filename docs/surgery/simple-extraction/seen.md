@@ -12,32 +12,32 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 100%, size 45%
 - ✓ step 2 "Numb the area" (desktop): the teeth going numb (31–37) — seen 94%, size 22%
 - ✓ step 2 "Numb the area" (desktop): orientation: 34 and 36 — seen 82%, size 14%
-- ✓ step 3 "Release the gum" (desktop): the release cut (cheek side, as far as it has gone) — seen 82%, size 35%
-- ✓ step 3 "Release the gum" (desktop): orientation: 34 and 36 — seen 27%, size 63%
+- ✓ step 3 "Release the gum" (desktop): the release cut (cheek side, as far as it has gone) — seen 67%, size 35%
+- ✓ step 3 "Release the gum" (desktop): orientation: 34 and 36 — seen 27%, size 62%
 - ✓ step 4 "Loosen the tooth" (desktop): 35 being loosened — seen 73%, size 30%
 - ✓ step 4 "Loosen the tooth" (desktop): orientation: 34 and 36 — seen 51%, size 54%
 - ✓ step 5 "Lift it out" (desktop): 35 coming out — seen 100%, size 36%
 - ✓ step 5 "Lift it out" (desktop): orientation: 34 and 36 — seen 39%, size 42%
 - ✓ step 6 "Check the root" (desktop): the root tip (complete?) — seen 99%, size 46%
 - ✓ step 6 "Check the root" (desktop): orientation: 34 and 36 — seen 30%, size 56%
-- ✓ step 7 "Check the socket" (desktop): the empty socket (its inside) — seen 77%, size 31%
+- ✓ step 7 "Check the socket" (desktop): the empty socket (its inside) — seen 93%, size 35%
 - ✓ step 7 "Check the socket" (desktop): orientation: 34 and 36 — seen 48%, size 59%
 - ✓ step 8 "Bite on gauze" (desktop): gauze on the socket — seen 99%, size 55%
 - ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 18%, size 64%
 - ✓ step 1 "Assess the tooth" (phone): the tooth (35) — seen 70%, size 28%
 - ✓ step 1 "Assess the tooth" (phone): orientation: 34 and 36 — seen 77%, size 54%
 - ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 83%, size 41%
-- ✓ step 2 "Numb the area" (phone): the teeth going numb (31–37) — seen 82%, size 20%
+- ✓ step 2 "Numb the area" (phone): the teeth going numb (31–37) — seen 83%, size 20%
 - ✓ step 2 "Numb the area" (phone): orientation: 34 and 36 — seen 70%, size 11%
-- ✓ step 3 "Release the gum" (phone): the release cut (cheek side, as far as it has gone) — seen 67%, size 29%
+- ✓ step 3 "Release the gum" (phone): the release cut (cheek side, as far as it has gone) — seen 63%, size 29%
 - ✓ step 3 "Release the gum" (phone): orientation: 34 and 36 — seen 34%, size 61%
-- ✓ step 4 "Loosen the tooth" (phone): 35 being loosened — seen 67%, size 24%
+- ✓ step 4 "Loosen the tooth" (phone): 35 being loosened — seen 66%, size 24%
 - ✓ step 4 "Loosen the tooth" (phone): orientation: 34 and 36 — seen 48%, size 42%
 - ✓ step 5 "Lift it out" (phone): 35 coming out — seen 98%, size 30%
 - ✓ step 5 "Lift it out" (phone): orientation: 34 and 36 — seen 80%, size 39%
 - ✓ step 6 "Check the root" (phone): the root tip (complete?) — seen 100%, size 38%
 - ✓ step 6 "Check the root" (phone): orientation: 34 and 36 — seen 61%, size 74%
-- ✓ step 7 "Check the socket" (phone): the empty socket (its inside) — seen 76%, size 25%
+- ✓ step 7 "Check the socket" (phone): the empty socket (its inside) — seen 88%, size 27%
 - ✓ step 7 "Check the socket" (phone): orientation: 34 and 36 — seen 41%, size 52%
 - ✓ step 8 "Bite on gauze" (phone): gauze on the socket — seen 85%, size 45%
 - ✓ step 8 "Bite on gauze" (phone): orientation: 34 and 36 — seen 45%, size 82%

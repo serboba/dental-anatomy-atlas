@@ -11,6 +11,7 @@
     "preview:local": "vite preview --port 4173 --strictPort --host 127.0.0.1",
     "check": "node tools/check.mjs",
     "scene": "node --disable-warning=ExperimentalWarning tools/scene/cli.ts",
+    "jaw": "node --disable-warning=ExperimentalWarning tools/jaw/build.ts",
     "surgery": "node --disable-warning=ExperimentalWarning tools/surgery/cli.ts",
     "indexnow": "node tools/indexnow.mjs"
   },

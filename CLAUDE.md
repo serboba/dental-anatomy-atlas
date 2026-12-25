@@ -1,7 +1,8 @@
 # Odont — Dental Anatomy Atlas
 
 Free, non-profit 3D atlas of the head & jaws for dental students. **Live at https://odont.app**
-(GitHub `serboba/dental-anatomy-atlas`, private; every push to `main` deploys automatically).
+(GitHub `serboba/dental-anatomy-atlas`, **public** since 12/2026, code MIT; every push to `main` deploys automatically —
+never commit personal data).
 
 Read in this order before doing anything substantial:
 1. This file (rules + map)
@@ -41,6 +42,8 @@ Details and recovery: `docs/DEPLOY.md`.
 | 3D data (generated, CC BY-SA) | `public/models/head.glb` (Draco) + `head.manifest.json` |
 | Model build pipeline | `pipeline/` (Blender 3.6 + Z-Anatomy) — see `docs/MODEL_PIPELINE.md` |
 | Surgeries as checked state machines | `src/surgery/` (format, logic, procedures), `npm run surgery -- check/shots/kit`, kit builder with 4 checked layers `tools/surgery/` (field = discrete gum owned per tooth, mechanics = collisions/paths, visibility = per layout; meshes `src/anatomy/mesh.ts`, cameras `src/anatomy/camera.ts`), 3D animation `src/atlas/SurgeryLayer.tsx` + kits in `public/models/surgery/`, video `pipeline/record_surgery.mjs`, `docs/SURGERY.md`, skill `odont-surgery`, statechart (TLA+) vendored in `.claude/skills/statechart` |
+| Moving jaw (guide "How the jaw opens", "Open mouth" button) | `src/atlas/jawMotion.ts` (maths), `src/atlas/jaw.tsx` (shader, playback, sliders), `src/atlas/CutCaps.tsx` (live sections), data + checks `npm run jaw` (`tools/jaw/build.ts` → `src/atlas/jaw.json`, `public/models/jaw.bin`) — see `docs/JAW.md` |
+| Dental instruments | modelled in Blender: `pipeline/build_instruments.py` → `public/models/instruments.glb`; used by `src/atlas/instruments.tsx` |
 | 3D queries for agents (where is X, distances, camera, screenshots) | `npm run scene -- …` (`tools/scene/`), directions in `src/anatomy/frame.ts`, `#scene=` preview links |
 | Old surgery prototype (hidden, `#/surgery`, superseded) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |
 | Test & recording tools | `tools/check.mjs`, `pipeline/record_*.mjs`, `pipeline/shot.sh` |

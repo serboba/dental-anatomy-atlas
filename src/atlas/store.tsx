@@ -37,6 +37,8 @@ export interface AtlasState {
   /** landmarks were switched on only to show a selected landmark → switch off again afterwards */
   landmarksAuto: boolean;
   xray: boolean;
+  /** the mouth is open (browsing; guides move the jaw themselves) */
+  mouth: boolean;
   camera: CameraCmd;
   panel: 'browse' | 'details'; // mobile sheet tab
   sheet: SheetPos; // phone bottom-sheet position
@@ -60,6 +62,7 @@ type Action =
   | { type: 'nbType'; system: SystemId | null }
   | { type: 'landmarks'; on: boolean; auto?: boolean }
   | { type: 'xray'; on: boolean }
+  | { type: 'mouth'; on: boolean }
   | { type: 'view'; view: ViewName }
   | { type: 'focus'; id: string }
   | { type: 'panel'; panel: 'browse' | 'details' }
@@ -82,6 +85,7 @@ const initial = (): AtlasState => ({
   landmarks: false,
   landmarksAuto: false,
   xray: false,
+  mouth: false,
   camera: { kind: 'view', view: 'home', n: 0 },
   panel: 'browse',
   sheet: 'half',
@@ -155,6 +159,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return { ...s, landmarks: a.on, landmarksAuto: a.on && !!a.auto && (!s.landmarks || s.landmarksAuto) };
     case 'xray':
       return { ...s, xray: a.on };
+    case 'mouth':
+      return { ...s, mouth: a.on };
     case 'view':
       return { ...s, camera: { kind: 'view', view: a.view, n } };
     case 'focus':
@@ -258,6 +264,7 @@ export function readGuideLink(): { id: string; step: number } | null {
 export function encodeView(st: AtlasState) {
   const parts = SYSTEMS.filter((x) => st.systems[x.id] !== x.defaultVis).map((x) => `${x.id}.${st.systems[x.id]}`);
   if (st.xray) parts.push('xray');
+  if (st.mouth) parts.push('open');
   if (st.landmarks && !st.landmarksAuto) parts.push('lm');
   return parts.join(',');
 }
@@ -267,13 +274,15 @@ function readView(s: AtlasState): AtlasState {
   const systems = { ...s.systems };
   let xray = false;
   let landmarks = false;
+  let mouth = false;
   for (const p of m[1].split(',')) {
     if (p === 'xray') xray = true;
+    if (p === 'open') mouth = true;
     if (p === 'lm') landmarks = true;
     const [id, vis] = p.split('.');
     if (id in systems && (vis === 'on' || vis === 'ghost' || vis === 'off')) systems[id as SystemId] = vis;
   }
-  return { ...s, systems, xray, landmarks };
+  return { ...s, systems, xray, landmarks, mouth };
 }
 
 function initialFor(manifest: Manifest): AtlasState {

@@ -1,6 +1,7 @@
 // Visual guides: short picture stories. Each step lights up a few structures in matching colours
 // (e.g. a nerve and the teeth it supplies share one colour) with one short caption.
 // Clinical content written for Odont — needs the owner's review (listed in docs/CONTENT.md).
+import type { JawStep } from './jawMotion';
 import type { VisualState } from '../surgery/kit';
 import type { Manifest, SystemId, Visibility } from './types';
 
@@ -49,11 +50,15 @@ export interface GroupDef {
   side?: 'left' | 'right' | 'both';
   /** put the 3D label on this member (a base name) — one that is visible from the step's camera */
   labelOn?: string;
+  /** put the 3D label exactly here (atlas cm); `moves`: carried along by the lower jaw */
+  labelAt?: { p: [number, number, number]; moves?: boolean };
 }
 /** Exact camera (atlas cm), e.g. from `npm run scene -- frame … --dir …`. */
 export interface CameraPose {
   position: [number, number, number];
   target: [number, number, number];
+  /** keep the direction, but stand as far away as it takes to show this radius (cm) on the screen at hand */
+  fit?: number;
 }
 export interface StepDef {
   title: string;
@@ -71,6 +76,10 @@ export interface StepDef {
   camera?: CameraPose;
   /** frame at least this radius (cm, default 4); smaller = closer (surgical close-ups ~1.6) */
   radius?: number;
+  /** how the lower jaw moves in this step (src/atlas/jaw.tsx) */
+  jaw?: JawStep;
+  /** cut open: these structures end at the plane x = `x` (a side view into a section); cut surfaces are drawn flat */
+  cut?: { x: number; bases: string[] };
 }
 export interface GuideDef {
   id: string;
@@ -91,6 +100,14 @@ export interface GuideSurgery {
 
 const UPPER_LEFT_ALL = [21, 22, 23, 24, 25, 26, 27, 28];
 const LOWER_LEFT_ALL = [31, 32, 33, 34, 35, 36, 37, 38];
+
+/** The left joint cut open from the side, a little inside its outer edge. */
+const JOINT_CUT = { x: 4.5, bases: ['Temporal bone', 'Mandible', 'Articular disc of temporomandibular joint'] };
+const JOINT_GROUPS: GroupDef[] = [
+  { label: 'Condyle (mandible)', color: 'sky', bases: ['Mandible'], labelAt: { p: [4.5, 3.3, -3.55], moves: true } },
+  { label: 'Disc', color: 'orange', bases: ['Articular disc of temporomandibular joint'], labelAt: { p: [4.5, 4.05, -3.75], moves: true } },
+  { label: 'Articular eminence (temporal bone)', color: 'bone', bases: ['Temporal bone'], labelAt: { p: [4.5, 4.2, -2.55] } },
+];
 
 export const GUIDES: GuideDef[] = [
   {
@@ -275,6 +292,85 @@ export const GUIDES: GuideDef[] = [
     ],
   },
   {
+    id: 'how-the-jaw-moves',
+    title: 'How the jaw opens: the joint in motion',
+    blurb: 'Watch the condyle turn and glide, the disc ride along and the muscles stretch — then move the jaw yourself.',
+    steps: [
+      {
+        title: 'Open wide',
+        caption: 'Two joints, one bone: both sides always move together. Drag the slider to open the mouth yourself.',
+        camera: { position: [34, 2.5, 24], target: [0.4, 0.6, -0.6], fit: 6.9 },
+        context: { bones: 'on', teeth: 'on' },
+        groups: [{ label: 'Mandible', color: 'sky', bases: ['Mandible'] }],
+        jaw: { pose: { open: 1 }, play: 'to-fro', controls: ['open'], trace: ['incisor'] },
+      },
+      {
+        title: 'Inside the joint',
+        caption: 'The condyle sits in a hollow of the temporal bone, behind a bump: the articular eminence. A disc lies between them.',
+        camera: { position: [20, 4.6, -0.2], target: [4.5, 3.55, -2.75], fit: 1.75 },
+        cut: JOINT_CUT,
+        groups: JOINT_GROUPS,
+        jaw: { pose: {} },
+      },
+      {
+        title: 'First it mostly turns',
+        caption: 'The start of opening is mostly rotation: the condyle turns under the disc. (Recent measurements find a little gliding from the very start.)',
+        camera: { position: [20, 4.6, -0.2], target: [4.5, 3.55, -2.75], fit: 1.75 },
+        cut: JOINT_CUT,
+        groups: JOINT_GROUPS,
+        jaw: { pose: { open: 0.42 }, play: 'to-fro', controls: ['open'], trace: ['condyle'] },
+      },
+      {
+        title: 'Then it glides',
+        caption: 'To open wide, condyle and disc slide forwards and down the eminence — over a centimetre. The disc travels less far and tips back.',
+        camera: { position: [20, 4.6, -0.2], target: [4.5, 3.55, -2.75], fit: 1.75 },
+        cut: JOINT_CUT,
+        groups: JOINT_GROUPS,
+        jaw: { pose: { open: 1 }, play: 'to-fro', controls: ['open'], trace: ['condyle'] },
+      },
+      {
+        title: 'Closing muscles stretch',
+        caption: 'Masseter and temporalis run from the skull to the mandible. They lengthen as the mouth opens, and shorten to close it.',
+        camera: { position: [33, 5, 15], target: [2.6, 2.2, -0.9], fit: 7.2 },
+        context: { bones: 'on', teeth: 'on' },
+        groups: [
+          { label: 'Masseter', color: 'orange', bases: ['Superficial part of masseter', 'Deep part of masseter'] },
+          { label: 'Temporalis', color: 'yellow', bases: ['Temporalis muscle'] },
+        ],
+        jaw: { pose: { open: 0.9 }, play: 'to-fro', controls: ['open'] },
+      },
+      {
+        title: 'Forwards',
+        caption: 'Both condyles glide forwards together: the lower front teeth pass the upper ones. Both lateral pterygoids pull.',
+        camera: { position: [30, 1.5, 20], target: [1.6, 0.6, 0.2], fit: 5.8 },
+        context: { bones: 'ghost', teeth: 'on' },
+        groups: [
+          { label: 'Lateral pterygoid', color: 'orange', bases: ['Superior head of lateral pterygoid muscle', 'Inferior head of lateral pterygoid muscle'], side: 'both' },
+          { label: 'Mandible', color: 'sky', bases: ['Mandible'] },
+        ],
+        jaw: { pose: { forward: 1 }, play: 'to-fro', controls: ['forward'], trace: ['condyle'] },
+      },
+      {
+        title: 'Side to side',
+        caption: 'Moving to the left: the left condyle mostly turns in place, the right one glides forwards. Seen from below.',
+        camera: { position: [0, -30, 9], target: [0, 0.4, 0.0], fit: 6.4 },
+        groups: [
+          { label: 'Lateral pterygoid (right pulls to the left)', color: 'orange', bases: ['Inferior head of lateral pterygoid muscle'], side: 'both', labelAt: { p: [-3.3, 2.9, -2.6], moves: false } },
+          { label: 'Mandible', color: 'sky', bases: ['Mandible'] },
+        ],
+        jaw: { pose: { side: 1, open: 0.05 }, play: 'both-sides', controls: ['side'] },
+      },
+      {
+        title: 'Your turn',
+        caption: 'Move the jaw in every direction. The orange lines are the limits of the lower front teeth: Posselt’s envelope.',
+        camera: { position: [30, 1, 27], target: [0.8, -0.4, 0.2], fit: 6.6 },
+        context: { bones: 'on', teeth: 'on' },
+        groups: [{ label: 'Mandible', color: 'sky', bases: ['Mandible'] }],
+        jaw: { pose: { open: 0.3, side: 0.8 }, play: 'chew', controls: ['open', 'forward', 'side'], trace: ['incisor'] },
+      },
+    ],
+  },
+  {
     id: 'salivary-glands',
     title: 'Salivary glands: three glands, three exits',
     blurb: 'Parotid, submandibular and sublingual glands, where their ducts open in the mouth, and the nerves that run with them.',
@@ -338,6 +434,7 @@ export interface GuideGroup {
   landmarks: string[];
   /** ids the 3D label is anchored on (default: all) */
   labelIds?: string[];
+  labelAt?: GroupDef['labelAt'];
 }
 export interface GuideStep {
   title: string;
@@ -349,6 +446,8 @@ export interface GuideStep {
   context: Partial<Record<SystemId, Visibility>>;
   groups: GuideGroup[];
   frameOn?: number[];
+  jaw?: JawStep;
+  cut?: { x: number; ids: Set<string> };
   /** id → colour for every highlighted structure */
   colorOf: Record<string, string>;
   /** id → colour for highlighted landmarks */
@@ -382,7 +481,7 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
         for (const id of ids) colorOf[id] ??= color;
         for (const id of lms) landmarkColor[id] ??= color;
         const labelIds = gr.labelOn ? m.structures.filter((x) => ids.includes(x.id) && x.base === gr.labelOn).map((x) => x.id) : undefined;
-        return { label: gr.label, color, ids, landmarks: lms, labelIds };
+        return { label: gr.label, color, ids, landmarks: lms, labelIds, labelAt: gr.labelAt };
       });
       // one label per structure: a group that only repeats structures already shown (e.g. a tooth added again as
       // "at risk") is folded into the first group that shows them — its label says so instead
@@ -395,7 +494,7 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
         if (/\(at risk\)$/.test(g.label) && !first.label.includes('(')) first.label += ' (at risk)';
         groups.splice(k, 1);
       }
-      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
+      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, jaw: st.jaw, cut: st.cut && { x: st.cut.x, ids: new Set(m.structures.filter((x) => st.cut!.bases.includes(x.base)).map((x) => x.id)) }, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, groups, colorOf, landmarkColor };
     }),
   }));
 }

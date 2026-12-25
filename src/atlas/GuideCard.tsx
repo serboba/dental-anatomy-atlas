@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { IconClose } from './icons';
+import { JawControls } from './jaw';
 import { isListed, useAtlas } from './store';
 
 /** List of visual guides (a dialog). */
@@ -118,6 +119,7 @@ export function GuideCard() {
         {step.title}
       </h2>
       <p className="atlas-guide-caption">{step.caption}</p>
+      {step.jaw && (step.jaw.play || step.jaw.controls) && <JawControls key={stepIndex} step={step.jaw} />}
       {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} />}
       <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
         {step.groups.map((gr, i) => (

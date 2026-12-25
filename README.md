@@ -32,7 +32,7 @@ It was built by a dental student who wanted the pictures from the textbooks to b
 </tr>
 <tr>
 <td><b>Every tooth</b> — FDI, Universal and Palmer numbers, nerve supply of tooth and gum, roots, cusps, eruption age, and the structures it touches.</td>
-<td><b>Picture guides</b> — colour-coded step stories: which nerve supplies which tooth, the IAN block, the muscles of mastication, the salivary glands.</td>
+<td><b>Picture guides</b> — colour-coded step stories: which nerve supplies which tooth, the IAN block, the jaw joint in motion, the muscles of mastication, the salivary glands.</td>
 </tr>
 </table>
 
@@ -78,6 +78,8 @@ Public now: **simple extraction of 35**, **composite filling in 36**. In review 
   infra-orbital, greater palatine and incisive foramina, maxillary tuberosity.
 - **Search** by name, abbreviation (IAN, TMJ, V3, PSA) or tooth number (FDI `36`, or Universal `#19`).
 - **See-through, X-ray, isolate, hide**, per system or per structure; view presets; landmarks on/off.
+- **A moving jaw**: open the mouth anywhere in the atlas — muscles, nerves and tongue move along — and a guide through the
+  temporomandibular joint in motion: condyle, disc and eminence in a live section, with Posselt's envelope.
 - **Neighbours**: what each structure touches, runs inside or lies close to — measured on the 3D model.
 - **"For dentists" notes** and tooth facts (roots, cusps, eruption), written for the atlas and listed for review.
 - **Share a view**: every selection, guide step and camera angle has its own link.

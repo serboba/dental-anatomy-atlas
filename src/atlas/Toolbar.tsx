@@ -51,6 +51,9 @@ export function Toolbar() {
       >
         See-through
       </button>
+      <button className="atlas-tb-toggle" aria-pressed={state.mouth} onClick={() => dispatch({ type: 'mouth', on: !state.mouth })} title="Open the mouth: look at the tongue side, the palate and the biting surfaces">
+        Open mouth
+      </button>
       <button
         className="atlas-tb-toggle"
         aria-pressed={state.landmarks}

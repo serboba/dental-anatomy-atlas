@@ -73,11 +73,11 @@ export interface SurgeryKit {
   /** the mandible is drawn without these source triangles; the refined bone patch (with its window) fills them
    *  (a simple extraction: the bone and gum without what ran through the tooth, the patch is the bone re-cut finely
    *  round the socket opening; it has no tissue, flap or section) */
-  bone?: { source: string; sourceTris: number; drop: BinRef; patchPos: BinRef; patchRemoveAt: BinRef };
+  bone?: { source: string; sourceTris: number; drop: BinRef; patchPos: BinRef; patchRemoveAt: BinRef; /** optional: triangles over patchPos, and the source bone's own (smooth) normals */ patchIdx?: BinRef; patchNrm?: BinRef };
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva?: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef };
+  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef; /** with hingeP/A: direction to the free edge + the flap's length there (vec4) — the flap peels off the bone (motion.ts peelPoint) */ hingeD?: BinRef; /** 0 at the shell's border → 1: it fades out into the face */ fade?: BinRef };
   /** incision, in cutting order, on the tissue surface */
   /** the flap turns about this line (its base) */
   flap?: { hinge: [Vec3, Vec3] };
@@ -149,7 +149,7 @@ export interface SurgeryKit {
     /** the extracted tooth's socket (unindexed; front faces look into it) and the neighbours' roots (unindexed) */
     /** periosteal elevator tip on the flap's free edge as the flap rises (11 samples, flap 0 → 1), and the retractor
      *  blade holding the raised flap (centre, outward normal, direction away from the hinge, along the arch) */
-    tools?: { elevator: { p: Vec3; n: Vec3 }[]; retractor: { p: Vec3; n: Vec3; up: Vec3; along: Vec3 } };
+    tools?: { elevator: { p: Vec3; n: Vec3; d?: Vec3 }[]; retractor: { p: Vec3; n: Vec3; up: Vec3; along: Vec3 } };
     socket?: BinRef;
     roots?: BinRef;
     fragment: { pos: BinRef; tris: BinRef; rest: Vec3; quat: [number, number, number, number]; via?: Vec3; behind: Vec3; out: Vec3 };

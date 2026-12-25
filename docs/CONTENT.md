@@ -327,3 +327,32 @@ Please check:
   uncovers the window; the root tip lies inside the sinus on its floor, 10 mm forward of the socket, and its way to
   the window (lifted off the floor, then across) runs inside the sinus; the two needles reach their targets without
   touching bone or teeth.
+
+## Guide "How the jaw opens: the joint in motion" + "Open mouth" button (2026-12-25) — PLEASE REVIEW
+Live (guides are not gated); text in `src/atlas/guides.ts` (`how-the-jaw-moves`), motion in `src/atlas/jawMotion.ts`.
+Please check:
+- Opening: "The start of opening is mostly rotation: the condyle turns under the disc. (Recent measurements find a little
+  gliding from the very start.)" — textbooks (after Posselt) teach pure rotation for about the first 20 mm; Jász et al.,
+  *BDJ Open* 2024 (first 5 mm) and Mapelli et al., *Clin Anat* 2009 found no pure rotation at all. We teach both.
+- "To open wide, condyle and disc slide forwards and down the eminence — over a centimetre. The disc travels less far and
+  tips back." Shown: 11.9 mm glide, 33° rotation, 47 mm between the front teeth (reported for
+  healthy adults: glide 11.9–12.3 mm — Travers et al. 2000; rotation 32–34° — Mapelli et al. 2009; normal opening
+  40–50 mm. Read in abstracts / secondary citations, not the full papers).
+- Forwards ("both lateral pterygoids pull") 8 mm; side to side 10 mm: "moving to the left the left condyle mostly turns in
+  place, the right one glides forwards" (published means about 9 mm each; ranges differ by source). The small sideways shift
+  of the working condyle (Bennett movement) is **not** shown.
+- Muscles: masseter and temporalis lengthen as the mouth opens and shorten to close it. The rear fibres of temporalis also
+  pull the jaw back — not mentioned.
+- Posselt's envelope: drawn from our motion (schematic limits, not a patient's).
+- Computed on the model: the glide path follows the model's own articular eminence, leaving the disc its thinnest 1.1 mm;
+  the model's eminence is rather flat (3 mm drop). The disc keeps its shape (in life it also deforms), and the tissue behind
+  it is not drawn.
+
+## Procedures: changes on 2026-12-25 — PLEASE REVIEW
+- Instruments are now modelled ones: aspirating syringe with cartridge (30 mm needle drawn as the block needs), No. 15
+  scalpel, straight elevator, lower premolar forceps (handles out of the mouth), high-speed handpiece with round bur,
+  straight surgical handpiece, Molt No. 9 periosteal elevator, broad (Minnesota-like) retractor, Lucas curette, Frazier
+  suction, needle holder, curing light, K-files. Handles are a little smaller than life.
+- Caldwell-Luc: the flap is now peeled off the bone from the incision upwards with the elevator at the peeling front, and
+  held up by the retractor in front of its raw side; the back release lies just in front of the zygomatic buttress;
+  window 8 × 6 mm, 7 mm from the nearest root and from the foramen, 3 mm above the incision.

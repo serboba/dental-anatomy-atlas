@@ -149,6 +149,22 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   await wait(600);
   ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && !location.hash.startsWith('#g=')), 'guides: close returns to the atlas (and to what was selected before)');
 
+  // The jaw moves: the toggle opens the mouth and closes it again
+  const mouth = () => p.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Open mouth');
+    b?.click();
+    return !!b;
+  });
+  const opened = () => p.evaluate(() => window.__odontJaw?.state?.().open ?? null);
+  ok(await mouth(), 'jaw: "Open mouth" button exists');
+  await wait(4000);
+  const o1 = await opened();
+  await p.screenshot({ path: `${OUT}/${name}-6-mouth.png` });
+  await mouth();
+  await wait(4000);
+  const o2 = await opened();
+  ok(o1 > 0.5 && o2 !== null && o2 < 0.1, 'jaw: the mouth opens and closes', `${o1} → ${o2}`);
+
   // Layout audit
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no sideways scrolling');
   if (vp.hasTouch) {

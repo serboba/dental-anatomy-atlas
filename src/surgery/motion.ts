@@ -51,3 +51,38 @@ export function extractionPose(
     .multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
   return mI.multiply(mW).multiply(mL);
 }
+
+/** A flap peeled off the bone (Caldwell-Luc), one column of it: `h` the point of its base on the bone side, `a` the axis
+ *  the tissue bends about there, `d` the direction from the base to the free edge along the bone, `S` its length. */
+export interface PeelFrame {
+  h: THREE.Vector3;
+  a: THREE.Vector3;
+  d: THREE.Vector3;
+  S: number;
+}
+/** Length over which the lifted tissue bends (cm): a soft roll, not a fold. */
+export const PEEL_BEND = 0.5;
+const sstep = (e0: number, e1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+/** Where the flap still holds to the bone at progress F (distance from its base): the peeling front runs from the free
+ *  edge (F = 0) up to the base (F ≥ 0.85). */
+export const peelFront = (F: number, S: number) => S * (1 - sstep(0, 0.85, F));
+export const peelTurn = (F: number, turn: number) => turn * sstep(0, 0.75, F);
+/** Position of a flap point at progress F ∈ [0, 1]. The shader in SurgeryLayer.tsx (patch, `localHinge`) computes the
+ *  same, so what the kit checks is what is shown. */
+export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: number): THREE.Vector3 {
+  const v = p.clone().sub(f.h);
+  const s = v.dot(f.d), sf = peelFront(F, f.S), t = s - sf;
+  if (F <= 0 || t <= 0 || turn <= 0) return p.clone();
+  const th = Math.max(1e-4, peelTurn(F, turn)), k = th / PEEL_BEND;
+  const phi = k * Math.min(t, PEEL_BEND), rest = Math.max(0, t - PEEL_BEND);
+  const e = new THREE.Vector3().crossVectors(f.a, f.d);
+  const w = v.addScaledVector(f.d, -s).applyAxisAngle(f.a, phi);
+  return f.h
+    .clone()
+    .addScaledVector(f.d, sf + Math.sin(phi) / k + rest * Math.cos(phi))
+    .addScaledVector(e, (1 - Math.cos(phi)) / k + rest * Math.sin(phi))
+    .add(w);
+}

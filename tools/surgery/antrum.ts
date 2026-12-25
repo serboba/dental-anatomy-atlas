@@ -23,7 +23,7 @@ import type { Check } from './field.ts';
 import { geometryOf, insideOf } from './mechanics.ts';
 import { deriveSinus } from './sinus.ts';
 import { curveTarget, geoArrays, planViews, resolvedGuide, surfaceTarget, type Part, type Target } from './views.ts';
-import { flapPoint } from './visibility.ts';
+import { peelFront, peelPoint, type PeelFrame } from '../../src/surgery/motion.ts';
 
 const r3 = (v: THREE.Vector3): Vec3 => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
 const V = (a: readonly number[] | ArrayLike<number>, i = 0) => new THREE.Vector3(a[i], a[i + 1], a[i + 2]);
@@ -114,7 +114,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   };
 
   // ---- the shell: grid over u (along the arch) × height, from just under the gum's top edge to above the foramen
-  const U0 = Math.max(0, uOfTooth(q * 10 + 3) - 0.03), U1 = Math.min(1, uOfTooth(q * 10 + 6) + 0.13), NU = 56; // to just past the incision's back end (further back the shell would lie on the curve of the tuberosity)
+  const U0 = uOfTooth(q * 10 + 3) - 0.2, U1 = uOfTooth(q * 10 + 6) + 0.2, NU = 72; // well past the incision at both ends: there the shell fades out into the face
   const yTop = foramen.y + 0.45;
   const gumTop: number[] = [];
   for (let i = 0; i <= NU; i++) {
@@ -128,32 +128,45 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   }
   // smooth the gum line a little
   for (let it = 0; it < 3; it++) for (let i = 1; i < NU; i++) gumTop[i] = (gumTop[i - 1] + 2 * gumTop[i] + gumTop[i + 1]) / 4;
-  const uInc0 = uOfTooth(q * 10 + 3) - 0.015, uInc1 = Math.min(1, uOfTooth(q * 10 + 6) + 0.04);
+  const uInc0 = uOfTooth(q * 10 + 3) - 0.015, uInc1 = uOfTooth(q * 10 + 6) - 0.05; // (ends in front of the zygomatic buttress)
   const incY = (i: number) => gumTop[i] + INC_ABOVE_GUM;
   // rows: NB below the incision, NA above (up to the top); the incision row is duplicated inside the cut
-  const NB = 8, NA = 40;
+  const NB = 11, NA = 40;
   const rowsY = (i: number) => {
-    const y0 = gumTop[i] - 0.05, yi = incY(i);
+    const y0 = gumTop[i] - 0.2, yi = incY(i);
     return [...Array.from({ length: NB }, (_, j) => y0 + ((yi - y0) * j) / NB), ...Array.from({ length: NA + 1 }, (_, j) => yi + ((yTop - yi) * j) / NA)];
   };
   const NR = NB + NA + 1;
-  const base: THREE.Vector3[][] = [], nrm: THREE.Vector3[][] = [], kind: string[][] = [];
-  for (let i = 0; i <= NU; i++) {
+  const base: THREE.Vector3[][] = Array.from({ length: NU + 1 }, () => []), nrm: THREE.Vector3[][] = Array.from({ length: NU + 1 }, () => []), kind: string[][] = Array.from({ length: NU + 1 }, () => []);
+  // from the middle outwards: where a ray misses the face (nasal opening, behind the buttress) or falls through to
+  // something far behind, the surface is carried on from the two columns before (only in the part that fades out)
+  const iStart = NU >> 1;
+  const dists: number[][] = Array.from({ length: NU + 1 }, () => []);
+  for (const i of [...Array.from({ length: NU + 1 - iStart }, (_, k) => iStart + k), ...Array.from({ length: iStart }, (_, k) => iStart - 1 - k)]) {
     const u = U0 + ((U1 - U0) * i) / NU;
-    base.push([]);
-    nrm.push([]);
-    kind.push([]);
-    for (const y of rowsY(i)) {
+    const st = i >= iStart ? -1 : 1;
+    rowsY(i).forEach((y, j) => {
       const h = surfaceHit(u, y);
-      if (!h) throw new Error(`no surface at u=${u.toFixed(2)} y=${y.toFixed(2)}`);
-      base[i].push(h.point);
-      nrm[i].push(h.n);
-      kind[i].push(h.what);
-    }
+      const prev = i === iStart ? undefined : dists[i + st][j];
+      const cut = u >= uInc0 - 0.02 && u <= uInc1 + 0.02;
+      if (!h && (cut || i === iStart)) throw new Error(`no surface at u=${u.toFixed(2)} y=${y.toFixed(2)}`);
+      if (h && (cut || prev === undefined || Math.abs(h.dist - prev) < 0.12)) {
+        base[i].push(h.point);
+        nrm[i].push(h.n);
+        kind[i].push(h.what);
+        dists[i].push(h.dist);
+      } else {
+        const p1 = base[i + st][j], p2 = base[i + 2 * st]?.[j] ?? p1;
+        base[i].push(p1.clone().multiplyScalar(2).sub(p2).setY(y));
+        nrm[i].push(nrm[i + st][j].clone());
+        kind[i].push('none');
+        dists[i].push(prev!);
+      }
+    });
   }
   // smooth the surface over the grid: the zygomatic bone's coarse facets would make the shell step (the lift below
   // puts any point that sinks into the bone back on its surface)
-  for (let it = 0; it < 6; it++) {
+  for (let it = 0; it < 14; it++) {
     const c = base.map((col) => col.map((p) => p.clone()));
     for (let i = 1; i < NU; i++)
       for (let j = 1; j < NR - 1; j++) {
@@ -191,11 +204,12 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     return u >= uInc0 && u <= uInc1;
   };
   // vertices: outer layer then inner layer; the incision row (j = NB) is duplicated for flap columns
-  const pos: number[] = [], flapA: number[] = [], bendA: number[] = [], rawA: number[] = [], turnA: number[] = [];
+  const pos: number[] = [], flapA: number[] = [], bendA: number[] = [], rawA: number[] = [], turnA: number[] = [], fadeA: number[] = [];
   const outerId: number[][] = [], innerId: number[][] = [];
   const dupO = new Map<number, number>(), dupI = new Map<number, number>();
   const hingeJ = NB + Math.round(NA * ((foramen.y - 0.02 - incY(NU / 2)) / (yTop - incY(NU / 2))));
-  const push = (p: THREE.Vector3, flap: number, bend: number, raw: number) => {
+  const push = (p: THREE.Vector3, flap: number, bend: number, raw: number, fade = 1) => {
+    fadeA.push(fade);
     pos.push(p.x, p.y, p.z);
     flapA.push(flap);
     bendA.push(bend);
@@ -212,14 +226,24 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const t = Math.min(1, Math.max(0, e));
     return 0.08 + 0.92 * t * t * (3 - 2 * t);
   };
+  // …and fades: 0 at the border, 1 before the cut begins
+  const c0 = [...Array(NU + 1).keys()].find(inFlapCol)!, c1 = [...Array(NU + 1).keys()].filter(inFlapCol).pop()!;
+  // (and wherever the surface had to be carried on without a face under it)
+  let solidG = kind.map((col, i) => col.map((k) => (k === 'none' && (i < c0 || i > c1) ? 0 : 1)));
+  for (let it = 0; it < 5; it++) solidG = solidG.map((col, i) => col.map((v, j) => Math.min(v, (v * 2 + (solidG[i - 1]?.[j] ?? v) + (solidG[i + 1]?.[j] ?? v) + (col[j - 1] ?? v) + (col[j + 1] ?? v)) / 6)));
+  const fadeW = (i: number, j: number) => {
+    const e = Math.min(i / (c0 - 1), (NU - i) / (NU - c1 - 1), (NR - 1 - j) / Math.max(1, NR - 1 - hingeJ), j / 6);
+    const t = Math.min(1, Math.max(0, e * 1.25));
+    return t * t * (3 - 2 * t) * (i >= c0 && i <= c1 ? 1 : Math.max(0, solidG[i][j] * 2 - 1));
+  };
   for (let i = 0; i <= NU; i++) {
     outerId.push([]);
     innerId.push([]);
     for (let j = 0; j < NR; j++) {
       const b = base[i][j], n = nrm[i][j];
       const fl = flapW(i, j), bend = fl ? bendOf(j) : 0;
-      outerId[i].push(push(b.clone().addScaledVector(n, 0.012 + TISSUE * (fl ? 1 : edgeW(i, j))), fl, bend, 0));
-      innerId[i].push(push(b.clone().addScaledVector(n, 0.012), fl, bend, 1));
+      outerId[i].push(push(b.clone().addScaledVector(n, 0.012 + TISSUE * (fl ? 1 : edgeW(i, j))), fl, bend, 0, fadeW(i, j)));
+      innerId[i].push(push(b.clone().addScaledVector(n, 0.012), fl, bend, 1, fadeW(i, j)));
     }
     if (inFlapCol(i)) {
       // the incision row's lower copy stays (not flap)
@@ -243,10 +267,23 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const i0 = [...Array(NU + 1).keys()].find(inFlapCol)!;
   const i1 = [...Array(NU + 1).keys()].filter(inFlapCol).pop()!;
   // and one at its back end (first molar): a trapezoid flap that turns up as one piece over its whole length
+  // (the cut runs through columns i0 and i1: the tissue beyond it keeps its own, still copy of their vertices)
   const inRelease = (i: number, j: number) => (i === i0 - 1 || i === i1) && j >= NB && j < hingeJ;
+  const stillO = new Map<string, number>(), stillI = new Map<string, number>();
+  for (const i of [i0, i1])
+    for (let j = NB; j <= hingeJ; j++) {
+      const o = outerId[i][j], n = innerId[i][j];
+      stillO.set(`${i},${j}`, push(V(pos, 3 * o), 0, 0, 0));
+      stillI.set(`${i},${j}`, push(V(pos, 3 * n), 0, 0, 1));
+    }
+  const sO = (i: number, j: number) => stillO.get(`${i},${j}`) ?? outerId[i][j], sI = (i: number, j: number) => stillI.get(`${i},${j}`) ?? innerId[i][j];
   for (let i = 0; i < NU; i++)
     for (let j = 0; j < NR - 1; j++) {
-      if (inRelease(i, j)) continue;
+      if (inRelease(i, j)) {
+        quad(sO(i, j), sO(i + 1, j), sO(i, j + 1), sO(i + 1, j + 1), testN);
+        quad(sI(i, j), sI(i + 1, j), sI(i, j + 1), sI(i + 1, j + 1), !testN);
+        continue;
+      }
       const lower = j < NB; // the quad below the incision uses the lower copies of the incision row
       quad(vO(i, j, lower), vO(i + 1, j, lower), vO(i, j + 1, lower), vO(i + 1, j + 1, lower), testN);
       quad(vI(i, j, lower), vI(i + 1, j, lower), vI(i, j + 1, lower), vI(i + 1, j + 1, lower), !testN);
@@ -256,7 +293,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   // shading at the border and along the (still closed) incision — a dark line before anything is cut
   const wallSrc = new Map<number, number>();
   const dupV = (k: number) => {
-    const d2 = push(V(pos, 3 * k), flapA[k], bendA[k], rawA[k]);
+    const d2 = push(V(pos, 3 * k), flapA[k], bendA[k], rawA[k], fadeA[k]);
     wallSrc.set(d2, k);
     return d2;
   };
@@ -274,10 +311,10 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     }
   }
   for (let j = NB; j < hingeJ; j++) {
-    wall(outerId[i0 - 1][j], outerId[i0 - 1][j + 1], innerId[i0 - 1][j], innerId[i0 - 1][j + 1]);
+    wall(sO(i0, j), sO(i0, j + 1), sI(i0, j), sI(i0, j + 1));
     wall(outerId[i0][j], outerId[i0][j + 1], innerId[i0][j], innerId[i0][j + 1]);
     wall(outerId[i1][j], outerId[i1][j + 1], innerId[i1][j], innerId[i1][j + 1]);
-    wall(outerId[i1 + 1][j], outerId[i1 + 1][j + 1], innerId[i1 + 1][j], innerId[i1 + 1][j + 1]);
+    wall(sO(i1, j), sO(i1, j + 1), sI(i1, j), sI(i1, j + 1));
   }
   for (let j = 0; j < NR - 1; j++) {
     wall(outerId[0][j], outerId[0][j + 1], innerId[0][j], innerId[0][j + 1]);
@@ -286,7 +323,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   // the incision in cutting order: down the release, then along the vestibule (with the tissue's normal at each point)
   const incisionPts: THREE.Vector3[] = [], incN: THREE.Vector3[] = [];
   for (let j = hingeJ - 1; j > NB; j--) {
-    incisionPts.push(V(pos, 3 * outerId[i0][j]).lerp(V(pos, 3 * outerId[i0 - 1][j]), 0.5));
+    incisionPts.push(V(pos, 3 * outerId[i0][j]));
     incN.push(nrm[i0][j].clone());
   }
   const releaseLen = incisionPts.reduce((s2, p, k) => (k ? s2 + p.distanceTo(incisionPts[k - 1]) : 0), 0);
@@ -295,7 +332,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     incN.push(nrm[i][NB].clone());
   }
   for (let j = NB + 1; j < hingeJ; j++) {
-    incisionPts.push(V(pos, 3 * outerId[i1][j]).lerp(V(pos, 3 * outerId[i1 + 1][j]), 0.5));
+    incisionPts.push(V(pos, 3 * outerId[i1][j]));
     incN.push(nrm[i1][j].clone());
   }
   const incLen = incisionPts.reduce((s, p, k) => (k ? s + p.distanceTo(incisionPts[k - 1]) : 0), 0);
@@ -303,30 +340,33 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   checks.push({ layer: 'region', what: 'vertical releases at both ends (canine, first molar), from the incision up to the flap\'s base: a trapezoid flap', ok: releaseLen > 0.4, value: releaseLen * 10, unit: 'mm' });
   checks.push({ layer: 'region', what: 'the incision runs through soft tissue lying on bone (not on a tooth or the attached gum)', ok: [...Array(NU + 1).keys()].filter(inFlapCol).every((i) => kind[i][NB] === 'bone' || kind[i][NB] === 'zyg') });
 
-  // ---- the flap turns outwards about its top edge (just above the foramen), the free edge (incision) first. The top
-  // edge follows the curve of the jaw, so each column turns about its own piece of it: a pivot and an axis per column
-  const iMid = Math.round((NU * ((uInc0 + uInc1) / 2 - U0)) / (U1 - U0));
+  // ---- the flap is peeled off the bone from its free edge (the incision) up to its base just above the foramen, and
+  // rolled outwards there: each column bends about its own piece of the base, which follows the curve of the jaw
+  // (src/surgery/motion.ts peelPoint: the same in the kit's checks and in the app's shader)
   const colOf = (u: number) => Math.round((NU * (u - U0)) / (U1 - U0));
-  const hP: THREE.Vector3[] = [], hA: THREE.Vector3[] = [];
-  for (let i = 0; i <= NU; i++) hP.push(V(pos, 3 * outerId[i][hingeJ]).addScaledVector(nrm[i][hingeJ], 0.06));
-  for (let i = 0; i <= NU; i++) {
-    const ax = hP[Math.min(NU, i + 1)].clone().sub(hP[Math.max(0, i - 1)]).normalize();
-    const down = V(pos, 3 * outerId[i][NB]).sub(hP[i]);
-    if (new THREE.Vector3().crossVectors(ax, down).dot(nrm[i][NB]) < 0) ax.negate();
-    hA.push(ax);
+  const frames: PeelFrame[] = [];
+  {
+    const h = Array.from({ length: NU + 1 }, (_, i) => V(pos, 3 * innerId[i][hingeJ]));
+    const free = Array.from({ length: NU + 1 }, (_, i) => V(pos, 3 * innerId[i][NB]));
+    let d = h.map((x, i) => free[i].clone().sub(x).normalize());
+    let n = nrm.map((col) => col.slice(NB, hingeJ + 1).reduce((t, x) => t.add(x), new THREE.Vector3()).normalize());
+    // one sheet of tissue: the directions change gently from column to column (the bone's bumps stay in its base)
+    const soft = (a: THREE.Vector3[]) => a.map((x, i) => a[Math.max(0, i - 1)].clone().add(x).add(a[Math.min(NU, i + 1)]).normalize());
+    for (let it = 0; it < 60; it++) [d, n] = [soft(d), soft(n)];
+    for (let i = 0; i <= NU; i++) {
+      // bending about a: from d towards the outside
+      const a = new THREE.Vector3().crossVectors(d[i], n[i]).normalize();
+      frames.push({ h: h[i], a, d: d[i].clone(), S: Math.max(0.05, free[i].clone().sub(h[i]).dot(d[i])) });
+    }
   }
-  // smooth the axes along the edge
-  for (let it = 0; it < 4; it++) {
-    const c = hA.map((x) => x.clone());
-    for (let i = 0; i <= NU; i++) hA[i] = c[Math.max(0, i - 1)].clone().add(c[i].clone().multiplyScalar(2)).add(c[Math.min(NU, i + 1)]).normalize();
-  }
+  const hP = frames.map((f) => f.h), hA = frames.map((f) => f.a);
   const hinge0 = hP[colOf(uInc0)], hinge1 = hP[colOf(uInc1)];
   const colOfVert = new Int32Array(pos.length / 3).fill(-1);
   for (let i = 0; i <= NU; i++) for (let j = 0; j < NR; j++) colOfVert[outerId[i][j]] = colOfVert[innerId[i][j]] = i;
   const turnPt = (k: number, p: THREE.Vector3, F: number, turn: number) => {
     const i = colOfVert[k];
     if (i < 0) return p.clone();
-    return flapPoint(p, flapA[k], bendA[k], F, turn, hP[i], hA[i]);
+    return flapA[k] ? peelPoint(p, frames[i], turn, F) : p.clone();
   };
   const solids = [boneBvh, zygBvh, ...teethBvh];
   const inBone = solids.map((b) => insideOf(b));
@@ -343,7 +383,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     for (let j = NB; j <= hingeJ; j++)
       for (const id of [outerId[i][j], innerId[i][j]]) {
         if (restBlocked.has(id)) continue;
-        for (let s2 = 1; s2 <= 6; s2++) if (blocked(flapPoint(V(pos, 3 * id), 1, 1, 1, (A * s2) / 6, hP[i], hA[i]))) return false;
+        for (let s2 = 1; s2 <= 6; s2++) if (blocked(peelPoint(V(pos, 3 * id), frames[i], A, s2 / 6))) return false;
       }
     return true;
   };
@@ -373,7 +413,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     colOfVert[d2] = colOfVert[src];
   }
   let enter = 0;
-  for (let k = 0; k < pos.length / 3; k++) if (flapA[k] && !restBlocked.has(k) && blocked(turnPt(k, V(pos, 3 * k), 1, turnA[k]))) enter++;
+  for (let k = 0; k < pos.length / 3; k++) if (flapA[k] && !restBlocked.has(wallSrc.get(k) ?? k) && blocked(turnPt(k, V(pos, 3 * k), 1, turnA[k]))) enter++;
   // the turn over the flap's middle third (its ends ramp down to the uncut tissue)
   const fc = [...Array(NU + 1).keys()].filter(inFlapCol);
   const flapCols = fc.slice(Math.floor(fc.length / 3), Math.ceil((2 * fc.length) / 3)).map((i) => sm[i]);
@@ -484,11 +524,16 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const mp = mg.getAttribute('position'), mi = mg.getIndex()!;
   const R = Math.max(win.a, win.b) + 0.35;
   const drop: number[] = [], soup: number[] = [], removeAt: number[] = [];
+  // the same patch for the app: shared vertices with the bone's own smooth normals (its large facets do not show)
+  const patchV = new Map<string, number>(), patchP: number[] = [], patchN: number[] = [], patchR: number[] = [], patchI: number[] = [];
+  if (!mg.getAttribute('normal')) mg.computeVertexNormals();
+  const mn = mg.getAttribute('normal');
+  let nOf: (p: THREE.Vector3) => THREE.Vector3 = () => win!.n;
   const rho = (p: THREE.Vector3) => {
     const v = p.clone().sub(win!.c);
     return Math.hypot(v.dot(win!.tu) / win!.a, v.dot(win!.tv) / win!.b);
   };
-  const EDGE = 0.03;
+  const EDGE = 0.045;
   const split = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
     const l = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
     if (l <= EDGE) {
@@ -497,6 +542,16 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       for (const p of [a, b, c]) {
         soup.push(p.x, p.y, p.z);
         removeAt.push(rho(p));
+        const key = `${p.x.toFixed(4)},${p.y.toFixed(4)},${p.z.toFixed(4)}`;
+        let id = patchV.get(key);
+        if (id === undefined) {
+          patchV.set(key, (id = patchP.length / 3));
+          const n = nOf(p);
+          patchP.push(p.x, p.y, p.z);
+          patchN.push(n.x, n.y, n.z);
+          patchR.push(rho(p));
+        }
+        patchI.push(id);
       }
       return;
     }
@@ -515,6 +570,12 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     // only the outer surface (the side the window is drilled from)
     if (Math.abs(cen.clone().sub(win.c).dot(win.n)) > 0.25) continue;
     drop.push(t);
+    const T = new THREE.Triangle(tri[0], tri[1], tri[2]), bc = new THREE.Vector3();
+    const ns = [0, 1, 2].map((k) => {
+      const n = new THREE.Vector3().fromBufferAttribute(mn, mi.getX(3 * t + k));
+      return n.dot(win!.n) < 0 ? n.negate() : n;
+    });
+    nOf = (p) => (T.getBarycoord(p, bc), ns[0].clone().multiplyScalar(bc.x).addScaledVector(ns[1], bc.y).addScaledVector(ns[2], bc.z).normalize());
     split(tri[0], tri[1], tri[2]);
   }
   // the window's wall: from the rim on the surface straight in to the sinus
@@ -770,14 +831,19 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const po = turnPt(o, V(pos, 3 * o), F, turnA[o]), pi = turnPt(i2, V(pos, 3 * i2), F, turnA[i2]);
     return { inner: pi, outer: po, n: po.clone().sub(pi).normalize() };
   };
+  // the elevator works at the peeling front: its tip between flap and bone, where the tissue still holds, the hollow of
+  // its blade towards the bone; n = out of the bone there, d = down along the bone (towards the free edge)
   const elevator = Array.from({ length: 11 }, (_, k) => {
-    const e = edgeAt(k / 10);
-    return { p: r3(e.inner.clone().addScaledVector(e.n, -0.01)), n: r3(e.n) };
+    const f = frames[iWin], sf = peelFront(k / 10, f.S);
+    const j = Math.round(hingeJ - ((hingeJ - NB) * Math.min(1, sf / f.S)));
+    return { p: r3(V(pos, 3 * innerId[iWin][j]).addScaledVector(nrm[iWin][j], 0.01).addScaledVector(f.d, 0.12)), n: r3(nrm[iWin][j]), d: r3(f.d) };
   });
   const e1 = edgeAt(1);
-  const hingeMid = hP[iWin];
-  const retractor = { p: r3(e1.outer.clone().addScaledVector(e1.n, 0.02)), n: r3(e1.n), up: r3(e1.outer.clone().sub(hingeMid).normalize()), along: r3(hA[iWin]) };
-  checks.push({ layer: 'mechanics', what: 'retractor blade on the raised flap stays clear of the window (the flap is held away from the bone being drilled)', ok: e1.outer.distanceTo(win.c) > Math.max(win.a, win.b) + 0.2, value: e1.outer.distanceTo(win.c) * 10, unit: 'mm from the window centre' });
+  // the retractor: its blade in front of the raised flap (on its raw side), holding it up against the cheek
+  const jR = Math.round(NB + (hingeJ - NB) * 0.35), oR = outerId[iWin][jR], iR = innerId[iWin][jR];
+  const rI = turnPt(iR, V(pos, 3 * iR), 1, turnA[iR]), rN = rI.clone().sub(turnPt(oR, V(pos, 3 * oR), 1, turnA[oR])).normalize();
+  const retractor = { p: r3(rI.clone().addScaledVector(rN, 0.1)), n: r3(rN), up: r3(e1.outer.clone().sub(hP[iWin]).normalize()), along: r3(hA[iWin]) };
+  checks.push({ layer: 'mechanics', what: 'retractor blade on the raised flap stays clear of the window (the flap is held away from the bone being drilled)', ok: rI.distanceTo(win.c) > Math.max(win.a, win.b) + 0.2, value: rI.distanceTo(win.c) * 10, unit: 'mm from the window centre' });
 
   // ---- the socket of 26 (the tooth is out; its root tip is in the sinus) and the roots of its neighbours: the part
   // of each tooth above the gum line, in the bone. The socket is the roots' surface turned inside out (it is looked
@@ -943,7 +1009,7 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     replaces: [maxId, zygId, 'gingiva', toothId, ...upperTeeth],
     solid: [maxId, zygId, 'gingiva', ...upperTeeth],
     tooth: { id: toothId },
-    bone: { source: maxId, sourceTris: mi.count / 3, drop: store('u32', drop), patchPos: store('f32', soup), patchRemoveAt: store('f32', removeAt) },
+    bone: { source: maxId, sourceTris: mi.count / 3, drop: store('u32', drop), patchPos: store('f32', patchP), patchRemoveAt: store('f32', patchR), patchIdx: store('u32', patchI), patchNrm: store('f32', patchN) },
     tissue: {
       pos: store('f32', pos),
       tris: store('u32', tris),
@@ -953,6 +1019,8 @@ export function buildAntrum(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       owner: store('f32', new Float32Array(pos.length / 3)),
       peel: store('f32', new Float32Array(3)),
       turn: store('f32', turnA),
+      fade: store('f32', fadeA),
+      hingeD: store('f32', (() => { const a2 = new Float32Array((pos.length / 3) * 4); for (let k = 0; k < pos.length / 3; k++) { const f = frames[Math.max(0, colOfVert[k])]; a2.set([f.d.x, f.d.y, f.d.z, f.S], 4 * k); } return a2; })()),
       hingeP: store('f32', (() => { const a2 = new Float32Array(pos.length); for (let k = 0; k < pos.length / 3; k++) (colOfVert[k] >= 0 ? hP[colOfVert[k]] : hinge0).toArray(a2, 3 * k); return a2; })()),
       hingeA: store('f32', (() => { const a2 = new Float32Array(pos.length); for (let k = 0; k < pos.length / 3; k++) (colOfVert[k] >= 0 ? hA[colOfVert[k]] : hA[0]).toArray(a2, 3 * k); return a2; })()),
     },

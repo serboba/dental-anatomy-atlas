@@ -7,10 +7,12 @@ import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
+import { JawDriver, JawGroup, carryPoint, isJawLandmark, isJawRigid, jawAtRest, jawMatrix, jawMatrixOf, jawPatch } from './jaw';
+import { CutCaps } from './CutCaps';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, colorOf } from './systems';
-import { SurgeryLayer, useSurgeryKit, viewOverride } from './SurgeryLayer';
+import { SurgeryLayer, insideOut, useSurgeryKit, viewOverride } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -44,6 +46,7 @@ export default function AtlasViewer() {
   return (
     <Canvas
       onCreated={({ gl }) => {
+        gl.localClippingEnabled = true; // sections (guide `cut`) and procedures
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault();
           setLost(true);
@@ -108,6 +111,9 @@ function LandmarkSnapProbe({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
 interface ScreenLabel {
   key: string;
   p: THREE.Vector3;
+  /** carried along with the lower jaw: its point at rest and how firmly it hangs on it */
+  rest?: THREE.Vector3;
+  jaw?: number;
   content: React.ReactNode;
   className: string;
 }
@@ -117,6 +123,7 @@ interface ScreenLabel {
  */
 function LabelLayer({ items }: { items: ScreenLabel[] }) {
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
+  const holders = useRef<Record<string, THREE.Group | null>>({});
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame(() => {
@@ -124,6 +131,10 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
     for (const it of items) {
       const el = refs.current[it.key];
       if (!el) continue;
+      if (it.rest && it.jaw) {
+        carryPoint(it.rest, it.jaw, it.p);
+        holders.current[it.key]?.position.copy(it.p);
+      }
       v.copy(it.p).project(camera);
       const x = ((v.x + 1) / 2) * size.width;
       const y = ((1 - v.y) / 2) * size.height;
@@ -152,7 +163,8 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
   return (
     <>
       {items.map((it) => (
-        <Html key={it.key} position={it.p} style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
+        <group key={it.key} position={it.p} ref={(g) => void (holders.current[it.key] = g)}>
+        <Html style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
           <div
             ref={(el) => {
               refs.current[it.key] = el;
@@ -162,6 +174,7 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
             {it.content}
           </div>
         </Html>
+        </group>
       ))}
     </>
   );
@@ -176,6 +189,10 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
   const anchors = useMemo(() => {
     if (!guideStep) return [];
     return guideStep.groups.map((g) => {
+      if (g.labelAt) {
+        const p = new THREE.Vector3(...g.labelAt.p);
+        return { p: p.clone(), rest: p, jaw: g.labelAt.moves ? 1 : 0, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
+      }
       if (g.color === GUIDE_COLORS.bone) return null; // bone backdrop: named in the card only
       // a point ON the group (the vertex nearest to the centre of its bounding box), not empty space
       const box = new THREE.Box3();
@@ -199,6 +216,7 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
       const c = big ? big.boundingBox!.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
       let best = g.landmarks[0] && landmarkById[g.landmarks[0]] ? new THREE.Vector3(...landmarkById[g.landmarks[0]].position) : c;
       let bestD = g.landmarks.length ? 0 : Infinity;
+      let jaw = 0;
       const v = new THREE.Vector3();
       for (const geo of big ? [big] : geos) {
         const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -209,11 +227,12 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
           if (d < bestD) {
             bestD = d;
             best = v.clone();
+            jaw = geo.getAttribute('aJaw')?.getX(i) ?? (geos.length === 1 && geo === nodes.mandible?.geometry ? 1 : 0);
           }
         }
       }
       // short label: drop the explanation in brackets
-      return { p: best, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
+      return { p: best.clone(), rest: best, jaw, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
     });
   }, [guideStep, nodes, landmarkById]);
   const items = anchors
@@ -222,6 +241,8 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
         ? {
             key: `${a.label}-${i}`,
             p: a.p,
+            rest: a.rest,
+            jaw: a.jaw,
             className: 'atlas-guide-label',
             content: (
               <>
@@ -293,6 +314,8 @@ function Scene() {
       {state.landmarks && !guideStep && <Landmarks onHover={setHover} />}
       {guideStep && <GuideLandmarks colors={guideStep.landmarkColor} />}
       {guideStep && <GuideLabels nodes={nodes} />}
+      <JawDriver nodes={nodes} />
+      {guideStep?.cut && <GuideCut nodes={nodes} />}
 
       {hover && (
         <Html position={hover.p} style={{ pointerEvents: 'none' }} zIndexRange={[20, 0]}>
@@ -306,6 +329,8 @@ function Scene() {
             {
               key: state.selected,
               p: new THREE.Vector3(...landmarkById[state.selected].position),
+              rest: new THREE.Vector3(...landmarkById[state.selected].position),
+              jaw: isJawLandmark(state.selected) ? 1 : 0,
               className: 'atlas-hover is-selected',
               content: landmarkById[state.selected].name,
             },
@@ -319,6 +344,21 @@ function Scene() {
       {SHOT_MODE && <LandmarkSnapProbe nodes={nodes} />}
     </>
   );
+}
+
+/** The cut surfaces of a guide step's section (left side only: the plane lies there). */
+function GuideCut({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
+  const { guideStep, byId } = useAtlas();
+  const items = useMemo(
+    () =>
+      [...(guideStep?.cut?.ids ?? [])]
+        .filter((id) => nodes[id] && byId[id]?.side !== 'right')
+        // bone, then condyle, then the disc on top
+        .sort((a, b) => Number(/disc/.test(a)) - Number(/disc/.test(b)))
+        .map((id) => ({ id, geometry: nodes[id].geometry, matrix: jawMatrixOf(id), color: guideStep!.colorOf[id] ?? colorOf(byId[id]) })),
+    [guideStep, nodes, byId],
+  );
+  return <CutCaps key={guideStep!.title} items={items} x={guideStep!.cut!.x} />;
 }
 
 /** Name of the neighbour whose chip is under the pointer, on a point of its surface. */
@@ -346,10 +386,10 @@ function PeekLabel({ geometry, name }: { geometry: THREE.BufferGeometry; name: s
 
 /** A nerve/vessel highlighted by a guide stays visible through bone, as a soft line in its group colour (in a
  *  surgery only a faint hint: drawn over the operating field it would cover what is being done). */
-function GuideOutline({ geometry, color, faint }: { geometry: THREE.BufferGeometry; color: string; faint: boolean }) {
+function GuideOutline({ id, geometry, color, faint }: { id: string; geometry: THREE.BufferGeometry; color: string; faint: boolean }) {
   const mat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: faint ? 0.2 : 0.55, depthTest: false, depthWrite: false, forceSinglePass: true }),
-    [color, faint],
+    () => jawPatch(new THREE.MeshBasicMaterial({ color, transparent: true, opacity: faint ? 0.2 : 0.55, depthTest: false, depthWrite: false, forceSinglePass: true }), id),
+    [id, color, faint],
   );
   useEffect(() => () => mat.dispose(), [mat]);
   return <mesh geometry={geometry} material={mat} renderOrder={19} raycast={() => null} />;
@@ -383,9 +423,10 @@ const Structure = memo(function Structure({
   const mesh = useRef<THREE.Mesh>(null);
   const hovered = useRef(false);
 
+  const cutU = useMemo(() => ({ value: 0 }), []);
   const mat = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
+      jawPatch(new THREE.MeshStandardMaterial({
         color: colorOf(entry),
         roughness: entry.system === 'teeth' ? 0.32 : entry.system === 'nerves' ? 0.45 : 0.7,
         metalness: 0,
@@ -398,9 +439,22 @@ const Structure = memo(function Structure({
         polygonOffset: entry.system === 'attachments',
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2,
-      }),
-    [entry],
+      }), entry.id, cutU),
+    [entry, cutU],
   );
+  // cut open in this step of a guide (e.g. the jaw joint seen from the side)
+  const cutX = guideStep?.cut?.ids.has(entry.id) ? guideStep.cut.x : null;
+  useEffect(() => {
+    if (cutX === null) return;
+    mat.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), cutX)];
+    cutU.value = insideOut(geometry) ? -1 : 1;
+    mat.needsUpdate = true;
+    return () => {
+      mat.clippingPlanes = null;
+      cutU.value = 0;
+      mat.needsUpdate = true;
+    };
+  }, [cutX, mat, cutU, geometry]);
   // the investing fascia wraps the whole neck: keep it faint so it doesn't hide the regions
   const maxOpacity = /fascia/i.test(entry.base) && entry.system === 'regions' ? 0.22 : MAX_OPACITY[entry.system] ?? 1;
 
@@ -441,21 +495,21 @@ const Structure = memo(function Structure({
   // so a nerve inside the mandible is still visible when picked.
   const overlay = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
+      jawPatch(new THREE.MeshBasicMaterial({
         color: LINE_SYSTEMS.has(entry.system) ? '#00a8ff' : '#2a8fb8',
         transparent: true,
         opacity: overlayBase,
         depthTest: false,
         depthWrite: false,
         forceSinglePass: true,
-      }),
-    [entry.system],
+      }), entry.id),
+    [entry.id, entry.system, overlayBase],
   );
 
   // neighbour chip under the pointer: drawn through everything in front of it
   const peekOverlay = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: PEEK, transparent: true, opacity: 0.4, depthTest: false, depthWrite: false, forceSinglePass: true }),
-    [],
+    () => jawPatch(new THREE.MeshBasicMaterial({ color: PEEK, transparent: true, opacity: 0.4, depthTest: false, depthWrite: false, forceSinglePass: true }), entry.id),
+    [entry.id],
   );
   useEffect(() => () => peekOverlay.dispose(), [peekOverlay]);
 
@@ -474,12 +528,25 @@ const Structure = memo(function Structure({
     <>
     {selected && <mesh geometry={geometry} material={overlay} renderOrder={20} raycast={() => null} />}
     {peeked && <mesh geometry={geometry} material={peekOverlay} renderOrder={21} raycast={() => null} />}
-    {guideColor && LINE_SYSTEMS.has(entry.system) && <GuideOutline geometry={geometry} color={guideColor} faint={!!activeGuide?.surgery} />}
+    {guideColor && LINE_SYSTEMS.has(entry.system) && <GuideOutline id={entry.id} geometry={geometry} color={guideColor} faint={!!activeGuide?.surgery} />}
     <mesh
       ref={mesh}
       geometry={geometry}
       material={mat}
-      raycast={clickable ? THREE.Mesh.prototype.raycast : () => null}
+      raycast={
+        !clickable
+          ? () => null
+          : isJawRigid(entry.id)
+            ? function (this: THREE.Mesh, rc, hits) {
+                // picked where it is drawn, also with the mouth open
+                if (jawAtRest()) return THREE.Mesh.prototype.raycast.call(this, rc, hits);
+                const m0 = this.matrixWorld.clone();
+                this.matrixWorld.multiply(jawMatrix);
+                THREE.Mesh.prototype.raycast.call(this, rc, hits);
+                this.matrixWorld.copy(m0);
+              }
+            : THREE.Mesh.prototype.raycast
+      }
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
         if (e.pointerType === 'touch') return; // phones: tap selects, no hover label
@@ -516,9 +583,8 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
     () => new THREE.MeshBasicMaterial({ color: SHOT_MODE ? '#1f8fb5' : '#f08a00', depthTest: false }),
     [],
   );
-  return (
-    <>
-      {manifest.landmarks.filter((l) => !SHOT_MODE || l.id === state.selected).map((l) => (
+  const shown = manifest.landmarks.filter((l) => !SHOT_MODE || l.id === state.selected);
+  const dot = (l: (typeof shown)[number]) => (
         <mesh
           key={l.id}
           position={l.position}
@@ -529,7 +595,7 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
           onPointerOver={(e) => {
             e.stopPropagation();
             if (e.pointerType === 'touch') return;
-            onHover({ id: l.id, label: l.name, p: new THREE.Vector3(...l.position) });
+            onHover({ id: l.id, label: l.name, p: e.eventObject.getWorldPosition(new THREE.Vector3()) });
             document.body.style.cursor = 'pointer';
           }}
           onPointerOut={() => {
@@ -541,7 +607,11 @@ function Landmarks({ onHover }: { onHover: (h: { id: string; label: string; p: T
             dispatch({ type: 'select', id: l.id });
           }}
         />
-      ))}
+  );
+  return (
+    <>
+      {shown.filter((l) => !isJawLandmark(l.id)).map(dot)}
+      <JawGroup>{shown.filter((l) => isJawLandmark(l.id)).map(dot)}</JawGroup>
     </>
   );
 }
@@ -665,6 +735,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       // exact camera from the step (e.g. computed with `npm run scene -- frame`)
       target = new THREE.Vector3(...guideStep.camera.target);
       pos = new THREE.Vector3(...guideStep.camera.position);
+      if (guideStep.camera.fit) pos.sub(target).setLength(fitDistance(guideStep.camera.fit)).add(target);
     } else if (cmd.kind === 'guide') {
       if (!guideStep) return;
       // frame the step's highlighted structures (or one colour group when its legend chip is tapped)

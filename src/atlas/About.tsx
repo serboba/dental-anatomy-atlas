@@ -120,7 +120,9 @@ export function About({ open, onClose, onTour }: { open: boolean; onClose: () =>
             </dd>
             <dt>Software</dt>
             <dd>
-              Built with React and three.js (MIT licence); font Inter (SIL Open Font Licence).
+              Odont is open source: <A href="https://github.com/serboba/dental-anatomy-atlas">source code on GitHub</A> (MIT
+              licence). Built with React and three.js (MIT licence); font Inter (SIL Open Font Licence). The dental
+              instruments were modelled for Odont in Blender.
             </dd>
           </dl>
           <p className="atlas-about-small">

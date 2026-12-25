@@ -49,6 +49,11 @@
 8. 2026-12-05: user asked for "visual instead of text, like a children's book" + step-by-step explanations
    with linked highlighting → **Visual guides** (4 guides, app + picture-book pages). See docs/ROADMAP.md.
 
+9. 2026-12-25 (overnight, "surprise me"): dental instruments modelled in Blender (`pipeline/build_instruments.py`) replace the
+   stick tools in every procedure; the jaw moves (guide "How the jaw opens", "Open mouth" button, `docs/JAW.md`); the
+   Caldwell-Luc flap peels; the extraction socket has the shape of the root (`src/atlas/socket.ts`); path-traced film in
+   Blender. The new texts are on the review list in `docs/CONTENT.md`.
+
 ## Decisions & why
 | Decision | Why |
 |---|---|
@@ -75,8 +80,7 @@
    tensor/levator veli palatini, palatoglossus, styloglossus, lingual artery, pterygoid venous plexus,
    auriculotemporal nerve, pterygopalatine/otic/submandibular ganglia. See `docs/CONTENT.md`.
 5. Ideas offered, not started: quiz mode ("click the mental foramen"), "Other resources" section in About,
-   phone back-gesture integration with the Back history, mouth open/close (TMJ movement),
-   bring back the surgery walkthroughs.
+   phone back-gesture integration with the Back history.
 6. Known data issue: left parotid "touches" a *right* TMJ ligament — left/right naming mix-up in source data.
 
 ## Setting up a new machine
