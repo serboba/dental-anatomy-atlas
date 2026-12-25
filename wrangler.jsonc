@@ -1,4 +1,5 @@
-// Cloudflare deploy config: a static-assets-only Worker serving the Vite build in dist/.
+// Cloudflare deploy config: a Worker serving the Vite build in dist/ as static files. The only code is worker/films.js,
+// which runs for /films/* alone: Safari needs partial (Range) answers to play video, static files do not give them.
 // Having this file stops Cloudflare's Vite auto-configuration (which needs Vite 6+).
 {
   "name": "dental-anatomy-atlas",
@@ -6,7 +7,10 @@
   // public address: https://dental-anatomy-atlas.<account-subdomain>.workers.dev
   "workers_dev": true,
   "preview_urls": false,
+  "main": "worker/films.js",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/films/*"],
     "directory": "./dist",
     // /anatomy/mandible → /anatomy/mandible/ (one canonical URL per page)
     "html_handling": "auto-trailing-slash",

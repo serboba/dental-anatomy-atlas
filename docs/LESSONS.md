@@ -50,3 +50,9 @@ student arriving from Google on a laptop, lecturer checking trust/colour-blindne
 with puppeteer, looking at every screenshot, never reading the code. They found things no check did: "wisdom tooth"
 search returning first molars, no share button, a guide step implying the buccal nerve supplies the molars,
 landmark dots floating off the bone, a disclaimer covering the jaw. Re-test with *fresh* agents after fixing.
+
+## Video on the site, and hidden drafts (2026-12-25)
+- **Cloudflare static assets ignore `Range` requests**, and Safari/iPhone will not reliably play a video without them. Chrome
+  plays it anyway, so it looks fine in every local test. `worker/films.js` answers them; `npm run check` tests it.
+- **Drafts can leak through a side door**: guides were filtered in the lists and the search, but not in the details panel's
+  "In a visual guide" links. Anything that lists guides must go through `isListed` (`src/atlas/store.tsx`); the check now looks.

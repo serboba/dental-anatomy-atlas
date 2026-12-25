@@ -6,7 +6,8 @@
 - **CI:** Cloudflare *Workers Builds* is connected to GitHub `serboba/dental-anatomy-atlas`.
   Every push to `main` runs: `npm ci` → build command `npm run build` → deploy command `npx wrangler deploy`.
   Node version comes from `.node-version` (20).
-- **Config:** `wrangler.jsonc` — static assets only (no Worker script), serves `./dist`, `workers_dev: true`.
+- **Config:** `wrangler.jsonc` — serves `./dist` as static files; the only script, `worker/films.js`, runs for `/films/*` alone (Safari needs
+  Range/206 answers to play video, static assets always send the whole file with 200). `workers_dev: true`.
   Its presence stops Wrangler's Vite auto-configuration, which failed with
   *"The version of Vite used in the project (5.4.x) cannot be automatically configured… at least 6.0.0"*.
   Don't delete it; if you ever upgrade to Vite 6+, keep the file anyway.

@@ -48,7 +48,7 @@ Details and recovery: `docs/DEPLOY.md`.
 | 3D queries for agents (where is X, distances, camera, screenshots) | `npm run scene -- …` (`tools/scene/`), directions in `src/anatomy/frame.ts`, `#scene=` preview links |
 | Old surgery prototype (hidden, `#/surgery`, superseded) | `src/App.tsx`, `src/scene/`, `src/content/`, `public/models/jaw.glb` |
 | Test & recording tools | `tools/check.mjs`, `pipeline/record_*.mjs`, `pipeline/shot.sh` |
-| Deploy config | `wrangler.jsonc`, `public/_headers`, `.node-version` |
+| Deploy config | `wrangler.jsonc`, `worker/films.js` (part requests for `/films/*`, needed by Safari), `public/_headers`, `.node-version` |
 
 ## Rules that matter here
 - **Verify in a real browser before saying "done".** Run `npm run check`, then *look at* the screenshots in

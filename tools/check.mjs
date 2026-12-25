@@ -225,6 +225,10 @@ console.log(`\n== SEO pages ${BASE}`);
   ok(bad.length === 0, `${sample.length} sampled pages: 200, unique title, canonical, h1, picture loads`, bad.slice(0, 4).join(' | '));
   const nf = await get('/404.html');
   ok(/noindex/.test(nf.text), '404 page exists and is noindex');
+  // Safari (iPhone) plays video only from servers that answer part requests: worker/films.js does that on the live site
+  const part = await fetch(new URL('/films/how-the-jaw-opens.mp4', BASE), { headers: { Range: 'bytes=0-99' } });
+  const len = (await part.arrayBuffer()).byteLength;
+  ok(part.status === 206 && len === 100, 'film: part requests answered (iPhone needs this to play it)', `${part.status}, ${len} bytes`);
 }
 
 await browser.close();
