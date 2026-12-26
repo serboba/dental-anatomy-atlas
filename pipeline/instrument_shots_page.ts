@@ -24,6 +24,8 @@ export const PICTURES: Record<string, [string[], number, number]> = {
   implant: [['implant.body'], 0, 40],
   implantdriver: [['implantdriver.body'], 0, 40],
   healingcap: [['healingcap.body'], 0, 25],
+  ultrasonic: [['ultrasonic.body'], 90, 0],
+  microplugger: [['microplugger.body'], 90, 0],
   kfile: [['kfile.handle', 'kfile.stop'], 0, 40],
 };
 const SIZE = 216;

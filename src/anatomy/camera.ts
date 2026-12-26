@@ -95,6 +95,14 @@ export function layoutClass(width: number): 'phone' | 'desktop' {
   return width <= 1100 ? 'phone' : 'desktop';
 }
 
+/** The live screen while a guide runs, as one of the checked layouts. On a phone the 3D canvas is only the upper part of
+ *  the screen (its lower edge lies under the card), so the layout is the WHOLE screen and the canvas shows its top:
+ *  without this the card's height was taken off twice, and everything stood too small and too high. */
+export function guideLayout(canvas: { width: number; height: number }, screenHeight: number, cardRight: number | null = null): Layout {
+  const height = Math.max(canvas.height, layoutClass(canvas.width) === 'phone' ? screenHeight : 0);
+  return { name: 'live', width: canvas.width, height, covered: guideCovered(canvas.width, height, cardRight) };
+}
+
 /** What a guide covers on a live screen — the same numbers as LAYOUTS, so checks and app agree. */
 export function guideCovered(width: number, height: number, cardRight: number | null) {
   return layoutClass(width) === 'phone'

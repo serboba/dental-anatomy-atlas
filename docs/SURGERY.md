@@ -220,6 +220,24 @@ sections across the ridge: station `s` along the arch × angle `th` round a line
 - `kit.measures` = distances drawn as lines with labels (planning, "See inside"); `kit.trim` = a structure drawn without some
   triangles (here the nerve's branches to the lost tooth).
 
+### Root-end surgery at 23 (`tools/surgery/apical.ts`, 2026-12-26)
+Why 23: above the tip of 22 the model's bone ends at the floor of the nose after ~1 mm; round 23's tip there is bone all round.
+- **Gum** is a grid (angle round the arch × height). The cut is scalloped in the firm gum, > 3 mm above the margin, with two
+  releases; the flap folds up on the same `peelPoint` as the others.
+- **Root**: long axis measured on the last centimetre; cut plane 3 mm below the tip, at a right angle. The tooth's own mesh is
+  drawn twice with opposite clipping planes (root, tip); the cut face is a ring from the measured outline to the canal.
+- **Window** in the bone: the `hole` of the bone shader (as for the implant) with a bowl behind it, its upper edge following the
+  bone (`rim`). Checked: bone all round, ≥ 1.5 mm to the roots of 22 and 24, nose and palate not opened, tip and cut face both
+  inside, room for the 3 mm ultrasonic tip.
+- Inflamed tissue, canal and old root filling are schematic. Renderer: `ApicalParts`; new states `curette, resect, retro, retrofill`.
+- `planViews` takes `minRadius` (never closer than this) and prefers to keep the operated spot in the middle.
+- Trap: directions of the outline without a point must be filled from the *original* values, not from already filled ones.
+
+### Phone layout (fixed 2026-12-26)
+On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
+(`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the
+card's height off the canvas instead makes everything small and too high, and hides labels that are in plain sight.
+
 ## Instruments, flap and socket (2026-12-25)
 
 - **Instruments** are models (`pipeline/build_instruments.py`, Blender from pip: `pip install bpy`), packed with

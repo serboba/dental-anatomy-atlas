@@ -12,7 +12,7 @@ import { cameraPose } from './share';
 import { JawDriver, JawGroup, carryPoint, isJawLandmark, isJawRigid, jawAtRest, jawMatrix, jawMatrixOf, jawPatch } from './jaw';
 import { CutCaps } from './CutCaps';
 import { parseDir, type Vec3 } from '../anatomy/frame';
-import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
+import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideLayout, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, SURGERY_COLORS, colorOf } from './systems';
 import { SurgeryLayer, insideOut, nervesOf, useSurgeryKit, viewOverride, useTrimmed } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
@@ -131,8 +131,9 @@ function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?: boolea
   useFrame(() => {
     const boxes: { key: string; x: number; y: number; w: number; h: number }[] = [];
     // a guide's card covers part of the picture: labels stay out from under it, and a thing out of sight has no label
-    const cov = covered && !SHOT_MODE ? guideCovered(size.width, size.height, null) : { left: 0, right: 0, top: 0, bottom: 0 };
-    const area = { l: cov.left + 8, r: size.width - cov.right - 8, t: cov.top + 8, b: size.height - cov.bottom - 8 };
+    const screen = covered && !SHOT_MODE ? guideLayout(size, window.innerHeight) : null;
+    const cov = screen?.covered ?? { left: 0, right: 0, top: 0, bottom: 0 };
+    const area = { l: cov.left + 8, r: size.width - cov.right - 8, t: cov.top + 8, b: Math.min(size.height, (screen?.height ?? size.height) - cov.bottom) - 8 };
     for (const it of items) {
       const el = refs.current[it.key];
       if (!el) continue;
@@ -735,26 +736,30 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
 
   // Floating panels cover part of the canvas on desktop: shift the projection centre into the
   // free space between them and fit to that width.
-  const insets = useMemo(() => {
+  const layout: Layout = useMemo(() => {
     const none = { left: 0, right: 0, top: 0, bottom: 0 };
-    if (SHOT_MODE) return none;
+    const plain = (covered: Layout['covered']): Layout => ({ name: 'live', width: size.width, height: size.height, covered });
+    if (SHOT_MODE) return plain(none);
     const l = document.querySelector('.atlas-panel-left')?.getBoundingClientRect();
     const r = document.querySelector('.atlas-panel-right')?.getBoundingClientRect();
     // guide on a phone: its card covers the lower part — keep the subject above it (same rule as the
     // visibility checks in tools/surgery, src/anatomy/camera.ts LAYOUTS)
     // guide running: the card covers the bottom (phone) or the left (desktop: fixed 400 px at 16 px) — the same
     // numbers the surgery visibility checks use (no DOM lookup: the card may not be on the page yet)
-    if (state.guide) return guideCovered(size.width, size.height, null);
-    if (window.innerWidth <= 1100) return none;
-    if (!l?.width || !r?.width) return none;
-    return { ...none, left: l.right, right: size.width - r.left };
+    if (state.guide) return guideLayout(size, window.innerHeight);
+    if (window.innerWidth <= 1100) return plain(none);
+    if (!l?.width || !r?.width) return plain(none);
+    return plain({ ...none, left: l.right, right: size.width - r.left });
   }, [size.width, size.height, state.guide !== null]);
-  const layout: Layout = useMemo(() => ({ name: 'live', width: size.width, height: size.height, covered: insets }), [size.width, size.height, insets]);
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     const s = viewShift(layout);
-    if (Math.abs(s.x) > 1 || Math.abs(s.y) > 1) cam.setViewOffset(size.width, size.height, -s.x, -s.y, size.width, size.height);
-    else cam.clearViewOffset();
+    // (the canvas may be only the top part of the layout: phone guides)
+    if (Math.abs(s.x) > 1 || Math.abs(s.y) > 1 || layout.height !== size.height) cam.setViewOffset(layout.width, layout.height, -s.x, -s.y, size.width, size.height);
+    else {
+      cam.clearViewOffset();
+      cam.aspect = size.width / size.height;
+    }
     cam.updateProjectionMatrix();
   }, [layout, size, camera]);
 

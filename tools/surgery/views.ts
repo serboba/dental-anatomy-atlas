@@ -98,6 +98,8 @@ export interface PlanViews {
   solidIds: string[];
   /** optional: directions a camera may look from (e.g. only from in front of the face for an upper-jaw procedure) */
   dirOk?: (dir: THREE.Vector3) => boolean;
+  /** never closer than a sphere of this radius (cm) filling the picture */
+  minRadius?: number;
   store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef;
 }
 
@@ -107,7 +109,7 @@ export function resolvedGuide(m: Model, d: SurgeryDef) {
   return resolveGuides(manifest, [toGuide(d)])[0];
 }
 
-export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, dirOk, store }: PlanViews) {
+export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, dirOk, minRadius = 0, store }: PlanViews) {
   const checks: Check[] = [];
   const guide = resolvedGuide(m, d);
   const states = walk(d).states;
@@ -195,7 +197,7 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
     if (y > -0.3) DIRS.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
   }
   const PASS = 1.15;
-  const MULT = [0.6, 0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
+  const MULT = [0.5, 0.6, 0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
   const authored = (i: number) => {
     const gs = guide.steps[i];
     return new THREE.Vector3(...((gs.look ? parseDir(gs.look, centres) : null) ?? GUIDE_DIRS[gs.view])).normalize();
@@ -229,16 +231,16 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
       const name = layout.name as 'phone' | 'desktop';
       let best: { view: View; value: number; scores: Score[] } | null = null;
       const ranked: { view: View; value: number }[] = [];
-      for (const c0 of centresTried)
+      for (const [off, c0] of centresTried.entries())
         for (const dir of DIRS.filter((x) => !dirOk || dirOk(x)))
           for (let r = 0; r < MULT.length; r++) {
             const view: View = { centre: c0.toArray() as Vec3, dir: dir.toArray() as Vec3, radius: base * MULT[r] };
-            if (fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;
+            if (view.radius < minRadius || fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;
             const scores = measure(view, layout, targets);
             const worst = Math.min(...scores.map((s) => s.score));
             // passing first (preferences never buy a failing score); among passing views prefer the authored
             // direction, no jump from the last step's view, and closer
-            const pref = 0.12 * dir.dot(want) + (prevDir[name] ? 0.08 * dir.dot(prevDir[name]!) : 0) - 0.03 * r;
+            const pref = 0.12 * dir.dot(want) + (prevDir[name] ? 0.08 * dir.dot(prevDir[name]!) : 0) - 0.03 * (r - 1) - 0.1 * off;
             // passing with a margin (the fast model reads small targets ~15 % larger than the renderer does)
             const value = worst >= PASS ? Math.min(worst, 1.4) + pref : worst - 10 + 0.001 * pref;
             ranked.push({ view, value });

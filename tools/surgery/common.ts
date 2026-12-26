@@ -5,7 +5,9 @@ import type { Model } from '../scene/model.ts';
 /** The gingiva split into the lower gum (kept) and the upper gum (dropped: the model's gum is one mesh for both
  *  jaws and its mouth is closed, so the upper gum would hide the lower field). A triangle belongs to the jaw of its
  *  nearest tooth. `alsoDrop`: further triangles to drop (e.g. those running through an extracted tooth). */
-export function lowerGum(m: Model, alsoDrop: Set<number> = new Set()) {
+export const lowerGum = (m: Model, alsoDrop: Set<number> = new Set()) => jawGum(m, 'lower', alsoDrop);
+/** The same for either jaw. */
+export function jawGum(m: Model, jaw: 'upper' | 'lower', alsoDrop: Set<number>) {
   const g = m.geometries.get('gingiva')!;
   const p = g.getAttribute('position'), ix = g.getIndex()!;
   const cen = Object.entries(m.toothCentres()).map(([k, v]) => ({ upper: Math.floor(+k / 10) <= 2, c: new THREE.Vector3(...v) }));
@@ -21,7 +23,7 @@ export function lowerGum(m: Model, alsoDrop: Set<number> = new Set()) {
     c.divideScalar(3);
     let best = cen[0];
     for (const x of cen) if (x.c.distanceToSquared(c) < best.c.distanceToSquared(c)) best = x;
-    if (best.upper) drop.push(t);
+    if (best.upper !== (jaw === 'upper')) drop.push(t);
     else keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
   }
   return { drop, keep, sourceTris: ix.count / 3 };

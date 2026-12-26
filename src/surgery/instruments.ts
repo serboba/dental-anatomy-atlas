@@ -11,6 +11,8 @@ const CATALOGUE: [RegExp, InstrumentInfo][] = [
   [/implant driver/i, { picture: 'implantdriver', use: 'Its six-sided tip fits into the implant, the cap or the screw and turns it.' }],
   [/^implant$/i, { picture: 'implant', use: 'A titanium screw that replaces the root. Its rough surface is what bone grows onto.' }],
   [/healing cap/i, { picture: 'healingcap', use: 'Closes the implant and shapes the gum around it until the crown is made.' }],
+  [/ultrasonic root-end/i, { picture: 'ultrasonic', use: 'A bent tip, 3 mm long, that vibrates very fast. It reaches the canal from the cut end of the root.' }],
+  [/micro-plugger/i, { picture: 'microplugger', use: 'A tiny blunt end, bent like the ultrasonic tip, that presses the cement into the root-end cavity.' }],
   [/contra-angle handpiece/i, { picture: 'highspeed', use: 'Its head is set at an angle to reach back teeth. For implants it turns slowly and with force, flushed with sterile saline.' }],
   [/scalpel/i, { picture: 'scalpel', use: 'The small curved No. 15 blade cuts mucosa and periosteum down to the bone in one stroke.' }],
   [/periosteal elevator/i, { picture: 'molt', use: 'Its flat blade slides on the bone and lifts gum and periosteum together, in one layer.' }],

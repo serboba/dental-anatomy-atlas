@@ -102,5 +102,7 @@ export interface SurgeryDef {
   antrum?: { tooth: number; teeth: number[] };
   /** or a dental implant in a healed gap (tools/surgery/implant.ts) in place of `tooth` */
   implant?: { tooth: number; neighbours: number[] };
+  /** or root-end surgery (tools/surgery/apical.ts); `neighbours`: mesial, distal */
+  apical?: { tooth: number; neighbours: number[] };
   sources: { title: string; url: string }[];
 }

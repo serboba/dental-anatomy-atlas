@@ -23,19 +23,19 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 6 "Fill in layers" (desktop): orientation: 37 — seen 43%, size 43%
 - ✓ step 7 "Check the bite and polish" (desktop): the finished filling — seen 100%, size 26%
 - ✓ step 7 "Check the bite and polish" (desktop): orientation: 37 — seen 47%, size 51%
-- ✓ step 1 "Assess the caries" (phone): the caries in the fissures of 36 — seen 100%, size 23%
-- ✓ step 1 "Assess the caries" (phone): orientation: 37 — seen 32%, size 58%
-- ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 82%, size 46%
-- ✓ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 85%, size 25%
-- ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 65%, size 11%
-- ✓ step 3 "Isolate the tooth" (phone): the cotton rolls — seen 83%, size 40%
-- ✓ step 3 "Isolate the tooth" (phone): orientation: 37 — seen 75%, size 23%
-- ✓ step 4 "Remove the caries" (phone): the cavity being prepared — seen 100%, size 22%
-- ✓ step 4 "Remove the caries" (phone): orientation: 37 — seen 35%, size 54%
-- ✓ step 5 "Etch and bond" (phone): the etched cavity — seen 100%, size 23%
-- ✓ step 5 "Etch and bond" (phone): the bonded cavity — seen 100%, size 23%
-- ✓ step 5 "Etch and bond" (phone): orientation: 37 — seen 49%, size 61%
-- ✓ step 6 "Fill in layers" (phone): the composite going in — seen 100%, size 21%
-- ✓ step 6 "Fill in layers" (phone): orientation: 37 — seen 35%, size 55%
-- ✓ step 7 "Check the bite and polish" (phone): the finished filling — seen 100%, size 22%
-- ✓ step 7 "Check the bite and polish" (phone): orientation: 37 — seen 35%, size 56%
+- ✓ step 1 "Assess the caries" (phone): the caries in the fissures of 36 — seen 100%, size 28%
+- ✓ step 1 "Assess the caries" (phone): orientation: 37 — seen 41%, size 64%
+- ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 100%, size 61%
+- ✓ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 85%, size 31%
+- ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 78%, size 15%
+- ✓ step 3 "Isolate the tooth" (phone): the cotton rolls — seen 87%, size 49%
+- ✓ step 3 "Isolate the tooth" (phone): orientation: 37 — seen 73%, size 27%
+- ✓ step 4 "Remove the caries" (phone): the cavity being prepared — seen 100%, size 26%
+- ✓ step 4 "Remove the caries" (phone): orientation: 37 — seen 39%, size 52%
+- ✓ step 5 "Etch and bond" (phone): the etched cavity — seen 100%, size 28%
+- ✓ step 5 "Etch and bond" (phone): the bonded cavity — seen 100%, size 28%
+- ✓ step 5 "Etch and bond" (phone): orientation: 37 — seen 65%, size 65%
+- ✓ step 6 "Fill in layers" (phone): the composite going in — seen 100%, size 26%
+- ✓ step 6 "Fill in layers" (phone): orientation: 37 — seen 36%, size 52%
+- ✓ step 7 "Check the bite and polish" (phone): the finished filling — seen 100%, size 27%
+- ✓ step 7 "Check the bite and polish" (phone): orientation: 37 — seen 35%, size 52%

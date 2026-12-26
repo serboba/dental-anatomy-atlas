@@ -98,6 +98,22 @@ export interface SurgeryKit {
     elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
     retractor: { p: Vec3; n: Vec3; along: Vec3 };
   };
+  /** root-end surgery */
+  apical?: {
+    /** the bone that is opened */
+    bone: string;
+    /** round window: centre on the bone, direction out of it, u/v across it; hollow behind it; height of its edge */
+    window: { centre: Vec3; dir: Vec3; u: Vec3; v: Vec3; radius: number; depth: number; rim: number[] };
+    /** the cut across the root: middle, direction to the tip, q (out of the bone) and u in the plane; radius from q */
+    cut: { centre: Vec3; normal: Vec3; q: Vec3; u: Vec3; outline: number[] };
+    /** the root-end cavity: direction into the root */
+    cavity: { dir: Vec3; radius: number; depth: number };
+    /** the old root filling's middle line, from near the tip down (schematic) */
+    canal: Vec3[];
+    lesion: { pos: BinRef; centre: Vec3 };
+    elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
+    retractor: { p: Vec3; n: Vec3; along: Vec3; /** the handle leaves along n × along (not flipped by the app) */ up?: boolean };
+  };
   /** distances measured on the model, drawn in the planning view and in the look through the bone */
   measures?: { a: Vec3; b: Vec3; text: string }[];
   /** a structure drawn without some of its triangles (the lost tooth's nerve branches) */
@@ -252,6 +268,14 @@ export interface VisualState {
   seal?: number;
   /** Caldwell-Luc: the root tip lifted out of the sinus through the window */
   retrieve?: number;
+  /** root-end surgery: the inflamed tissue scooped out */
+  curette?: number;
+  /** root-end surgery: the root cut (→ 0.5), its tip lifted out (→ 1) */
+  resect?: number;
+  /** root-end surgery: the cavity in the root end, by ultrasonic tip */
+  retro?: number;
+  /** root-end surgery: the cavity filled */
+  retrofill?: number;
   /** implant: the pilot drill, down and out again */
   drill?: number;
   /** implant: the wider drills, one after the other */
@@ -297,6 +321,10 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['seal', 2.2],
   ['xray', 1.0], // last: the crown is drilled (or sealed) as a solid tooth, then turns see-through (or solid)
   ['retrieve', 3.0],
+  ['curette', 3.2],
+  ['resect', 3.8],
+  ['retro', 3.8],
+  ['retrofill', 4.2],
   ['drill', 4.0],
   ['widen', 7.5],
   ['fixture', 4.5],
@@ -318,4 +346,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0, drill: 0, widen: 0, fixture: 0, cap: 0, healed: 0, crown: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0, curette: 0, resect: 0, retro: 0, retrofill: 0, drill: 0, widen: 0, fixture: 0, cap: 0, healed: 0, crown: 0 };

@@ -501,7 +501,21 @@ def implant():
     join('healingcap.body', [cap, socket])
 
 
-for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, curelight, kfile, suture, implant):
+# ---------------------------------------------------------------- root-end surgery: ultrasonic tip and micro-plugger. Working end (3 mm) along
+# +Y from the origin, then bent: the shank leaves the bone window along +Z.
+def rootend():
+    tip = tube('t', [(0, 0, 0), (0, 0.16, 0), (0, 0.31, 0.01), (0, 0.37, 0.07), (0, 0.38, 0.2), (0, 0.36, 0.7), (0, 0.5, 1.2), (0, 0.8, 1.6), (0, 0.95, 2.0)], [0.022, 0.03, 0.036, 0.04, 0.045, 0.055, 0.07, 0.09, 0.12], 'gold', 90, 16)
+    nut = loft('n', [(0, 0.93, 1.95, 0.13, 0.13), (0, 1.0, 2.15, 0.2, 0.2), (0, 1.08, 2.4, 0.2, 0.2), (0, 1.12, 2.5, 0.16, 0.16)], 'steel', 14, 6, sharp=20)
+    body = loft('b', [(0, 1.1, 2.45, 0.2, 0.2), (0, 1.2, 2.75, 0.3, 0.3), (0, 1.5, 3.8, 0.36, 0.36), (0, 2.1, 5.8, 0.36, 0.36), (0, 2.7, 7.6, 0.4, 0.4), (0, 2.78, 7.85, 0.28, 0.28)], 'plastic', 40, 28)
+    ring = loft('r', [(0, 1.27, 3.0, 0.335, 0.335), (0, 1.33, 3.2, 0.355, 0.355)], 'blue', 4, 28)
+    join('ultrasonic.body', [tip, nut, body, ring])
+    end = tube('t', [(0, 0, 0), (0, 0.2, 0), (0, 0.32, 0.015), (0, 0.38, 0.08), (0, 0.4, 0.25), (0, 0.42, 0.8), (0, 0.6, 1.4), (0, 0.85, 2.1), (0, 1.0, 2.6)], [0.036, 0.036, 0.036, 0.038, 0.042, 0.05, 0.065, 0.09, 0.12], 'steel', 90, 16)
+    d = np.array((0, 0.28, 0.96)); d /= np.linalg.norm(d); a = np.array((0, 0.98, 2.52))
+    handle = loft('h', [(*(a + d * t), r, r) for t, r in ((0, 0.12), (0.12, 0.2), (0.3, 0.23), (1.2, 0.2), (3.2, 0.2), (4.4, 0.23), (4.6, 0.16), (4.7, 0.06))], 'satin', 60, 24)
+    join('microplugger.body', [end, handle])
+
+
+for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, curelight, kfile, suture, implant, rootend):
     fn()
 
 tot = 0

@@ -23,19 +23,19 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 6 "Retrieve the root tip" (desktop): orientation: the canine fossa round the window — seen 23%, size 49%
 - ✓ step 7 "Close" (desktop): the sutures along the incision — seen 88%, size 66%
 - ✓ step 7 "Close" (desktop): orientation: 23 — seen 31%, size 16%
-- ✓ step 1 "Locate the root tip" (phone): the sinus with the root tip of 26 on its floor — seen 91%, size 60%
-- ✓ step 1 "Locate the root tip" (phone): orientation: 25 — seen 83%, size 24%
-- ✓ step 2 "Anaesthesia" (phone): syringe and needle: infra-orbital block — seen 67%, size 47%
-- ✓ step 2 "Anaesthesia" (phone): syringe and needle: posterior superior alveolar block — seen 96%, size 33%
-- ✓ step 2 "Anaesthesia" (phone): the upper left teeth going numb (23, 24, 25, cheek side) — seen 67%, size 22%
-- ✓ step 2 "Anaesthesia" (phone): orientation: 23 — seen 65%, size 14%
-- ✓ step 3 "Incision in the vestibule" (phone): the incision in the vestibule — seen 100%, size 43%
-- ✓ step 3 "Incision in the vestibule" (phone): orientation: 23 — seen 60%, size 17%
-- ✓ step 4 "Raise the flap" (phone): the raised flap and the canine fossa under it — seen 71%, size 33%
-- ✓ step 4 "Raise the flap" (phone): orientation: 25 — seen 33%, size 16%
-- ✓ step 5 "Bony window" (phone): the bony window into the sinus — seen 97%, size 46%
-- ✓ step 5 "Bony window" (phone): orientation: the canine fossa round the window — seen 45%, size 59%
-- ✓ step 6 "Retrieve the root tip" (phone): the root tip coming out through the window — seen 79%, size 32%
-- ✓ step 6 "Retrieve the root tip" (phone): orientation: the canine fossa round the window — seen 35%, size 56%
-- ✓ step 7 "Close" (phone): the sutures along the incision — seen 100%, size 46%
-- ✓ step 7 "Close" (phone): orientation: 23 — seen 64%, size 19%
+- ✓ step 1 "Locate the root tip" (phone): the sinus with the root tip of 26 on its floor — seen 93%, size 73%
+- ✓ step 1 "Locate the root tip" (phone): orientation: 25 — seen 41%, size 21%
+- ✓ step 2 "Anaesthesia" (phone): syringe and needle: infra-orbital block — seen 94%, size 61%
+- ✓ step 2 "Anaesthesia" (phone): syringe and needle: posterior superior alveolar block — seen 100%, size 43%
+- ✓ step 2 "Anaesthesia" (phone): the upper left teeth going numb (23, 24, 25, cheek side) — seen 66%, size 26%
+- ✓ step 2 "Anaesthesia" (phone): orientation: 23 — seen 63%, size 17%
+- ✓ step 3 "Incision in the vestibule" (phone): the incision in the vestibule — seen 100%, size 56%
+- ✓ step 3 "Incision in the vestibule" (phone): orientation: 23 — seen 42%, size 18%
+- ✓ step 4 "Raise the flap" (phone): the raised flap and the canine fossa under it — seen 87%, size 40%
+- ✓ step 4 "Raise the flap" (phone): orientation: 25 — seen 26%, size 17%
+- ✓ step 5 "Bony window" (phone): the bony window into the sinus — seen 97%, size 56%
+- ✓ step 5 "Bony window" (phone): orientation: the canine fossa round the window — seen 42%, size 60%
+- ✓ step 6 "Retrieve the root tip" (phone): the root tip coming out through the window — seen 81%, size 41%
+- ✓ step 6 "Retrieve the root tip" (phone): orientation: the canine fossa round the window — seen 31%, size 52%
+- ✓ step 7 "Close" (phone): the sutures along the incision — seen 100%, size 60%
+- ✓ step 7 "Close" (phone): orientation: 23 — seen 41%, size 18%

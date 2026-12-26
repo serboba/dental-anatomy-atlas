@@ -390,3 +390,18 @@ nerve canal (PubMed 24421983), 1.5 mm to a neighbouring tooth (ITI Academy), hea
 - 3D: healed ridge, gum over it and the implant are schematic; the distances (3.6 mm to the nerve, 2.6 mm to 35, 3.1 mm to 37)
   are measured on this model only.
 - New lines on instruments (implant drills, driver, implant, healing cap, contra-angle handpiece): `src/surgery/instruments.ts`.
+
+## Root-end surgery (apicoectomy) of 23 (2026-12-26) — DRAFT, PLEASE REVIEW
+Text in `src/surgery/apical.ts`. Preview: `https://odont.app/?drafts` → Guides → Procedures. Backed by PMC7409012 (open access):
+resection of about 3 mm with little or no bevel, curettage, epinephrine, methylene blue, micro-mirror, ultrasonic cavity of at least
+3 mm, MTA with micro-pluggers, stitches out after 5–7 days, 80.5 % success after a mean of 90 months ("about 8 in 10").
+**From general textbook knowledge, not checked against a source — please confirm or correct:**
+- repeating the root canal treatment usually comes before surgery; a cracked root or deep pockets speak against surgery;
+- why 3 mm: most side branches lie in the last few millimetres (often quoted: 98 % of them; we did not check the original study);
+- anaesthesia: infiltration in the vestibule level with the root tip, plus the palatal side;
+- incision in the firm gum 3–4 mm above the margin with two releases (submarginal / Ochsenbein-Luebke), and when not to use it;
+- window drawn 4.8 mm wide; reviews give about 3–4 mm for microsurgery, the text says so;
+- root or bone: colour, hardness, no bleeding, dye in the ligament; a straight cut instead of the old 45° bevel;
+- hollow left to fill with blood; aftercare; X-ray control after about a year; risks named (numb spot, scar, shrinking gum).
+- 3D: inflamed tissue, canal, old root filling and flap are schematic; 3.5 mm to 22, 3.7 mm to 24 are measured on this model only.
+- New lines on instruments (ultrasonic root-end tip, micro-plugger): `src/surgery/instruments.ts`.

@@ -30,26 +30,26 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 9 "Close around the cap" (desktop): orientation: 35 and 37 — seen 25%, size 53%
 - ✓ step 10 "Crown after healing" (desktop): the crown on the implant — seen 99%, size 57%
 - ✓ step 10 "Crown after healing" (desktop): orientation: 35 and 37 — seen 30%, size 49%
-- ✓ step 1 "Plan on the scan" (phone): the planned implant in the ridge — seen 88%, size 32%
-- ✓ step 1 "Plan on the scan" (phone): the distances to the nerve and to the neighbours — seen 68%, size 55%
-- ✓ step 1 "Plan on the scan" (phone): orientation: 35 and 37 — seen 42%, size 66%
-- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 80%, size 57%
-- ✓ step 2 "Numb the area" (phone): the teeth going numb (34, 35, 37) — seen 79%, size 22%
-- ✓ step 2 "Numb the area" (phone): orientation: 35 and 37 — seen 78%, size 19%
-- ✓ step 3 "Cut along the ridge" (phone): the cut along the ridge with its releases — seen 97%, size 49%
-- ✓ step 3 "Cut along the ridge" (phone): orientation: 35 and 37 — seen 36%, size 46%
-- ✓ step 4 "Raise the flap" (phone): the raised flap and the bare ridge — seen 98%, size 37%
-- ✓ step 4 "Raise the flap" (phone): orientation: 35 and 37 — seen 42%, size 48%
-- ✓ step 5 "Pilot drill" (phone): the pilot drill going into the ridge — seen 79%, size 44%
-- ✓ step 5 "Pilot drill" (phone): orientation: 35 and 37 — seen 59%, size 68%
-- ✓ step 6 "Widen step by step" (phone): the last drill widening the bed — seen 75%, size 47%
-- ✓ step 6 "Widen step by step" (phone): the finished bed — seen 100%, size 26%
-- ✓ step 6 "Widen step by step" (phone): orientation: 35 and 37 — seen 30%, size 62%
-- ✓ step 7 "Screw the implant in" (phone): the implant being screwed in (the part still above the bone) — seen 86%, size 29%
-- ✓ step 7 "Screw the implant in" (phone): orientation: 35 and 37 — seen 55%, size 61%
-- ✓ step 8 "Healing cap" (phone): the healing cap on the implant — seen 99%, size 33%
-- ✓ step 8 "Healing cap" (phone): orientation: 35 and 37 — seen 41%, size 62%
-- ✓ step 9 "Close around the cap" (phone): the closed cut round the cap — seen 98%, size 37%
-- ✓ step 9 "Close around the cap" (phone): orientation: 35 and 37 — seen 51%, size 61%
-- ✓ step 10 "Crown after healing" (phone): the crown on the implant — seen 100%, size 50%
-- ✓ step 10 "Crown after healing" (phone): orientation: 35 and 37 — seen 57%, size 56%
+- ✓ step 1 "Plan on the scan" (phone): the planned implant in the ridge — seen 84%, size 38%
+- ✓ step 1 "Plan on the scan" (phone): the distances to the nerve and to the neighbours — seen 73%, size 72%
+- ✓ step 1 "Plan on the scan" (phone): orientation: 35 and 37 — seen 29%, size 52%
+- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 69%, size 67%
+- ✓ step 2 "Numb the area" (phone): the teeth going numb (34, 35, 37) — seen 78%, size 27%
+- ✓ step 2 "Numb the area" (phone): orientation: 35 and 37 — seen 77%, size 23%
+- ✓ step 3 "Cut along the ridge" (phone): the cut along the ridge with its releases — seen 100%, size 65%
+- ✓ step 3 "Cut along the ridge" (phone): orientation: 35 and 37 — seen 44%, size 47%
+- ✓ step 4 "Raise the flap" (phone): the raised flap and the bare ridge — seen 99%, size 45%
+- ✓ step 4 "Raise the flap" (phone): orientation: 35 and 37 — seen 37%, size 45%
+- ✓ step 5 "Pilot drill" (phone): the pilot drill going into the ridge — seen 85%, size 57%
+- ✓ step 5 "Pilot drill" (phone): orientation: 35 and 37 — seen 31%, size 51%
+- ✓ step 6 "Widen step by step" (phone): the last drill widening the bed — seen 75%, size 61%
+- ✓ step 6 "Widen step by step" (phone): the finished bed — seen 100%, size 33%
+- ✓ step 6 "Widen step by step" (phone): orientation: 35 and 37 — seen 19%, size 47%
+- ✓ step 7 "Screw the implant in" (phone): the implant being screwed in (the part still above the bone) — seen 85%, size 36%
+- ✓ step 7 "Screw the implant in" (phone): orientation: 35 and 37 — seen 22%, size 44%
+- ✓ step 8 "Healing cap" (phone): the healing cap on the implant — seen 98%, size 40%
+- ✓ step 8 "Healing cap" (phone): orientation: 35 and 37 — seen 25%, size 49%
+- ✓ step 9 "Close around the cap" (phone): the closed cut round the cap — seen 100%, size 47%
+- ✓ step 9 "Close around the cap" (phone): orientation: 35 and 37 — seen 23%, size 43%
+- ✓ step 10 "Crown after healing" (phone): the crown on the implant — seen 100%, size 61%
+- ✓ step 10 "Crown after healing" (phone): orientation: 35 and 37 — seen 27%, size 43%
