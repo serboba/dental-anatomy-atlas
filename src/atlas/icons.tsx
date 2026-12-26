@@ -80,3 +80,19 @@ export const IconNeighbours = () => (
     <circle cx="5.5" cy="17.5" r="1.8" />
   </svg>
 );
+export const IconPlay = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+    <path d="M8 5.5v13a1 1 0 0 0 1.53.85l10.4-6.5a1 1 0 0 0 0-1.7L9.53 4.65A1 1 0 0 0 8 5.5Z" />
+  </svg>
+);
+export const IconPause = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+    <rect x="6" y="5" width="4.2" height="14" rx="1.2" />
+    <rect x="13.8" y="5" width="4.2" height="14" rx="1.2" />
+  </svg>
+);
+export const IconReplay = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4" />
+  </svg>
+);

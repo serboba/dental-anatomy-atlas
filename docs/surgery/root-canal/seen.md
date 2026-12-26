@@ -13,21 +13,21 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 2 "Numb the tooth" (desktop): the teeth going numb (31–37) — seen 83%, size 30%
 - ✓ step 2 "Numb the tooth" (desktop): orientation: 37 — seen 63%, size 13%
 - ✓ step 3 "Rubber dam on" (desktop): the rubber dam round 36 — seen 69%, size 61%
-- ✓ step 4 "Open the pulp chamber" (desktop): the access cavity into the pulp chamber — seen 70%, size 55%
+- ✓ step 4 "Open the pulp chamber" (desktop): the access cavity into the pulp chamber — seen 70%, size 47%
 - ✓ step 5 "Measure the canals" (desktop): the files in the canals — seen 100%, size 68%
 - ✓ step 6 "Clean and shape" (desktop): the canals being cleaned — seen 92%, size 50%
 - ✓ step 7 "Fill the canals" (desktop): the canals filling with gutta-percha — seen 94%, size 47%
-- ✓ step 8 "Seal the tooth" (desktop): the sealed access — seen 64%, size 35%
-- ✓ step 8 "Seal the tooth" (desktop): orientation: 37 — seen 31%, size 51%
+- ✓ step 8 "Seal the tooth" (desktop): the sealed access — seen 85%, size 32%
+- ✓ step 8 "Seal the tooth" (desktop): orientation: 37 — seen 41%, size 50%
 - ✓ step 1 "Assess the tooth" (phone): the pulp of 36 — seen 98%, size 45%
 - ✓ step 1 "Assess the tooth" (phone): orientation: 37 — seen 31%, size 63%
 - ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 79%, size 52%
 - ✓ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 90%, size 26%
 - ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 85%, size 13%
 - ✓ step 3 "Rubber dam on" (phone): the rubber dam round 36 — seen 86%, size 52%
-- ✓ step 4 "Open the pulp chamber" (phone): the access cavity into the pulp chamber — seen 73%, size 35%
+- ✓ step 4 "Open the pulp chamber" (phone): the access cavity into the pulp chamber — seen 74%, size 33%
 - ✓ step 5 "Measure the canals" (phone): the files in the canals — seen 100%, size 58%
 - ✓ step 6 "Clean and shape" (phone): the canals being cleaned — seen 82%, size 44%
 - ✓ step 7 "Fill the canals" (phone): the canals filling with gutta-percha — seen 88%, size 39%
-- ✓ step 8 "Seal the tooth" (phone): the sealed access — seen 100%, size 40%
-- ✓ step 8 "Seal the tooth" (phone): orientation: 37 — seen 22%, size 60%
+- ✓ step 8 "Seal the tooth" (phone): the sealed access — seen 100%, size 34%
+- ✓ step 8 "Seal the tooth" (phone): orientation: 37 — seen 27%, size 58%

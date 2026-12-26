@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { IconClose } from './icons';
 import { JawControls } from './jaw';
+import { Instruments, StepPlayer } from './StepPlayer';
 import { isListed, useAtlas } from './store';
 
 /** List of visual guides (a dialog). */
@@ -120,6 +121,8 @@ export function GuideCard() {
       </h2>
       <p className="atlas-guide-caption">{step.caption}</p>
       {step.jaw && (step.jaw.play || step.jaw.controls) && <JawControls key={stepIndex} step={step.jaw} />}
+      {g.surgery && <StepPlayer />}
+      {g.surgery?.notes?.[stepIndex] && <Instruments key={`t${stepIndex}`} names={g.surgery.notes[stepIndex].instruments} />}
       {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} />}
       <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
         {step.groups.map((gr, i) => (
@@ -152,7 +155,13 @@ function StepDetails({ n }: { n: { goal: string; actions: string; instruments: s
         <dt>Goal</dt>
         <dd>{n.goal}</dd>
         <dt>How</dt>
-        <dd>{n.actions}</dd>
+        <dd>
+          <ol>
+            {n.actions.split(/(?<=\.)\s+(?=[A-Z])/).map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ol>
+        </dd>
         <dt>Instruments</dt>
         <dd>{n.instruments.join(' · ')}</dd>
         <dt>Risks</dt>

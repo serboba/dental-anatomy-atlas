@@ -80,9 +80,13 @@ export interface View {
   radius: number;
 }
 
+/** Close-ups stand back a little, so the neighbours stay in the picture and one knows where one is — but no further
+ *  than the size rule of the visibility check allows (subject ≥ 20 % of the free picture). */
+const standBack = (r: number) => Math.max(r, Math.min(0.55, r * 1.16));
+
 export function viewPose(v: View, layout: Layout): { position: Vec3; target: Vec3 } {
   const d = new THREE.Vector3(...v.dir).normalize();
-  const p = new THREE.Vector3(...v.centre).addScaledVector(d, fitDistance(v.radius, layout));
+  const p = new THREE.Vector3(...v.centre).addScaledVector(d, fitDistance(standBack(v.radius), layout));
   return { position: [p.x, p.y, p.z], target: v.centre };
 }
 

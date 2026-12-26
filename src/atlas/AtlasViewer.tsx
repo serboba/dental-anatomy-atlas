@@ -3,6 +3,8 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { usePlayer } from './player';
+import type { SurgeryKit } from '../surgery/kit';
 import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
@@ -11,8 +13,8 @@ import { JawDriver, JawGroup, carryPoint, isJawLandmark, isJawRigid, jawAtRest, 
 import { CutCaps } from './CutCaps';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
-import { MAX_OPACITY, colorOf } from './systems';
-import { SurgeryLayer, insideOut, useSurgeryKit, viewOverride } from './SurgeryLayer';
+import { MAX_OPACITY, SURGERY_COLORS, colorOf } from './systems';
+import { SurgeryLayer, insideOut, nervesOf, useSurgeryKit, viewOverride } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -121,13 +123,16 @@ interface ScreenLabel {
  * 3D-anchored labels laid out in screen space every frame: pushed apart when they would overlap and kept
  * inside the visible canvas (a label near the edge is not cut off).
  */
-function LabelLayer({ items }: { items: ScreenLabel[] }) {
+function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?: boolean }) {
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   const holders = useRef<Record<string, THREE.Group | null>>({});
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame(() => {
     const boxes: { key: string; x: number; y: number; w: number; h: number }[] = [];
+    // a guide's card covers part of the picture: labels stay out from under it, and a thing out of sight has no label
+    const cov = covered && !SHOT_MODE ? guideCovered(size.width, size.height, null) : { left: 0, right: 0, top: 0, bottom: 0 };
+    const area = { l: cov.left + 8, r: size.width - cov.right - 8, t: cov.top + 8, b: size.height - cov.bottom - 8 };
     for (const it of items) {
       const el = refs.current[it.key];
       if (!el) continue;
@@ -138,7 +143,9 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
       v.copy(it.p).project(camera);
       const x = ((v.x + 1) / 2) * size.width;
       const y = ((1 - v.y) / 2) * size.height;
-      boxes.push({ key: it.key, x, y, w: el.offsetWidth, h: el.offsetHeight });
+      const seen = !covered || (v.z < 1 && x > area.l - 8 && x < area.r + 8 && y > area.t - 8 && y < area.b + 8);
+      el.style.visibility = seen ? '' : 'hidden';
+      if (seen) boxes.push({ key: it.key, x, y, w: el.offsetWidth, h: el.offsetHeight });
     }
     // top to bottom; each label moves down until it no longer overlaps one already placed
     boxes.sort((a, b) => a.y - b.y);
@@ -146,15 +153,15 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
     for (const bx of boxes) {
       // up and to the right of its point, so the label never covers what it names
       let left = bx.x + 10;
-      if (left + bx.w > size.width - 8) left = bx.x - 10 - bx.w; // flip to the left near the right edge
-      left = Math.max(8, Math.min(size.width - bx.w - 8, left));
+      if (left + bx.w > area.r) left = bx.x - 10 - bx.w; // flip to the left near the right edge
+      left = Math.max(area.l, Math.min(area.r - bx.w, left));
       let top = bx.y - bx.h - 6;
       for (let guard = 0; guard < 8; guard++) {
         const hit = placed.find((q) => left < q.r + 4 && left + bx.w > q.l - 4 && top < q.b + 4 && top + bx.h > q.t - 4);
         if (!hit) break;
         top = hit.b + 6;
       }
-      top = Math.max(8, Math.min(size.height - bx.h - 8, top));
+      top = Math.max(area.t, Math.min(area.b - bx.h, top));
       placed.push({ l: left, r: left + bx.w, t: top, b: top + bx.h });
       const el = refs.current[bx.key];
       if (el) el.style.transform = `translate(${left - bx.x}px, ${top - bx.y}px)`;
@@ -184,8 +191,40 @@ function LabelLayer({ items }: { items: ScreenLabel[] }) {
  * Name labels in the 3D view for each colour group of the current guide step, so the picture can be read
  * without relying on colour alone (colour-blind students, small screens).
  */
-function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
-  const { guideStep, landmarkById } = useAtlas();
+function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: SurgeryKit }) {
+  const { guideStep, landmarkById, byId, activeGuide, state } = useAtlas();
+  const tipThere = !!kit?.antrum && !activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.retrieve;
+  const p = usePlayer();
+  // looking through the bone in a procedure: the nerves by name, each at its point nearest to the tooth
+  const nerves = useMemo(() => {
+    const tooth = kit && nodes[kit.tooth.id]?.geometry;
+    if (!kit || !tooth) return [];
+    tooth.computeBoundingBox();
+    const c = tooth.boundingBox!.getCenter(new THREE.Vector3());
+    const tip: ScreenLabel[] = tipThere
+      ? [{ key: 'root-tip', p: new THREE.Vector3(...kit.antrum!.fragment.rest), className: 'atlas-guide-label', content: (<><span className="atlas-dot" style={{ background: SURGERY_COLORS.gutta }} />Root tip in the sinus</>) }]
+      : [];
+    return tip.concat(nervesOf(byId[kit.tooth.id]?.fdi ?? 36).flatMap((id): ScreenLabel[] => {
+      const pos = nodes[id]?.geometry.getAttribute('position');
+      if (!pos || guideStep?.colorOf[id]) return [];
+      const v = new THREE.Vector3(), best = new THREE.Vector3();
+      let d = Infinity;
+      for (let i = 0; i < pos.count; i++) {
+        const e = v.fromBufferAttribute(pos as THREE.BufferAttribute, i).distanceToSquared(c);
+        if (e < d) {
+          d = e;
+          best.copy(v);
+        }
+      }
+      const content = (
+        <>
+          <span className="atlas-dot" style={{ background: SURGERY_COLORS.nerve }} />
+          {byId[id]?.base}
+        </>
+      );
+      return [{ key: id, p: best, className: 'atlas-guide-label', content }];
+    }));
+  }, [nodes, kit, byId, guideStep, tipThere]);
   const anchors = useMemo(() => {
     if (!guideStep) return [];
     return guideStep.groups.map((g) => {
@@ -254,7 +293,7 @@ function GuideLabels({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
         : null,
     )
     .filter((x): x is ScreenLabel => !!x);
-  return <LabelLayer items={items} />;
+  return <LabelLayer items={p.seeThrough && p.canSee ? [...items, ...nerves] : items} covered />;
 }
 
 function Scene() {
@@ -313,7 +352,7 @@ function Scene() {
       {kit && <SurgeryLayer kit={kit} nodes={nodes} byId={byId} />}
       {state.landmarks && !guideStep && <Landmarks onHover={setHover} />}
       {guideStep && <GuideLandmarks colors={guideStep.landmarkColor} />}
-      {guideStep && <GuideLabels nodes={nodes} />}
+      {guideStep && <GuideLabels nodes={nodes} kit={kit?.kit} />}
       <JawDriver nodes={nodes} />
       {guideStep?.cut && <GuideCut nodes={nodes} />}
 

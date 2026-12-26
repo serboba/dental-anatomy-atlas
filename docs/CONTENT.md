@@ -365,3 +365,10 @@ Please check:
 - In steps seen from above, the upper jaw is left out (`omit: 'upper'`).
 - Jaw film (on the jaw guide page): "It turns and glides", "Moved by muscle: temporalis, masseter, digastric", "Wired by nerves:
   the trigeminal nerve, from brainstem to teeth". The lateral pterygoid is not visible from this side and not named.
+
+## Step player + instrument pictures (2026-12-26) — PLEASE REVIEW
+- One line per instrument on what it is for: `src/surgery/instruments.ts` (syringe, No. 15 scalpel, periosteal elevator,
+  retractor, forceps, straight elevator, high-speed and straight handpiece, burs, curette, suction, needle holder, curing
+  light, files). General textbook knowledge, no single source.
+- A few words on what is happening while a step plays: `WORDS` in `src/atlas/player.ts`.
+- "See inside" shows the nerves of the atlas model (upper alveolar nerves are schematic in thickness and course).

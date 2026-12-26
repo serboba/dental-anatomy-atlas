@@ -187,6 +187,34 @@ async function app(name, vp) {
     );
     ok(small.length === 0, 'touch targets ≥ 32 px (aim for 44)', small.slice(0, 6).join(', '));
   }
+  // a procedure step can be played again, dragged and looked into, and shows its instruments
+  await p.goto('about:blank');
+  await p.goto(`${BASE}#g=surgery-simple-extraction/4`, { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.__odontSurgery && !window.__odontSurgery.busy() && document.querySelector('.atlas-player input'), { timeout: 60000 });
+  const player = await p.evaluate(async () => {
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+    const el = document.querySelector('.atlas-player input');
+    const drag = async (f) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, String(f * Number(el.max)));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      await pause(900);
+      return window.__odontSurgery.state().luxate;
+    };
+    const half = await drag(0.5), start = await drag(0);
+    document.querySelector('.atlas-player-play').click();
+    await pause(900);
+    const plays = window.__odontSurgery.busy();
+    document.querySelector('.atlas-player-see').click();
+    await pause(300);
+    const names = [...document.querySelectorAll('.atlas-guide-label')].map((x) => x.textContent);
+    const pics = [...document.querySelectorAll('.atlas-tools img')];
+    pics.forEach((x) => (x.loading = 'eager'));
+    await pause(500);
+    return { half, start, plays, nerve: names.includes('Inferior alveolar nerve'), pics: pics.length > 0 && pics.every((x) => x.naturalWidth > 0) };
+  });
+  ok(player.half > 0.2 && player.half < 0.8 && player.start < 0.01 && player.plays, 'procedure: the step can be dragged and played again', JSON.stringify(player));
+  ok(player.nerve && player.pics, 'procedure: see inside names the nerve; instruments have pictures');
+  await p.screenshot({ path: path.join(OUT, `${name}-procedure.png`) });
   ok(errors.length === 0, 'no page/console errors', errors.slice(0, 3).join(' | '));
   ok(failed.length === 0, 'no failed requests', failed.slice(0, 3).join(' | '));
   const foreign = [...hosts].filter((h) => h && h !== new URL(BASE).host);

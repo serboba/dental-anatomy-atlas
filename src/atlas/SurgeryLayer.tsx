@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
+import { bump, ease, inside as insideOf, player, solidity, stateAt, timeline } from './player';
 import { guideCovered, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
 import { PEEL_BEND, extractionPose, poseAt } from '../surgery/motion';
@@ -18,7 +19,6 @@ import { SHOT_MODE, useAtlas } from './store';
 import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
 
-type Key = keyof VisualState;
 /** A measuring aid: show runner-up camera `index` of the kit for the current step (−1 = the chosen one). */
 export const viewOverride = { step: -1, layout: '', index: -1 };
 const SEEN_OVERLAY = typeof location !== 'undefined' && new URLSearchParams(location.search).has('seen');
@@ -58,9 +58,6 @@ function ownParts(scene: THREE.Scene, tags: string[]): SeenPart[] {
   });
   return out;
 }
-/** effects animate one after another in this order (forward steps); seconds each */
-const ORDER = VISUAL_ORDER;
-const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const V = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const GHOST = 0.07;
 const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('kitdebug');
@@ -238,31 +235,69 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
   const target = visuals[step] ?? VISUAL_ZERO;
   const cur = useRef<VisualState>({ ...VISUAL_ZERO, ...target });
   const prevStep = useRef(step);
-  const queue = useRef<{ key: Key; from: number; to: number; dur: number; t: number }[]>([]);
+  const prev = step > 0 ? visuals[step - 1] : VISUAL_ZERO;
+  /** a quick cross-fade to a state (jumps, and back to a step's start before it plays) */
+  const fade = useRef<{ from: VisualState; to: VisualState; t: number } | null>(null);
+  const fadeTo = (to: VisualState) => {
+    const full = { ...VISUAL_ZERO, ...to };
+    const same = VISUAL_ORDER.every(([k]) => (cur.current[k] ?? 0) === (full[k] ?? 0));
+    fade.current = same ? null : { from: { ...cur.current }, to: full, t: 0 };
+  };
+  const stop = () => {
+    fade.current = null;
+    player.playing = false;
+    player.moved = false;
+  };
 
-  // a new step: forward by one → each changed effect in turn; any other jump → quick cross-fade
+  // a new step: forward by one → each changed effect in turn (the player's timeline); any other jump → quick
+  // cross-fade to the step's end, ready to be played
   useEffect(() => {
     const forward = step === prevStep.current + 1;
     prevStep.current = step;
-    const changed = ORDER.filter(([k]) => (cur.current[k] ?? 0) !== (target[k] ?? 0));
-    if (SHOT_MODE && !new URLSearchParams(location.search).has('anim')) {
+    Object.assign(player, timeline(prev, target), { moved: false, canSee: target.solid > 0.5 || (!!kit.endo && (target.dam ?? 0) > 0.5 && Math.min(prev.xray ?? 0, target.xray ?? 0) < 0.5) });
+    const still = SHOT_MODE && !new URLSearchParams(location.search).has('anim');
+    const play = forward && player.total > 0 && !still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    player.playing = play;
+    player.t = play ? 0 : player.total;
+    if (still) {
       cur.current = { ...VISUAL_ZERO, ...target };
-      queue.current = [];
+      fade.current = null;
+    } else fadeTo(play ? prev : target);
+    bump();
+  }, [step, target, prev, kit]);
+  // closed: nothing to play, nothing to look through
+  useEffect(
+    () => () => {
+      Object.assign(player, { phases: [], total: 0, t: 0, playing: false, moved: false, canSee: false, seeThrough: false, see: 0 });
+      bump();
+    },
+    [],
+  );
+
+  const shownAt = useRef(0);
+  useFrame(({ clock }, dt) => {
+    const want = player.seeThrough && player.canSee ? 1 : 0;
+    if (player.see !== want) player.see = want ? Math.min(1, player.see + dt / 0.45) : Math.max(0, player.see - dt / 0.45);
+    const f = fade.current;
+    if (f && !player.moved) {
+      f.t = Math.min(1, f.t + dt / 0.35);
+      for (const [k] of VISUAL_ORDER) cur.current[k] = (f.from[k] ?? 0) + ((f.to[k] ?? 0) - (f.from[k] ?? 0)) * ease(f.t);
+      if (f.t >= 1) fade.current = null;
       return;
     }
-    queue.current = changed.map(([k, dur]) => ({ key: k, from: cur.current[k] ?? 0, to: target[k] ?? 0, dur: forward ? dur : 0.35, t: 0 }));
-  }, [step, target]);
-
-  useFrame((_, dt) => {
-    const q = queue.current;
-    if (!q.length) return;
-    const forward = q.some((x) => x.dur > 0.35);
-    const active = forward ? [q[0]] : q;
-    for (const a of active) {
-      a.t = Math.min(1, a.t + dt / a.dur);
-      cur.current[a.key] = a.from + (a.to - a.from) * ease(a.t);
+    if (!player.playing && !player.moved) return;
+    fade.current = null;
+    if (player.playing) {
+      player.t = Math.min(player.total, player.t + dt);
+      if (player.t >= player.total) player.playing = false;
+      // the card follows about ten times a second
+      if (!player.playing || clock.elapsedTime - shownAt.current > 0.1) {
+        shownAt.current = clock.elapsedTime;
+        bump();
+      }
     }
-    queue.current = q.filter((x) => x.t < 1);
+    player.moved = false;
+    Object.assign(cur.current, stateAt(player.phases, target, player.t));
   });
 
   // for recorders and agents: is an animation running, and where is it?
@@ -271,10 +306,10 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
     // seen(): the exact visibility score of what this step must show, measured in the live view (src/atlas/seen.ts)
     const w = window as unknown as { __odontSurgery?: SurgeryHooks };
     w.__odontSurgery = {
-      busy: () => queue.current.length > 0,
+      busy: () => fade.current !== null || player.playing,
       state: () => ({ ...cur.current }),
       pose: (s) => {
-        queue.current = [];
+        stop();
         Object.assign(cur.current, s);
         invalidate();
       },
@@ -339,7 +374,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
     const free = { x: cov.left, y: cov.top, w: W - cov.left - cov.right, h: H - cov.top - cov.bottom };
     const out: SeenScore[] = [];
     for (const t of spec.targets) {
-      queue.current = [];
+      stop();
       Object.assign(cur.current, t.at);
       await frames();
       const pr = t.probe;
@@ -367,7 +402,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
     const box = document.querySelector('.atlas-seen') ?? document.body.appendChild(Object.assign(document.createElement('div'), { className: 'atlas-seen' }));
     box.textContent = 'measuring…';
     const run = async () => {
-      while (live && queue.current.length) await new Promise((r) => setTimeout(r, 200));
+      while (live && (fade.current || player.playing)) await new Promise((r) => setTimeout(r, 200));
       await new Promise((r) => setTimeout(r, 1600)); // the camera's move
       if (!live) return;
       const res = await seenNow();
@@ -401,6 +436,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.restoration && nodes[kit.tooth.id] && <RestoredTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.endo && nodes[kit.tooth.id] && <EndoTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.antrum && <Antrum loaded={loaded} cur={cur} />}
+      <SeeNerves nodes={nodes} fdi={byId[kit.tooth.id]?.fdi ?? 36} drawn={colors} />
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
       {kit.needles?.map((n, k) => <Needle key={k} needle={n} cur={cur} slot={[k, kit.needles!.length]} />)}
     </>
@@ -408,6 +444,27 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
 }
 
 type Cur = React.MutableRefObject<VisualState>;
+
+/** The nerves a look through the bone must show (left side: where the procedures are), by jaw. */
+export const nervesOf = (fdi: number): string[] =>
+  fdi >= 30
+    ? ['inferior_alveolar_nerve_left', 'mental_nerve_left', 'lingual_nerve_left', 'incisive_nerve_left']
+    : ['infra_orbital_nerve_left', 'anterior_superior_alveolar_nerve_left', 'middle_superior_alveolar_nerve_left', 'posterior_superior_alveolar_nerve_left'];
+function SeeNerves({ nodes, fdi, drawn }: { nodes: Record<string, THREE.Mesh>; fdi: number; drawn: Record<string, string> }) {
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.nerve, roughness: 0.5, transparent: true, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
+  const group = useRef<THREE.Group>(null);
+  useFrame(() => {
+    if (!group.current) return;
+    group.current.visible = player.see > 0.01;
+    setOpacity(mat, player.see);
+  });
+  return (
+    <group ref={group} visible={false}>
+      {nervesOf(fdi).map((id) => nodes[id] && !drawn[id] && <mesh key={id} geometry={nodes[id].geometry} material={mat} raycast={() => null} />)}
+    </group>
+  );
+}
 
 /** Bone, gingiva and the lower teeth: see-through before the surgery starts, solid in the surgical view. The
  *  mandible leaves out the triangles the refined bone patch replaces; the gingiva leaves out the field. */
@@ -443,7 +500,8 @@ function SolidPart({ entry, geometry, loaded, cur, highlight, numb, socket }: { 
     const c = cur.current;
     mat.color.copy(target);
     if (numb) mat.color.lerp(numbC, 0.35 * c.numb);
-    setOpacity(mat, highlight ? 1 : GHOST + (1 - GHOST) * c.solid);
+    // (the teeth stay solid while the user looks through bone and gum: their roots are what there is to see)
+    setOpacity(mat, highlight && entry.system === 'teeth' ? 1 : highlight ? 1 - 0.8 * player.see : GHOST + (1 - GHOST) * (entry.system === 'teeth' ? c.solid : solidity(c)));
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
   if (DEBUG && isGum) return null; // ?kitdebug: only the field's own tissue
@@ -476,7 +534,7 @@ function BonePatch({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const c = cur.current;
-    setOpacity(mat, GHOST + (1 - GHOST) * c.solid);
+    setOpacity(mat, GHOST + (1 - GHOST) * solidity(c));
     u.uBone.value = c.bone <= 0 ? -1 : c.bone * 1.0001;
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
@@ -530,7 +588,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const c = cur.current;
-    const o = GHOST + (1 - GHOST) * c.solid;
+    const o = GHOST + (1 - GHOST) * solidity(c);
     if (kit.tissue!.fade) {
       // its border fades out into the face: always blended, but solid (depth and all) in the surgical view
       mat.opacity = o;
@@ -831,7 +889,7 @@ function SocketLining({ kit, nodes, cur }: { kit: SurgeryKit; nodes: Record<stri
   const clot = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const c = cur.current;
-    setOpacity(mats.wall, GHOST + (1 - GHOST) * c.solid);
+    setOpacity(mats.wall, GHOST + (1 - GHOST) * solidity(c));
     if (mesh.current) mesh.current.visible = mats.wall.opacity > 0.01;
     if (clot.current) {
       // it wells up once the tooth has left the socket
@@ -986,7 +1044,7 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
   useFrame(({ clock }) => {
     const c = cur.current;
     const prep = c.prep ?? 0, etch = c.etch ?? 0, bond = c.bond ?? 0, fill = c.fill ?? 0, finish = c.finish ?? 0, iso = c.isolate ?? 0;
-    const op = c.solid >= 0.999 ? 1 : GHOST + (1 - GHOST) * c.solid;
+    const op = solidity(c) >= 0.999 ? 1 : GHOST + (1 - GHOST) * solidity(c);
     setOpacity(mats.restM, op);
     setOpacity(mats.patchM, op);
     // the cavity: cut downwards from the surface to the floor
@@ -1179,11 +1237,11 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
   const accBotH = accBot.clone().sub(c0).dot(up);
   useFrame(({ clock }) => {
     const c = cur.current;
-    const xray = c.xray ?? 0, dam = c.dam ?? 0, access = c.access ?? 0, files = c.files ?? 0, shape = c.shape ?? 0, obt = c.obturate ?? 0, seal = c.seal ?? 0;
+    const xray = insideOf(c), dam = c.dam ?? 0, access = c.access ?? 0, files = c.files ?? 0, shape = c.shape ?? 0, obt = c.obturate ?? 0, seal = c.seal ?? 0;
     // the tooth: see-through while its inside is shown
     // (the tooth is the subject: never fainter than 0.35 in the planning view, 0.2 when see-through)
     // (with the dam on, it is drilled as a solid tooth although bone and gum are see-through already)
-    const opGhost = c.solid >= 0.999 ? 1 : Math.max(GHOST + (1 - GHOST) * c.solid, 0.35);
+    const opGhost = c.solid >= 0.999 ? 1 : Math.max(GHOST + (1 - GHOST) * solidity(c), 0.35);
     const opSolid = opGhost + (1 - opGhost) * dam;
     setOpacity(mats.tooth, opSolid * (1 - xray) + 0.2 * xray);
     const inside = xray > 0.01;
@@ -1607,7 +1665,7 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     t <= 0.35 ? restP.clone().lerp(via, sm(0, 0.35, t)) : t <= 0.7 ? via.clone().lerp(behind, sm(0.35, 0.7, t)) : behind.clone().lerp(out, sm(0.7, 1, t));
   useFrame(({ clock }) => {
     const c = cur.current;
-    const xr = c.xray ?? 0, r = c.retrieve ?? 0;
+    const xr = insideOf(c), r = c.retrieve ?? 0;
     if (air.current) {
       air.current.visible = xr > 0.01;
       mats.air.opacity = 0.32 * xr;
@@ -1647,7 +1705,7 @@ function Antrum({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     }
     // the socket: as solid as the rest in the surgical view; in the planning view clearly seen where the tip came from
     if (socket.current) {
-      const o = Math.max(GHOST + (1 - GHOST) * c.solid, 0.8 * xr);
+      const o = Math.max(GHOST + (1 - GHOST) * solidity(c), 0.8 * xr);
       setOpacity(mats.socket, o);
       socket.current.visible = o > 0.01;
     }

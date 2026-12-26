@@ -199,4 +199,5 @@ export const SURGERY_COLORS = {
   raw: '#b4443d',
   deep: '#5f1512',
   clot: '#6e0f10',
+  nerve: '#e3a81c',
 } as const;

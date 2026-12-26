@@ -245,3 +245,11 @@ and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras
 - Done (2026-12-10): owner said "publish all" → extraction + filling are `reviewed` (public); third molar stays `hidden`.
 - Next: more simple procedures (e.g. an upper extraction, a fissure sealant,
   a scaling step), then flap designs, apicectomy, implant placement.
+
+## Step player, see inside, instrument pictures
+- `src/atlas/player.ts`: the step as one timeline (effects in `VISUAL_ORDER`); `SurgeryLayer.tsx` plays it, `StepPlayer.tsx`
+  shows play / drag / "See inside". New effect → add its words in `WORDS` there (TypeScript insists).
+- "See inside" thins bone and gum (`solidity()`), shows `nervesOf(fdi)` with names, and turns the operated tooth
+  see-through where the kit has an inside (`inside()`).
+- Instrument pictures: `node pipeline/instrument_shots.mjs` → `public/shots/instruments/`; names in the steps are matched to
+  pictures and a one-line purpose in `src/surgery/instruments.ts`.
