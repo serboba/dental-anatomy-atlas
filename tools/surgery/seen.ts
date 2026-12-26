@@ -3,6 +3,7 @@
 // interface on top). Writes docs/surgery/<id>/seen.md and one picture per step and screen into
 // tools/out/surgery/seen-<screen>-<step>.png. Needs `npm run build && npm run preview:local` running.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { LAYOUTS } from '../../src/anatomy/camera.ts';
@@ -30,15 +31,20 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', p
   const outDir = path.join(ROOT, 'tools/out/surgery');
   fs.mkdirSync(outDir, { recursive: true });
   const steps = mainSteps(d);
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });
   const rows: string[] = [];
   let failed = 0;
-  try {
-    for (const layout of LAYOUTS) {
-      const p = await b.newPage({ viewport: { width: layout.width, height: layout.height } });
-      const errors: string[] = [];
-      p.on('pageerror', (e: Error) => errors.push(e.message));
-      for (let i = 0; i < steps.length; i++) {
+  // every step on every screen is its own job (a fresh page load), shared out over a few browsers at once
+  const jobs = LAYOUTS.flatMap((layout) => steps.map((_, i) => ({ layout, i, lines: [] as string[] })));
+  let next = 0;
+  const worker = async () => {
+    const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });
+    try {
+      while (next < jobs.length) {
+        const job = jobs[next++];
+        const { layout, i } = job;
+        const p = await b.newPage({ viewport: { width: layout.width, height: layout.height } });
+        const errors: string[] = [];
+        p.on('pageerror', (e: Error) => errors.push(e.message));
         // a fresh load per step: the camera and the state come from the link alone
         await p.goto(`${base}/?seen#g=surgery-${d.id}/${i + 1}`);
         await p.waitForFunction((s: number) => document.querySelector('.atlas-seen')?.getAttribute('data-done') === String(s), i, { timeout: 300000 });
@@ -85,18 +91,20 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', p
           if (!ok) failed++;
           const line = `${ok ? '✓' : '✗'} step ${i + 1} "${steps[i].scene.title}" (${layout.name}): ${r.what} — seen ${Math.round(r.seen * 100)}%, size ${Math.round(r.size * 100)}%`;
           console.log('  ' + line);
-          rows.push(`- ${line}`);
+          job.lines.push(`- ${line}`);
         }
         if (errors.length) {
           console.log(`  ✗ page errors: ${errors.join('; ')}`);
           failed++;
         }
+        await p.close();
       }
-      await p.close();
+    } finally {
+      await b.close();
     }
-  } finally {
-    await b.close();
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, jobs.length, os.availableParallelism()) }, worker));
+  for (const j of jobs) rows.push(...j.lines);
   if (pick && picked) {
     fs.writeFileSync(kitPath, JSON.stringify(kitJson));
     console.log(`  → ${picked} camera(s) picked by the exact score, written to public/models/surgery/${d.id}.json — run npm run build`);

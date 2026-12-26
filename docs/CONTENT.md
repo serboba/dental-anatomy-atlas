@@ -274,7 +274,7 @@ publishing (fixes applied); a person has not checked them yet. Each page says "u
   cervical / marginal mandibular branches of the facial nerve, nerve to mylohyoid, carotid triangle, mandibular
   foramen, coronoid process, condylar process, oblique line — PLEASE REVIEW the added sentences in `dental.ts`.
 
-## Root canal treatment of 36 (2026-12-12) — PLEASE REVIEW before it goes public (status: draft)
+## Root canal treatment of 36 (2026-12-12) — published by the owner 2026-12-26 ("look fine"); points below kept for a later read-through
 Text in `src/surgery/rootCanal.ts` (written by us from Cohen's Pathways of the Pulp and the ESE 2006 quality
 guidelines, paraphrased). Preview: `https://odont.app/?drafts` → Guides → Procedures. Please check:
 - Diagnosis wording (irreversible pulpitis / necrosis; cold and electric tests, percussion, periapical radiograph).
@@ -287,7 +287,7 @@ guidelines, paraphrased). Preview: `https://odont.app/?drafts` → Guides → Pr
 - Seal: composite / GIC in the access; cuspal coverage (crown/onlay) usually advised later.
 - The 3D model has ONE canal per root; the text says most lower first molars have two mesial canals.
 
-## Caldwell-Luc: root tip of 26 out of the left maxillary sinus (2026-12-12) — PLEASE REVIEW before it goes public (status: draft)
+## Caldwell-Luc: root tip of 26 out of the left maxillary sinus (2026-12-12) — published by the owner 2026-12-26 ("look fine"); points below kept for a later read-through
 Text in `src/surgery/caldwellLuc.ts` (written by us from standard oral-surgery teaching — Peterson's, Wikipedia
 "Caldwell-Luc surgery" / "Maxillary sinus", paraphrased). Preview: `https://odont.app/?drafts` → Guides → Procedures.
 Please check:
@@ -356,10 +356,10 @@ Please check:
 - Caldwell-Luc: the flap is now peeled off the bone from the incision upwards with the elevator at the peeling front, and
   held up by the retractor in front of its raw side; the back release lies just in front of the zygomatic buttress;
   window 8 × 6 mm, 7 mm from the nearest root and from the foramen, 3 mm above the incision.
-- Root canal (still a draft, not public): the crown is now really opened. Drawn by rule, not measured: enamel 1.6 mm
+- Root canal (public since 2026-12-26): the crown is now really opened. Drawn by rule, not measured: enamel 1.6 mm
   thick at the walls, an oval access (a textbook lower-molar outline is more of a trapezoid/triangle, wider mesially), a chamber
   floor with **two** canal openings joined by a groove — the 3D model only has one mesial and one distal canal, whereas
-  most lower first molars have two mesial canals (three canals in all). OK to teach like this, with a note?
+  most lower first molars have two mesial canals (three canals in all). The steps say so in a note (owner's OK, 2026-12-26).
 - Filling: same clean walls and floor (dentin in the lowest 0.5 mm, enamel above); shape and depth unchanged.
 - Extraction: gauze is a folded pad pressed between 34 and 36.
 - In steps seen from above, the upper jaw is left out (`omit: 'upper'`).

@@ -10,6 +10,7 @@
 // Exit code 1 if anything failed. Screenshots are written to OUT; LOOK at them —
 // passing checks say nothing about how it looks.
 import fs from 'node:fs';
+import { SURGERIES } from '../src/surgery/index.ts';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
@@ -38,15 +39,20 @@ const VIEWPORTS = {
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let failures = 0;
-const ok = (cond, label, extra = '') => {
-  console.log(`${cond ? '  ✓' : '  ✗'} ${label}${extra ? ' — ' + extra : ''}`);
-  if (!cond) failures++;
+// desktop, phone and the static pages are independent: they run at the same time, each in its own browser, and print
+// their results together at the end
+const report = (title) => {
+  const lines = [title];
+  const ok = (cond, label, extra = '') => {
+    lines.push(`${cond ? '  ✓' : '  ✗'} ${label}${extra ? ' — ' + extra : ''}`);
+    if (!cond) failures++;
+  };
+  return { ok, lines };
 };
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', ...GPU_ARGS] });
-
-for (const [name, vp] of Object.entries(VIEWPORTS)) {
-  console.log(`\n== ${name} (${vp.width}x${vp.height}) ${BASE}`);
+async function app(name, vp) {
+  const { ok, lines } = report(`\n== ${name} (${vp.width}x${vp.height}) ${BASE}`);
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', ...GPU_ARGS] });
   const ctx = await browser.createBrowserContext(); // fresh storage: first-visit notice shows
   const p = await ctx.newPage();
   const errors = [], failed = [], hosts = new Set();
@@ -150,8 +156,8 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   ok(await p.evaluate(() => !document.querySelector('.atlas-guide') && !location.hash.startsWith('#g=')), 'guides: close returns to the atlas (and to what was selected before)');
 
   // Unreviewed procedures must not be offered anywhere (the panel shows the IAN here, which every lower block uses)
-  const drafts = await p.evaluate(() => [...document.querySelectorAll('button, a')].map((x) => x.textContent.trim())
-    .filter((t) => /root canal treatment|caldwell|wisdom tooth \(38\)/i.test(t)));
+  const unreviewed = SURGERIES.filter((d) => d.status !== 'reviewed').map((d) => d.title);
+  const drafts = await p.evaluate((ts) => [...document.querySelectorAll('button, a')].map((x) => x.textContent.trim()).filter((t) => ts.some((x) => t.includes(x))), unreviewed);
   ok(drafts.length === 0, 'unreviewed procedures are not offered', drafts.join(' | '));
 
   // The jaw moves: the toggle opens the mouth and closes it again
@@ -185,12 +191,13 @@ for (const [name, vp] of Object.entries(VIEWPORTS)) {
   ok(failed.length === 0, 'no failed requests', failed.slice(0, 3).join(' | '));
   const foreign = [...hosts].filter((h) => h && h !== new URL(BASE).host);
   ok(foreign.length === 0, 'no third-party requests (About page promises no tracking)', foreign.join(', '));
-  await ctx.close();
+  await browser.close();
+  return lines;
 }
 
 // ---- SEO: static pages, sitemap, robots, deep link (plain HTTP, no browser needed)
-console.log(`\n== SEO pages ${BASE}`);
-{
+async function pages() {
+  const { ok, lines } = report(`\n== SEO pages ${BASE}`);
   const get = async (p) => {
     const r = await fetch(new URL(p, BASE), { redirect: 'follow' });
     return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || '' };
@@ -229,8 +236,10 @@ console.log(`\n== SEO pages ${BASE}`);
   const part = await fetch(new URL('/films/how-the-jaw-opens.mp4', BASE), { headers: { Range: 'bytes=0-99' } });
   const len = (await part.arrayBuffer()).byteLength;
   ok(part.status === 206 && len === 100, 'film: part requests answered (iPhone needs this to play it)', `${part.status}, ${len} bytes`);
+  return lines;
 }
 
-await browser.close();
+const parts = await Promise.all([...Object.entries(VIEWPORTS).map(([name, vp]) => app(name, vp)), pages()]);
+for (const lines of parts) console.log(lines.join('\n'));
 console.log(`\n${failures === 0 ? 'ALL CHECKS PASSED' : failures + ' CHECK(S) FAILED'} — screenshots in ${OUT}`);
 process.exit(failures === 0 ? 0 : 1);

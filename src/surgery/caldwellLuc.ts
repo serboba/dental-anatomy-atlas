@@ -14,7 +14,7 @@ const NEIGHBOURS: GroupDef = { label: 'Neighbouring teeth (roots through the bon
 
 export const CALDWELL_LUC: SurgeryDef = {
   id: 'caldwell-luc',
-  status: 'draft',
+  status: 'reviewed', // owner 2026-12-26
   title: 'Caldwell-Luc: root tip out of the maxillary sinus',
   summary:
     'A root tip of 26 lies in the left maxillary sinus after the tooth was extracted. The sinus is opened from the mouth through its front wall: incision in the vestibule, flap up to the infra-orbital nerve, a bony window in the canine fossa, the root tip lifted out, the flap closed over sound bone.',

@@ -11,7 +11,7 @@ const RISK_LINGUAL = 'lingual_nerve_left';
 
 export const ROOT_CANAL: SurgeryDef = {
   id: 'root-canal',
-  status: 'draft',
+  status: 'reviewed', // owner 2026-12-26
   title: 'Root canal treatment of a lower molar (36)',
   summary:
     'The inflamed pulp of the lower left first molar removed and replaced by a root filling: assess, numb, isolate with a rubber dam, open the pulp chamber, measure the canals, clean and shape them, fill them with gutta-percha and seal the tooth.',
@@ -52,7 +52,8 @@ export const ROOT_CANAL: SurgeryDef = {
     sutures: 0,
     // the tooth see-through: on the radiograph (assessment) and while the canals are worked on
     xray: s.access === 'open' || (s.plan === 'done' && s.anaesthesia === 'none') ? 1 : 0,
-    dam: s.dam === 'on' ? 1 : 0,
+    // on throughout, but drawn faint while the picture looks through the tooth from the side
+    dam: s.dam !== 'on' ? 0 : s.length === 'measured' ? 0.25 : 1,
     access: s.access === 'closed' ? 0 : 1,
     files: s.length === 'measured' && s.canals !== 'filled' ? 1 : 0,
     shape: s.canals === 'pulp' ? 0 : 1,
@@ -157,7 +158,7 @@ export const ROOT_CANAL: SurgeryDef = {
       pearl: 'The access outline of a lower molar is roughly a trapezoid, wider mesially where the two mesial canals open.',
       scene: {
         title: 'Open the pulp chamber',
-        caption: 'Through the biting surface into the pulp chamber.',
+        caption: 'Through the biting surface into the pulp chamber. (The model has one canal in the mesial root; most lower first molars have two there.)',
         look: 'buccal+occlusal@36',
         radius: 1.3,
         groups: [{ label: '36', color: 'bone', fdi: [36] }],
@@ -178,7 +179,7 @@ export const ROOT_CANAL: SurgeryDef = {
       pearl: 'A rubber stop on each file marks the working length against a reference point on the crown.',
       scene: {
         title: 'Measure the canals',
-        caption: 'A file in each canal, stopped just short of the root tip.',
+        caption: 'A file in each canal, stopped just short of the root tip. (Usually three or more files: the mesial root mostly has two canals.)',
         look: 'buccal@36',
         radius: 1.3,
         groups: [{ label: '36', color: 'bone', fdi: [36] }],

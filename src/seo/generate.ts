@@ -962,6 +962,8 @@ function guidesHub(guides: Guide[], input: GenerateInput) {
 const PROC_SEO: Record<string, { slug: string; title: string; short: string }> = {
   'simple-extraction': { slug: 'simple-tooth-extraction', title: 'Simple Tooth Extraction Steps in 3D (Lower Premolar)', short: 'Simple tooth extraction' },
   filling: { slug: 'composite-filling', title: 'Composite Filling Steps in 3D (Class I, Lower Molar)', short: 'Composite filling (Class I)' },
+  'root-canal': { slug: 'root-canal-treatment', title: 'Root Canal Treatment Steps in 3D (Lower Molar)', short: 'Root canal treatment' },
+  'caldwell-luc': { slug: 'caldwell-luc', title: 'Caldwell-Luc Procedure Steps in 3D (Maxillary Sinus)', short: 'Caldwell-Luc' },
 };
 interface Proc {
   d: SurgeryDef;
@@ -980,7 +982,7 @@ function listProcedures(): Proc[] {
       slug: seo.slug,
       path: `/procedures/${seo.slug}/`,
       seoTitle: seo.title,
-      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth,
+      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth ?? d.endo?.tooth ?? d.antrum?.tooth,
       risks: new Set(d.steps.flatMap((st) => st.atRisk ?? [])),
     };
   });
