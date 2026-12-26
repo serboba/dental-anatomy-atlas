@@ -60,6 +60,8 @@ async function app(name, vp) {
   p.on('console', (m) => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
   p.on('request', (r) => { try { hosts.add(new URL(r.url()).host); } catch { /* data: urls */ } });
   p.on('response', (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url()}`));
+  // (the local preview answers a missing file with the start page and 200: a picture that comes back as HTML is missing)
+  p.on('response', (r) => r.status() < 400 && /\.(jpe?g|png|webp|svg|glb|bin|json|mp4)$/.test(new URL(r.url()).pathname) && /text\/html/.test(r.headers()['content-type'] ?? '') && failed.push(`missing ${r.url()}`));
   await p.setViewport(vp);
 
   const t0 = Date.now();
