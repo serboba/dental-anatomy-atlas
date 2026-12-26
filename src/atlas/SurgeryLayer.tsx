@@ -2491,8 +2491,10 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       saw.current.visible = c.cut > 0.001 && c.cut < 0.76;
       if (saw.current.visible) {
         const k = kerfAt(c.cut, r), away = smooth01(0.68, 0.76, c.cut) + 1 - smooth01(0, 0.1, c.cut);
-        saw.current.position.copy(f.P).addScaledVector(f.X, Math.min(k.x, 1.05 * r) - 0.04).addScaledVector(f.F, -0.45 * r + 0.9 * away);
-        saw.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, -0.75).normalize(), f.N)); // held from the cheek side, in the plane of the cut
+        saw.current.position.copy(f.P).addScaledVector(f.X, Math.min(k.x, 1.05 * r) - 0.04).addScaledVector(f.F, -0.45 * r);
+        const y = f.F.clone().addScaledVector(f.X, -0.75).normalize();
+        saw.current.position.addScaledVector(y, 0.9 * away); // (in and out along its own axis: sideways it would pass through the flap)
+        saw.current.quaternion.copy(toolQuat(y, f.N)); // held from the cheek side, in the plane of the cut
         sawSpin.current?.rotation.set(0, time * 18, 0);
       }
     }
