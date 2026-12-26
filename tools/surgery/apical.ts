@@ -165,7 +165,7 @@ export function buildApical(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       if (y < 0.62) {
         // near the necks the bone's own surface starts only here and there: a hair under the gum, or the root
         if (!(r > (Number.isFinite(g) ? g : 0) - 0.22)) r = Number.isFinite(g) ? Math.max(g - 0.07, t + 0.01) : prev ?? t + 0.01;
-      } else if (!(r > prev - 0.09 && r < prev + 0.12)) r = prev; // (the opening of the nose: carried on upwards)
+      } else if (!(r > prev - 0.09 && r < prev + (y > apex.y + 0.2 ? 0.3 : 0.12))) r = prev; // (the opening of the nose: carried on upwards)
       else raw[j] = b;
       bone.push(r);
       gum.push(Number.isFinite(g) && g > r - 0.01 && g < r + 0.4 ? g : NaN);
@@ -432,26 +432,22 @@ export function buildApical(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const sf = peelFront(k / 10, fB.S), j = Math.round(mix(jH, NB + 1, Math.min(1, sf / fB.S))), n = dirAt(phOf(iMid));
     return { p: r3(pI(iMid, j).addScaledVector(n, 0.012).addScaledVector(fB.d, 0.1)), n: r3(n), d: r3(fB.d) };
   });
-  const jR = Math.round(mix(NB + 1, jH, 0.35));
-  const rI = flapPoint(IN[iMid][jR], 1), rN = rI.clone().sub(flapPoint(OU[iMid][jR], 1)).normalize();
-  // the blade is flat, the flap is not: it lies on the highest point of the patch it covers
-  const patch = [-6, -3, 0, 3, 6].flatMap((a) => [-3, 0, 3].map((b) => [Math.max(i0, Math.min(i1, iMid + a)), Math.max(NB + 1, Math.min(jH, jR + b))]));
-  for (const [i, j] of patch) rN.add(flapPoint(IN[i][j], 1).sub(flapPoint(OU[i][j], 1)).normalize());
-  rN.normalize();
-  const proud = Math.max(...patch.map(([i, j]) => flapPoint(IN[i][j], 1).sub(rI).dot(rN)));
-  // `along` so that the handle (blade normal × along) leaves upwards, out of the field
-  const along = E1.clone();
-  if (new THREE.Vector3().crossVectors(rN, along).y < 0) along.negate();
-  const retractor = { p: r3(rI.clone().addScaledVector(rN, proud + 0.05)), n: r3(rN), along: r3(along), up: true };
+  // the retractor stands on the bare bone just below the fold; the flap rests behind its blade
+  const retractor = (() => {
+    const edge = flapPoint(IN[iMid][NB + 4], 1), foot = flapPoint(IN[iMid][jH - 3], 1), y = edge.clone().sub(foot).normalize();
+    const n = foot.clone().sub(flapPoint(OU[iMid][jH - 3], 1));
+    n.addScaledVector(y, -n.dot(y)).normalize();
+    return { p: r3(foot.clone().addScaledVector(n, 0.07).addScaledVector(y, 0.3)), n: r3(n), along: r3(y), up: true };
+  })();
 
   // ---- distances
   const nearest = (b: MeshBVH, p: THREE.Vector3) => (b.closestPointToPoint(p, tmp), tmp.point.clone());
-  const measures: { a: Vec3; b: Vec3; text: string }[] = [];
+  const measures: NonNullable<SurgeryKit['measures']> = [];
   const off = Q.clone().multiplyScalar(0.02).addScaledVector(U, 0);
   measures.push({ a: r3(apex.clone().add(off)), b: r3(P0.clone().addScaledVector(Q, 0.02)), text: '3 mm to cut off' });
   for (const x of NEAR) {
     const p = nearest(x.b, apex), a = nearest(toothB, p);
-    measures.push({ a: r3(a), b: r3(p), text: `${mm(a.distanceTo(p))} mm to ${x.n}` });
+    measures.push({ a: r3(a), b: r3(p), text: `${mm(a.distanceTo(p))} mm to ${x.n}`, planOnly: true });
   }
 
   // ---- visibility
@@ -541,7 +537,7 @@ export function buildApical(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
         add('lesion', 'the inflamed tissue round the root tip', next, surfaceTarget(lesion), ['lesion', 'tooth'], ['lesion', 'apical', 'measures']);
         add('measures', 'the distances: what is cut off, and to the roots beside it', next, curveTarget(measures.flatMap((x) => [0, 0.5, 1].map((t) => V(x.a).lerp(V(x.b), t)))), [mesId, disId, 'tooth', 'lesion'], ['measures', 'lesion', 'apical']);
       }
-      if (k === 'needle' && needle) add('needle', 'syringe and needle going in', half, curveTarget([...Array.from({ length: 10 }, (_, j) => needle.barrel.clone().lerp(needle.entry, j / 9)), needle.entry]), [], ['needle']);
+      if (k === 'needle' && needle) add('needle', 'syringe and needle going in', half, curveTarget([...Array.from({ length: 10 }, (_, j) => needle.barrel.clone().lerp(needle.entry, j / 9)), needle.entry, needle.tip, apex]), ['tissue', 'gingiva', 'bone', 'tooth'], ['needle']);
       if (k === 'numb') add('numb', `the teeth going numb (${[...spec.neighbours, spec.tooth].join(', ')})`, half, surfaceTarget(crowns), [mesId, disId, 'tooth'], [...spec.neighbours.map((n) => `tooth:${n}`), 'apical']);
       if (k === 'incision') add('incision', 'the scalloped cut with its releases', next, curveTarget(incisionPts), ['tissue'], ['incision', 'tissue']);
       if (k === 'flap') add('flap', 'the raised flap and the bare bone', next, surfaceTarget(mergeArrays([bare, { pos: flapAt(1), tris: flapOuter }])), ['bone', 'tissue'], [maxId, 'tissue', 'retractor']);
@@ -563,8 +559,10 @@ export function buildApical(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     targetsFor: (i, a, b) => ((stepNow = i), targetsFor(a, b)),
     partsAt: (vs, i) => ((stepNow = i), partsAt(vs)),
     solidIds: [maxId, otherMax, toothId, ...upperTeeth],
-    dirOk: (v) => v.dot(B) > 0.45,
-    minRadius: 0.19, // the whole window and some bone round it, not only the root end
+    // (step 1: from the front, or the distances to the neighbours point at the viewer)
+    // (the cut across the root: looked at nearly square to the root, so that it is seen to run straight across)
+    dirOk: (v) => v.dot(B) > (stepNow === 0 ? 0.86 : 0.45) && (stepNow !== 6 || (v.dot(N) > 0.08 && v.dot(N) < 0.62)),
+    minRadius: 0.145, // the whole window and some bone round it, not only the root end
     store,
   });
 

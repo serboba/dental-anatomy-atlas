@@ -17,6 +17,8 @@ const P = {
   'simple-tooth-extraction': ['simple-extraction', [null, { needle: 1, numb: 0.3 }, { incision: 0.3 }, { luxate: 0.36 }, { wholeOut: 0.16 }, null, null, null]],
   'composite-filling': ['filling', [null, { needle: 1, numb: 0.3 }, null, { prep: 0.5 }, { etch: 0.4 }, { fill: 0.5 }, null]],
   'root-canal-treatment': ['root-canal', [null, { needle: 1, numb: 0.3 }, null, { access: 0.75, xray: 0 }, null, { shape: 0.5 }, { obturate: 0.6 }, null], { 1: cam36([1, 0.1, 0.2], 5.2, -0.1), 4: cam36([0.3, 0.12, 1], 4.4, 0.5), 5: cam36([1, 0.1, 0.25], 5, 0), 6: cam36([1, 0.1, 0.2], 4.6, -0.2), 7: cam36([1, 0.1, 0.2], 4.6, -0.2), 8: cam36([0.6, -0.5, 1], 6, 0.4) }],
+  'dental-implant': ['implant', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.5 }, null, { drill: 0.5 }, { widen: 0.5 }, { fixture: 0.45 }, null, null, null]],
+  apicoectomy: ['apicoectomy', [null, { needle: 0.6, numb: 0.3 }, { incision: 0.5 }, { flap: 0.6 }, { bone: 0.6 }, { curette: 0.5 }, { resect: 0.42 }, { retro: 0.5 }, { retrofill: 0.5 }, null]],
   'caldwell-luc': ['caldwell-luc', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.45 }, { flap: 0.55 }, { bone: 0.6 }, { retrieve: 0.6 }, null]],
 };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });

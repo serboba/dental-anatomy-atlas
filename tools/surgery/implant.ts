@@ -36,7 +36,7 @@ const DRILLS = [0.11, 0.14, 0.175, 0.21]; // 2.2, 2.8, 3.5, 4.2 mm
 const TIP_OVER = 0.05; // the drill's point cuts this much deeper than its mark
 const NERVE = 0.2; // ≥ 2 mm to the nerve
 const TOOTH = 0.15; // ≥ 1.5 mm to the neighbours' roots
-const PLATE = 0.1; // ≥ 1 mm of bone on the cheek and tongue side
+const PLATE = 0.1, PLATE_CHEEK = 0.15; // bone left: ≥ 1 mm on the tongue side, ≥ 1.5 mm on the cheek side
 const GUM = 0.22; // gum over the healed ridge (cm)
 
 export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef) {
@@ -271,7 +271,7 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
     g.computeVertexNormals();
     ridgeN.push(...(g.getAttribute('normal').array as Float32Array));
   }
-  const ridgeB = new MeshBVH(geometryOf(ridgePos, ridgeTris));
+  let ridgeB = new MeshBVH(geometryOf(ridgePos, ridgeTris));
   const solids = [ridgeB, mesB, disB];
   const inTeeth = [inMes, inDis];
   const PRESS = 0.03;
@@ -329,12 +329,11 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
   // ---- the nerve: its trunk (the fine branches up to the lost tooth are gone with it)
   const ianId = `inferior_alveolar_nerve_${side}`;
   const ia = geoArrays(m.geometries.get(ianId)!);
-  const trunkT: number[] = [];
+  const trunkT: number[] = [], triOf: number[] = [];
   for (let t = 0; t < ia.tris.length; t += 3) {
     const v = [0, 1, 2].map((k) => V(ia.pos, 3 * ia.tris[t + k]));
-    if (v.every((p) => Math.abs(polar(p).s) < 1.4 && p.y < -2.5)) trunkT.push(ia.tris[t], ia.tris[t + 1], ia.tris[t + 2]);
+    if (v.every((p) => Math.abs(polar(p).s) < 1.4 && p.y < -2.5)) (trunkT.push(ia.tris[t], ia.tris[t + 1], ia.tris[t + 2]), triOf.push(t / 3));
   }
-  const trunk = new MeshBVH(geometryOf(ia.pos, trunkT));
   // the nerve is made of separate tubes: those that lie closest to the lost tooth and reach up to it
   const lostT: number[] = [];
   {
@@ -361,6 +360,9 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
       if (mine) lostT.push(...ts);
     }
   }
+  // (only what is drawn: without the branches left out)
+  const lostSet = new Set(lostT);
+  const trunk = new MeshBVH(geometryOf(ia.pos, trunkT.filter((_, k) => !lostSet.has(triOf[Math.floor(k / 3)]))));
   checks.push({ layer: 'region', what: `the nerve's fine branches to the lost ${spec.tooth} left out`, ok: lostT.length > 0, value: lostT.length, unit: 'triangles' });
 
   // ---- the implant's place: position and tilt with the largest margins
@@ -379,7 +381,8 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
       const near = hs.filter((h) => h < 1.1);
       out.push(near.length ? Math.max(...near) : 0);
     }
-    return Math.min(...out);
+    // (cheek side first; its extra half millimetre taken off, so that one number stands for both)
+    return Math.min(out[0] - (PLATE_CHEEK - PLATE), out[1]);
   };
   const crownC = c36.clone().setY(-0.75);
   let best: Place | null = null;
@@ -410,7 +413,7 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
   checks.push({ layer: 'anatomy', what: `drill point (0.5 mm beyond the implant's tip) ↔ inferior alveolar nerve ≥ ${NERVE * 10} mm`, ok: im.nerve >= NERVE, value: im.nerve * 10, unit: 'mm' });
   checks.push({ layer: 'anatomy', what: `implant ↔ ${mesN} ≥ ${TOOTH * 10} mm`, ok: im.tooth[0] >= TOOTH, value: im.tooth[0] * 10, unit: 'mm' });
   checks.push({ layer: 'anatomy', what: `implant ↔ ${disN} ≥ ${TOOTH * 10} mm`, ok: im.tooth[1] >= TOOTH, value: im.tooth[1] * 10, unit: 'mm' });
-  checks.push({ layer: 'anatomy', what: `bone left on the cheek and tongue side of the implant (from 1 mm below its shoulder) ≥ ${PLATE * 10} mm`, ok: im.plate >= PLATE, value: im.plate * 10, unit: 'mm' });
+  checks.push({ layer: 'anatomy', what: `bone left (from 1 mm below its shoulder): ≥ ${PLATE_CHEEK * 10} mm on the cheek side, ≥ ${PLATE * 10} mm on the tongue side`, ok: im.plate >= PLATE, value: im.plate * 10, unit: 'mm' });
   checks.push({ layer: 'anatomy', what: 'the implant stands under the crown (tilt from upright)', ok: im.dir.angleTo(UP) <= deg(18), value: (im.dir.angleTo(UP) * 180) / Math.PI, unit: '°' });
 
   // ---- frame of the bed: u (towards the front), w; and the ridge's height round each drill's edge
@@ -425,7 +428,19 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
     });
   // the shoulder is level with the ridge: sunk to the lowest point of the rim (never standing out of the bone)
   const rim0 = rimOf(RADIUS), low = Math.min(...rim0);
-  im.top.addScaledVector(im.dir, Math.max(-0.14, low + 0.02));
+  im.top.addScaledVector(im.dir, Math.max(-0.2, low));
+  // … and the ridge round it is smoothed flat at that height, as one does before drilling
+  for (let k = 0; k < ridgePos.length; k += 3) {
+    const p = V(ridgePos, k).sub(im.top), y = p.dot(im.dir), r = p.addScaledVector(im.dir, -y).length();
+    if (r > 0.5 || y <= 0 || y > 0.4) continue;
+    V(ridgePos, k).addScaledVector(im.dir, -y * (1 - smooth(0.31, 0.5, r))).toArray(ridgePos, k);
+  }
+  ridgeB = new MeshBVH(geometryOf(ridgePos, ridgeTris));
+  {
+    const g = geometryOf(ridgePos, ridgeTris);
+    g.computeVertexNormals();
+    ridgeN.splice(0, ridgeN.length, ...(g.getAttribute('normal').array as Float32Array));
+  }
   TIP.copy(im.top).addScaledVector(im.dir, -LENGTH);
   const rims = DRILLS.map(rimOf);
   const proud = -Math.min(...rimOf(RADIUS));
@@ -577,6 +592,15 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
   // ---- the needle (inferior alveolar nerve block), as for any lower tooth on this side
   const needle = planNeedle(m, side, [obstacle('mandible', mand), ...lowerTeeth.map((id) => obstacle(id, m.bvh(id)))], c36);
   checks.push(...needle.checks);
+  // the second injection: into the cheek-side gum next to the gap (buccal nerve)
+  const buccalAt = (() => {
+    const tip = at((sM + sD) / 2 - 0.25, deg(42), 0), out2 = dirAt(deg(42));
+    const g = ridgeB.raycastFirst(new THREE.Ray(tip.clone().addScaledVector(out2, 2), out2.clone().negate()), THREE.DoubleSide);
+    if (g) tip.copy(g.point);
+    tip.addScaledVector(out2, 0.08);
+    const dir = B.clone().multiplyScalar(0.45).addScaledVector(T, 0.75).addScaledVector(UP, 0.5).normalize();
+    return { entry: tip.clone().addScaledVector(dir, 0.35), tip, barrel: tip.clone().addScaledVector(dir, 2) };
+  })();
 
   // ---- instruments for the flap (cheek side, middle column)
   const iMid = (i0 + i1) >> 1, fB = frames[1][iMid];
@@ -590,16 +614,20 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
 
   // ---- the distances shown while planning and in the look through the bone
   const nearest = (b: MeshBVH, p: THREE.Vector3) => (b.closestPointToPoint(p, tmp), tmp.point.clone());
-  const measures: { a: Vec3; b: Vec3; text: string }[] = [];
+  const measures: NonNullable<SurgeryKit['measures']> = [];
   const toNerve = nearest(trunk, TIP);
   measures.push({ a: r3(TIP), b: r3(toNerve), text: `${mm(TIP.distanceTo(toNerve))} mm to the nerve` });
   for (const [b, n] of [[mesB, mesN], [disB, disN]] as const) {
+    // straight across from the side of the implant to the root (bone level and below)
     let bd = Infinity, pa = im.top, pb = im.top;
-    for (let y = 0; y <= LENGTH; y += 0.05) {
-      const c = im.top.clone().addScaledVector(im.dir, -y), x = nearest(b, c), dd = x.distanceTo(c) - RADIUS;
-      if (dd < bd - 1e-4) [bd, pa, pb] = [dd, c.addScaledVector(x.clone().sub(c).normalize(), RADIUS), x];
+    const g = (b as unknown as { geometry: THREE.BufferGeometry }).geometry.getAttribute('position');
+    for (let k = 0; k < g.count; k++) {
+      const x = new THREE.Vector3().fromBufferAttribute(g, k), y = x.clone().sub(im.top).dot(im.dir);
+      if (y > 0 || y < -LENGTH) continue;
+      const c = im.top.clone().addScaledVector(im.dir, y), dd = x.distanceTo(c) - RADIUS;
+      if (dd < bd) [bd, pa, pb] = [dd, c.addScaledVector(x.clone().sub(c).normalize(), RADIUS), x];
     }
-    measures.push({ a: r3(pa), b: r3(pb), text: `${mm(bd)} mm to ${n}` });
+    measures.push({ a: r3(pa), b: r3(pb), text: `${mm(bd)} mm to ${n}`, planOnly: true });
   }
 
   // ---- visibility
@@ -652,6 +680,12 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
     if (s > sD + 0.12 && s < sM - 0.12 && Math.abs(th) < deg(36)) a.push(ridgeTris[k], ridgeTris[k + 1], ridgeTris[k + 2]);
     return a;
   }, []);
+  // (what stands out of the gum)
+  const crownOf = (id: string) => {
+    const g = meshOf(id), ys = Array.from({ length: g.pos.length / 3 }, (_, k) => g.pos[3 * k + 1]), lim = mix(Math.max(...ys), Math.min(...ys), 0.3), t: number[] = [];
+    for (let k = 0; k < g.tris.length; k += 3) if ([0, 1, 2].every((x) => ys[g.tris[k + x]] > lim)) t.push(g.tris[k], g.tris[k + 1], g.tris[k + 2]);
+    return { pos: g.pos, tris: t };
+  };
   const targetsFor = (prev: VisualState, next: VisualState): Target[] => {
     const out: Target[] = [];
     const add = (key: string, what: string, at3: VisualState, geo: Pick<Target, 'shape' | 'samples' | 'probe'>, ownP: string[], hide: string[]) => out.push({ key, what, kind: 'action', at: at3, own: ownP, hide, ...geo });
@@ -666,11 +700,12 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
         const n = needle.path;
         const ps = Array.from({ length: 10 }, (_, j) => n.barrel.clone().lerp(n.entry, j / 9));
         for (let j = 1; j <= 8; j++) ps.push(n.entry.clone().lerp(n.tip, (j / 8) * mid.needle));
-        add('needle', 'syringe and needle going in', mid, curveTarget(ps), [], ['needle']);
+        add('needle', 'syringe and needle: nerve block', { ...mid, needle: 0.2 }, curveTarget(ps), [], ['needle']);
+        add('needle2', 'syringe and needle: cheek side', { ...mid, needle: 0.8 }, curveTarget(Array.from({ length: 12 }, (_, j) => buccalAt.entry.clone().lerp(buccalAt.barrel, 1.6 * (1 - j / 11)))), [], ['needle']);
       }
       if (k === 'numb') {
         const f = [4, 5, 7].map((n) => q * 10 + n);
-        add('numb', `the teeth going numb (${f.join(', ')})`, mid, surfaceTarget(mergeArrays(f.map((n) => meshOf(byFdi.get(n)!)))), f.map((n) => byFdi.get(n)!), f.map((n) => `tooth:${n}`));
+        add('numb', `the teeth going numb (${f.join(', ')})`, mid, surfaceTarget(mergeArrays(f.map((n) => crownOf(byFdi.get(n)!)))), f.map((n) => byFdi.get(n)!), f.map((n) => `tooth:${n}`));
       }
       if (k === 'incision') add('incision', 'the cut along the ridge with its releases', next, curveTarget(incisionPts), ['tissue'], ['incision', 'tissue']);
       if (k === 'flap') add('flap', 'the raised flap and the bare ridge', next, surfaceTarget(mergeArrays([{ pos: ridgePos, tris: bare }, { pos: flapAt(1), tris: outerFlap }])), ['window', 'tissue'], ['window', 'tissue']);
@@ -698,7 +733,7 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
     partsAt: (vs, i) => ((stepNow = i), partsAt(vs)),
     solidIds: ['mandible', ...lowerTeeth],
     // from the cheek side: a look through the bone then shows how far the nerve is (not for the nerve block)
-    dirOk: (v) => stepNow === 1 || v.dot(B) > 0.25,
+    dirOk: (v) => (stepNow === 1 ? v.z > 0.5 && v.y > 0.15 && v.x * (side === 'left' ? 1 : -1) > -0.45 : v.dot(B) > 0.25),
     store,
   });
 
@@ -751,8 +786,10 @@ export function buildImplant(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32
       retractor,
     },
     measures,
+    measuresFrom: 'drill',
     trim: { id: ianId, sourceTris: ia.tris.length / 3, drop: store('u32', lostT) },
-    needle: needle.path ? { entry: r3(needle.path.entry), tip: r3(needle.path.tip), barrel: r3(needle.path.barrel) } : null,
+    needle: null,
+    needles: needle.path ? [{ ...needle.path, label: 'Nerve block' }, { ...buccalAt, label: 'Cheek side' }].map((n) => ({ label: n.label, entry: r3(n.entry), tip: r3(n.tip), barrel: r3(n.barrel) })) : undefined,
     numb: numbedBy(m, side, q).filter((id) => id !== toothId),
     sutures,
     views: vis.views,

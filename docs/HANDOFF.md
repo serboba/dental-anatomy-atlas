@@ -57,12 +57,14 @@
 
 10. 2026-12-26: owner OK ("look fine") → root canal + Caldwell-Luc public. Request: "students need visuals… more surgeries".
    Every step can be replayed, dragged and looked into (`src/atlas/player.ts`, `StepPlayer.tsx`), instruments have pictures.
-   New draft for review: **dental implant at 36** (`src/surgery/implant.ts`, `tools/surgery/implant.ts`), with measured distances.
-   Second new draft: **root-end surgery (apicoectomy) at 23** (`src/surgery/apical.ts`, `tools/surgery/apical.ts`).
-   Third new draft: **impacted wisdom tooth 38** (`src/surgery/wisdomTooth.ts`, `tools/surgery/wisdom.ts`), replaces the old `third-molar`.
+   New: **dental implant at 36** (`src/surgery/implant.ts`, `tools/surgery/implant.ts`), with measured distances.
+   Second: **root-end surgery (apicoectomy) at 23** (`src/surgery/apical.ts`, `tools/surgery/apical.ts`).
+   Third, still a draft: **impacted wisdom tooth 38** (`src/surgery/wisdomTooth.ts`, `tools/surgery/wisdom.ts`), replaces the old `third-molar`.
    Found on the way: on phones every guide was drawn too small and ~100 px too high (the card's height was taken off twice);
    fixed in `guideLayout` (`src/anatomy/camera.ts`), so the phone picture is now what the checks assume.
-   Next: a simpler version of the wisdom-tooth surgery (38, still hidden).
+   Owner: "they look good but also get them reviewed on the fly" → implant + root-end surgery read by AI reviewers (text against
+   sources, all pictures), clinical findings fixed, then published. Every new procedure gets such a review before it is public.
+   Next: owner's OK for the wisdom tooth 38; ideas: sinus lift, sectioning a multi-rooted tooth, nerve blocks, flap designs, suturing.
 
 ## Decisions & why
 | Decision | Why |

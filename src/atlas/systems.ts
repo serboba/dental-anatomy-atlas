@@ -202,6 +202,8 @@ export const SURGERY_COLORS = {
   nerve: '#e3a81c',
   lesion: '#b8392f',
   rootCement: '#8fa3b5',
+  rootSurface: '#e3c88f',
+  dye: '#2f6fb0',
   implantPlan: '#3f86e0',
   measure: '#1f5fbf',
 } as const;

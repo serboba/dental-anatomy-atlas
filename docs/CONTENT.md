@@ -373,48 +373,50 @@ Please check:
 - A few words on what is happening while a step plays: `WORDS` in `src/atlas/player.ts`.
 - "See inside" shows the nerves of the atlas model (upper alveolar nerves are schematic in thickness and course).
 
-## Dental implant in place of 36 (2026-12-26) — DRAFT, PLEASE REVIEW
-Text in `src/surgery/implant.ts`. Preview: `https://odont.app/?drafts` → Guides → Procedures. Backed by a source we found: 2 mm to the
-nerve canal (PubMed 24421983), 1.5 mm to a neighbouring tooth (ITI Academy), heat above about 47 °C harms bone (PMC12423576).
-**From general textbook knowledge, no source checked — please confirm or correct:**
-- more than 1 mm of bone on the cheek and tongue side; drill tips cut up to about 1 mm deeper than their mark;
-- anaesthesia: nerve block shown, "some surgeons only infiltrate" (so the patient still feels something near the nerve);
-- incision: mid-crestal in firm gum with short releases on the cheek side only (alternative: along the neighbours' gum margins);
+## Dental implant in place of 36 (2026-12-26) — published 2026-12-26 after the owner's "they look good"; points below kept for a later read-through
+Text in `src/surgery/implant.ts`. An AI reviewer (not a clinician) read all text against sources and looked at all pictures; its clinical findings
+are fixed. Now backed by a source linked on the page: 2 mm to the nerve canal, drill tips 0.4–1.5 mm deeper than the mark (PMC8470513), 1.5 mm to a
+neighbouring tooth (Straumann), 1.5 mm of bone on the cheek side (ITI), drilling near the nerve does not hurt more (trial, PMC6203906), stability
+lowest at about 2–6 weeks, numb lip = emergency, removal best within 36 hours (24421983, PMC4306320; a few cases only), risk factors of
+peri-implantitis (29926484).
+**From general textbook knowledge — please confirm or correct:**
+- the patient check in step 1 (medicines acting on bone, radiation, diabetes, smoking, gum disease, growing jaw); one antibiotic dose before
+  surgery "national guidelines differ"; 1 mm of bone on the tongue side;
+- incision: mid-crestal in firm gum with short releases on the cheek side only; the front release short because of the mental nerve;
 - drills 2.2 / 2.8 / 3.5 / 4.2 mm for a 4.8 mm implant (differs between systems); direction pin and X-ray after the pilot drill;
-- insertion torque "often about 35 Ncm"; grip weakest a few weeks after surgery;
-- one-stage healing with a healing cap; two-stage with a cover screw when less firm or bone was added;
-- stitches out after 7–10 days; crown in the lower jaw "often after about two to three months";
-- numb lip or chin that stays: check early, turn the implant back or take it out at once;
-- risks named: heat, nerve injury, tongue-side perforation with bleeding in the floor of the mouth, cement left under the gum,
-  peri-implantitis (more often in smokers and after periodontitis).
-- 3D: healed ridge, gum over it and the implant are schematic; the distances (3.6 mm to the nerve, 2.6 mm to 35, 3.1 mm to 37)
-  are measured on this model only.
+- insertion torque "often about 35 Ncm", and backing out when it is reached too early;
+- one-stage healing with a healing cap; stitches out after 7–10 days; crown in the lower jaw after about two to three months;
+- calling the patient about 6 hours after surgery; loose crown or screw versus a moving implant;
+- tongue-side perforation: bleeding in the floor of the mouth can block the airway.
+- 3D: healed ridge (smoothed), gum and implant are schematic; the distances (5.3 mm to the nerve, 3.0 mm to 35, 3.7 mm to 37) are measured on
+  this model only. The first version showed 3.6 / 2.6 / 3.1 mm: it had measured to a side branch of the nerve and slantwise to the teeth.
 - New lines on instruments (implant drills, driver, implant, healing cap, contra-angle handpiece): `src/surgery/instruments.ts`.
 
-## Root-end surgery (apicoectomy) of 23 (2026-12-26) — DRAFT, PLEASE REVIEW
-Text in `src/surgery/apical.ts`. Preview: `https://odont.app/?drafts` → Guides → Procedures. Backed by PMC7409012 (open access):
-resection of about 3 mm with little or no bevel, curettage, epinephrine, methylene blue, micro-mirror, ultrasonic cavity of at least
-3 mm, MTA with micro-pluggers, stitches out after 5–7 days, 80.5 % success after a mean of 90 months ("about 8 in 10").
-**From general textbook knowledge, not checked against a source — please confirm or correct:**
-- repeating the root canal treatment usually comes before surgery; a cracked root or deep pockets speak against surgery;
+## Root-end surgery (apicoectomy) of 23 (2026-12-26) — published 2026-12-26 after the owner's "they look good"; points below kept for a later read-through
+Text in `src/surgery/apical.ts`. An AI reviewer (not a clinician) read all text against sources and looked at all pictures; its clinical findings
+are fixed. Backed by PMC7409012, the RCS England guideline 2020, Kim & Kratchman 2006 and a flap review (PMC12395577), all linked on the page:
+about 3 mm cut off with little or no bevel, curettage, epinephrine and the wait of about 15 minutes, methylene blue, micro-mirror, ultrasonic
+cavity of at least 3 mm, MTA, stitches out after 5–7 days, X-rays once a year for up to four years, success figures with their conditions.
+**Please check:**
+- **the flap shown (submarginal, in the firm gum) is one choice among several**: many guidelines prefer a cut along the base of the papillae at
+  front teeth and some authors no longer advise the one shown. The text says so; is it still the one you want to show?
 - why 3 mm: most side branches lie in the last few millimetres (often quoted: 98 % of them; we did not check the original study);
-- anaesthesia: infiltration in the vestibule level with the root tip, plus the palatal side;
-- incision in the firm gum 3–4 mm above the margin with two releases (submarginal / Ochsenbein-Luebke), and when not to use it;
 - window drawn 4.8 mm wide; reviews give about 3–4 mm for microsurgery, the text says so;
-- root or bone: colour, hardness, no bleeding, dye in the ligament; a straight cut instead of the old 45° bevel;
-- hollow left to fill with blood; aftercare; X-ray control after about a year; risks named (numb spot, scar, shrinking gum).
+- general knowledge without a source: needle level with the root tip, the hollow fills with a blood clot, not pulling the lip afterwards,
+  a numb spot, scar.
 - 3D: inflamed tissue, canal, old root filling and flap are schematic; 3.5 mm to 22, 3.7 mm to 24 are measured on this model only.
 - New lines on instruments (ultrasonic root-end tip, micro-plugger): `src/surgery/instruments.ts`.
 
 ## Impacted lower wisdom tooth 38 (2026-12-26) — DRAFT, PLEASE REVIEW
 Text in `src/surgery/wisdomTooth.ts` (replaces the hidden old version `third-molar`). Preview: `https://odont.app/?drafts` → Guides →
-Procedures. Please check these, which come from general knowledge and have no source of their own yet:
+Procedures. An AI reviewer (not a clinician) read the text against sources; its corrections are in (indication, consent and coronectomy as an
+alternative, limits of ibuprofen, calling the patient after about 6 hours, bleeding, chlorhexidine, no air turbine, antibiotics). The pictures
+have not had an independent review. **These come from general knowledge, no source found — please check:**
 - the chosen technique: envelope flap (cut along 37, then backwards and outwards, no relieving cut), crown cut off at the neck, crown out
-  first, roots forwards into its space;
-- the bur cuts about three quarters through and from the cheek side; the rest is broken with a straight elevator; the cut is made wider at the top;
-- buccal nerve injection as a second injection; numb lip as the sign that the block works;
-- no air turbine because of surgical emphysema; no levering against 37; cleaning the socket gently near the nerve;
-- no chlorhexidine rinse into the open socket (allergic reactions);
-- first stitch right behind 37, one or two further back; ibuprofen with paracetamol; no routine antibiotics; check after about a week;
+  first, roots forwards into its space; a hole for the Cryer elevator;
+- the bur cuts about three quarters through and from the cheek side (only teaching notes found); the cut is made wider at the top; cooling;
+- buccal nerve injection as a second injection; numb lip as the sign that the block has reached the nerve; testing the gum on both sides;
+- a small healthy root tip near the nerve may be left; no levering against 37; cleaning the socket gently near the nerve;
+- first stitch right behind 37, one or two further back; warning signs to come back for; check after about a week;
 - 3D: the tooth of the model was moved clear of the nerves earlier; distances (1.2 mm to the nerve in the jaw, about 5 mm to the lingual
   nerve) are those of this model, not typical values. In people the lingual nerve is often closer.

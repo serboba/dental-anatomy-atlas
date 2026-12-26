@@ -858,7 +858,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       const mid = midState(prev, next, k);
       if (k === 'xray') {
         add('tooth', `the impacted ${spec.tooth}`, next, surfaceTarget(tooth), ['crown', 'roots'], ['crown', 'roots']);
-        add('measures', 'the roots, the nerve below them and the distance between', next, curveTarget([nrE.clone().addScaledVector(ax, 0.45), nrE, nr.p, c8, c8.clone().lerp(nr.p, 0.5)]), [ianId, 'crown', 'roots'], ['measures']);
+        add('measures', 'the roots, the nerve below them and the distance between', next, curveTarget([nrE.clone().addScaledVector(ax, 0.45), nrE, nr.p, c8, c8.clone().lerp(nr.p, 0.5)]), [ianId, 'crown', 'roots'], ['measures', 'crown', 'roots']);
       }
       if (k === 'needle' && needle.path) {
         const n = needle.path, ps = Array.from({ length: 10 }, (_, j) => n.barrel.clone().lerp(n.entry, j / 9));
@@ -873,7 +873,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       if (k === 'incision') add('incision', 'the cut round 37 and back towards the cheek', next, curveTarget(inc), ['tissue', id7], ['incision', 'tissue']);
       if (k === 'flap') add('flap', 'the raised flap and the bare bone over the tooth', next, surfaceTarget(mergeArrays([{ pos: patchPos, tris: bare }, { pos: flapAt(1), tris: outerFlap }])), ['window', 'tissue'], ['window', 'tissue']);
       if (k === 'bone') {
-        add('bur', 'the bone where the bur works', { ...mid, bone: 0.4 }, curveTarget(burPath.map((p) => p.clone().addScaledVector(D, 0.12))), ['bur', 'window', 'crown', 'roots', 'cavity'], ['bur']);
+        add('bur', 'the bone where the bur works', { ...mid, bone: 0.4 }, curveTarget(burPath.map((p) => p.clone().addScaledVector(D, 0.12))), ['bur', 'window', 'crown', 'roots', 'cavity'], ['bur', 'window', 'crown', 'cavity']);
         add('crown', 'the uncovered crown', next, surfaceTarget(crownSeen), ['crown'], ['crown']);
       }
       if (k === 'cut') add('kerf', 'the cut between crown and roots', next, curveTarget(kerf), ['crown', 'roots'], ['crown', 'roots']);

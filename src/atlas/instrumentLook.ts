@@ -44,7 +44,7 @@ export function materials(env: THREE.Texture): Record<Look, THREE.Material> {
       gold: std(SURGERY_COLORS.bur, 1, 0.35, 1.1),
       hub: std(SURGERY_COLORS.hub, 0, 0.4, 0.6),
       blue: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.cureLight, emissive: SURGERY_COLORS.cureLight, emissiveIntensity: 0.6, roughness: 0.2 }),
-      thread: std(SURGERY_COLORS.suture, 0, 0.5, 0.5),
+      thread: Object.assign(std(SURGERY_COLORS.suture, 0, 0.5, 0.5), { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }),
     };
     looks.set(env, m);
   }

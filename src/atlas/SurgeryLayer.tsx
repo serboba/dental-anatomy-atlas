@@ -517,6 +517,9 @@ function SeeNerves({ nodes, fdi, drawn }: { nodes: Record<string, THREE.Mesh>; f
   );
 }
 
+/** How blue numb teeth are drawn: only in the step that numbs them; later the colours belong to the work. */
+const numbTint = (c: VisualState) => c.numb * (1 - Math.min(1, c.incision));
+
 /** The bone window of root-end surgery while it is drilled (0 → 1). */
 const windowAt = (t: number, w: { radius: number; depth: number }) => ({ r: t <= 0 ? 0 : w.radius * (0.25 + 0.75 * Math.min(1, t * 1.05)), depth: w.depth * Math.min(1, t * 1.15) });
 
@@ -573,7 +576,7 @@ function SolidPart({ entry, geometry, loaded, cur, highlight, numb, socket }: { 
     const c = cur.current;
     mat.color.copy(target);
     if (drilled) setHoles(u, kit, c);
-    if (numb) mat.color.lerp(numbC, 0.35 * c.numb);
+    if (numb) mat.color.lerp(numbC, 0.35 * numbTint(c));
     // (the teeth stay solid while the user looks through bone and gum: their roots are what there is to see)
     setOpacity(mat, highlight && entry.system === 'teeth' ? 1 : highlight ? 1 - 0.8 * player.see : GHOST + (1 - GHOST) * (entry.system === 'teeth' ? c.solid : solidity(c)));
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
@@ -647,7 +650,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   }, [kit, arr]);
   const { mat, u } = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: DEBUG ? 'white' : SURGERY_COLORS.mucosa, vertexColors: DEBUG, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
-    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP, seeOuter: !!kit.antrum || !!kit.implant || !!kit.apical || !!kit.wisdom });
+    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP, seeOuter: !!kit.antrum || !!kit.implant || !!kit.apical || !!kit.wisdom, hole: !!kit.implant });
     // every flap vertex turns about the hinge (the flap's base) by its own angle (aTurn), as the kit planned it
     const h0 = V(kit.flap!.hinge[0]);
     u.uHinge.value.copy(h0);
@@ -681,6 +684,12 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       u.uSee.value = mat.transparent ? 1 : 0;
     }
     u.uF.value = c.flap;
+    if (kit.implant) {
+      // the gum heals round the healing cap: a round opening is left where it stood
+      u.uHoleP.value.set(...kit.implant.top);
+      u.uHoleD.value.set(...kit.implant.dir);
+      u.uHoles.value.set((c.cap ?? 0) > 0.5 && c.flap < 0.02 ? GUM_RING : 0, 1, 0, 0);
+    }
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
   const part = useMemo(() => ({ seen: 'tissue', part: (mode: 0 | 1 | 2) => void (u.uPart.value = mode) }), [u]);
@@ -1943,7 +1952,7 @@ function flapTools(c: VisualState, im: FlapTools, elev: THREE.Group | null, retr
     }
   }
   if (retr) {
-    retr.visible = c.flap > 0.999;
+    retr.visible = c.flap > 0.999 && player.see < 0.5; // (looking through: it would stand in front of the nerve)
     if (retr.visible) {
       const n = V(im.retractor.n), fwd = V(im.retractor.along);
       if (!im.retractor.up && fwd.z < 0) fwd.negate();
@@ -1953,6 +1962,9 @@ function flapTools(c: VisualState, im: FlapTools, elev: THREE.Group | null, retr
     }
   }
 }
+
+/** Radius of the round opening the healing cap leaves in the gum. */
+const GUM_RING = 0.25;
 
 function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   const { kit, arr } = loaded;
@@ -1986,6 +1998,8 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       wall: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.boneCut, roughness: 0.85, side: THREE.DoubleSide, forceSinglePass: true }),
       plan: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.implantPlan, roughness: 0.4, metalness: 0.1 }),
       crown: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.toothEnamel, roughness: 0.28, side: THREE.DoubleSide, forceSinglePass: true }),
+      tip: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.8, roughness: 0.3 }),
+      collar: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.mucosaUnder, roughness: 0.6, side: THREE.DoubleSide, forceSinglePass: true }),
     }),
     [],
   );
@@ -1995,7 +2009,7 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     },
     [geos, mats],
   );
-  const bedA = useRef<THREE.Mesh>(null), bedB = useRef<THREE.Mesh>(null), crown = useRef<THREE.Mesh>(null);
+  const bedA = useRef<THREE.Mesh>(null), bedB = useRef<THREE.Mesh>(null), crown = useRef<THREE.Group>(null), collar = useRef<THREE.Mesh>(null);
   const plan = useRef<THREE.Group>(null), fix = useRef<THREE.Group>(null), cap = useRef<THREE.Group>(null);
   const drill = useRef<THREE.Group>(null), spin = useRef<THREE.Group>(null), driver = useRef<THREE.Group>(null), hex = useRef<THREE.Group>(null);
   const bits = useRef<(THREE.Group | null)[]>([]);
@@ -2068,6 +2082,10 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       crown.current.position.copy(f.dir).multiplyScalar(up);
       setOpacity(mats.crown, 1 - 0.55 * player.see);
     }
+    if (collar.current) {
+      collar.current.visible = (c.cap ?? 0) > 0.5 && c.flap < 0.02;
+      setOpacity(mats.collar, solid);
+    }
     flapTools(c, im, elev.current, retr.current, !(c.drill ?? 0));
   });
   const BITS = ['drill.a', 'drill.b', 'drill.c', 'drill.d'];
@@ -2084,13 +2102,27 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       <group ref={cap} visible={false} userData={{ seen: 'cap' }}>
         <Part name="healingcap.body" />
       </group>
-      <mesh ref={crown} geometry={geos.crown} material={mats.crown} visible={false} raycast={() => null} userData={{ seen: 'crown' }} />
+      <group ref={crown} visible={false} userData={{ seen: 'crown' }}>
+        <mesh geometry={geos.crown} material={mats.crown} raycast={() => null} />
+        {/* the abutment: the piece between implant and crown */}
+        <mesh position={f.top.clone().addScaledVector(f.dir, 0.2)} quaternion={f.q} material={mats.tip} raycast={() => null}>
+          <cylinderGeometry args={[0.13, 0.2, 0.4, 32]} />
+        </mesh>
+      </group>
+      {/* the healed edge of the gum where the cap stood */}
+      <mesh ref={collar} position={f.top.clone().addScaledVector(f.dir, 0.1)} quaternion={f.q} material={mats.collar} visible={false} raycast={() => null}>
+        <cylinderGeometry args={[GUM_RING, GUM_RING, 0.2, 48, 1, true]} />
+      </mesh>
       <Tool ref={drill} seen="drill">
         <group quaternion={f.q}>
           <group ref={spin}>
             {BITS.map((b, i) => (
               <group key={b} ref={(el) => void (bits.current[i] = el)} visible={false}>
                 <Part name={b} />
+                {/* its point: cuts a little deeper than the last mark */}
+                <mesh rotation={[Math.PI, 0, 0]} position={[0, -0.024, 0]} material={mats.tip} raycast={() => null}>
+                  <coneGeometry args={[im.drills[i] * 0.97, 0.05, 24]} />
+                </mesh>
               </group>
             ))}
           </group>
@@ -2181,16 +2213,26 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       const y = Math.floor(i / K), k = i % K, n = (k + 1) % K, a = y * K + k, b = y * K + n;
       return [a, b, a + K, b, b + K, a + K];
     }).flat());
-    return { face, dentin: disc(R * 1.01, 0), dot: disc(0.03, 0.006), top: disc(R * 1.0, 0.004), tube, plug, gutta, lesion, bowl, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), into) };
+    // the ligament round the cut root, marked by the dye
+    const ring = (() => {
+      const p: number[] = [], ix: number[] = [];
+      for (let k = 0; k < K; k++) {
+        const a = (k / K) * 2 * Math.PI, n = (k + 1) % K;
+        p.push(...on(0.97 * ap.cut.outline[k], a, 0.004).toArray(), ...on(ap.cut.outline[k] + 0.014, a, 0.004).toArray());
+        ix.push(2 * k, 2 * n, 2 * k + 1, 2 * k + 1, 2 * n, 2 * n + 1);
+      }
+      return mesh(p, ix);
+    })();
+    return { face, ring, dentin: disc(R * 1.01, 0), dot: disc(0.03, 0.006), top: disc(R * 1.0, 0.004), tube, plug, gutta, lesion, bowl, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), into) };
   }, [ap, arr, f, K]);
   const planes = useMemo(() => {
     const h = f.P.dot(f.N);
     return { below: new THREE.Plane(f.N.clone().negate(), h), above: new THREE.Plane(f.N.clone(), -h), gutta: new THREE.Plane(f.N.clone().negate(), 1e3) };
   }, [f]);
-  const mats = useMemo(() => {
+  const { mats, kerf } = useMemo(() => {
     const std = (c: string, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, side: THREE.DoubleSide, forceSinglePass: true, ...o });
-    return {
-      tooth: std(color, { roughness: 0.32 }),
+    const mats = {
+      tooth: std(color, { roughness: 0.42 }),
       tip: std(color, { roughness: 0.32, clippingPlanes: [planes.above] }),
       dentin: std(SURGERY_COLORS.dentin),
       gutta: std(SURGERY_COLORS.gutta, { emissive: SURGERY_COLORS.gutta, emissiveIntensity: 0.25, clippingPlanes: [planes.gutta] }),
@@ -2199,8 +2241,11 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       cement: std(SURGERY_COLORS.rootCement, { roughness: 0.75 }),
       lesion: std(SURGERY_COLORS.lesion, { roughness: 0.45, emissive: SURGERY_COLORS.lesion, emissiveIntensity: 0.12 }),
       bowl: std(SURGERY_COLORS.boneCut, { roughness: 0.85 }),
+      dye: std(SURGERY_COLORS.dye),
     };
-  }, [color, planes]);
+    // the cut opens only as far as the bur has come
+    return { mats, kerf: patch(mats.tooth, { back: SURGERY_COLORS.toothCut, flip: insideOut(geometry), kerf: 'open' }) };
+  }, [color, planes, geometry]);
   useEffect(
     () => () => {
       for (const x of Object.values(geos)) if (x instanceof THREE.BufferGeometry) x.dispose();
@@ -2208,7 +2253,7 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     },
     [geos, mats],
   );
-  const base = useMemo(() => ({ tooth: new THREE.Color(color), numb: new THREE.Color(SURGERY_COLORS.numb) }), [color]);
+  const base = useMemo(() => ({ tooth: new THREE.Color(color), root: new THREE.Color(SURGERY_COLORS.rootSurface), numb: new THREE.Color(SURGERY_COLORS.numb) }), [color]);
   const g = <T extends THREE.Object3D>() => useRef<T>(null); // eslint-disable-line react-hooks/rules-of-hooks
   const face = g<THREE.Group>(), dentin = g<THREE.Mesh>(), dot = g<THREE.Mesh>(), cavity = g<THREE.Mesh>(), plug = g<THREE.Mesh>(), sealed = g<THREE.Mesh>();
   const tip = g<THREE.Group>(), lesion = g<THREE.Mesh>(), bowl = g<THREE.Mesh>();
@@ -2225,7 +2270,7 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     const see = inside(c);
     setOpacity(mats.tooth, 1 - 0.68 * see);
     setOpacity(mats.tip, 1 - 0.5 * see);
-    mats.tooth.color.copy(base.tooth).lerp(base.numb, 0.35 * c.numb);
+    mats.tooth.color.copy(base.tooth).lerp(base.numb, 0.5 * numbTint(c)).lerp(base.root, Math.min(c.bone, c.flap));
     mats.tip.color.copy(mats.tooth.color);
     const cutNow = rs > 0.5;
     if ((mats.tooth.clippingPlanes?.length ?? 0) !== (cutNow ? 1 : 0)) {
@@ -2288,10 +2333,15 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       }
     }
     // the fissure bur crosses the root in the plane of the cut
+    kerf.uKerfP.value.copy(f.P);
+    kerf.uKerfN.value.copy(f.N);
+    kerf.uKerfX.value.crossVectors(f.N, f.Q);
+    kerf.uKerfF.value.copy(f.Q);
+    kerf.uKerf.value.set(0.022, rs <= 0.05 || rs > 0.5 ? -9 : -0.17 + 0.34 * smooth01(0.08, 0.5, rs), -9);
     if (saw.current) {
       saw.current.visible = rs > 0.001 && rs < 0.6;
       if (saw.current.visible) {
-        const dir = f.Q.clone().addScaledVector(f.U, 0.35).normalize(), across = new THREE.Vector3().crossVectors(f.N, dir);
+        const dir = f.Q.clone(), across = new THREE.Vector3().crossVectors(f.N, dir);
         const x = -0.17 + 0.34 * smooth01(0.08, 0.5, rs), away = smooth01(0.5, 0.6, rs);
         saw.current.position.copy(f.P).addScaledVector(dir, -0.2 + 1.2 * away + 0.5 * (1 - smooth01(0, 0.08, rs))).addScaledVector(across, x);
         saw.current.quaternion.copy(toolQuat(dir, f.N));
@@ -2333,6 +2383,7 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       <mesh geometry={geos.gutta} material={mats.gutta} raycast={() => null} userData={shown} />
       <group ref={face} visible={false} userData={shown}>
         <mesh geometry={geos.face} material={mats.dentin} raycast={() => null} userData={shown} />
+        <mesh geometry={geos.ring} material={mats.dye} raycast={() => null} userData={shown} />
         <mesh ref={dentin} geometry={geos.dentin} material={mats.dentin} raycast={() => null} userData={shown} />
         <mesh ref={dot} geometry={geos.dot} material={mats.dot} raycast={() => null} userData={shown} />
         <mesh ref={cavity} geometry={geos.tube} material={mats.cavity} position={f.P} quaternion={geos.q} raycast={() => null} userData={shown} />
@@ -2516,8 +2567,9 @@ function Measures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
   );
   const group = useRef<THREE.Group>(null);
   useFrame(({ camera }) => {
-    const c = cur.current, o = Math.max((c.xray ?? 0) * (1 - Math.min(1, c.solid * 3)), player.see);
-    const over = !!kit.measuresUntil && (c[kit.measuresUntil] ?? 0) > 0.5;
+    const c = cur.current, plan = (c.xray ?? 0) * (1 - Math.min(1, c.solid * 3)), o = Math.max(plan, player.see);
+    const over = (!!kit.measuresUntil && (c[kit.measuresUntil] ?? 0) > 0.5) || (plan < 0.01 && !!kit.measuresFrom && (c[kit.measuresFrom] ?? 0) < 0.5);
+    geos.forEach((g, i) => (g.visible = plan >= 0.01 || !kit.measures![i].planOnly));
     mat.opacity = o;
     if (group.current) group.current.visible = o > 0.01 && !over;
     if (o <= 0.01 || over) return;

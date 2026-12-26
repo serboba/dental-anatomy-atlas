@@ -30,7 +30,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
   done: { flap: 'sutured' },
 
   rules: [
-    { id: 'NoTreatmentWithoutPlan', text: 'Nothing is done before the tooth and the nerve below it have been studied on an X-ray', when: { anaesthesia: 'given' }, then: { plan: 'done' } },
+    { id: 'NoTreatmentWithoutPlan', text: 'Nothing is done before the tooth and the nerve below it have been studied on an X-ray and the patient has agreed', when: { anaesthesia: 'given' }, then: { plan: 'done' } },
     { id: 'NoCutWithoutAnaesthesia', text: 'Nothing is cut before the area is numb', when: { flap: ['incised', 'raised', 'sutured'] }, then: { anaesthesia: 'given' } },
     { id: 'NoBoneWorkWithoutFlap', text: 'Bone is removed only under a raised flap', when: { bone: 'removed' }, then: { flap: ['raised', 'sutured'] } },
     { id: 'NoToothWorkWithoutAccess', text: 'The tooth is cut only once the bone over its crown is off', when: { tooth: ['sectioned', 'crownOut', 'out'] }, then: { bone: 'removed' } },
@@ -92,9 +92,9 @@ export const WISDOM_TOOTH: SurgeryDef = {
       sets: { plan: 'done' },
       goal: 'Know how the tooth lies, what blocks its way out, and how close its roots are to the nerve in the jaw.',
       actions:
-        'Name the angle against 37 (Winter: mesial, distal, vertical, horizontal), the room in front of the ramus (Pell & Gregory I–III) and the depth (A–C). On the panoramic X-ray look where the roots cross the canal: a darker root, a broken white line of the canal or a bend in it are warning signs. A 3D scan (CBCT) is taken when these signs are there and the answer would change the plan.',
+        'First ask whether the tooth must come out: decay, repeated gum infection, a cyst or damage to 37 are reasons; being impacted alone is not. Check illnesses and medicines (blood thinners, medicines acting on bone, radiation to the jaw). Explain the risks, above all a numb lip, chin or tongue that can stay, and the alternatives. If the roots touch the nerve, one is coronectomy: the crown is removed, healthy roots stay. Then name the angle against 37 (Winter: mesial, distal, vertical, horizontal), the room in front of the ramus (Pell & Gregory I–III) and the depth (A–C). On the panoramic X-ray look where the roots cross the canal: a darker root, a broken white line of the canal or a bend in it are warning signs. A 3D scan (CBCT) is taken when these signs are there and the answer would change the plan.',
       instruments: ['Panoramic radiograph (OPG)', 'CBCT only if indicated'],
-      risks: 'Roots close to the canal, a deep or horizontal position and older age make nerve injury more likely.',
+      risks: 'Roots close to the canal, a deep position and older age make nerve injury more likely.',
       pearl: 'Routine CBCT has not been shown to reduce nerve injury.',
       atRisk: [IAN],
       scene: {
@@ -116,7 +116,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
         'Inferior alveolar nerve block: it numbs the lower teeth of this side, and the lingual nerve beside it is numbed on the same way in. The gum on the cheek side has its own nerve, the buccal nerve: it needs a second injection. Draw back before injecting.',
       instruments: ['Aspirating syringe', 'Long needle', 'Cartridges with vasoconstrictor'],
       risks: 'Injecting into a vessel; touching the inferior alveolar or the lingual nerve with the needle.',
-      pearl: 'A numb lip shows that the block works; it says nothing about the gum on the cheek side.',
+      pearl: 'A numb lip shows that the block has reached the nerve, not that everything is numb: test the gum on both sides before you cut.',
       atRisk: [IAN, LINGUAL],
       scene: {
         title: 'Numb the area',
@@ -124,7 +124,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
         look: '-0.45,0.65,0.6',
         radius: 1.4,
         groups: [
-          { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37] },
+          { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37, 38] },
           { label: 'Inferior alveolar nerve', color: 'orange', ids: [IAN] },
           { label: 'Lingual nerve', color: 'green', ids: [LINGUAL] },
           { label: 'Buccal nerve', color: 'sky', ids: [BUCCAL] },
@@ -179,7 +179,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       requires: { flap: 'raised', bone: 'intact' },
       sets: { bone: 'removed' },
       goal: 'Uncover the crown as far as the neck of the tooth, with as little bone lost as possible.',
-      actions: 'Round bur in a surgical handpiece, cooled with sterile saline all the time. Take the bone off over the crown, then a narrow groove along its cheek side and behind it. The bone on the tongue side stays.',
+      actions: 'Round bur in a surgical handpiece, cooled with sterile saline all the time. Take the bone off over the crown, then a narrow groove along its cheek side and, only as far as needed, behind it; stop well before the tongue side. The bone on the tongue side stays.',
       instruments: ['Straight surgical handpiece', 'Round bur', 'Sterile saline'],
       risks: 'A bur that slips to the tongue side endangers the lingual nerve; one that slips forwards cuts into 37.',
       pearl: 'No air turbine: its air stream can blow into the tissue (surgical emphysema).',
@@ -199,10 +199,10 @@ export const WISDOM_TOOTH: SurgeryDef = {
       requires: { bone: 'removed', tooth: 'inPlace' },
       sets: { tooth: 'sectioned' },
       goal: 'Free the crown from the roots: in one piece the tooth is locked behind 37.',
-      actions: 'Cut across the neck with a fissure bur, about three quarters of the way through. Set a straight elevator into the cut and twist: the rest breaks.',
-      instruments: ['Fissure bur', 'Straight elevator'],
+      actions: 'With a fissure bur in the straight surgical handpiece, cooled with saline, cut across the neck from the cheek side, about three quarters of the way through. Set a straight elevator into the cut and twist: the rest breaks.',
+      instruments: ['Fissure bur', 'Straight surgical handpiece', 'Sterile saline', 'Straight elevator'],
       risks: 'Drilling right through can injure the lingual nerve on the tongue side or the nerve in the canal below.',
-      pearl: 'Make the cut a little wider at the top: a crown that is broader below the cut than above it stays stuck.',
+      pearl: 'Make the cut a little wider at the top. A crown piece that is wider at its lower end than at the top stays stuck.',
       atRisk: [LINGUAL, IAN],
       scene: {
         title: 'Cut the tooth in two',
@@ -241,7 +241,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       goal: 'Bring the roots out along their own way: forwards into the empty space, then out.',
       actions: 'A thin elevator (or a Cryer elevator in a small hole drilled into the root) draws the roots forwards into the space of the crown. Roots that spread are cut apart and taken out one by one.',
       instruments: ['Straight elevator', 'Cryer elevators', 'Forceps'],
-      risks: 'Force towards the root tips can push them into the canal or through the thin bone on the tongue side. The jaw can break if too much force is used (rare).',
+      risks: 'Force towards the root tips can push them into the canal or through the thin bone on the tongue side. The jaw can break if too much force is used (rare). A small healthy tip that breaks off close to the nerve may be safer left; tell the patient.',
       pearl: 'Follow the curve of the roots: they come out the way they are bent.',
       atRisk: [IAN],
       scene: {
@@ -259,10 +259,10 @@ export const WISDOM_TOOTH: SurgeryDef = {
       requires: { tooth: 'out', socket: 'notCleaned' },
       sets: { socket: 'cleaned' },
       goal: 'Leave a clean socket with smooth edges that can fill with blood.',
-      actions: 'Scoop out what is left of the tooth’s follicle and all loose chips, smooth sharp bone, rinse with sterile saline, also under the flap. Check that all pieces of the tooth are there and look for bleeding.',
+      actions: 'Scoop out what is left of the tooth’s follicle and all loose chips, smooth sharp bone, rinse with sterile saline, also under the flap. Check that all pieces of the tooth are there and look for bleeding. If it bleeds, press with gauze first; then stitch or place a haemostatic dressing.',
       instruments: ['Curette', 'Bone file', 'Saline syringe', 'Suction'],
       risks: 'Scraping hard on the floor of the socket can injure the nerve just below it.',
-      pearl: 'Do not rinse the open socket with chlorhexidine mouthwash: serious allergic reactions have been reported.',
+      pearl: 'Flush the open socket with saline, not chlorhexidine: two patients died of an allergic reaction after this. A mouth rinse before surgery is another matter.',
       atRisk: [IAN],
       scene: {
         title: 'Clean the socket',
@@ -279,9 +279,9 @@ export const WISDOM_TOOTH: SurgeryDef = {
       requires: { socket: 'cleaned', flap: 'raised' },
       sets: { flap: 'sutured' },
       goal: 'Lay the gum back and hold it in place.',
-      actions: 'First stitch right behind 37, then one or two further back. The patient bites on gauze. Painkillers (ibuprofen with paracetamol) and cooling; antibiotics are not routine. Check after about a week.',
+      actions: 'First stitch right behind 37, then one or two further back. The patient bites on gauze. Painkillers: ibuprofen with paracetamol, if the patient may take both (no ibuprofen with, for example, a stomach ulcer, kidney disease, blood thinners or an allergy to such painkillers). Cooling. Antibiotics are not routine for healthy patients. Call the patient when the anaesthetic should have worn off (about 6 hours). A lip, chin or tongue that is still numb is written down, followed closely and referred early if it does not improve; at once if a nerve was cut. Check after about a week.',
       instruments: ['Needle holder', 'Tissue forceps', 'Sutures', 'Scissors', 'Gauze'],
-      risks: 'Deep stitches on the tongue side can catch the lingual nerve.',
+      risks: 'Deep stitches on the tongue side can catch the lingual nerve. The patient comes back at once for bleeding that does not stop under pressure, growing swelling, fever, or trouble swallowing or breathing.',
       pearl: 'Pain that starts again after one to four days suggests a dry socket. Smoking makes it more likely.',
       atRisk: [LINGUAL],
       scene: {
@@ -297,10 +297,17 @@ export const WISDOM_TOOTH: SurgeryDef = {
   ],
 
   sources: [
+    { title: 'NICE TA1 — Guidance on the extraction of wisdom teeth', url: 'https://www.nice.org.uk/guidance/ta1/chapter/1-Guidance' },
     { title: 'RCS England FDS — Parameters of care for mandibular third molar surgery (2020)', url: 'https://www.rcseng.ac.uk/-/media/Files/RCS/FDS/3rd-molar-guidelines--April-2021-v3.pdf' },
     { title: 'Kikuta et al. 2019 — Lingual nerve in the lower third molar area (Anat Cell Biol)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6624336/' },
     { title: 'Sarikov & Juodzbalys 2014 — IAN injury after third molar extraction (JOMR)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4306319/' },
     { title: 'Lee et al. 2023 — Lingual flap retraction and lingual nerve damage, meta-analysis (PLoS One)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9970109/' },
-    { title: 'Mamoun 2018 — Dry socket (JKAOMS)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5932271/' },
+    { title: 'Mamoun 2018 — Dry socket: timing and smoking (JKAOMS)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5932271/' },
+    { title: 'Management of anaphylaxis in the dental practice: an update (chlorhexidine)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7729689/' },
+    { title: 'Nerve injury after dental surgery: follow-up and referral (narrative review)', url: 'https://fomm.amegroups.org/article/view/54437/html' },
+    { title: 'When do we need more than local compression to control intraoral haemorrhage?', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6955419/' },
+    { title: 'Antibiotics to prevent complications following tooth extractions (Cochrane)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8094158/' },
+    { title: 'Surgical emphysema and air-driven handpieces', url: 'https://eprints.whiterose.ac.uk/171424/' },
+    { title: 'NHS — Who can and cannot take ibuprofen', url: 'https://www.nhs.uk/medicines/ibuprofen-for-adults/who-can-and-cannot-take-ibuprofen/' },
   ],
 };

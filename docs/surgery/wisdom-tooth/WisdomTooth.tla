@@ -51,7 +51,7 @@ Done == flap = "sutured" /\ UNCHANGED vars
 Next == Assess \/ Anaesthetise \/ Incise \/ RaiseFlap \/ RemoveBone \/ Section \/ TakeOutCrown \/ TakeOutRoots \/ CleanSocket \/ Close \/ Done
 Spec == Init /\ [][Next]_vars
 
-\* Nothing is done before the tooth and the nerve below it have been studied on an X-ray
+\* Nothing is done before the tooth and the nerve below it have been studied on an X-ray and the patient has agreed
 NoTreatmentWithoutPlan == (anaesthesia = "given") => (plan = "done")
 \* Nothing is cut before the area is numb
 NoCutWithoutAnaesthesia == (flap \in {"incised", "raised", "sutured"}) => (anaesthesia = "given")

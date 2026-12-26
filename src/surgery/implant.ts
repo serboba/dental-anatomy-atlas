@@ -8,11 +8,12 @@ import type { SurgeryDef } from './types';
 const LOWER_LEFT = { bones: 'ghost', teeth: 'ghost' } as const;
 const IAN = 'inferior_alveolar_nerve_left';
 const LINGUAL = 'lingual_nerve_left';
+const MENTAL = 'mental_nerve_left';
 const NEIGHBOURS: GroupDef = { label: '35 and 37', color: 'grey', fdi: [35, 37] };
 
 export const IMPLANT: SurgeryDef = {
   id: 'implant',
-  status: 'draft',
+  status: 'reviewed', // owner 2026-12-26 ("they look good"), after the review fixes
   title: 'Dental implant in place of a lower molar (36)',
   summary:
     'A lower left first molar was lost long ago and the gap has healed. A titanium implant replaces its root: plan on a 3D scan, open the gum on the ridge, drill step by step under saline, screw the implant in above the nerve, cover it with a healing cap, and fit the crown once the bone has grown onto it.',
@@ -88,10 +89,10 @@ export const IMPLANT: SurgeryDef = {
       sets: { plan: 'done' },
       goal: 'Choose an implant that fits the bone and stays clear of the nerve and the neighbouring roots.',
       actions:
-        'A cone-beam CT shows how high and wide the ridge is and where the mandibular canal runs. The crown is planned first, then the implant under it. Common limits: at least 2 mm of bone above the canal, about 1.5 mm to each neighbouring root, and more than 1 mm of bone left on the cheek and tongue side. A guide made from the plan can lead the drill.',
+        'First the patient: medicines that act on bone, radiation to the jaw, poorly controlled diabetes, smoking, untreated gum disease and a jaw that is still growing speak against surgery or need care first. A cone-beam CT shows how high and wide the ridge is and where the mandibular canal runs. The crown is planned first, then the implant under it. Common limits: at least 2 mm of bone above the canal, about 1.5 mm to each neighbouring root, and at least 1.5 mm of bone left on the cheek side and 1 mm on the tongue side. A guide made from the plan can lead the drill. Often one dose of an antibiotic is given an hour before surgery (ask about allergy); national guidelines differ.',
       instruments: ['Cone-beam CT', 'Mirror and probe', 'Drill guide'],
       risks: 'A canal closer than it looks on a flat X-ray; a hollow on the tongue side under the ridge that the drill can break through.',
-      pearl: 'Drill tips are pointed and cut up to about 1 mm deeper than their mark: count that in when you measure down to the nerve.',
+      pearl: 'Drill tips cut deeper than their mark: 0.4 to 1.5 mm, depending on the system. Look it up and add it to the 2 mm.',
       atRisk: [IAN],
       scene: {
         title: 'Plan on the scan',
@@ -109,7 +110,7 @@ export const IMPLANT: SurgeryDef = {
       sets: { anaesthesia: 'given' },
       goal: 'Numb the bone and the gum on both sides of the ridge.',
       actions:
-        'Inferior alveolar nerve block (shown; the lingual nerve goes numb with it) and infiltration of the cheek-side gum for the buccal nerve. Some surgeons only infiltrate next to the ridge, so that the patient still feels something when the drill comes near the nerve.',
+        'Inferior alveolar nerve block (shown; the lingual nerve goes numb with it) and infiltration of the cheek-side gum for the buccal nerve. Some surgeons only infiltrate next to the ridge. Do not count on pain as a warning: in a trial, drilling closer to the nerve did not hurt more. Only measuring protects the nerve.',
       instruments: ['Aspirating syringe', 'Long needle', 'Cartridges with vasoconstrictor'],
       risks: 'Injection into a vessel (aspirate first); the needle touching a nerve.',
       atRisk: [IAN, LINGUAL],
@@ -134,7 +135,8 @@ export const IMPLANT: SurgeryDef = {
       actions:
         'One cut along the middle of the ridge from 35 to 37, down to bone, then a short release down the cheek side at each end. Often the cut is only carried on along the gum margins of the neighbours instead (no releases).',
       instruments: ['Scalpel, No. 15 blade', 'Cheek retractor'],
-      risks: 'A cut outside the firm gum leaves the implant with thin, movable gum around it. No release on the tongue side: the lingual nerve runs there.',
+      risks: 'A cut outside the firm gum leaves the implant with thin, movable gum around it. No release on the tongue side: the lingual nerve runs there. Keep the front release short and clear of the mental nerve, which leaves the bone near the premolar roots.',
+      atRisk: [MENTAL],
       scene: {
         title: 'Cut along the ridge',
         caption: 'On the crest from 35 to 37, with a short release down the cheek side at each end.',
@@ -152,7 +154,8 @@ export const IMPLANT: SurgeryDef = {
       goal: 'See the ridge: its width, its slope and any soft or sharp spots.',
       actions: 'The periosteal elevator lifts gum and periosteum together off the bone, more on the cheek side, only a little on the tongue side. Soft tissue left on the ridge is scraped off.',
       instruments: ['Periosteal elevator', 'Minnesota or Austin retractor', 'Curette'],
-      risks: 'Tearing the flap; pressing the elevator into the floor of the mouth on the tongue side.',
+      risks: 'Tearing the flap; pressing the elevator into the floor of the mouth on the tongue side; stretching the mental nerve in front.',
+      atRisk: [MENTAL],
       scene: {
         title: 'Raise the flap',
         caption: 'Gum and periosteum are folded back: the bare ridge between 35 and 37.',
@@ -171,7 +174,7 @@ export const IMPLANT: SurgeryDef = {
       actions:
         'The point is marked with a small round bur. The thin pilot drill (about 2 mm) goes down to the planned depth, read off its marks, with light pressure, in and out, under plenty of saline. Then a pin is put in the hole: is it upright under the planned crown, and midway between the neighbours? An X-ray with the pin in place checks the way to the nerve.',
       instruments: ['Implant drills with depth marks', 'Contra-angle handpiece with saline', 'Direction pin'],
-      risks: 'Going too deep (nerve), too close to a root, or through the tongue-side bone (bleeding in the floor of the mouth can become dangerous). Heat: bone is harmed above about 47 °C.',
+      risks: 'Going too deep (nerve), too close to a root, or through the tongue-side bone (bleeding in the floor of the mouth can push the tongue back and block the airway: an emergency). Heat: bone is harmed when it stays above about 47 °C for a minute.',
       pearl: 'This is the last moment to correct the direction easily. Sudden sharp pain or strong bleeding from the hole: stop, and check where you are.',
       atRisk: [IAN],
       scene: {
@@ -209,10 +212,10 @@ export const IMPLANT: SurgeryDef = {
       sets: { implant: 'placed' },
       goal: 'A firm implant, with its shoulder level with the bone.',
       actions:
-        'The sterile implant is screwed in slowly, without touching it by hand or against the gum, until its shoulder is level with the ridge. The turning force at the end tells how firmly it sits (often about 35 Ncm is aimed for).',
+        'The sterile implant is screwed in slowly, without touching it by hand or against the gum, until its shoulder is level with the ridge. The turning force at the end tells how firmly it sits (often about 35 Ncm is aimed for). If it reaches that before it is fully down, do not force it: back it out and widen the bed.',
       instruments: ['Implant', 'Implant driver', 'Torque wrench'],
-      risks: 'Too loose: it moves and does not heal in. Too tight: the bone around it is squeezed and can die back.',
-      pearl: 'The first grip is mechanical. In the first weeks it weakens before new bone takes over, so the implant is most easily disturbed a few weeks after surgery.',
+      risks: 'Too loose: it moves and does not heal in. Too tight: the bone may be over-compressed.',
+      pearl: 'The first grip is mechanical. It is weakest about 2 to 6 weeks after surgery, before new bone takes over.',
       scene: {
         title: 'Screw the implant in',
         caption: '4.8 mm wide, 10 mm long, turned in slowly until its shoulder is level with the bone.',
@@ -250,7 +253,7 @@ export const IMPLANT: SurgeryDef = {
       actions:
         'The flap goes back and is stitched in front of and behind the cap and along the releases. An X-ray records where the bone stands. Aftercare: cold packs, painkillers, chlorhexidine rinses, soft food, no smoking; the stitches come out after 7–10 days.',
       instruments: ['Needle holder', 'Sutures', 'Scissors'],
-      risks: 'Numb lip or chin that stays after the injection has worn off: check early, the implant may have to be turned back or taken out at once. Bleeding, infection, a wound that opens.',
+      risks: 'Numb lip or chin after the injection has worn off is an emergency: call the patient about 6 hours after surgery, take a scan, and if the implant touches the canal take it out, best within 36 hours (the evidence is a few cases). Bleeding, infection, a wound that opens.',
       scene: {
         title: 'Close around the cap',
         caption: 'Stitches in front of and behind the cap and along the releases.',
@@ -269,8 +272,8 @@ export const IMPLANT: SurgeryDef = {
       actions:
         'Bone grows onto the titanium (osseointegration); in the lower jaw the crown is often made after about two to three months. The healing cap is unscrewed, an impression or scan is taken, and an abutment with the crown is screwed or cemented on. The bite is set light. Then: check-ups for life, with cleaning and X-rays.',
       instruments: ['Implant driver', 'Torque wrench', 'Articulating paper'],
-      risks: 'Cement left under the gum; overload (an implant has no ligament and does not give); later inflammation around the implant (peri-implantitis), more often in smokers and after periodontitis.',
-      pearl: 'A healed implant is firm and sounds clear when tapped. One that moves has failed: it is taken out, not treated further.',
+      risks: 'Cement left under the gum; overload (an implant has no ligament and does not give); later inflammation around the implant (peri-implantitis), more often after periodontitis, with poor cleaning and without regular check-ups; smoking probably adds to it.',
+      pearl: 'If something moves, first check for a loose crown or screw. An implant that itself moves in the bone has failed and is taken out.',
       scene: {
         title: 'Crown after healing',
         caption: 'About two to three months later the cap comes off and the crown is fitted. “See inside” shows the implant carrying it.',
@@ -284,8 +287,14 @@ export const IMPLANT: SurgeryDef = {
   ],
 
   sources: [
-    { title: 'Injury of the Inferior Alveolar Nerve during Implant Placement: a Literature Review (2 mm safety zone)', url: 'https://pubmed.ncbi.nlm.nih.gov/24421983/' },
-    { title: 'ITI Academy — implant position, posterior sites (1.5 mm to a neighbouring tooth)', url: 'https://www.iti.org/iti-academy-modules/narration/D04-M10A.html' },
+    { title: 'Injury of the Inferior Alveolar Nerve during Implant Placement: a Literature Review (removal within 36 hours)', url: 'https://pubmed.ncbi.nlm.nih.gov/24421983/' },
+    { title: 'Distance to the mandibular canal, 2 mm safety zone; drill tips cut deeper than the implant (open access)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8470513/' },
+    { title: 'Nerve injury in implant surgery: early removal (open access)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4306320/' },
+    { title: 'Infiltration or nerve block: pain and distance to the nerve (trial)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6203906/' },
+    { title: 'ITI consensus — thickness of the bone on the cheek side (1.5 mm)', url: 'https://network.iti.org/academy/consensus-database/consensus-statement/-/consensus/influence-of-buccal-bone-wall-thickness-on-the-peri-implant-hard-and-soft-tissue-dimensional-changes/1901' },
+    { title: 'Straumann — Basic information on the surgical procedures (1.5 mm to a neighbouring tooth at bone level)', url: 'https://www.straumann.com/content/dam/media-center/straumann/en-us/documents/brochure/product-information/USLIT.1017-Basic-Information-on-the-Surgical-Procedures.pdf' },
+    { title: 'Stability of implants in the first weeks', url: 'https://pubmed.ncbi.nlm.nih.gov/16018748/' },
+    { title: 'Peri-implantitis: who is at risk', url: 'https://pubmed.ncbi.nlm.nih.gov/29926484/' },
     { title: 'Effect of Irrigation, Bur Size and Rotational Speed on Heat at the Implant Site (47 °C)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12423576/' },
     { title: 'Wikipedia — Dental implant (CC BY-SA)', url: 'https://en.wikipedia.org/wiki/Dental_implant' },
   ],

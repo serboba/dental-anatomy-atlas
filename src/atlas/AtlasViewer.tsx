@@ -188,6 +188,12 @@ function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?: boolea
   );
 }
 
+/** Where the measured line of a procedure ends on the nerve in the jaw: the place to name it. */
+const measureTo = (kit: SurgeryKit | undefined, id: string) => {
+  const x = kit?.implant && id.startsWith('inferior_alveolar_nerve') ? kit.measures?.find((y) => y.text.includes('nerve')) : undefined;
+  return x ? new THREE.Vector3(...x.b) : null;
+};
+
 /**
  * Name labels in the 3D view for each colour group of the current guide step, so the picture can be read
  * without relying on colour alone (colour-blind students, small screens).
@@ -201,7 +207,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
     const tooth = kit && nodes[kit.tooth.id]?.geometry;
     if (!kit || !tooth) return [];
     tooth.computeBoundingBox();
-    const c = tooth.boundingBox!.getCenter(new THREE.Vector3());
+    const c = kit.apical ? new THREE.Vector3(...kit.apical.cut.centre) : tooth.boundingBox!.getCenter(new THREE.Vector3());
     const tip: ScreenLabel[] = tipThere
       ? [{ key: 'root-tip', p: new THREE.Vector3(...kit.antrum!.fragment.rest), className: 'atlas-guide-label', content: (<><span className="atlas-dot" style={{ background: SURGERY_COLORS.gutta }} />Root tip in the sinus</>) }]
       : [];
@@ -217,6 +223,8 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
           best.copy(v);
         }
       }
+      const toNerve = measureTo(kit, id);
+      if (toNerve) best.copy(toNerve);
       const content = (
         <>
           <span className="atlas-dot" style={{ background: SURGERY_COLORS.nerve }} />
@@ -227,6 +235,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
     }));
   }, [nodes, kit, byId, guideStep, tipThere]);
   const vis = activeGuide?.surgery?.visual[state.guide?.step ?? 0];
+  const planning = !!vis?.xray;
   const toothGone = !!(vis?.rootsOut || vis?.wholeOut);
   const anchors = useMemo(() => {
     if (!guideStep) return [];
@@ -278,6 +287,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
           }
         }
       }
+      if (near) best = measureTo(kit, g.ids[0]) ?? best;
       // short label: drop the explanation in brackets
       return { p: best.clone(), rest: best, jaw, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
     });
@@ -301,20 +311,24 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
         : null,
     )
     .filter((x): x is ScreenLabel => !!x);
+  // the operated root by its number: in a close-up on its tip nothing else says which tooth it is
+  if (kit?.apical && vis?.bone && vis.flap) {
+    const [c, n] = [kit.apical.cut.centre, kit.apical.cut.normal].map((v) => new THREE.Vector3(...v));
+    items.push({ key: 'operated', p: c.addScaledVector(n, -0.22), className: 'atlas-guide-label', content: `Root of ${byId[kit.tooth.id]?.fdi}` });
+  }
   // distances measured on the model: while planning, and while looking through the bone
   const measured = useMemo(
     () =>
-      (kit?.measures ?? []).map((x): ScreenLabel => ({
+      (kit?.measures ?? []).filter((x) => planning || !x.planOnly).map((x): ScreenLabel => ({
         key: x.text,
         p: new THREE.Vector3(...x.a).lerp(new THREE.Vector3(...x.b), 0.9),
         className: 'atlas-guide-label is-measure',
         content: x.text,
       })),
-    [kit],
+    [kit, planning],
   );
   const looking = p.seeThrough && p.canSee;
-  const planning = !!activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.xray;
-  const over = !!kit?.measuresUntil && !!activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.[kit.measuresUntil];
+  const over = (!!kit?.measuresUntil && !!vis?.[kit.measuresUntil]) || (!planning && !!kit?.measuresFrom && !vis?.[kit.measuresFrom]);
   return <LabelLayer items={[...items, ...(looking ? nerves : []), ...((looking || planning) && !over ? measured : [])]} covered />;
 }
 
@@ -738,6 +752,8 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     }
     return out;
   }, [manifest, nodes]);
+  const pl = usePlayer();
+  const looking = pl.seeThrough && pl.canSee;
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
   const anim = useRef<{ t: number; fp: THREE.Vector3; ft: THREE.Vector3; tp: THREE.Vector3; tt: THREE.Vector3 } | null>(null);
@@ -797,6 +813,14 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const v = viewPose((ov >= 0 ? kitView.alt?.[cls]?.[ov] : undefined) ?? kitView[cls], layout);
       target = new THREE.Vector3(...v.target);
       pos = new THREE.Vector3(...v.position);
+      if (looking && kit?.kit.measures) {
+        // looking through the bone: the same direction, moved and stepped back so that what is measured is in the picture too
+        const box = new THREE.Box3().setFromPoints([target, ...kit.kit.measures.filter((x) => !x.planOnly).flatMap((x) => [new THREE.Vector3(...x.a), new THREE.Vector3(...x.b)])]);
+        const back = pos.clone().sub(target), centre = box.getCenter(new THREE.Vector3());
+        back.setLength(Math.max(back.length(), fitDistance(box.getSize(new THREE.Vector3()).length() * 0.62)));
+        target = centre;
+        pos = centre.clone().add(back);
+      }
     } else if (cmd.kind === 'guide' && guideStep?.camera && cmd.group === undefined) {
       // exact camera from the step (e.g. computed with `npm run scene -- frame`)
       target = new THREE.Vector3(...guideStep.camera.target);
@@ -849,7 +873,7 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
     }
     anim.current = { t: 0, fp: camera.position.clone(), ft: c.target.clone(), tp: pos, tt: target };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.camera.n, !!kitView, pickN]);
+  }, [state.camera.n, !!kitView, pickN, looking]);
 
   useEffect(() => {
     cameraPose.get = () => {

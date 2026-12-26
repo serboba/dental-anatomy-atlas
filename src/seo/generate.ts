@@ -963,6 +963,8 @@ const PROC_SEO: Record<string, { slug: string; title: string; short: string }> =
   'simple-extraction': { slug: 'simple-tooth-extraction', title: 'Simple Tooth Extraction Steps in 3D (Lower Premolar)', short: 'Simple tooth extraction' },
   filling: { slug: 'composite-filling', title: 'Composite Filling Steps in 3D (Class I, Lower Molar)', short: 'Composite filling (Class I)' },
   'root-canal': { slug: 'root-canal-treatment', title: 'Root Canal Treatment Steps in 3D (Lower Molar)', short: 'Root canal treatment' },
+  implant: { slug: 'dental-implant', title: 'Dental Implant Surgery Steps in 3D (Lower Molar)', short: 'Dental implant' },
+  apicoectomy: { slug: 'apicoectomy', title: 'Apicoectomy (Root-End Surgery) Steps in 3D', short: 'Apicoectomy (root-end surgery)' },
   'caldwell-luc': { slug: 'caldwell-luc', title: 'Caldwell-Luc Procedure Steps in 3D (Maxillary Sinus)', short: 'Caldwell-Luc' },
 };
 interface Proc {
@@ -1035,7 +1037,7 @@ ${atRisk.length ? `<dt>Structures at risk</dt><dd>${atRisk.join(', ')}</dd>` : '
 <p class="small">Every possible order of the steps is checked by a program against these rules, so the walkthrough cannot skip one.</p></section>
 <section><h2>Instruments used</h2><p>${esc(instruments.join(' · '))}</p></section>
 ${riskLinks.length || tooth ? `<section><h2>Anatomy for this procedure</h2><ul class="links">${tooth ? `<li><a href="${tooth.path}">${esc(tooth.name)}</a></li>` : ''}${riskLinks.map((l) => `<li>${l}</li>`).join('')}</ul></section>` : ''}
-<section class="note"><p class="small">A teaching overview written for Odont from the textbooks below and reviewed by a dental student — not clinical guidance; follow your school's protocol and your supervisor. The 3D model is schematic: the gum, socket and cavity are computed on an anatomy model, not scanned from a patient.</p>
+<section class="note"><p class="small">A teaching overview written for Odont with AI help from the sources below and looked over by a dental student — not clinical guidance; follow your school's protocol and your supervisor. The 3D model is schematic: the gum, socket and cavity are computed on an anatomy model, not scanned from a patient.</p>
 <p class="small">Sources: ${d.sources.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</p></section>
 ${others.length ? `<section><h2>More procedures</h2><ul class="links">${others.map((y) => `<li><a href="${y.path}">${esc(y.d.title)}</a></li>`).join('')}</ul></section>` : ''}`;
   return {

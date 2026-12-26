@@ -131,9 +131,11 @@ export interface SurgeryKit {
     retractor: { p: Vec3; n: Vec3; along: Vec3; /** the handle leaves along n × along (not flipped by the app) */ up?: boolean };
   };
   /** distances measured on the model, drawn in the planning view and in the look through the bone */
-  measures?: { a: Vec3; b: Vec3; text: string }[];
+  measures?: { a: Vec3; b: Vec3; text: string; /** only while planning */ planOnly?: boolean }[];
   /** …which no longer apply once this has happened (the tip has been cut off) */
   measuresUntil?: keyof VisualState;
+  /** … and, while looking through the bone, only from this change on (the thing measured is not there before) */
+  measuresFrom?: keyof VisualState;
   /** a structure drawn without some of its triangles (the lost tooth's nerve branches) */
   trim?: { id: string; sourceTris: number; drop: BinRef };
   /** incision, in cutting order, on the tissue surface */
