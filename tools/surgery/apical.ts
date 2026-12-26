@@ -15,7 +15,7 @@ import type { SurgeryDef } from '../../src/surgery/types.ts';
 import type { Model } from '../scene/model.ts';
 import { jawGum, mergeArrays } from './common.ts';
 import type { Check } from './field.ts';
-import { geometryOf, insideOf } from './mechanics.ts';
+import { insideOf } from './mechanics.ts';
 import { curveTarget, geoArrays, planViews, resolvedGuide, surfaceTarget, type Part, type Target } from './views.ts';
 
 const r3 = (v: THREE.Vector3): Vec3 => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
@@ -612,6 +612,7 @@ export function buildApical(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       retractor,
     },
     measures,
+    measuresUntil: 'resect',
     needle: needle ? { entry: r3(needle.entry), tip: r3(needle.tip), barrel: r3(needle.barrel) } : null,
     numb: [toothId, mesId, disId, byFdi.get(q * 10 + 1)!, `anterior_superior_alveolar_nerve_${side}`],
     sutures,

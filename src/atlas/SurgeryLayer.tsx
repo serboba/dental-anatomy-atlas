@@ -2081,7 +2081,7 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       const p: number[] = [], ix: number[] = [];
       for (let k = 0; k < K; k++) {
         const a = (k / K) * 2 * Math.PI;
-        p.push(...on(ap.cut.outline[k], a).toArray(), ...on(R, a).toArray());
+        p.push(...on(0.975 * ap.cut.outline[k], a).toArray(), ...on(R, a).toArray());
         const n = (k + 1) % K;
         ix.push(2 * k, 2 * n, 2 * k + 1, 2 * k + 1, 2 * n, 2 * n + 1);
       }
@@ -2097,12 +2097,12 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     };
     // the cavity: unit depth along its own axis (scaled as it gets deeper)
     const tube = new THREE.CylinderGeometry(R, R, 1, 28, 1, true).translate(0, 0.5, 0);
-    const plug = new THREE.CylinderGeometry(R * 0.985, R * 0.985, 1, 28, 1).translate(0, 0.5, 0);
+    const plug = new THREE.CylinderGeometry(R * 1.03, R * 1.03, 1, 28, 1).translate(0, 0.5, 0);
     const gutta = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ap.canal.map(V)), 60, 0.034, 10, false);
     const lesion = new THREE.BufferGeometry();
     {
       const c = V(ap.lesion.centre), a = (arr(ap.lesion.pos) as Float32Array).slice();
-      for (let k = 0; k < a.length; k += 3) (a[k] -= c.x), (a[k + 1] -= c.y), (a[k + 2] -= c.z);
+      for (let k = 0; k < a.length; k++) a[k] -= c.getComponent(k % 3);
       lesion.setAttribute('position', new THREE.BufferAttribute(a, 3));
       lesion.computeVertexNormals();
       // (unindexed triangles: smooth by sharing normals of equal points)
@@ -2318,27 +2318,46 @@ function Measures({ kit, cur }: { kit: SurgeryKit; cur: Cur }) {
     () =>
       kit.measures!.flatMap((m) => {
         const a = V(m.a), b = V(m.b);
-        return [new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, 0.012, 8), new THREE.SphereGeometry(0.026, 12, 8).translate(a.x, a.y, a.z), new THREE.SphereGeometry(0.026, 12, 8).translate(b.x, b.y, b.z)];
+        const g = new THREE.Group(), line = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, a.distanceTo(b), 8), mat), end = new THREE.SphereGeometry(2.1, 12, 8);
+        line.position.copy(a).lerp(b, 0.5);
+        line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+        const ends = [a, b].map((p) => {
+          const m2 = new THREE.Mesh(end, mat);
+          m2.position.copy(p);
+          return m2;
+        });
+        for (const m2 of [line, ...ends]) {
+          Object.assign(m2, { renderOrder: 12, raycast: () => null, userData: { seen: 'measures' } });
+          g.add(m2);
+        }
+        return g;
       }),
-    [kit],
+    [kit, mat],
   );
   useEffect(
     () => () => {
       mat.dispose();
-      geos.forEach((g) => g.dispose());
+      geos.forEach((g) => g.children.forEach((m) => (m as THREE.Mesh).geometry.dispose()));
     },
     [mat, geos],
   );
   const group = useRef<THREE.Group>(null);
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const c = cur.current, o = Math.max((c.xray ?? 0) * (1 - Math.min(1, c.solid * 3)), player.see);
+    const over = !!kit.measuresUntil && (c[kit.measuresUntil] ?? 0) > 0.5;
     mat.opacity = o;
-    if (group.current) group.current.visible = o > 0.01;
+    if (group.current) group.current.visible = o > 0.01 && !over;
+    if (o <= 0.01 || over) return;
+    // the same thin line from near and far (in a close-up it would hide what it measures)
+    for (const g of geos) {
+      const w = Math.min(0.012, 0.0014 * camera.position.distanceTo(g.children[0].position));
+      g.children.forEach((m, i) => m.scale.set(w, i ? w : 1, w));
+    }
   });
   return (
     <group ref={group} visible={false} userData={{ seen: 'measures' }}>
       {geos.map((g, i) => (
-        <mesh key={i} geometry={g} material={mat} renderOrder={12} raycast={() => null} />
+        <primitive key={i} object={g} />
       ))}
     </group>
   );

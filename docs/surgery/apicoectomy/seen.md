@@ -23,12 +23,12 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 6 "Scoop out the inflamed tissue" (desktop): orientation: the bone round the window — seen 36%, size 96%
 - ✓ step 7 "Cut off 3 mm of the root" (desktop): the cut face of the root — seen 100%, size 25%
 - ✓ step 7 "Cut off 3 mm of the root" (desktop): orientation: the bone round the window — seen 55%, size 98%
-- ✓ step 8 "Hollow out the canal from its end" (desktop): the ultrasonic tip in the root end — seen 100%, size 28%
-- ✗ step 8 "Hollow out the canal from its end" (desktop): the hollowed-out root end — seen 100%, size 22%
-- ✓ step 8 "Hollow out the canal from its end" (desktop): orientation: the bone round the window — seen 67%, size 89%
-- ✓ step 9 "Seal the root end" (desktop): the micro-plugger pressing the cement in — seen 100%, size 33%
-- ✗ step 9 "Seal the root end" (desktop): the sealed root end — seen 100%, size 22%
-- ✓ step 9 "Seal the root end" (desktop): orientation: the bone round the window — seen 70%, size 91%
+- ✓ step 8 "Hollow out the canal from its end" (desktop): the ultrasonic tip in the root end — seen 100%, size 34%
+- ✓ step 8 "Hollow out the canal from its end" (desktop): the hollowed-out root end — seen 100%, size 26%
+- ✓ step 8 "Hollow out the canal from its end" (desktop): orientation: the bone round the window — seen 58%, size 99%
+- ✓ step 9 "Seal the root end" (desktop): the micro-plugger pressing the cement in — seen 100%, size 40%
+- ✓ step 9 "Seal the root end" (desktop): the sealed root end — seen 100%, size 25%
+- ✓ step 9 "Seal the root end" (desktop): orientation: the bone round the window — seen 60%, size 101%
 - ✓ step 10 "Close the gum" (desktop): the closed cut — seen 100%, size 52%
 - ✓ step 10 "Close the gum" (desktop): orientation: 22 and 24 — seen 24%, size 19%
 - ✓ step 1 "Find the root tip" (phone): the inflamed tissue round the root tip — seen 93%, size 28%

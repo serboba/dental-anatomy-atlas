@@ -116,6 +116,8 @@ export interface SurgeryKit {
   };
   /** distances measured on the model, drawn in the planning view and in the look through the bone */
   measures?: { a: Vec3; b: Vec3; text: string }[];
+  /** …which no longer apply once this has happened (the tip has been cut off) */
+  measuresUntil?: keyof VisualState;
   /** a structure drawn without some of its triangles (the lost tooth's nerve branches) */
   trim?: { id: string; sourceTris: number; drop: BinRef };
   /** incision, in cutting order, on the tissue surface */

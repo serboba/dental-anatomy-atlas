@@ -117,7 +117,7 @@ export const APICAL: SurgeryDef = {
       risks: 'Injecting into a vessel (aspirate first). Starting too soon: without pale gum, bleeding hides the root tip.',
       scene: {
         title: 'Numb the area',
-        caption: 'The needle ends beside the bone, level with the root tip. The nerve branches to the front teeth (yellow) run inside this bone.',
+        caption: 'The needle ends beside the bone, level with the root tip. “See inside” shows the nerve it reaches (yellow), inside the bone.',
         look: 'buccal@23',
         radius: 2.0,
         groups: [...NEIGHBOURS, { label: 'Anterior superior alveolar nerve', color: 'yellow', ids: [ASA] }],

@@ -307,7 +307,8 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
   );
   const looking = p.seeThrough && p.canSee;
   const planning = !!activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.xray;
-  return <LabelLayer items={[...items, ...(looking ? nerves : []), ...(looking || planning ? measured : [])]} covered />;
+  const over = !!kit?.measuresUntil && !!activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.[kit.measuresUntil];
+  return <LabelLayer items={[...items, ...(looking ? nerves : []), ...((looking || planning) && !over ? measured : [])]} covered />;
 }
 
 function Scene() {
