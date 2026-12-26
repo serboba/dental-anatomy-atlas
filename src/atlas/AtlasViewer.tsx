@@ -226,9 +226,12 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
       return [{ key: id, p: best, className: 'atlas-guide-label', content }];
     }));
   }, [nodes, kit, byId, guideStep, tipThere]);
+  const vis = activeGuide?.surgery?.visual[state.guide?.step ?? 0];
+  const toothGone = !!(vis?.rootsOut || vis?.wholeOut);
   const anchors = useMemo(() => {
     if (!guideStep) return [];
     return guideStep.groups.map((g) => {
+      if (kit?.wisdom && toothGone && g.ids.length === 1 && g.ids[0] === kit.tooth.id) return null; // nothing left there to name
       if (g.labelAt) {
         const p = new THREE.Vector3(...g.labelAt.p);
         return { p: p.clone(), rest: p, jaw: g.labelAt.moves ? 1 : 0, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
@@ -253,17 +256,21 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
           big = geo;
         }
       }
-      const c = big ? big.boundingBox!.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+      // in a procedure a nerve is named where it passes the tooth, not somewhere along its way
+      const near = kit && geos.length === 1 && byId[g.ids[0]]?.system === 'nerves' ? nodes[kit.tooth.id]?.geometry : null;
+      near?.computeBoundingBox();
+      const c = near ? near.boundingBox!.getCenter(new THREE.Vector3()) : big ? big.boundingBox!.getCenter(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
       let best = g.landmarks[0] && landmarkById[g.landmarks[0]] ? new THREE.Vector3(...landmarkById[g.landmarks[0]].position) : c;
       let bestD = g.landmarks.length ? 0 : Infinity;
       let jaw = 0;
       const v = new THREE.Vector3();
       for (const geo of big ? [big] : geos) {
         const pos = geo.attributes.position as THREE.BufferAttribute;
-        const step = Math.max(1, Math.floor(pos.count / 400));
+        const step = near ? 1 : Math.max(1, Math.floor(pos.count / 400));
         for (let i = 0; i < pos.count; i += step) {
           v.fromBufferAttribute(pos, i);
-          const d = v.distanceToSquared(c);
+          // (while operating: about a centimetre further on, so that the name does not cover the work)
+          const d = near && !vis?.xray ? Math.abs(v.distanceTo(c) - 1.3) + (v.z < c.z ? 1 : 0) : v.distanceToSquared(c);
           if (d < bestD) {
             bestD = d;
             best = v.clone();
@@ -274,7 +281,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
       // short label: drop the explanation in brackets
       return { p: best.clone(), rest: best, jaw, label: g.label.replace(/\s*\(.*\)\s*$/, ''), color: g.color };
     });
-  }, [guideStep, nodes, landmarkById]);
+  }, [guideStep, nodes, landmarkById, kit, byId, toothGone, vis]);
   const items = anchors
     .map((a, i): ScreenLabel | null =>
       a

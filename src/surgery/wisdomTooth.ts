@@ -46,7 +46,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
 
   // 3D (kit: npm run surgery -- kit wisdom-tooth) — tools/surgery/wisdom.ts
   wisdom: { tooth: 38, neighbours: [37, 36] },
-  words: { curette: ['Loose tissue is scooped out of the socket', 'The socket is as before'], bone: ['The bur uncovers the crown', 'The bone is closed'] },
+  words: { curette: ['Loose tissue is scooped out', 'The socket is as before'], bone: ['The bur uncovers the crown', 'The bone is closed'] },
   visual: (s) => ({
     solid: s.anaesthesia === 'given' ? 1 : 0,
     xray: s.plan === 'done' && s.anaesthesia === 'none' ? 1 : 0,

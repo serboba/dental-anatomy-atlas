@@ -57,7 +57,7 @@ the instruments, the sutures. Behind every step is a **checked plan**:
 
 Public now: **simple extraction of 35**, **composite filling in 36**, **root canal treatment of 36**, **Caldwell-Luc: root
 tip out of the maxillary sinus**. In review (drafts): **dental implant in place of 36**, **root-end surgery
-(apicoectomy) of 23**.
+(apicoectomy) of 23**, **removal of an impacted wisdom tooth (38)**.
 
 </td>
 </tr>

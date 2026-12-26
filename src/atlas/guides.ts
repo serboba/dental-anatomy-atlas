@@ -96,6 +96,8 @@ export interface GuideSurgery {
   kit: string;
   status: 'hidden' | 'draft' | 'reviewed';
   visual: VisualState[];
+  /** this procedure's own words for a movement: [while it goes on, while it goes back] */
+  words?: Partial<Record<keyof VisualState, [string, string]>>;
   /** per step: what the operator does (shown under "Step details") */
   notes?: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string }[];
 }

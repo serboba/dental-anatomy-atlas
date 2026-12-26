@@ -584,6 +584,8 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     return l.a > -2.2 - r && l.a < 1.8 + r && l.b > -2.1 - r && l.b < 1.8 + r;
   }, (p) => {
     const l = loc(p);
+    // (and nothing of it inside the tooth's own space)
+    if (sd8(p) < PDL + 0.05 || volAt(p) < 0) return true;
     if (!(cover.at(l.a, l.b) > 0.45)) return false;
     // (the gum on the far side of the ridge stays)
     const b = Hb.at(l.a, l.b);
@@ -647,6 +649,18 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   for (let it = 0; it < 14; it++) {
     const c = turn.slice();
     for (let i = i0; i <= i1; i++) turn[i] = i === i0 || i === i1 ? 0 : Math.min(free2[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4);
+  }
+  // (a column that would end up in the bone after the smoothing stops a little earlier or later)
+  for (let i = i0; i <= i1; i++) {
+    const ids = Array.from({ length: jH - jF + 1 }, (_, k) => jF + k).flatMap((j) => [Oi[i][j], Ii[i][j]]).filter((k) => !rest.has(k));
+    const t0 = turn[i];
+    for (let x = 0; x < 40; x++) {
+      const t = t0 + (x % 2 ? 1 : -1) * Math.ceil(x / 2) * 0.03;
+      if (t >= 0 && ids.every((k) => !blocked(peel(k, t, 1)))) {
+        turn[i] = t;
+        break;
+      }
+    }
   }
   const turnA = pos.map(() => 0).slice(0, pos.length / 3);
   for (let k = 0; k < nShell; k++) if (flapA[k]) turnA[k] = turn[colOf[k]];
@@ -824,12 +838,18 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const c = piece(true, null, 0);
     return { pos: c.pos, tris: (c.tris as number[]).filter((_, k, a) => loc(cen(a, c.pos, k - (k % 3))).h > floorH(loc(cen(a, c.pos, k - (k % 3))).a, loc(cen(a, c.pos, k - (k % 3))).b) + 0.12) };
   })();
-  const across8 = new THREE.Vector3().crossVectors(nPl, ax).normalize();
+  const across8 = new THREE.Vector3().crossVectors(ax, nPl).normalize(); // from the cheek to the tongue side
   const kerf = Array.from({ length: 11 }, (_, k) => {
     const x = mix(-0.8, 0.8, k / 10) * reach, h = t8.raycastFirst(new THREE.Ray(cutP.clone().addScaledVector(across8, x).addScaledVector(nPl, 1.5), nPl.clone().negate()), THREE.DoubleSide);
     return h ? h.point.clone().addScaledVector(nPl, 0.01) : null;
   }).filter((p): p is THREE.Vector3 => !!p);
   const socketTris = cavTris.filter((_, k) => { const t = k - (k % 3), c = cen(cavTris, cavPos, t); return cavRaw[cavTris[t]] && along(c) > neck - 0.35 && V(cavN, 3 * cavTris[t]).dot(D) > 0.25; });
+  // (what stands out of the gum)
+  const crownOf = (id: string) => {
+    const g = meshOf(id), ys = Array.from({ length: g.pos.length / 3 }, (_, k) => g.pos[3 * k + 1]), top = Math.max(...ys), lim = mix(top, Math.min(...ys), 0.3), t: number[] = [];
+    for (let k = 0; k < g.tris.length; k += 3) if ([0, 1, 2].every((x) => ys[g.tris[k + x]] > lim)) t.push(g.tris[k], g.tris[k + 1], g.tris[k + 2]);
+    return { pos: g.pos, tris: t };
+  };
   const targetsFor = (prev: VisualState, next: VisualState): Target[] => {
     const o: Target[] = [];
     const add = (key: string, what: string, at3: VisualState, geo: Pick<Target, 'shape' | 'samples' | 'probe'>, ownP: string[], hide: string[]) => o.push({ key, what, kind: 'action', at: at3, own: ownP, hide, ...geo });
@@ -843,23 +863,24 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       if (k === 'needle' && needle.path) {
         const n = needle.path, ps = Array.from({ length: 10 }, (_, j) => n.barrel.clone().lerp(n.entry, j / 9));
         for (let j = 1; j <= 8; j++) ps.push(n.entry.clone().lerp(n.tip, (j / 8) * 0.5));
-        add('needle', 'syringe and needle going in', { ...mid, needle: 0.2 }, curveTarget(ps), [], ['needle']);
+        add('needle', 'syringe and needle: nerve block', { ...mid, needle: 0.2 }, curveTarget(ps), [], ['needle']);
+        add('needle2', 'syringe and needle: cheek side', { ...mid, needle: 0.8 }, curveTarget(Array.from({ length: 12 }, (_, j) => buccalAt.entry.clone().lerp(buccalAt.barrel, 1.6 * (1 - j / 11)))), [], ['needle']);
       }
       if (k === 'numb') {
         const f = [4, 5, 6, 7].map((n) => q * 10 + n);
-        add('numb', `the teeth going numb (${f.join(', ')})`, mid, surfaceTarget(mergeArrays(f.map((n) => meshOf(byFdi.get(n)!)))), f.map((n) => byFdi.get(n)!), f.map((n) => `tooth:${n}`));
+        add('numb', `the teeth going numb (${f.join(', ')})`, mid, surfaceTarget(mergeArrays(f.map((n) => crownOf(byFdi.get(n)!)))), f.map((n) => byFdi.get(n)!), f.map((n) => `tooth:${n}`));
       }
       if (k === 'incision') add('incision', 'the cut round 37 and back towards the cheek', next, curveTarget(inc), ['tissue', id7], ['incision', 'tissue']);
       if (k === 'flap') add('flap', 'the raised flap and the bare bone over the tooth', next, surfaceTarget(mergeArrays([{ pos: patchPos, tris: bare }, { pos: flapAt(1), tris: outerFlap }])), ['window', 'tissue'], ['window', 'tissue']);
       if (k === 'bone') {
-        add('bur', 'the bur opening the bone', mid, curveTarget(Array.from({ length: 8 }, (_, j) => burPath[burPath.length >> 1].clone().addScaledVector(D, 0.12 * j))), ['bur'], ['bur']);
+        add('bur', 'the bone where the bur works', { ...mid, bone: 0.4 }, curveTarget(burPath.map((p) => p.clone().addScaledVector(D, 0.12))), ['bur', 'window', 'crown', 'roots', 'cavity'], ['bur']);
         add('crown', 'the uncovered crown', next, surfaceTarget(crownSeen), ['crown'], ['crown']);
       }
       if (k === 'cut') add('kerf', 'the cut between crown and roots', next, curveTarget(kerf), ['crown', 'roots'], ['crown', 'roots']);
       if (k === 'crownOut') {
         const w = { ...next, crownOut: 0.45 }, p = piece(true, crownBest!.mo, 0.45);
         add('crownOut', 'the crown on its way out', w, surfaceTarget(p), ['crown'], ['crown']);
-        add('gap', 'the space it leaves in front of the roots', next, curveTarget([-0.9, 0, 0.9].map((x) => cutP.clone().addScaledVector(across8, x * reach).addScaledVector(ax, 0.01))), ['roots'], ['roots']);
+        add('gap', 'the space it leaves in front of the roots', next, curveTarget([0.01, 0.2, 0.4, 0.6, 0.8].map((x) => cutP.clone().addScaledVector(ax, x).addScaledVector(nPl, 0.1))), ['roots', 'cavity'], ['roots', 'cavity']);
       }
       if (k === 'rootsOut') add('rootsOut', 'the roots on their way out', { ...next, rootsOut: 0.6 }, surfaceTarget(piece(false, rootsBest!.mo, 0.6)), ['roots'], ['roots']);
       if (k === 'curette') add('socket', 'the empty socket', next, surfaceTarget({ pos: cavPos, tris: socketTris }), ['cavity'], ['cavity']);
@@ -872,8 +893,8 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     targetsFor: (i, a, b) => ((stepNow = i), targetsFor(a, b)),
     partsAt: (vs, i) => ((stepNow = i), partsAt(vs)),
     solidIds: ['mandible', ...lowerTeeth],
-    dirOk: (v) => (stepNow === 0 ? v.x * mir > 0.2 : stepNow === 1 || v.dot(D) > 0.55),
-    minRadius: 1.0,
+    dirOk: (v) => (stepNow === 0 ? v.x * mir > 0.2 : stepNow === 1 ? v.z > 0.5 && v.y > 0.15 && v.x * mir > -0.45 : v.dot(D) > 0.55),
+    minRadius: 0.65,
     store,
   });
 

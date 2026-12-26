@@ -2,11 +2,14 @@ import { useState, type CSSProperties } from 'react';
 import { instrumentPicture } from '../surgery/instruments';
 import { IconPause, IconPlay, IconReplay } from './icons';
 import { bump, phaseText, usePlayer } from './player';
+import { useAtlas } from './store';
 
 /** Play the step's movement again, stop it anywhere, drag it back and forth, and look through bone and gum. */
 export function StepPlayer() {
   const p = usePlayer();
+  const { activeGuide } = useAtlas();
   if (!p.total && !p.canSee) return null;
+  const now = phaseText(p.t, activeGuide?.surgery?.words);
   const atEnd = p.t >= p.total - 0.001;
   const seek = (t: number) => {
     p.playing = false;
@@ -31,8 +34,8 @@ export function StepPlayer() {
             {p.playing ? <IconPause /> : atEnd ? <IconReplay /> : <IconPlay />}
           </button>
           <label className="atlas-player-bar">
-            <span aria-hidden="true">{phaseText(p.t)}</span>
-            <input type="range" min={0} max={p.total} step={0.02} value={p.t} style={{ '--at': `${(100 * p.t) / p.total}%` } as CSSProperties} aria-label="Movement of this step" aria-valuetext={phaseText(p.t)} onChange={(e) => seek(Number(e.target.value))} />
+            <span aria-hidden="true">{now}</span>
+            <input type="range" min={0} max={p.total} step={0.02} value={p.t} style={{ '--at': `${(100 * p.t) / p.total}%` } as CSSProperties} aria-label="Movement of this step" aria-valuetext={now} onChange={(e) => seek(Number(e.target.value))} />
           </label>
         </>
       )}

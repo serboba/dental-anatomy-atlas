@@ -59,6 +59,7 @@
    Every step can be replayed, dragged and looked into (`src/atlas/player.ts`, `StepPlayer.tsx`), instruments have pictures.
    New draft for review: **dental implant at 36** (`src/surgery/implant.ts`, `tools/surgery/implant.ts`), with measured distances.
    Second new draft: **root-end surgery (apicoectomy) at 23** (`src/surgery/apical.ts`, `tools/surgery/apical.ts`).
+   Third new draft: **impacted wisdom tooth 38** (`src/surgery/wisdomTooth.ts`, `tools/surgery/wisdom.ts`), replaces the old `third-molar`.
    Found on the way: on phones every guide was drawn too small and ~100 px too high (the card's height was taken off twice);
    fixed in `guideLayout` (`src/anatomy/camera.ts`), so the phone picture is now what the checks assume.
    Next: a simpler version of the wisdom-tooth surgery (38, still hidden).

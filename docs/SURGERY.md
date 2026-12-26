@@ -233,6 +233,17 @@ Why 23: above the tip of 22 the model's bone ends at the floor of the nose after
 - `planViews` takes `minRadius` (never closer than this) and prefers to keep the operated spot in the middle.
 - Trap: directions of the outline without a point must be filled from the *original* values, not from already filled ones.
 
+### Impacted wisdom tooth 38 (`tools/surgery/wisdom.ts`, 2026-12-26)
+Replaces the old `third-molar` (kept hidden). Everything is built as height maps seen from the operator's direction (`Grid`, `loc`, `at`).
+- **Flap**: a shell in columns from the cut (margin of 37, then `tail`) to the fold (`foldC`); each column peels on its own frame
+  (`peelPoint`). On its way over the jaw's ridge the freed gum is lifted by the smallest amount that keeps it out of bone (`dipOf`, the
+  shader's `aBend` along `uLift`). Checked: ≥ 80° open over the tooth, no point in bone or a crown.
+- **Opening**: `vol` = what the bur takes (down to the middle of the tooth) ∪ the socket, kept off 37; its wall is a surface net
+  (`cavity`), the jaw's triangles are cut along it (`carve`), the taken bone goes away in the order of the bur's path (`aRemove`).
+- **Tooth**: cut at the neck (`section`), the cut opens in the shader (`uKerf`) from the cheek and stops short of the tongue side; cut faces
+  `cap`; ways out of crown and roots searched and checked against bone and 37.
+- **Views**: from the operator's side (`dirOk`); step 2 only from the front, with both injections as targets.
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

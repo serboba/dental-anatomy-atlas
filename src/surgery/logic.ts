@@ -93,7 +93,16 @@ export function toTla(d: SurgeryDef, moduleName: string): { tla: string; cfg: st
 }
 
 /** "lingual_nerve_left" → "Lingual nerve" (model ids of the at-risk list) */
+const TOOTH = /^(upper|lower)_(central_incisor|lateral_incisor|canine|first_premolar|second_premolar|first_molar|second_molar|third_molar)_tooth_(left|right)$/;
+const TOOTH_KIND = ['central_incisor', 'lateral_incisor', 'canine', 'first_premolar', 'second_premolar', 'first_molar', 'second_molar', 'third_molar'];
+/** "lower_second_molar_tooth_left" → 37 */
+const fdiOf = (id: string) => {
+  const t = TOOTH.exec(id);
+  return t ? 10 * (t[1] === 'upper' ? (t[3] === 'right' ? 1 : 2) : t[3] === 'left' ? 3 : 4) + 1 + TOOTH_KIND.indexOf(t[2]) : null;
+};
 const readable = (id: string) => {
+  const fdi = fdiOf(id);
+  if (fdi) return String(fdi);
   const t = id.replace(/_(left|right)$/, '').replace(/_/g, ' ');
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
@@ -111,14 +120,15 @@ export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
           surgery: {
             kit: d.id,
             status: d.status,
+            words: d.words,
             visual: states.slice(1).map((s) => d.visual!(s)),
             notes: mainSteps(d).map(({ goal, actions, instruments, risks, pearl }) => ({ goal, actions, instruments, risks, pearl })),
           },
         }
       : {}),
     steps: mainSteps(d).map((st) => {
-      const shown = new Set(st.scene.groups.flatMap((g) => g.ids ?? []));
-      const risks = (st.atRisk ?? []).filter((x) => !shown.has(x));
+      const shown = new Set(st.scene.groups.flatMap((g) => [...(g.ids ?? []), ...(g.fdi ?? [])] as (string | number)[]));
+      const risks = (st.atRisk ?? []).filter((x) => !shown.has(x) && !shown.has(fdiOf(x) ?? ''));
       return {
         ...st.scene,
         groups: [...st.scene.groups, ...risks.map((r) => ({ label: `${readable(r)} (at risk)`, color: 'red', ids: [r] }))],

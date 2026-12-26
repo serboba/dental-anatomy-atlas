@@ -687,8 +687,9 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={part} />;
 }
 
-/** How a cut across a tooth goes on: the bur comes from one side and opens it about three quarters deep; the rest breaks. */
-const kerfAt = (t: number, r: number) => ({ x: t <= 0 ? -9 : t >= 0.999 ? 9 : -1.05 * r + 2.15 * r * smooth01(0.1, 0.68, t), z: t >= 0.86 ? -9 : -0.5 * r });
+/** How a cut across a tooth goes on: the bur comes from the cheek and stops short of the tongue side, about three quarters
+ *  through; the rest breaks when the elevator twists. */
+const kerfAt = (t: number, r: number) => ({ x: t <= 0 ? -9 : t >= 0.86 ? 9 : -1.05 * r + 1.55 * r * smooth01(0.1, 0.68, t), z: t >= 0.86 ? -9 : -0.5 * r });
 const KERF = 0.03;
 
 /** The tooth: whole until sectioned, then crown and roots as two clipped copies, each moving along the path
@@ -2424,7 +2425,7 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       if (saw.current.visible) {
         const k = kerfAt(c.cut, r), away = smooth01(0.68, 0.76, c.cut) + 1 - smooth01(0, 0.1, c.cut);
         saw.current.position.copy(f.P).addScaledVector(f.X, Math.min(k.x, 1.05 * r) - 0.04).addScaledVector(f.F, -0.45 * r + 0.9 * away);
-        saw.current.quaternion.copy(toolQuat(f.F, f.N));
+        saw.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, -0.75).normalize(), f.N)); // held from the cheek side, in the plane of the cut
         sawSpin.current?.rotation.set(0, time * 18, 0);
       }
     }
@@ -2434,11 +2435,11 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       lever.current.visible = tw || cr || ro;
       if (lever.current.visible) {
         const t = tw ? smooth01(0.76, 0.88, c.cut) : 1, m = ro ? poseAt(kit.roots!, kit.roots!.pivot, c.rootsOut) : new THREE.Matrix4();
-        const at = f.P.clone().addScaledVector(f.F, 0.62 * r + 0.8 * (1 - t)).addScaledVector(f.X, 0.3 * r).applyMatrix4(m);
+        const at = f.P.clone().addScaledVector(f.F, 0.62 * r + 0.8 * (1 - t)).addScaledVector(f.X, -0.25 * r).applyMatrix4(m);
         if (cr) at.addScaledVector(f.F, 0.35 * c.crownOut);
         lever.current.position.copy(at);
         const turn = tw ? 0.5 * smooth01(0.88, 0.96, c.cut) : 0.5;
-        lever.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, 0.55).normalize(), f.N)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
+        lever.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, -1.1).addScaledVector(f.N, 0.35).normalize(), f.N)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
       }
     }
     if (curette.current) {

@@ -67,7 +67,7 @@ export const inside = (c: VisualState) => Math.max(c.xray ?? 0, player.see);
 const WORDS: Record<Key, [string, string]> = {
   solid: ['From the planning view to the mouth', 'Looking through the bone'],
   needle: ['The needle goes in', 'The needle comes out'],
-  numb: ['The anaesthetic spreads: blue = numb', 'The feeling returns'],
+  numb: ['It spreads: blue = numb', 'The feeling returns'],
   incision: ['The blade cuts down to the bone', 'The cut is closed'],
   flap: ['The gum is lifted off the bone', 'The gum is laid back'],
   bone: ['The bur opens the bone', 'The bone is closed'],
@@ -105,7 +105,7 @@ const WORDS: Record<Key, [string, string]> = {
   crown: ['Cap off, crown on', 'The crown comes off'],
   retrieve: ['The root tip is lifted out', 'The root tip goes back'],
 };
-export function phaseText(t: number): string {
+export function phaseText(t: number, words?: Partial<Record<Key, [string, string]>>): string {
   const p = player.phases.find((x) => t < x.start + x.dur) ?? player.phases[player.phases.length - 1];
-  return p ? WORDS[p.key][p.to > p.from ? 0 : 1] : '';
+  return p ? (words?.[p.key] ?? WORDS[p.key])[p.to > p.from ? 0 : 1] : '';
 }

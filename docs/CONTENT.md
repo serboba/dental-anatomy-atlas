@@ -405,3 +405,16 @@ resection of about 3 mm with little or no bevel, curettage, epinephrine, methyle
 - hollow left to fill with blood; aftercare; X-ray control after about a year; risks named (numb spot, scar, shrinking gum).
 - 3D: inflamed tissue, canal, old root filling and flap are schematic; 3.5 mm to 22, 3.7 mm to 24 are measured on this model only.
 - New lines on instruments (ultrasonic root-end tip, micro-plugger): `src/surgery/instruments.ts`.
+
+## Impacted lower wisdom tooth 38 (2026-12-26) — DRAFT, PLEASE REVIEW
+Text in `src/surgery/wisdomTooth.ts` (replaces the hidden old version `third-molar`). Preview: `https://odont.app/?drafts` → Guides →
+Procedures. Please check these, which come from general knowledge and have no source of their own yet:
+- the chosen technique: envelope flap (cut along 37, then backwards and outwards, no relieving cut), crown cut off at the neck, crown out
+  first, roots forwards into its space;
+- the bur cuts about three quarters through and from the cheek side; the rest is broken with a straight elevator; the cut is made wider at the top;
+- buccal nerve injection as a second injection; numb lip as the sign that the block works;
+- no air turbine because of surgical emphysema; no levering against 37; cleaning the socket gently near the nerve;
+- no chlorhexidine rinse into the open socket (allergic reactions);
+- first stitch right behind 37, one or two further back; ibuprofen with paracetamol; no routine antibiotics; check after about a week;
+- 3D: the tooth of the model was moved clear of the nerves earlier; distances (1.2 mm to the nerve in the jaw, about 5 mm to the lingual
+  nerve) are those of this model, not typical values. In people the lingual nerve is often closer.
