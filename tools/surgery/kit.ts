@@ -1,6 +1,7 @@
 // Build a surgery's 3D kit (src/surgery/kit.ts): the discrete surgical field (field.ts), the planned and
 // collision-checked movements (mechanics.ts), packed for the app.
 //   npm run surgery -- kit <id>     → public/models/surgery/<id>.json + <id>.bin, prints every check
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -20,11 +21,17 @@ const r3 = (v: THREE.Vector3): Vec3 => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.t
 class Bin {
   parts: Buffer[] = [];
   size = 0;
+  seen = new Map<string, BinRef>();
   add(type: 'f32' | 'u32', data: ArrayLike<number>): BinRef {
     const arr = type === 'f32' ? Float32Array.from(data) : Uint32Array.from(data);
+    // the same data is stored once (steps often show the same thing)
+    const key = type + createHash('sha1').update(Buffer.from(arr.buffer)).digest('hex');
+    const had = this.seen.get(key);
+    if (had) return had;
     const ref = { type, offset: this.size, length: arr.length };
     this.parts.push(Buffer.from(arr.buffer));
     this.size += arr.byteLength;
+    this.seen.set(key, ref);
     return ref;
   }
 }
@@ -36,7 +43,7 @@ export interface KitReport {
 
 export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport> {
   const m = model ?? (await Model.load());
-  if (d.extraction || d.restoration || d.endo || d.antrum) {
+  if (d.extraction || d.restoration || d.endo || d.antrum || d.implant) {
     const bin = new Bin();
     const store = (type: 'f32' | 'u32', data: ArrayLike<number>) => bin.add(type, data);
     const r = d.extraction
@@ -45,6 +52,8 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
         ? (await import('./endo.ts')).buildEndo(m, d, store)
         : d.antrum
           ? (await import('./antrum.ts')).buildAntrum(m, d, store)
+        : d.implant
+          ? (await import('./implant.ts')).buildImplant(m, d, store)
         : (await import('./filling.ts')).buildFilling(m, d, store);
     const kit: SurgeryKit = {
       version: 2,

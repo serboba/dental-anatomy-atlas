@@ -55,8 +55,8 @@ the instruments, the sutures. Behind every step is a **checked plan**:
   collision-free path;
 - every camera is tested in a real browser so the action is actually visible on phone and desktop.
 
-Public now: **simple extraction of 35**, **composite filling in 36**. In review (drafts): **root canal treatment of
-36**, **Caldwell-Luc: root tip out of the maxillary sinus**.
+Public now: **simple extraction of 35**, **composite filling in 36**, **root canal treatment of 36**, **Caldwell-Luc: root
+tip out of the maxillary sinus**. In review (draft): **dental implant in place of 36**.
 
 </td>
 </tr>

@@ -100,5 +100,7 @@ export interface SurgeryDef {
   /** or the maxillary sinus opened through its front wall (Caldwell-Luc) to retrieve a root tip of `tooth`
    *  (tools/surgery/antrum.ts); `teeth`: whose roots the window must keep clear of */
   antrum?: { tooth: number; teeth: number[] };
+  /** or a dental implant in a healed gap (tools/surgery/implant.ts) in place of `tooth` */
+  implant?: { tooth: number; neighbours: number[] };
   sources: { title: string; url: string }[];
 }

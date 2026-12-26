@@ -14,7 +14,7 @@ import { CutCaps } from './CutCaps';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideCovered, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, SURGERY_COLORS, colorOf } from './systems';
-import { SurgeryLayer, insideOut, nervesOf, useSurgeryKit, viewOverride } from './SurgeryLayer';
+import { SurgeryLayer, insideOut, nervesOf, useSurgeryKit, viewOverride, useTrimmed } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -293,14 +293,28 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
         : null,
     )
     .filter((x): x is ScreenLabel => !!x);
-  return <LabelLayer items={p.seeThrough && p.canSee ? [...items, ...nerves] : items} covered />;
+  // distances measured on the model: while planning, and while looking through the bone
+  const measured = useMemo(
+    () =>
+      (kit?.measures ?? []).map((x): ScreenLabel => ({
+        key: x.text,
+        p: new THREE.Vector3(...x.a).lerp(new THREE.Vector3(...x.b), 0.9),
+        className: 'atlas-guide-label is-measure',
+        content: x.text,
+      })),
+    [kit],
+  );
+  const looking = p.seeThrough && p.canSee;
+  const planning = !!activeGuide?.surgery?.visual[state.guide?.step ?? 0]?.xray;
+  return <LabelLayer items={[...items, ...(looking ? nerves : []), ...(looking || planning ? measured : [])]} covered />;
 }
 
 function Scene() {
   const { manifest, state, guideStep, landmarkById, byId, activeGuide } = useAtlas();
   const kit = useSurgeryKit(activeGuide?.surgery?.kit);
   const takeover = useMemo(() => new Set(kit ? [...kit.kit.replaces, ...kit.kit.solid] : []), [kit]);
-  const { nodes } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
+  const { nodes: model } = useGLTF(MODEL_URL, DRACO_URL) as unknown as { nodes: Record<string, THREE.Mesh> };
+  const nodes = useTrimmed(model, kit);
   const [hover, setHover] = useState<{ id: string; label: string; p: THREE.Vector3 } | null>(null);
   const { gl } = useThree();
   useEffect(() => {

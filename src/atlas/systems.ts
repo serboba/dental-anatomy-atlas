@@ -200,4 +200,6 @@ export const SURGERY_COLORS = {
   deep: '#5f1512',
   clot: '#6e0f10',
   nerve: '#e3a81c',
+  implantPlan: '#3f86e0',
+  measure: '#1f5fbf',
 } as const;

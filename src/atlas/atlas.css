@@ -2349,3 +2349,10 @@ dialog :focus-visible:not(input) {
   font-size: 14px;
   line-height: 1.45;
 }
+/* a distance measured on the model */
+.atlas-guide-label.is-measure {
+  padding: 3px 9px;
+  color: var(--accent-ink, var(--ink));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

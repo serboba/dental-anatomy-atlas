@@ -86,3 +86,43 @@ export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: numbe
     .addScaledVector(e, (1 - Math.cos(phi)) / k + rest * Math.sin(phi))
     .add(w);
 }
+
+const mixTo = (a: number, b: number, t: number) => a + (b - a) * t;
+/** One drill going down to its mark and out again (implant): `tip` is its depth as a share of the bed's length (negative:
+ *  above the ridge), `hole` the depth reached so far. It is drawn back a little three times on the way (cooling). */
+export function drillCycle(t: number): { tip: number; hole: number } {
+  if (t <= 0) return { tip: -1.2, hole: 0 };
+  if (t < 0.15) return { tip: mixTo(-0.9, 0, sstep(0, 0.15, t)), hole: 0 };
+  if (t < 0.68) {
+    const x = (t - 0.15) / 0.53;
+    // down in three bites, each followed by a short way back
+    const bite = Math.min(2, Math.floor(x * 3)), f = x * 3 - bite;
+    const from = bite / 3, to = (bite + 1) / 3;
+    const down = f < 0.72 ? mixTo(from, to, sstep(0, 0.72, f)) : to;
+    const back = bite < 2 && f >= 0.72 ? 0.16 * Math.sin((Math.PI * (f - 0.72)) / 0.28) : 0;
+    return { tip: down - back, hole: down };
+  }
+  return { tip: mixTo(1, -0.9, sstep(0.68, 1, t)), hole: 1 };
+}
+/** The bed in a visual state: the widths that are open (radius, depth as a share of the length) and the drill at work. */
+export function bedAt(drills: number[], vs: { drill?: number; widen?: number }): { holes: { k: number; depth: number }[]; tool: { k: number; tip: number } | null } {
+  const p = vs.drill ?? 0, w = vs.widen ?? 0;
+  if (p <= 0) return { holes: [], tool: null };
+  if (p < 1) {
+    const c = drillCycle(p);
+    return { holes: c.hole > 0 ? [{ k: 0, depth: c.hole }] : [], tool: { k: 0, tip: c.tip } };
+  }
+  const n = drills.length - 1;
+  if (w <= 0) return { holes: [{ k: 0, depth: 1 }], tool: null };
+  if (w >= 1) return { holes: [{ k: n, depth: 1 }], tool: null };
+  const i = Math.min(n - 1, Math.floor(w * n));
+  const c = drillCycle(w * n - i);
+  const holes = [{ k: i, depth: 1 }];
+  if (c.hole > 0) holes.unshift({ k: i + 1, depth: c.hole });
+  return { holes, tool: { k: i + 1, tip: c.tip } };
+}
+/** The implant on its way in: height above its place (cm) and turns still to go (0.8 mm per turn once it bites). */
+export function fixtureAt(t: number, length: number): { up: number; turn: number } {
+  const up = t < 0.22 ? mixTo(length + 1.1, length, sstep(0, 0.22, t)) : length * (1 - sstep(0.22, 0.92, t));
+  return { up, turn: (Math.min(up, length) / 0.08) * 2 * Math.PI };
+}

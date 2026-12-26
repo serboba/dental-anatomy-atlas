@@ -444,7 +444,64 @@ def suture():
     join('suture.stitch', [arch, knot, knot2, e1, e2])
 
 
-for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, curelight, kfile, suture):
+# ---------------------------------------------------------------- dental implant (4.8 x 10 mm), its drills, driver and healing abutment.
+# Implant: apex at the origin, platform at y = 1.0. Drills: cutting tip at the origin, dark depth marks at 8, 10 and 12 mm.
+def grid(name, ring, n, m, material, sharp=35):
+    """A closed tube from ring(i, a) -> (radius, y), i in 0..n, a = angle; both ends capped."""
+    v, f = [], []
+    for i in range(n + 1):
+        for k in range(m):
+            a = 2 * math.pi * k / m
+            r, y = ring(i / n, a)
+            v.append((r * math.cos(a), y, r * math.sin(a)))
+    for i in range(n):
+        for k in range(m):
+            k2 = (k + 1) % m
+            f.append((i * m + k, (i + 1) * m + k, (i + 1) * m + k2, i * m + k2))
+    f.append(tuple(range(m)))
+    f.append(tuple(reversed(range(n * m, (n + 1) * m))))
+    return obj(name, v, f, material, sharp)
+
+
+def implant():
+    P = 0.08  # thread pitch (0.8 mm)
+
+    def ring(t, a):
+        y = 0.92 * t
+        core = 0.205 * (0.62 + 0.38 * min(1, (y / 0.32) ** 0.7)) if y < 0.32 else 0.205
+        u = (y / P - a / (2 * math.pi)) % 1
+        thread = 0.034 * max(0, 1 - abs(u - 0.5) / 0.32) * min(1, y / 0.12) * min(1, (0.92 - y) / 0.05)
+        return core + thread, y
+    body = grid('b', ring, 150, 40, 'satin', 28)
+    collar = lathe('c', [(0.205, 0.915), (0.236, 0.94), (0.24, 0.96), (0.24, 0.99), (0.232, 1.0), (0.14, 1.0)], 'steel', 40)
+    well = lathe('w', [(0.14, 1.0), (0.12, 0.97), (0.115, 0.8), (0.02, 0.78)], 'thread', 6, sharp=20)
+    join('implant.body', [body, collar, well])
+
+    for nm, r in (('a', 0.11), ('b', 0.14), ('c', 0.175), ('d', 0.21)):
+        L = 1.55
+
+        def flute(t, a, r=r):
+            y = L * t
+            tip = min(1, 0.08 + y / (r * 0.75))
+            w = math.cos(2 * (a - y * 2.4 / (r / 0.14)))
+            lobe = 1 - 0.3 * max(0, w) ** 1.6 * (1 if y < L - 0.12 else max(0, (L - y) / 0.12))
+            return r * tip * lobe, y
+        parts = [grid('f', flute, 70, 32, 'satin', 40)]
+        for y in (0.8, 1.0, 1.2):
+            parts.append(lathe('m', [(r * 0.9, y - 0.022), (r * 1.006, y - 0.02), (r * 1.006, y + 0.02), (r * 0.9, y + 0.022)], 'thread', 28))
+        parts.append(lathe('s', [(r, L - 0.01), (r, L + 0.06), (0.118, L + 0.18), (0.118, 2.75), (0.1, 2.8)], 'steel', 28))
+        join('drill.' + nm, parts)
+
+    hexa = lathe('x', [(0.06, 0), (0.1, 0.01), (0.1, 0.24), (0.1, 0.26)], 'satin', 6, sharp=20)
+    shaft = lathe('d', [(0.1, 0.24), (0.16, 0.3), (0.16, 0.42), (0.118, 0.5), (0.118, 2.75), (0.1, 2.8)], 'steel', 28)
+    join('implantdriver.body', [hexa, shaft])
+
+    cap = lathe('h', [(0.2, 0.0), (0.22, 0.03), (0.29, 0.2), (0.305, 0.26), (0.305, 0.34), (0.28, 0.385), (0.2, 0.405), (0.1, 0.41)], 'steel', 44)
+    socket = lathe('k', [(0.1, 0.41), (0.095, 0.4), (0.09, 0.28), (0.02, 0.27)], 'thread', 6, sharp=20)
+    join('healingcap.body', [cap, socket])
+
+
+for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, curelight, kfile, suture, implant):
     fn()
 
 tot = 0

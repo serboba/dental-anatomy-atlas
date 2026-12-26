@@ -203,6 +203,23 @@ before closure), suction during retrieval, elevator and retractor; the socket of
 tissue shell shows only its outer surface while see-through (`seeOuter`: two layers 1 mm apart gave stripes). The infra-orbital nerve's lip branches lie over the canine fossa in the model (in reality in the flap): the flap
 and window steps show the foramen only. `planViews` takes `dirOk` (here: cameras only from in front of the face).
 
+### Dental implant at 36 (`tools/surgery/implant.ts`, 2026-12-26)
+The atlas has every tooth, so the gap is made: 36 is not drawn, its socket is closed (schematic). Everything is a grid of
+sections across the ridge: station `s` along the arch × angle `th` round a line inside the bone × distance `r`.
+- **Healed ridge**: the jaw's own surface at the sides, a smooth crest in the gap, sunk into the bone at its border (no seam);
+  the old socket's triangles leave the mandible (`bone.drop`), the ridge is the bone patch.
+- **Gum**: ridge + 2.2 mm in the gap, the model's own gum beside it. Traps met: rays from above hit the *upper* gum (closed
+  mouth); beside 37 the jaw stands higher than the smoothed ridge; triangles may only be dropped where the shell is solid
+  at every corner.
+- **Two flaps in one shell**: mid-crestal cut, releases on the cheek side only; every vertex has its own hinge, the tongue
+  side eases off to nothing at both ends of the cut.
+- **Place of the implant** (4.8 × 10 mm): searched over position and tilt; checked: ≥ 2 mm from the drill's point to the nerve,
+  ≥ 1.5 mm to 35 and 37, ≥ 1 mm bone on both sides, shoulder level with the ridge, handpiece clear of the crowns.
+- **Drilling** is a cylinder cut out in the bone's shader (`hole`, up to two widths at once) with real walls whose upper edge
+  follows the ridge (`rims`). Drill, implant and flap movements: `src/surgery/motion.ts` (`bedAt`, `fixtureAt`).
+- `kit.measures` = distances drawn as lines with labels (planning, "See inside"); `kit.trim` = a structure drawn without some
+  triangles (here the nerve's branches to the lost tooth).
+
 ## Instruments, flap and socket (2026-12-25)
 
 - **Instruments** are models (`pipeline/build_instruments.py`, Blender from pip: `pip install bpy`), packed with

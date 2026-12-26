@@ -372,3 +372,21 @@ Please check:
   light, files). General textbook knowledge, no single source.
 - A few words on what is happening while a step plays: `WORDS` in `src/atlas/player.ts`.
 - "See inside" shows the nerves of the atlas model (upper alveolar nerves are schematic in thickness and course).
+
+## Dental implant in place of 36 (2026-12-26) — DRAFT, PLEASE REVIEW
+Text in `src/surgery/implant.ts`. Preview: `https://odont.app/?drafts` → Guides → Procedures. Backed by a source we found: 2 mm to the
+nerve canal (PubMed 24421983), 1.5 mm to a neighbouring tooth (ITI Academy), heat above about 47 °C harms bone (PMC12423576).
+**From general textbook knowledge, no source checked — please confirm or correct:**
+- more than 1 mm of bone on the cheek and tongue side; drill tips cut up to about 1 mm deeper than their mark;
+- anaesthesia: nerve block shown, "some surgeons only infiltrate" (so the patient still feels something near the nerve);
+- incision: mid-crestal in firm gum with short releases on the cheek side only (alternative: along the neighbours' gum margins);
+- drills 2.2 / 2.8 / 3.5 / 4.2 mm for a 4.8 mm implant (differs between systems); direction pin and X-ray after the pilot drill;
+- insertion torque "often about 35 Ncm"; grip weakest a few weeks after surgery;
+- one-stage healing with a healing cap; two-stage with a cover screw when less firm or bone was added;
+- stitches out after 7–10 days; crown in the lower jaw "often after about two to three months";
+- numb lip or chin that stays: check early, turn the implant back or take it out at once;
+- risks named: heat, nerve injury, tongue-side perforation with bleeding in the floor of the mouth, cement left under the gum,
+  peri-implantitis (more often in smokers and after periodontitis).
+- 3D: healed ridge, gum over it and the implant are schematic; the distances (3.6 mm to the nerve, 2.6 mm to 35, 3.1 mm to 37)
+  are measured on this model only.
+- New lines on instruments (implant drills, driver, implant, healing cap, contra-angle handpiece): `src/surgery/instruments.ts`.

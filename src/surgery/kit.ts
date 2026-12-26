@@ -77,7 +77,31 @@ export interface SurgeryKit {
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva?: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef; /** with hingeP/A: direction to the free edge + the flap's length there (vec4) — the flap peels off the bone (motion.ts peelPoint) */ hingeD?: BinRef; /** 0 at the shell's border → 1: it fades out into the face */ fade?: BinRef };
+  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef; /** with hingeP/A: direction to the free edge + the flap's length there (vec4) — the flap peels off the bone (motion.ts peelPoint) */ hingeD?: BinRef; /** 0 at the shell's border → 1: it fades out into the face */ fade?: BinRef; };
+  /** a dental implant in a healed gap */
+  implant?: {
+    /** centre of the implant's platform (level with the ridge) and its axis, towards the crown */
+    top: Vec3;
+    dir: Vec3;
+    length: number;
+    radius: number;
+    /** radii of the drills in the order they are used (the first is the pilot) */
+    drills: number[];
+    /** height of the ridge above the platform round each drill's edge (from u, turning about dir) */
+    u: Vec3;
+    rims: number[][];
+    /** the crown (the model's own, from its neck up) on its neck out of the implant */
+    crown: { pos: BinRef; tris: BinRef };
+    /** where instruments leave the mouth */
+    out: Vec3;
+    /** the periosteal elevator along its way (tip, out of the bone, along the bone to the free edge); the retractor */
+    elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
+    retractor: { p: Vec3; n: Vec3; along: Vec3 };
+  };
+  /** distances measured on the model, drawn in the planning view and in the look through the bone */
+  measures?: { a: Vec3; b: Vec3; text: string }[];
+  /** a structure drawn without some of its triangles (the lost tooth's nerve branches) */
+  trim?: { id: string; sourceTris: number; drop: BinRef };
   /** incision, in cutting order, on the tissue surface */
   /** the flap turns about this line (its base) */
   flap?: { hinge: [Vec3, Vec3] };
@@ -228,6 +252,18 @@ export interface VisualState {
   seal?: number;
   /** Caldwell-Luc: the root tip lifted out of the sinus through the window */
   retrieve?: number;
+  /** implant: the pilot drill, down and out again */
+  drill?: number;
+  /** implant: the wider drills, one after the other */
+  widen?: number;
+  /** implant: screwed in */
+  fixture?: number;
+  /** implant: the healing cap screwed on */
+  cap?: number;
+  /** implant: weeks later (stitches out, bone grown on) */
+  healed?: number;
+  /** implant: the cap taken off, the crown fitted */
+  crown?: number;
 }
 
 /** The effects in the order they play within one step, with their durations (s). */
@@ -261,6 +297,12 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['seal', 2.2],
   ['xray', 1.0], // last: the crown is drilled (or sealed) as a solid tooth, then turns see-through (or solid)
   ['retrieve', 3.0],
+  ['drill', 4.0],
+  ['widen', 7.5],
+  ['fixture', 4.5],
+  ['cap', 2.6],
+  ['healed', 1.6],
+  ['crown', 3.6],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */
@@ -276,4 +318,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0, drill: 0, widen: 0, fixture: 0, cap: 0, healed: 0, crown: 0 };

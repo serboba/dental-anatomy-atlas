@@ -7,6 +7,11 @@ export interface InstrumentInfo {
 const CATALOGUE: [RegExp, InstrumentInfo][] = [
   [/syringe with side-vented|saline syringe|air syringe/i, { picture: '', use: '' }],
   [/aspirating syringe/i, { picture: 'syringe', use: 'Holds the cartridge. Pulling the ring back (aspirating) shows whether the needle lies in a vessel before anything is injected.' }],
+  [/implant drills/i, { picture: 'drills', use: 'Each one a little wider than the last. The dark rings mark 8, 10 and 12 mm of depth.' }],
+  [/implant driver/i, { picture: 'implantdriver', use: 'Its six-sided tip fits into the implant, the cap or the screw and turns it.' }],
+  [/^implant$/i, { picture: 'implant', use: 'A titanium screw that replaces the root. Its rough surface is what bone grows onto.' }],
+  [/healing cap/i, { picture: 'healingcap', use: 'Closes the implant and shapes the gum around it until the crown is made.' }],
+  [/contra-angle handpiece/i, { picture: 'highspeed', use: 'Its head is set at an angle to reach back teeth. For implants it turns slowly and with force, flushed with sterile saline.' }],
   [/scalpel/i, { picture: 'scalpel', use: 'The small curved No. 15 blade cuts mucosa and periosteum down to the bone in one stroke.' }],
   [/periosteal elevator/i, { picture: 'molt', use: 'Its flat blade slides on the bone and lifts gum and periosteum together, in one layer.' }],
   [/retractor/i, { picture: 'retractor', use: 'Rests on bone and holds the flap, cheek or lip away, so that they are protected and you can see.' }],

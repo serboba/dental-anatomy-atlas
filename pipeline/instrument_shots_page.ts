@@ -20,6 +20,10 @@ export const PICTURES: Record<string, [string[], number, number]> = {
   suction: [['suction.body'], 80, 30],
   needleholder: [['needleholder.body', 'needleholder.needle'], 0, 40],
   curelight: [['curelight.body', 'curelight.lens'], 80, 20],
+  drills: [['drill.b'], 0, 40],
+  implant: [['implant.body'], 0, 40],
+  implantdriver: [['implantdriver.body'], 0, 40],
+  healingcap: [['healingcap.body'], 0, 25],
   kfile: [['kfile.handle', 'kfile.stop'], 0, 40],
 };
 const SIZE = 216;

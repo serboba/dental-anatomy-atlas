@@ -1,0 +1,26 @@
+---
+title: "Dental implant in place of a lower molar (36)"
+---
+stateDiagram-v2
+  s0: Not yet assessed
+  s1: Planned
+  s2: Numb
+  s3: Incised
+  s4: Flap raised
+  s5: Pilot hole drilled
+  s6: Bed prepared
+  s7: Implant placed
+  s8: Healing cap on
+  s9: Closed, healing
+  s10: Crown fitted #8212; finished
+  [*] --> s0
+  s0 --> s1: plan on the scan
+  s1 --> s2: numb the area
+  s2 --> s3: cut along the ridge
+  s3 --> s4: raise the flap
+  s4 --> s5: pilot drill
+  s5 --> s6: widen step by step
+  s6 --> s7: screw the implant in
+  s7 --> s8: healing cap
+  s8 --> s9: close around the cap
+  s9 --> s10: crown after healing

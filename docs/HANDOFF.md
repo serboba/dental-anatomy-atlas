@@ -55,6 +55,11 @@
    Blender (on `/guides/how-the-jaw-moves/`, `public/films/`; full size in `media/`, script `pipeline/film/`); teeth are really
    opened in the root canal and the filling (`src/atlas/access.ts`). The new texts are on the review list in `docs/CONTENT.md`.
 
+10. 2026-12-26: owner OK ("look fine") → root canal + Caldwell-Luc public. Request: "students need visuals… more surgeries".
+   Every step can be replayed, dragged and looked into (`src/atlas/player.ts`, `StepPlayer.tsx`), instruments have pictures.
+   New draft for review: **dental implant at 36** (`src/surgery/implant.ts`, `tools/surgery/implant.ts`), with measured distances.
+   Next: root-end surgery (apicoectomy), then a simpler version of the wisdom-tooth surgery (38, still hidden).
+
 ## Decisions & why
 | Decision | Why |
 |---|---|
