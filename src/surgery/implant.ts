@@ -120,7 +120,7 @@ export const IMPLANT: SurgeryDef = {
         look: '-0.45,0.65,0.6',
         radius: 1.4,
         groups: [
-          { label: 'Inferior alveolar nerve', color: 'orange', ids: [IAN] },
+          { label: 'Inferior alveolar nerve', color: 'red', ids: [IAN] },
           { label: 'Lingual nerve', color: 'green', ids: [LINGUAL] },
         ],
         context: LOWER_LEFT,

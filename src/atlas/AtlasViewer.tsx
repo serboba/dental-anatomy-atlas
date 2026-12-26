@@ -14,7 +14,7 @@ import { CutCaps } from './CutCaps';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideLayout, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, SURGERY_COLORS, colorOf } from './systems';
-import { SurgeryLayer, insideOut, nervesOf, useSurgeryKit, viewOverride, useTrimmed } from './SurgeryLayer';
+import { SurgeryLayer, insideOut, nerveColor, nervesOf, useSurgeryKit, viewOverride, useTrimmed } from './SurgeryLayer';
 import type { StructureEntry, Visibility } from './types';
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/head.glb`;
@@ -227,7 +227,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
       if (toNerve) best.copy(toNerve);
       const content = (
         <>
-          <span className="atlas-dot" style={{ background: SURGERY_COLORS.nerve }} />
+          <span className="atlas-dot" style={{ background: nerveColor(id) }} />
           {byId[id]?.base}
         </>
       );

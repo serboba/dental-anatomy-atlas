@@ -12,11 +12,12 @@ import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
 import { bump, ease, inside as insideOf, player, inside, solidity, stateAt, timeline } from './player';
 import { guideLayout, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
-import { PEEL_BEND, bedAt, extractionPose, fixtureAt, poseAt } from '../surgery/motion';
+import { LIFT_OFF, PEEL_BEND, bedAt, extractionPose, fixtureAt, poseAt } from '../surgery/motion';
 import { Part, Tool, preloadInstruments, toolQuat, useStudio } from './instruments';
 import { socketShape, trimGum, type SocketShape } from './socket';
 import { accessCavity, fillingCavity, glass } from './access';
 import { SHOT_MODE, useAtlas } from './store';
+import { GUIDE_COLORS } from './guides';
 import { SURGERY_COLORS, colorOf } from './systems';
 import type { StructureEntry } from './types';
 
@@ -228,7 +229,7 @@ vFade = aFade;
 if (surgA > 0.0) {
   float pr = max(0.0, pt - ${PEEL_BEND.toFixed(4)});
   vec3 pe = cross(aHingeA, aHingeD.xyz);
-  transformed = aHingeP + aHingeD.xyz * (pf + sin(surgA) / pk + pr * cos(surgA)) + pe * ((1.0 - cos(surgA)) / pk + pr * sin(surgA)) + surgRot(pv - aHingeD.xyz * ps, surgA) + uLift * (aBend * smoothstep(0.0, ${(0.5 * PEEL_BEND).toFixed(4)}, pt) * (1.0 - smoothstep(0.6, 1.0, uF)));
+  transformed = aHingeP + aHingeD.xyz * (pf + sin(surgA) / pk + pr * cos(surgA)) + pe * ((1.0 - cos(surgA)) / pk + pr * sin(surgA)) + surgRot(pv - aHingeD.xyz * ps, surgA) + uLift * (aBend * smoothstep(0.0, ${(0.5 * PEEL_BEND).toFixed(4)}, pt) * (1.0 - ${LIFT_OFF.toFixed(2)} * smoothstep(0.6, 1.0, uF)));
 }
 vSurgFlap = aFlap;`,
           );
@@ -501,18 +502,20 @@ export const nervesOf = (fdi: number): string[] =>
   fdi >= 30
     ? ['inferior_alveolar_nerve_left', 'mental_nerve_left', 'lingual_nerve_left', 'incisive_nerve_left']
     : ['infra_orbital_nerve_left', 'anterior_superior_alveolar_nerve_left', 'middle_superior_alveolar_nerve_left', 'posterior_superior_alveolar_nerve_left'];
+/** The two big nerves of the lower jaw keep the colour they have in the steps. */
+export const nerveColor = (id: string) => (id.startsWith('lingual_nerve') ? GUIDE_COLORS.green : id.startsWith('inferior_alveolar') ? GUIDE_COLORS.red : SURGERY_COLORS.nerve);
 function SeeNerves({ nodes, fdi, drawn }: { nodes: Record<string, THREE.Mesh>; fdi: number; drawn: Record<string, string> }) {
-  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.nerve, roughness: 0.5, transparent: true, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true }), []);
-  useEffect(() => () => mat.dispose(), [mat]);
+  const mats = useMemo(() => Object.fromEntries(nervesOf(fdi).map((id) => [id, new THREE.MeshStandardMaterial({ color: nerveColor(id), roughness: 0.5, transparent: true, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true })])), [fdi]);
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
   const group = useRef<THREE.Group>(null);
   useFrame(() => {
     if (!group.current) return;
     group.current.visible = player.see > 0.01;
-    setOpacity(mat, player.see);
+    for (const m of Object.values(mats)) setOpacity(m, player.see);
   });
   return (
     <group ref={group} visible={false}>
-      {nervesOf(fdi).map((id) => nodes[id] && !drawn[id] && <mesh key={id} geometry={nodes[id].geometry} material={mat} raycast={() => null} />)}
+      {nervesOf(fdi).map((id) => nodes[id] && !drawn[id] && <mesh key={id} geometry={nodes[id].geometry} material={mats[id]} raycast={() => null} />)}
     </group>
   );
 }
@@ -812,13 +815,13 @@ function Incision({ kit, cur, rim }: { kit: SurgeryKit; cur: Cur; rim?: THREE.Ve
       pts = Array.from({ length: n + 1 }, (_, i) => rim[(a + step * i + n * 2) % n]);
     }
     const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    return { geo: new THREE.TubeGeometry(curve, TUB, rim ? 0.014 : 0.012, RAD, false), curve };
+    return { geo: new THREE.TubeGeometry(curve, TUB, rim ? 0.014 : kit.wisdom ? 0.017 : 0.012, RAD, false), curve };
   }, [kit, rim]);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.incision, roughness: 0.6 }), []);
   const mesh = useRef<THREE.Mesh>(null);
   const tool = useRef<THREE.Group>(null);
   // the handle points up and towards the cheek (lower jaw) — for an upper vestibule, down and out of the mouth
-  const handleDir = useMemo(() => (kit.antrum || kit.apical ? V(kit.antrum?.window.normal ?? kit.apical!.window.dir).add(new THREE.Vector3(0, -1.2, 0)).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
+  const handleDir = useMemo(() => (kit.antrum || kit.apical ? V(kit.antrum?.window.normal ?? kit.apical!.window.dir).add(new THREE.Vector3(0, -1.2, 0)).normalize() : kit.wisdom ? new THREE.Vector3(-0.1, 0.75, 0.9).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
   useEffect(
     () => () => {
       for (const x of [geo, mat]) x.dispose();
@@ -2440,13 +2443,26 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(arr(ws.cavity.pos) as Float32Array, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(arr(ws.cavity.nrm) as Float32Array, 3));
-    const raw = arr(ws.cavity.raw), a = new THREE.Color(SURGERY_COLORS.boneCut), b = new THREE.Color(SURGERY_COLORS.socket), c = new THREE.Color(), col = new Float32Array(raw.length * 3);
-    for (let i = 0; i < raw.length; i++) c.copy(a).lerp(b, 0.75 * raw[i]).toArray(col, 3 * i);
+    const raw = arr(ws.cavity.raw), cp = arr(ws.cavity.pos), dk = new THREE.Color(SURGERY_COLORS.socketDeep), top = Math.max(...ws.bur.map((q) => V(q).dot(V(ws.out)))), a = new THREE.Color(SURGERY_COLORS.boneCut), b = new THREE.Color(SURGERY_COLORS.socket), c = new THREE.Color(), col = new Float32Array(raw.length * 3);
+    for (let i = 0; i < raw.length; i++) c.copy(a).lerp(b, 0.55 * raw[i]).lerp(dk, 0.75 * smooth01(0.1, 1, top - (cp[3 * i] * ws.out[0] + cp[3 * i + 1] * ws.out[1] + cp[3 * i + 2] * ws.out[2]))).toArray(col, 3 * i);
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(new THREE.BufferAttribute(arr(ws.cavity.tris) as Uint32Array, 1));
     return g;
   }, [ws, arr]);
   const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), []);
+  // what the curette takes: rests of the follicle and loose chips, lying on the socket's wall
+  const debris = useMemo(() => {
+    const p = arr(ws.cavity.pos), n = arr(ws.cavity.nrm), raw = arr(ws.cavity.raw), out: { p: THREE.Vector3; r: number; chip: boolean; q: THREE.Quaternion }[] = [];
+    const D = V(ws.out), s = V(ws.socket);
+    for (let i = 0; i < raw.length && out.length < 11; i++) {
+      const a = new THREE.Vector3(p[3 * i], p[3 * i + 1], p[3 * i + 2]), m = new THREE.Vector3(n[3 * i], n[3 * i + 1], n[3 * i + 2]);
+      if (raw[i] < 0.5 || Math.abs(m.dot(D)) < 0.5 || a.distanceTo(s) > 0.75 || out.some((x) => x.p.distanceTo(a) < 0.24)) continue;
+      const k = out.length, chip = k % 3 !== 0;
+      out.push({ p: a, r: chip ? 0.03 + 0.008 * (k % 4) : 0.075, chip, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(k, 2 * k, 3 * k)) });
+    }
+    return out;
+  }, [ws, arr]);
+  const bits = useRef<(THREE.Mesh | null)[]>([]);
   useEffect(
     () => () => {
       wall.dispose();
@@ -2488,11 +2504,18 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
         const t = tw ? smooth01(0.76, 0.88, c.cut) : 1, m = ro ? poseAt(kit.roots!, kit.roots!.pivot, c.rootsOut) : new THREE.Matrix4();
         const at = f.P.clone().addScaledVector(f.F, 0.62 * r + 0.8 * (1 - t)).addScaledVector(f.X, -0.25 * r).applyMatrix4(m);
         if (cr) at.addScaledVector(f.F, 0.35 * c.crownOut);
+        if (ro) at.addScaledVector(f.F, 0.36 * r).addScaledVector(f.N, -0.16); // (at the cheek-side edge of the roots, behind their cut face)
         lever.current.position.copy(at);
         const turn = tw ? 0.5 * smooth01(0.88, 0.96, c.cut) : 0.5;
         lever.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, -1.1).addScaledVector(f.N, 0.35).normalize(), f.N)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
       }
     }
+    bits.current.forEach((b, i) => {
+      if (!b) return;
+      const s = smooth01(0.4, 0.7, c.rootsOut) * (1 - smooth01(0.2 + (0.6 * i) / debris.length, 0.28 + (0.6 * i) / debris.length, cu));
+      b.visible = s > 0.02 && c.solid > 0.3;
+      b.scale.set(s, 0.6 * s, s);
+    });
     if (curette.current) {
       curette.current.visible = cu > 0.001 && cu < 0.999;
       if (curette.current.visible) {
@@ -2506,6 +2529,12 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   return (
     <group>
       <mesh ref={cavity} geometry={wall} material={mat} visible={false} raycast={() => null} userData={{ seen: 'cavity' }} />
+      {debris.map((x, i) => (
+        <mesh key={i} ref={(el) => void (bits.current[i] = el)} position={x.p} quaternion={x.q} visible={false} raycast={() => null} userData={{ seen: 'cavity' }}>
+          <icosahedronGeometry args={[x.r, x.chip ? 0 : 2]} />
+          <meshStandardMaterial color={x.chip ? SURGERY_COLORS.boneChip : SURGERY_COLORS.lesion} roughness={0.7} />
+        </mesh>
+      ))}
       <Tool ref={round} seen="bur">
         <group ref={spin}>
           <Part name="bur.round" />

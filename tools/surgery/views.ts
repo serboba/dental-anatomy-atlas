@@ -99,7 +99,7 @@ export interface PlanViews {
   /** optional: directions a camera may look from (e.g. only from in front of the face for an upper-jaw procedure) */
   dirOk?: (dir: THREE.Vector3) => boolean;
   /** never closer than a sphere of this radius (cm) filling the picture */
-  minRadius?: number;
+  minRadius?: number | ((step: number) => number);
   store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef;
 }
 
@@ -235,7 +235,7 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
         for (const dir of DIRS.filter((x) => !dirOk || dirOk(x)))
           for (let r = 0; r < MULT.length; r++) {
             const view: View = { centre: c0.toArray() as Vec3, dir: dir.toArray() as Vec3, radius: base * MULT[r] };
-            if (view.radius < minRadius || fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;
+            if (view.radius < (typeof minRadius === 'function' ? minRadius(i) : minRadius) || fitDistance(view.radius, layout) < MIN_DISTANCE_SURGERY || !eyeFree(view, layout)) continue;
             const scores = measure(view, layout, targets);
             const worst = Math.min(...scores.map((s) => s.score));
             // passing first (preferences never buy a failing score); among passing views prefer the authored

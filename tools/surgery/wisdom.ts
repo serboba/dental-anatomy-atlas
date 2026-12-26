@@ -335,28 +335,19 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const burPath: THREE.Vector3[] = [];
   const path2: P2[] = [];
   {
-    // to and fro across the crown, from its front to the neck
-    const e = (p: THREE.Vector3) => [p.dot(A), p.dot(U)] as P2;
-    const t2 = new THREE.Vector2(...e(ax.clone().negate())).normalize(), s2 = new THREE.Vector2(t2.y, -t2.x);
-    const o2 = loc(cutP), cells: { x: number; y: number }[] = [];
-    for (let j = 0; j < f2.nb; j++) for (let i = 0; i < f2.na; i++) if (f2at(i, j) < -0.06) {
-      const a = f2.a0 + i * P - o2.a, b = f2.b0 + j * P - o2.b;
-      cells.push({ x: a * t2.x + b * t2.y, y: a * s2.x + b * s2.y });
-    }
-    const x0 = Math.min(...cells.map((c) => c.x)), x1 = Math.max(...cells.map((c) => c.x)), rows = Math.max(3, Math.round((x1 - x0) / 0.12));
-    for (let r = 0; r <= rows; r++) {
-      const x = mix(x0, x1, r / rows), ys = cells.filter((c) => Math.abs(c.x - x) < 0.03).map((c) => c.y);
-      if (!ys.length) continue;
-      const y0 = Math.min(...ys), y1 = Math.max(...ys);
-      for (let k = 0; k <= 12; k++) {
-        const y = r % 2 ? mix(y1, y0, k / 12) : mix(y0, y1, k / 12);
-        path2.push([o2.a + x * t2.x + y * s2.x, o2.b + x * t2.y + y * s2.y]);
-      }
+    // round the edge of the crown: from the front along the cheek side, behind it, and last the thin rest on the tongue side
+    const rimC: P2[] = [];
+    for (let j = 0; j < f2.nb; j++) for (let i = 0; i < f2.na; i++) if (f2at(i, j) < -0.05 && f2at(i, j) > -0.09) rimC.push([f2.a0 + i * P, f2.b0 + j * P]);
+    const mid = [0, 1].map((k) => (Math.min(...rimC.map((x) => x[k])) + Math.max(...rimC.map((x) => x[k]))) / 2), N = 72;
+    for (let k = 0; k < N; k++) {
+      const th = deg(135 + (360 * (k + 0.5)) / N), c = rimC.filter((x) => Math.cos(Math.atan2(x[1] - mid[1], x[0] - mid[0]) - th) > 0.995);
+      if (c.length) path2.push([0, 1].map((q2) => c.reduce((v, x) => v + x[q2], 0) / c.length) as P2);
     }
   }
   const orderAt = (a: number, b: number) => {
-    const k = path2.findIndex((p) => Math.hypot(p[0] - a, p[1] - b) < 0.1);
-    return k < 0 ? 1 : k / (path2.length - 1);
+    // (just behind the bur, never ahead of it)
+    const k = path2.reduce((b2, p, i) => (Math.hypot(p[0] - a, p[1] - b) < Math.hypot(path2[b2][0] - a, path2[b2][1] - b) ? i : b2), 0);
+    return Math.min(1, (k + 1.5) / path2.length);
   };
   const patchPos: number[] = [], patchN: number[] = [], patchAt: number[] = [], patchTris: number[] = [];
   {
@@ -369,7 +360,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
         patchPos.push(...at(a, b, h).toArray());
         const g = (x: number, y: number) => (Number.isFinite(Hp.v[y * Hp.na + x]) ? Hp.v[y * Hp.na + x] : h);
         patchN.push(...D.clone().addScaledVector(A, -(g(i + 1, j) - g(i - 1, j)) / (2 * P)).addScaledVector(U, -(g(i, j + 1) - g(i, j - 1)) / (2 * P)).normalize().toArray());
-        patchAt.push(f > 0 ? 1 + 20 * f : Math.min(0.96 * orderAt(a, b), 1 + 20 * f));
+        patchAt.push(f > 0 ? 1 + 20 * f : mix(0.96 * orderAt(a, b), 1, smooth(-0.02, 0, f))); // (nothing opens before the bur is there)
       }
       return id.get(k)!;
     };
@@ -380,7 +371,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       else patchTris.push(a, c, b, b, c, e);
     }
   }
-  for (const [a, b] of path2) burPath.push(at(a, b, mix(surf(a, b), floorH(a, b), 0.6)));
+  for (const [a, b] of path2) burPath.push(at(a, b, mix(surf(a, b), floorH(a, b), 0.1)));
   // the jaw's own triangles under the sheet and in the cavity
   const mg = m.geometries.get('mandible')!, mTris = mg.getIndex()!.count / 3;
   const mid8 = at((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, (box.min.z + box.max.z) / 2);
@@ -415,7 +406,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       const a = c[0] + r * Math.cos(ang), b = c[1] + r * Math.sin(ang), t = own.at(a, b), g = Hg.at(a, b);
       if (!Number.isFinite(t) || (Number.isFinite(g) && g > t)) break;
     }
-    return [c[0] + (r - 0.03) * Math.cos(ang), c[1] + (r - 0.03) * Math.sin(ang)];
+    return [c[0] + (r - 0.06) * Math.cos(ang), c[1] + (r - 0.06) * Math.sin(ang)];
   };
   const ctr = (id: string): P2 => {
     const g = meshOf(id), l = Array.from({ length: g.pos.length / 3 }, (_, i) => V(g.pos, 3 * i)).filter((_, i, a) => i % 3 === 0 && a.length > 0);
@@ -430,7 +421,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const total = line.getLength(), NU = Math.round(total / 0.035);
   const Pc: P2[] = line.getSpacedPoints(NU).map((p) => [p.x, p.y]);
   const colNear = (p: P2) => Pc.reduce((k, x, i) => (Math.hypot(x[0] - p[0], x[1] - p[1]) < Math.hypot(Pc[k][0] - p[0], Pc[k][1] - p[1]) ? i : k), 0);
-  const i0 = colNear(m7[0]), iC = colNear(corner), i1 = colNear(tail[3]);
+  const i0 = colNear(m7[0]), iC = colNear(corner), i1 = colNear(tail[2]); // (it ends in front of the sharp edge of the ramus)
   const cols = [...Array(NU + 1).keys()];
   // the fold: below the cheek-side bone, then up beside the ramus
   const foldCtl: P2[] = ([[-1.45, -1.9], [-0.95, -1.62], [-0.5, -1.36], [-0.05, -1.2], [0.42, -1.0], [0.85, -0.58], [1.18, -0.08], [1.42, 0.45], [1.6, 0.95]] as P2[]);
@@ -571,7 +562,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const cover = new Grid(...R4);
   cover.v.fill(0);
   for (let i = 0; i < NU; i++) for (let j = 0; j < NR - 1; j++) {
-    if (j === jC || Math.min(fade(i, j), fade(i + 1, j), fade(i, j + 1), fade(i + 1, j + 1)) < 0.97) continue;
+    if (j === jC || Math.min(fade(i, j), fade(i + 1, j), fade(i, j + 1), fade(i + 1, j + 1)) < 0.995) continue;
     const c = [plan(i, j), plan(i + 1, j), plan(i, j + 1), plan(i + 1, j + 1)];
     for (let x = 0; x <= 5; x++) for (let y = 0; y <= 5; y++) {
       const p = [0, 1].map((k) => mix(mix(c[0][k], c[1][k], x / 5), mix(c[2][k], c[3][k], x / 5), y / 5));
@@ -586,11 +577,11 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const l = loc(p);
     // (and nothing of it inside the tooth's own space)
     if (sd8(p) < PDL + 0.05 || volAt(p) < 0) return true;
-    if (!(cover.at(l.a, l.b) > 0.45)) return false;
+    if (!(cover.at(l.a, l.b) > 0.6)) return false;
     // (the gum on the far side of the ridge stays)
     const b = Hb.at(l.a, l.b);
     return !Number.isFinite(b) || l.h > b - 0.7;
-  });
+  }, 0.025);
   const nShell = pos.length / 3;
   for (let k = 0; k < gumCut.pos.length / 3; k++) tris.push(push(V(gumCut.pos, 3 * k), 0, 0, 1, -1));
   const gumDrop = lowerGum(m, new Set(gumCut.gone));
@@ -637,10 +628,17 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const spread = more.map((_, i) => Math.max(0, ...more.map((v, k) => (v ? 1 - Math.abs(k - i) / 6 : 0))));
     for (const i of cols) for (let j = jF; j <= jH; j++) dipOf[i][j] += 0.035 * spread[i] * smooth(0, 0.35, V(pos, 3 * Ii[i][j]).sub(frames[i].h).dot(frames[i].d));
   }
+  // at both ends the gum stays attached: what holds it off the bone fades out there together with the turn
+  const ends = (i: number) => smooth(0, 12, i - i0) * smooth(0, 12, i1 - i);
+  for (let j = 0; j < NR; j++) {
+    let c = cols.map((i) => Math.min(dipOf[i][j], 0.6) * ends(i));
+    for (let it = 0; it < 12; it++) c = c.map((x, i) => (c[Math.max(0, i - 1)] + 2 * x + c[Math.min(NU, i + 1)]) / 4);
+    for (const i of cols) dipOf[i][j] = c[i];
+  }
   const free2 = cols.map((i) => {
     if (i < i0 || i > i1) return 0;
     const ids = Array.from({ length: jH - jF + 1 }, (_, k) => jF + k).flatMap((j) => [Oi[i][j], Ii[i][j]]).filter((k) => !rest.has(k));
-    for (let a = Math.max(wants[i], 0.001); a > 0; a -= 0.08) if (ids.every((k) => [1, 2, 3, 4, 5, 6, 7, 8].every((x) => !blocked(peel(k, a, x / 8))))) return a;
+    for (let a = Math.max(wants[i], 0.001); a > 0; a -= 0.08) if (ids.every((k) => (ends(i) < 0.97 ? [8] : [1, 2, 3, 4, 5, 6, 7, 8]).every((x) => !blocked(peel(k, a, x / 8))))) return a;
     return 0;
   });
   const turn = free2.slice();
@@ -662,6 +660,19 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       }
     }
   }
+  // (no strip turns much further than the one beside it: that would tear the gum)
+  const STEP = deg(10);
+  for (let i = i0; i <= i1; i++) turn[i] = Math.min(turn[i], (i - i0) * STEP, i > i0 ? turn[i - 1] + STEP : 0);
+  for (let i = i1; i >= i0; i--) turn[i] = Math.min(turn[i], (i1 - i) * STEP, i < i1 ? turn[i + 1] + STEP : 0);
+  // (where a gently lifted end would still lie in the bone it is held off a little more, its neighbours with it)
+  for (let round = 0; round < 80; round++) {
+    const bad = cols.map((i) => i >= i0 && i <= i1 && Array.from({ length: jH - jF + 1 }, (_, k) => jF + k).some((j) => [Oi[i][j], Ii[i][j]].some((k) => !rest.has(k) && blocked(peel(k, turn[i], 1)))));
+    if (!bad.some(Boolean)) break;
+    for (const i of cols) {
+      const w = Math.max(0, ...bad.map((b, k) => (b ? 1 - Math.abs(k - i) / 6 : 0)));
+      for (let j = jF; j <= jH; j++) dipOf[i][j] += 0.03 * w * smooth(-0.15, 0.2, V(pos, 3 * Ii[i][j]).sub(frames[i].h).dot(frames[i].d));
+    }
+  }
   const turnA = pos.map(() => 0).slice(0, pos.length / 3);
   for (let k = 0; k < nShell; k++) if (flapA[k]) turnA[k] = turn[colOf[k]];
   const flapPoint = (k: number, f: number) => (flapA[k] ? peel(k, turnA[k], f) : V(pos, 3 * k));
@@ -671,7 +682,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     return out;
   };
   let enter = 0;
-  for (let k = 0; k < nShell; k++) if (flapA[k] && !rest.has(wallSrc.get(k) ?? k) && blocked(flapPoint(k, 1))) enter++;
+  for (let k = 0; k < nShell; k++) if (flapA[k] && !rest.has(wallSrc.get(k) ?? k) && blocked(flapPoint(k, 1))) (enter++, DEBUG && console.log('IN', colOf[k], rowOf[k], rawA[k]));
   const over8 = cols.filter((i) => i >= iC + 2 && i <= iC + 14), open = Math.min(...over8.map((i) => turn[i])) * (180 / Math.PI);
   checks.push({ layer: 'mechanics', what: `flap peeled off the bone (turned out ${open.toFixed(0)}° over the tooth) without entering bone or a tooth`, ok: enter === 0 && open >= 80, value: enter, unit: 'points inside bone' });
 
@@ -707,6 +718,34 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
   const side8 = new THREE.Vector3().crossVectors(ax, D).normalize();
   const out = D.clone().multiplyScalar(2.4);
   const plus = (...v: [THREE.Vector3, number][]) => r3(v.reduce((s, [x, k]) => s.addScaledVector(x, k), new THREE.Vector3()));
+  // (on the way out they also keep clear of the gum, folded or standing: points that would pass through it)
+  const openGum = new MeshBVH(geometryOf(flapAt(1), tris));
+  const through = (mo: KitMotion, pts: THREE.Vector3[]) => {
+    let n = 0;
+    const way = Array.from({ length: 25 }, (_, s) => poseAt(mo, mo.pivot, s / 24));
+    for (const p of pts) for (let s = 0; s < 24; s++) {
+      const a = p.clone().applyMatrix4(way[s]), d2 = p.clone().applyMatrix4(way[s + 1]).sub(a), len = d2.length(), h = len > 1e-6 && openGum.raycastFirst(new THREE.Ray(a, d2.divideScalar(len)), THREE.DoubleSide);
+      if (h && h.distance <= len) {
+        n++;
+        break;
+      }
+    }
+    return n;
+  };
+  const clearWay = (mo: KitMotion, pts: THREE.Vector3[], limit: number) => {
+    const few = pts.filter((_, i) => i % 2 === 0);
+    let best = { mo, n: through(mo, few), cost: 0 };
+    const k = mo.offsets.length, o = mo.offsets.slice(0, k - 2), last = V(o[o.length - 1], 0);
+    for (const turn of [0, 15, -15, 30, -30]) for (const early of [0, 0.35, 0.7]) for (const up of [0.25, 0.5, 0.8]) for (const fa of [0, -0.25, -0.5, -0.8, -1.1]) for (const fu of [0, -0.25, 0.25, 0.5]) {
+      const sh = A.clone().multiplyScalar(fa).addScaledVector(U, fu), cost = Math.abs(fa) + Math.abs(fu) + Math.abs(turn) / 60 + early / 4;
+      if (best.n === 0 && cost >= best.cost) continue;
+      const next: KitMotion = { ...mo, axis: turn ? r3(side8) : mo.axis, degrees: turn || mo.degrees, offsets: [...o.slice(0, -1), r3(last.clone().addScaledVector(sh, early)), r3(last.clone().addScaledVector(D, up).addScaledVector(sh, Math.max(0.6, early))), r3(last.clone().addScaledVector(D, 1.4).addScaledVector(sh, 1)), r3(out.clone().addScaledVector(sh, 1.3))] };
+      const n = through(next, few);
+      if ((n < best.n || (n === best.n && cost < best.cost)) && worst(next, pts, limit) <= limit) best = { mo: next, n, cost };
+    }
+    if (DEBUG) console.log('gum on the way out', few.length, best.n, best.mo.degrees, best.mo.offsets);
+    return { mo: best.mo, share: best.n / few.length };
+  };
   let crownBest: { mo: KitMotion; w: number } | null = null;
   for (const turnDeg of [0, 8, -8, 16, -16]) for (const axis of turnDeg ? [side8, ax] : [side8]) for (const lx of [0, -0.05, 0.05, -0.1]) for (const ly of [0, 0.08, -0.08]) {
     const mo: KitMotion = { offsets: [[0, 0, 0], plus([nPl, 0.3], [ax, lx], [side8, ly]), plus([nPl, 0.7], [ax, lx * 1.5], [side8, ly * 1.5]), plus([D, 1.4]), plus([out, 1])], axis: r3(axis), degrees: turnDeg, pivot: r3(cutP) };
@@ -724,6 +763,10 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     }
   }
   const pressed = 0.06;
+  const wayC = clearWay(crownBest!.mo, crownPts, pressed), wayR = clearWay(rootsBest!.mo, rootPts, pressed);
+  crownBest!.mo = wayC.mo;
+  rootsBest!.mo = wayR.mo;
+  checks.push({ layer: 'mechanics', what: 'crown and roots pass the gum on their way out (points that touch it ≤ 3 %)', ok: Math.max(wayC.share, wayR.share) <= 0.03, value: 100 * Math.max(wayC.share, wayR.share), unit: '%' });
   checks.push({ layer: 'mechanics', what: 'the crown comes out through the opening (bone or 37 pressed ≤ 0.6 mm)', ok: crownBest!.w <= pressed, value: crownBest!.w * 10, unit: 'mm' });
   checks.push({ layer: 'mechanics', what: 'the roots come forward into the space of the crown and out (≤ 0.6 mm)', ok: rootsBest!.w <= pressed, value: rootsBest!.w * 10, unit: 'mm' });
 
@@ -772,7 +815,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const n = new THREE.Vector3().crossVectors(e, f).normalize();
     if (n.dot(D) < 0) n.negate();
     incN[k] = n;
-    sutures.push({ p: r3(inc[k]), n: r3(n), t: r3(b.clone().sub(a).normalize()) });
+    sutures.push({ p: r3(inc[k]), n: r3(n), t: r3(a.clone().sub(b).normalize()) }); // (knots on the cheek side)
   }
 
   // ---- instruments for the flap
@@ -785,12 +828,23 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     const j = Math.round(mix(jH, jF, Math.min(1, peelFront(k / 10, fM.S) / fM.S))), n = nAt(iM, Math.max(jF + 1, j));
     return { p: r3(pI(iM, j).addScaledVector(n, 0.012).addScaledVector(fM.d, 0.1)), n: r3(n), d: r3(fM.d) };
   });
-  // the retractor stands on bone just in front of the fold; the flap rests behind its blade
+  // the retractor: its tip on the bare bone just in front of the fold, the handle out over the folded gum, forwards and to the cheek
   const retractor = (() => {
-    const k = Ii[iM], edge = flapPoint(k[jF + 3], 1), base = flapPoint(k[jH - 3], 1), y = edge.clone().sub(base).normalize();
-    const n = base.clone().sub(flapPoint(Oi[iM][jH - 3], 1));
-    n.addScaledVector(y, -n.dot(y)).normalize();
-    return { p: r3(base.clone().addScaledVector(n, 0.07).addScaledVector(y, 0.3)), n: r3(n), along: r3(y), up: true };
+    // (blade: 6 mm to either side of its middle, 3 mm wide each way; the handle rises along it and away from the bone.
+    // Tilted up only as far as it needs to clear the folded gum: nothing of the flap may lie above the blade)
+    const flapB = new MeshBVH(geometryOf(flapAt(1), tris.filter((_, k) => flapA[tris[k - (k % 3)]] > 0)));
+    let best: { p: THREE.Vector3; n: THREE.Vector3; h: THREE.Vector3; over: number } | null = null;
+    for (let up = 0.3; up < 3.2 && !(best && best.over === 0); up += 0.15) for (const di of [0, 3, 6, 9, 12, -3, -6]) for (const side2 of [-0.45, -0.2, 0, 0.25, -0.8]) for (const off2 of [0.16, 0.25, 0.35]) {
+      const l = loc(flapPoint(Ii[Math.min(i1 - 4, iM + di)][jH - 2], 1));
+      const h = U.clone().negate().addScaledVector(A, side2).addScaledVector(D, up).normalize(), n = D.clone().addScaledVector(h, -D.dot(h)).normalize(), w = new THREE.Vector3().crossVectors(n, h);
+      const b0 = l.b + off2, p = at(l.a, b0, surf(l.a, b0) + 0.06).addScaledVector(h, 0.6);
+      let over = 0;
+      for (let x = -0.55; x <= 0.86; x += 0.1) for (const y of [-0.3, 0, 0.3]) if (flapB.raycastFirst(new THREE.Ray(p.clone().addScaledVector(h, x).addScaledVector(w, y).addScaledVector(n, 0.02), n), THREE.DoubleSide)) over++;
+      if (Number.isFinite(p.x + p.y + p.z) && (!best || over < best.over)) best = { p, n, h, over };
+    }
+    if (DEBUG) console.log('retractor', best);
+    checks.push({ layer: 'mechanics', what: 'the retractor blade lies in front of the folded gum', ok: best!.over === 0, value: best!.over, unit: 'points behind gum' });
+    return { p: r3(best!.p), n: r3(best!.n), along: r3(best!.h), up: true };
   })();
 
   // ---- measured: how close the roots come to the nerve
@@ -821,11 +875,20 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     return { name: crown ? 'crown' : 'roots', pos: p, tris: tr };
   };
   let stepNow = 0;
+  // the retractor as a solid thing the cameras must see past (its shape: pipeline/build_instruments.py)
+  const bladePart: Part = (() => {
+    const x = V(retractor.along, 0), z = V(retractor.n, 0), y = new THREE.Vector3().crossVectors(z, x), q: number[] = [], t: number[] = [];
+    const line = [[-0.62, 0, 0.02, 0.2], [0.62, -0.01, 0.06, 0.29], [0.85, -0.04, 0.3, 0.26], [1.35, -0.14, 0.92, 0.25], [2.34, -0.33, 2.17, 0.28], [3.76, -0.6, 3.9, 0.32]];
+    for (const [a, b, c, w] of line) for (const e of [-w, w]) q.push(...V(retractor.p, 0).addScaledVector(x, a).addScaledVector(y, b + e).addScaledVector(z, c).toArray());
+    for (let k = 0; k + 1 < line.length; k++) t.push(2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 1, 2 * k + 3, 2 * k + 2);
+    return { name: 'retractor', pos: q, tris: t };
+  })();
   const partsAt = (vs: VisualState): Part[] => {
     const o: Part[] = [...teethParts, ...highlightParts(stepNow)];
     if (vs.crownOut < 0.9) o.push(piece(true, crownBest!.mo, vs.crownOut));
     if (vs.rootsOut < 0.9) o.push(piece(false, rootsBest!.mo, vs.rootsOut));
     if (vs.solid < 0.5) return o;
+    if (vs.flap > 0.5) o.push(bladePart);
     o.push({ name: 'mandible', pos: mArr.pos, tris: mKeep }, { name: 'window', pos: patchPos, tris: vs.bone > 0.5 ? patchOpen : patchFull });
     if (vs.bone > 0) o.push({ name: 'cavity', pos: cavPos, tris: cavTris });
     o.push({ name: 'gingiva', pos: gArr.pos, tris: gumDrop.keep }, { name: 'tissue', pos: flapAt(vs.flap), tris });
@@ -862,7 +925,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       }
       if (k === 'needle' && needle.path) {
         const n = needle.path, ps = Array.from({ length: 10 }, (_, j) => n.barrel.clone().lerp(n.entry, j / 9));
-        for (let j = 1; j <= 8; j++) ps.push(n.entry.clone().lerp(n.tip, (j / 8) * 0.5));
+        for (let j = 1; j <= 8; j++) ps.push(n.entry.clone().lerp(n.tip, j / 8));
         add('needle', 'syringe and needle: nerve block', { ...mid, needle: 0.2 }, curveTarget(ps), [], ['needle']);
         add('needle2', 'syringe and needle: cheek side', { ...mid, needle: 0.8 }, curveTarget(Array.from({ length: 12 }, (_, j) => buccalAt.entry.clone().lerp(buccalAt.barrel, 1.6 * (1 - j / 11)))), [], ['needle']);
       }
@@ -893,8 +956,8 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
     targetsFor: (i, a, b) => ((stepNow = i), targetsFor(a, b)),
     partsAt: (vs, i) => ((stepNow = i), partsAt(vs)),
     solidIds: ['mandible', ...lowerTeeth],
-    dirOk: (v) => (stepNow === 0 ? v.x * mir > 0.2 : stepNow === 1 ? v.z > 0.5 && v.y > 0.15 && v.x * mir > -0.45 : v.dot(D) > 0.55),
-    minRadius: 0.65,
+    dirOk: (v) => (stepNow === 0 ? v.x * mir > 0.2 : stepNow === 1 ? v.z > 0.5 && v.y > 0.15 && v.x * mir > -0.45 : v.dot(D) > (stepNow === 2 ? 0.95 : stepNow === 5 ? 0.88 : 0.55)),
+    minRadius: (i) => (i === 2 ? 1.15 : 0.65), // (the cut: with 36 and 37 in the picture)
     store,
   });
 
@@ -937,7 +1000,10 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       nrm: store('f32', nrm),
     },
     flap: { hinge: [r3(frames[i0].h), r3(frames[i1].h)] },
-    incision: inc.map(r3),
+    incision: inc.map((p, k) => {
+      const l = loc(i0 + k < iC ? p.clone().lerp(V(pos, 3 * Oi[i0 + k][jF + 3]), smooth(0, 6, iC - i0 - k)) : p), g = Hg.at(l.a, l.b);
+      return r3(at(l.a, l.b, Math.max(l.h, Number.isFinite(g) ? g : -9) + 0.012));
+    }),
     section: { point: r3(cutP), normal: r3(ax) },
     crown: crownBest!.mo,
     roots: rootsBest!.mo,
@@ -953,7 +1019,7 @@ export function buildWisdom(m: Model, d: SurgeryDef, store: (type: 'f32' | 'u32'
       retractor,
     },
     measures,
-    measuresUntil: 'rootsOut',
+    measuresUntil: 'crownOut',
     needle: null,
     needles: needle.path ? [{ ...needle.path, label: 'Nerve block' }, { ...buccalAt, label: 'Cheek side' }].map((n) => ({ label: n.label, entry: r3(n.entry), tip: r3(n.tip), barrel: r3(n.barrel) })) : undefined,
     numb: numbedBy(m, side, q).filter((id) => id !== toothId),

@@ -119,7 +119,7 @@ export const ROOT_CANAL: SurgeryDef = {
         radius: 1.4,
         groups: [
           { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37] },
-          { label: 'Inferior alveolar nerve', color: 'orange', ids: [RISK_IAN] },
+          { label: 'Inferior alveolar nerve', color: 'red', ids: [RISK_IAN] },
           { label: 'Lingual nerve', color: 'green', ids: [RISK_LINGUAL] },
         ],
         context: LOWER_LEFT,

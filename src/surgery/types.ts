@@ -25,6 +25,8 @@ export interface SurgeryStep {
   scene: StepDef;
   /** structures at risk in this step (model ids): drawn red in the picture */
   atRisk?: string[];
+  /** the nerves at risk are drawn only with "See inside" (over an open wound they would look as if they lay in it) */
+  risksInside?: boolean;
   goal: string;
   actions: string;
   instruments: string[];

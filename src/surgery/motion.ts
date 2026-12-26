@@ -62,6 +62,8 @@ export interface PeelFrame {
 }
 /** Length over which the lifted tissue bends (cm): a soft roll, not a fold. */
 export const PEEL_BEND = 0.5;
+/** How much of the lift is gone once the flap lies folded back (the rest keeps its ends off the bone). */
+export const LIFT_OFF = 0.65;
 const sstep = (e0: number, e1: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
@@ -72,7 +74,7 @@ export const peelFront = (F: number, S: number) => S * (1 - sstep(0, 0.85, F));
 export const peelTurn = (F: number, turn: number) => turn * sstep(0, 0.75, F);
 /** Position of a flap point at progress F ∈ [0, 1]. The shader in SurgeryLayer.tsx (patch, `localHinge`) computes the
  *  same, so what the kit checks is what is shown. `lift`: on its
- *  way the freed part is also held off the bone by this much (over a ridge); gone again when the flap lies folded back. */
+ *  way the freed part is also held off the bone by this much (over a ridge); mostly gone again when the flap lies folded back. */
 export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: number, lift?: THREE.Vector3): THREE.Vector3 {
   const v = p.clone().sub(f.h);
   const s = v.dot(f.d), sf = peelFront(F, f.S), t = s - sf;
@@ -86,7 +88,7 @@ export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: numbe
     .addScaledVector(f.d, sf + Math.sin(phi) / k + rest * Math.cos(phi))
     .addScaledVector(e, (1 - Math.cos(phi)) / k + rest * Math.sin(phi))
     .add(w);
-  return lift ? q.addScaledVector(lift, sstep(0, 0.5 * PEEL_BEND, t) * (1 - sstep(0.6, 1, F))) : q;
+  return lift ? q.addScaledVector(lift, sstep(0, 0.5 * PEEL_BEND, t) * (1 - LIFT_OFF * sstep(0.6, 1, F))) : q;
 }
 
 const mixTo = (a: number, b: number, t: number) => a + (b - a) * t;

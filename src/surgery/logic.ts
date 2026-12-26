@@ -107,7 +107,8 @@ const readable = (id: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-/** The main steps as a visual guide (pictures on the atlas model); structures at risk are added in red. */
+/** The main steps as a visual guide (pictures on the atlas model); structures at risk are added in red (the lingual nerve in green: every nerve
+ *  of the lower jaw keeps its colour through all steps). */
 export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
   const { states } = walk(d);
   return {
@@ -128,10 +129,10 @@ export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
       : {}),
     steps: mainSteps(d).map((st) => {
       const shown = new Set(st.scene.groups.flatMap((g) => [...(g.ids ?? []), ...(g.fdi ?? [])] as (string | number)[]));
-      const risks = (st.atRisk ?? []).filter((x) => !shown.has(x) && !shown.has(fdiOf(x) ?? ''));
+      const risks = (st.atRisk ?? []).filter((x) => !(st.risksInside && x.includes('_nerve')) && !shown.has(x) && !shown.has(fdiOf(x) ?? ''));
       return {
         ...st.scene,
-        groups: [...st.scene.groups, ...risks.map((r) => ({ label: `${readable(r)} (at risk)`, color: 'red', ids: [r] }))],
+        groups: [...st.scene.groups, ...risks.map((r) => ({ label: `${readable(r)} (at risk)`, color: r.startsWith('lingual_nerve') ? 'green' : 'red', ids: [r] }))],
       };
     }),
   };

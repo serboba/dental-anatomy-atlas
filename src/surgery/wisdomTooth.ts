@@ -17,7 +17,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
   status: 'draft',
   title: 'Surgical removal of an impacted lower wisdom tooth (38)',
   summary:
-    'A lower wisdom tooth lies tipped forward against 37, under gum and bone. The gum is folded back towards the cheek, a little bone is taken off over the crown, and the tooth is cut in two at its neck: first the crown comes out, then the roots follow into the space it leaves.',
+    'A lower wisdom tooth lies on its side against 37, under gum and bone. The gum is folded back towards the cheek, a little bone is taken off over the crown, and the tooth is cut in two at its neck: first the crown comes out, then the roots follow into the space it leaves.',
 
   state: {
     plan: ['none', 'done'],
@@ -99,7 +99,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       atRisk: [IAN],
       scene: {
         title: 'Study the tooth and the nerve',
-        caption: 'The crown is tipped forward and locked behind 37; the roots end just above the nerve.',
+        caption: 'The tooth lies on its side, the crown locked behind 37; the roots end just above the nerve.',
         look: 'buccal@38',
         radius: 1.8,
         groups: [{ ...T38, label: '38 (impacted)' }, T37],
@@ -125,7 +125,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
         radius: 1.4,
         groups: [
           { label: 'Teeth going numb', color: 'blue', fdi: [31, 32, 33, 34, 35, 36, 37, 38] },
-          { label: 'Inferior alveolar nerve', color: 'orange', ids: [IAN] },
+          { label: 'Inferior alveolar nerve', color: 'red', ids: [IAN] },
           { label: 'Lingual nerve', color: 'green', ids: [LINGUAL] },
           { label: 'Buccal nerve', color: 'sky', ids: [BUCCAL] },
         ],
@@ -143,10 +143,11 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Scalpel, No. 15 blade', 'Cheek retractor'],
       risks: 'A cut that runs straight back or towards the tongue leaves the bone and can reach the lingual nerve; in some people it lies at the height of the bone crest or above it.',
       pearl: 'Behind the last molar the jaw turns outwards: feel the bone with a finger before you cut.',
+      risksInside: true,
       atRisk: [LINGUAL],
       scene: {
         title: 'Cut the gum',
-        caption: 'Along the margin of 37, then backwards and outwards to the cheek.',
+        caption: 'Along the margin of 37, then backwards and outwards to the cheek. “See inside” shows the lingual nerve on the tongue side.',
         look: 'occlusal+buccal@38',
         radius: 1.8,
         groups: [T37],
@@ -163,10 +164,11 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Periosteal elevator', 'Minnesota or Austin retractor'],
       risks: 'An instrument that slips to the tongue side can injure the lingual nerve.',
       pearl: 'A flap lifted cleanly with its periosteum bleeds less and heals better than a torn one.',
+      risksInside: true,
       atRisk: [LINGUAL],
       scene: {
         title: 'Fold the gum back',
-        caption: 'Gum and periosteum come off together. The bone over the tooth lies free.',
+        caption: 'Gum and periosteum come off together. The long dark edge is the free edge of the flap, not a second cut.',
         look: 'buccal+occlusal@38',
         radius: 1.8,
         groups: [T37],
@@ -183,6 +185,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Straight surgical handpiece', 'Round bur', 'Sterile saline'],
       risks: 'A bur that slips to the tongue side endangers the lingual nerve; one that slips forwards cuts into 37.',
       pearl: 'No air turbine: its air stream can blow into the tissue (surgical emphysema).',
+      risksInside: true,
       atRisk: [LINGUAL, 'lower_second_molar_tooth_left'],
       scene: {
         title: 'Uncover the crown',
@@ -203,6 +206,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Fissure bur', 'Straight surgical handpiece', 'Sterile saline', 'Straight elevator'],
       risks: 'Drilling right through can injure the lingual nerve on the tongue side or the nerve in the canal below.',
       pearl: 'Make the cut a little wider at the top. A crown piece that is wider at its lower end than at the top stays stuck.',
+      risksInside: true,
       atRisk: [LINGUAL, IAN],
       scene: {
         title: 'Cut the tooth in two',
@@ -223,6 +227,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Straight elevator', 'Forceps'],
       risks: 'Levering against 37 can loosen it or break its filling.',
       pearl: 'If the crown does not move, take off a little more bone or cut it again. Do not push harder.',
+      risksInside: true,
       atRisk: ['lower_second_molar_tooth_left'],
       scene: {
         title: 'Take out the crown',
@@ -243,6 +248,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Straight elevator', 'Cryer elevators', 'Forceps'],
       risks: 'Force towards the root tips can push them into the canal or through the thin bone on the tongue side. The jaw can break if too much force is used (rare). A small healthy tip that breaks off close to the nerve may be safer left; tell the patient.',
       pearl: 'Follow the curve of the roots: they come out the way they are bent.',
+      risksInside: true,
       atRisk: [IAN],
       scene: {
         title: 'Draw out the roots',
@@ -263,10 +269,11 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Curette', 'Bone file', 'Saline syringe', 'Suction'],
       risks: 'Scraping hard on the floor of the socket can injure the nerve just below it.',
       pearl: 'Flush the open socket with saline, not chlorhexidine: two patients died of an allergic reaction after this. A mouth rinse before surgery is another matter.',
+      risksInside: true,
       atRisk: [IAN],
       scene: {
         title: 'Clean the socket',
-        caption: 'Loose tissue and bone chips come out. Gently at the bottom: the nerve is close.',
+        caption: 'Loose tissue and bone chips come out. Gently at the bottom: the nerve is close (“See inside”).',
         look: 'occlusal+buccal@38',
         radius: 1.8,
         groups: [T37],
@@ -283,6 +290,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       instruments: ['Needle holder', 'Tissue forceps', 'Sutures', 'Scissors', 'Gauze'],
       risks: 'Deep stitches on the tongue side can catch the lingual nerve. The patient comes back at once for bleeding that does not stop under pressure, growing swelling, fever, or trouble swallowing or breathing.',
       pearl: 'Pain that starts again after one to four days suggests a dry socket. Smoking makes it more likely.',
+      risksInside: true,
       atRisk: [LINGUAL],
       scene: {
         title: 'Stitch the gum',

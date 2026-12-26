@@ -172,6 +172,8 @@ export const SURGERY_COLORS = {
   syringe: '#d8e4ec',
   gauze: '#f4f1ea',
   socket: '#9b3b36',
+  socketDeep: '#4a1916',
+  boneChip: '#ddd0b4',
   caries: '#5a3a1e',
   dentin: '#e0c48a',
   etchGel: '#2f7fd6',
