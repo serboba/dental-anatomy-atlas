@@ -7,5 +7,6 @@ import { ROOT_CANAL } from './rootCanal.ts';
 import { SIMPLE_EXTRACTION } from './simpleExtraction.ts';
 import { THIRD_MOLAR } from './thirdMolar.ts';
 import type { SurgeryDef } from './types';
+import { WISDOM_TOOTH } from './wisdomTooth.ts';
 
-export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL, CALDWELL_LUC, IMPLANT, APICAL];
+export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL, CALDWELL_LUC, IMPLANT, APICAL, WISDOM_TOOTH];

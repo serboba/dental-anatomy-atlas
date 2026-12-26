@@ -77,7 +77,23 @@ export interface SurgeryKit {
   /** the gingiva is drawn without these triangles; the tissue shell replaces them */
   gingiva?: { source: string; sourceTris: number; drop: BinRef };
   /** soft tissue shell: outer + inner layer and walls along its edges (cut edges included) */
-  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef; /** with hingeP/A: direction to the free edge + the flap's length there (vec4) — the flap peels off the bone (motion.ts peelPoint) */ hingeD?: BinRef; /** 0 at the shell's border → 1: it fades out into the face */ fade?: BinRef; };
+  tissue?: { pos: BinRef; tris: BinRef; flap: BinRef; bend: BinRef; raw: BinRef; owner: BinRef; /** full displacement of each vertex when the flap is raised (cm) */ peel: BinRef; /** its turn about the flap hinge (rad): the path it moves along */ turn: BinRef; /** optional per-vertex hinge (pivot, axis): a flap whose top edge curves (Caldwell-Luc) turns each column about its own piece of it */ hingeP?: BinRef; hingeA?: BinRef; /** with hingeP/A: direction to the free edge + the flap's length there (vec4) — the flap peels off the bone (motion.ts peelPoint) */ hingeD?: BinRef; /** 0 at the shell's border → 1: it fades out into the face */ fade?: BinRef; /** its normals, if they are not simply those of its triangles */ nrm?: BinRef; };
+  /** an impacted wisdom tooth taken out in pieces (with `section`, `crown`, `roots`) */
+  wisdom?: {
+    /** towards the operator: out of the mouth */
+    out: Vec3;
+    /** the wall of the opened space: what the bur took and the tooth's socket (raw = 1) */
+    cavity: { pos: BinRef; nrm: BinRef; raw: BinRef; tris: BinRef };
+    /** the cut face at the neck, on both pieces */
+    cap: { pos: BinRef; tris: BinRef };
+    /** the round bur's way over the bone */
+    bur: Vec3[];
+    /** the fissure bur crosses the neck along `across`, coming in from `from` */
+    kerf: { across: Vec3; from: Vec3; radius: number };
+    socket: Vec3;
+    elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
+    retractor: { p: Vec3; n: Vec3; along: Vec3; up?: boolean };
+  };
   /** a dental implant in a healed gap */
   implant?: {
     /** centre of the implant's platform (level with the ridge) and its axis, towards the crown */

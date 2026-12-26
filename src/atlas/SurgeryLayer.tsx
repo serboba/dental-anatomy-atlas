@@ -134,7 +134,7 @@ export function insideOut(g: THREE.BufferGeometry): boolean {
 /** Shader patch: a flat colour for back faces (cut surfaces), and optionally per-vertex removal (bone window:
  *  `aRemove` < uBone is drilled away), the flap motion (flap vertices turn about the hinge by `aTurn`, the free edge first) and a raw
  *  colour for the tissue's inner layer and cut walls. */
-function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean; localHinge?: boolean; seeOuter?: boolean; hole?: boolean }) {
+function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boolean; remove?: boolean; flap?: boolean; raw?: boolean; localHinge?: boolean; seeOuter?: boolean; hole?: boolean; kerf?: 'open' | 'face' }) {
   const u = {
     uBack: { value: new THREE.Color(opts.back) },
     uBone: { value: 0 },
@@ -142,11 +142,17 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
     uHinge: { value: new THREE.Vector3() },
     uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uPart: { value: 0 },
+    uLift: { value: new THREE.Vector3() },
     uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
     uSee: { value: 0 },
     uHoleP: { value: new THREE.Vector3() },
     uHoleD: { value: new THREE.Vector3(0, 1, 0) },
     uHoles: { value: new THREE.Vector4() },
+    uKerfP: { value: new THREE.Vector3() },
+    uKerfN: { value: new THREE.Vector3(0, 1, 0) },
+    uKerfX: { value: new THREE.Vector3(1, 0, 0) },
+    uKerfF: { value: new THREE.Vector3(0, 0, 1) },
+    uKerf: { value: new THREE.Vector3(0, -9, 0) },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
@@ -170,6 +176,17 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
         '#include <clipping_planes_fragment>\nvec3 hq = vHoleQ - uHoleP; float hy = dot(hq, uHoleD); float hr = length(hq - uHoleD * hy);\nif (hy < 0.5 && ((hr < uHoles.x && hy > -uHoles.y) || (hr < uHoles.z && hy > -uHoles.w))) discard;',
       );
     }
+    if (opts.kerf) {
+      // a saw cut across a tooth, open as far as the bur has come: half its width, how far across, how deep
+      vHead.push('varying vec3 vKerfQ;');
+      fHead.push('uniform vec3 uKerfP;', 'uniform vec3 uKerfN;', 'uniform vec3 uKerfX;', 'uniform vec3 uKerfF;', 'uniform vec3 uKerf;', 'varying vec3 vKerfQ;');
+      vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\nvKerfQ = position;');
+      const inCut = 'dot(kq, uKerfX) < uKerf.y && dot(kq, uKerfF) > uKerf.z';
+      fs = fs.replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>\nvec3 kq = vKerfQ - uKerfP;\n${opts.kerf === 'open' ? `if (abs(dot(kq, uKerfN)) < uKerf.x && ${inCut}) discard;` : `if (!(${inCut})) discard;`}`,
+      );
+    }
     if (opts.flap) {
       vHead.push(
         'attribute float aFlap;',
@@ -178,6 +195,7 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { back: string; flip?: boo
         'uniform vec3 uHinge;',
         'uniform vec3 uAxis;',
         'uniform float uF;',
+        'uniform vec3 uLift;',
         ...(opts.localHinge ? ['attribute vec3 aHingeP;', 'attribute vec3 aHingeA;', 'attribute vec4 aHingeD;', 'attribute float aFade;', 'varying float vFade;'] : []),
         `vec3 surgRot(vec3 v, float a) { vec3 ax = ${opts.localHinge ? 'aHingeA' : 'uAxis'}; return v * cos(a) + cross(ax, v) * sin(a) + ax * dot(ax, v) * (1.0 - cos(a)); }`,
         'varying float vSurgFlap;',
@@ -210,7 +228,7 @@ vFade = aFade;
 if (surgA > 0.0) {
   float pr = max(0.0, pt - ${PEEL_BEND.toFixed(4)});
   vec3 pe = cross(aHingeA, aHingeD.xyz);
-  transformed = aHingeP + aHingeD.xyz * (pf + sin(surgA) / pk + pr * cos(surgA)) + pe * ((1.0 - cos(surgA)) / pk + pr * sin(surgA)) + surgRot(pv - aHingeD.xyz * ps, surgA);
+  transformed = aHingeP + aHingeD.xyz * (pf + sin(surgA) / pk + pr * cos(surgA)) + pe * ((1.0 - cos(surgA)) / pk + pr * sin(surgA)) + surgRot(pv - aHingeD.xyz * ps, surgA) + uLift * (aBend * smoothstep(0.0, ${(0.5 * PEEL_BEND).toFixed(4)}, pt) * (1.0 - smoothstep(0.6, 1.0, uF)));
 }
 vSurgFlap = aFlap;`,
           );
@@ -235,7 +253,7 @@ vSurgFlap = aFlap;`,
     sh.vertexShader = vHead.join('\n') + '\n' + vs;
     sh.fragmentShader = fHead.join('\n') + '\n' + fs;
   };
-  mat.customProgramCacheKey = () => `surg-${!!opts.flip}-${!!opts.remove}-${!!opts.flap}-${!!opts.raw}-${!!opts.localHinge}-${!!opts.seeOuter}-${!!opts.hole}`;
+  mat.customProgramCacheKey = () => `surg-${!!opts.flip}-${!!opts.remove}-${!!opts.flap}-${!!opts.raw}-${!!opts.localHinge}-${!!opts.seeOuter}-${!!opts.hole}-${opts.kerf ?? ''}`;
   return u;
 }
 
@@ -455,11 +473,12 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       )}
       {kit.bone && <BonePatch loaded={loaded} cur={cur} />}
       {kit.tissue && kit.flap && <TissueShell loaded={loaded} cur={cur} />}
-      {nodes[kit.tooth.id] && kit.section && <ToothPieces kit={kit} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colors[kit.tooth.id] ?? colorOf(byId[kit.tooth.id])} />}
+      {nodes[kit.tooth.id] && kit.section && <ToothPieces loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colors[kit.tooth.id] ?? colorOf(byId[kit.tooth.id])} />}
       {nodes[kit.tooth.id] && kit.extraction && kit.whole && <ExtractedTooth kit={kit} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colors[kit.tooth.id] ?? colorOf(byId[kit.tooth.id])} />}
       {kit.incision.length >= 2 && <Incision kit={kit} cur={cur} rim={kit.extraction && nodes[kit.tooth.id] ? socketOf(kit, nodes).rim : undefined} />}
       {kit.sutures.length > 0 && <Sutures kit={kit} cur={cur} />}
-      {kit.bone && kit.section && <Bur loaded={loaded} cur={cur} />}
+      {kit.bone && kit.section && !kit.wisdom && <Bur loaded={loaded} cur={cur} />}
+      {kit.wisdom && <WisdomParts loaded={loaded} cur={cur} />}
       {kit.extraction && <Gauze ex={kit.extraction} cur={cur} />}
       {kit.extraction && nodes[kit.tooth.id] && <SocketLining kit={kit} nodes={nodes} cur={cur} />}
       {kit.restoration && nodes[kit.tooth.id] && <RestoredTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
@@ -622,16 +641,18 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       own.forEach((o, i) => new THREE.Color(o === 9 ? SURGERY_COLORS.debug : o >= 10 ? SURGERY_COLORS.debugPart2 : pal[o] ?? SURGERY_COLORS.debugNone).toArray(col, 3 * i));
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     }
-    g.computeVertexNormals();
+    if (kit.tissue!.nrm) g.setAttribute('normal', new THREE.BufferAttribute(arr(kit.tissue!.nrm) as Float32Array, 3));
+    else g.computeVertexNormals();
     return g;
   }, [kit, arr]);
   const { mat, u } = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: DEBUG ? 'white' : SURGERY_COLORS.mucosa, vertexColors: DEBUG, roughness: 0.55, side: THREE.DoubleSide, forceSinglePass: true });
-    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP, seeOuter: !!kit.antrum || !!kit.implant || !!kit.apical });
+    const u = patch(m, { back: SURGERY_COLORS.mucosaUnder, flap: true, raw: !DEBUG, localHinge: !!kit.tissue!.hingeP, seeOuter: !!kit.antrum || !!kit.implant || !!kit.apical || !!kit.wisdom });
     // every flap vertex turns about the hinge (the flap's base) by its own angle (aTurn), as the kit planned it
     const h0 = V(kit.flap!.hinge[0]);
     u.uHinge.value.copy(h0);
     u.uAxis.value.copy(V(kit.flap!.hinge[1]).sub(h0).normalize());
+    if (kit.wisdom) u.uLift.value.set(...kit.wisdom.out);
     return { mat: m, u };
   }, [kit]);
   useEffect(
@@ -666,28 +687,55 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
   return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={part} />;
 }
 
+/** How a cut across a tooth goes on: the bur comes from one side and opens it about three quarters deep; the rest breaks. */
+const kerfAt = (t: number, r: number) => ({ x: t <= 0 ? -9 : t >= 0.999 ? 9 : -1.05 * r + 2.15 * r * smooth01(0.1, 0.68, t), z: t >= 0.86 ? -9 : -0.5 * r });
+const KERF = 0.03;
+
 /** The tooth: whole until sectioned, then crown and roots as two clipped copies, each moving along the path
  *  the mechanics check proved collision-free. */
-function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
+function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
+  const { kit, arr } = loaded;
+  const ws = kit.wisdom;
   const n = useMemo(() => V(kit.section!.normal), [kit]);
   const p = useMemo(() => V(kit.section!.point), [kit]);
-  const make = () => {
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
-    patch(m, { back: SURGERY_COLORS.toothCut, flip: insideOut(geometry) });
-    return m;
-  };
-  const crownMat = useMemo(make, [color, geometry]);
-  const rootsMat = useMemo(make, [color, geometry]);
+  const faces = useMemo(() => {
+    if (!ws) return null;
+    // the cut faces (towards the cut on both pieces), with the pulp in the middle
+    const make = (up: number, k: number) => {
+      const a = (arr(ws.cap.pos) as Float32Array).slice(), v = new THREE.Vector3();
+      for (let i = 0; i < a.length; i += 3) v.set(a[i], a[i + 1], a[i + 2]).sub(p).multiplyScalar(k).add(p).addScaledVector(n, up).toArray(a, i);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+      g.setIndex(new THREE.BufferAttribute((arr(ws.cap.tris) as Uint32Array).slice(), 1));
+      g.computeVertexNormals();
+      return g;
+    };
+    return { crown: make(KERF, 1), roots: make(-KERF, 1), crownPulp: make(KERF - 0.003, 0.3), rootsPulp: make(-KERF + 0.003, 0.3) };
+  }, [ws, arr, n, p]);
+  const { crownMat, rootsMat, faceMat, pulpMat, us } = useMemo(() => {
+    const us: ReturnType<typeof patch>[] = [];
+    const make = () => {
+      const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
+      us.push(patch(m, { back: SURGERY_COLORS.toothCut, flip: insideOut(geometry), kerf: ws ? 'open' : undefined }));
+      return m;
+    };
+    const face = (c: string) => {
+      const m = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, side: THREE.DoubleSide, forceSinglePass: true });
+      us.push(patch(m, { back: c, kerf: 'face' }));
+      return m;
+    };
+    return { crownMat: make(), rootsMat: make(), faceMat: face(SURGERY_COLORS.dentin), pulpMat: face(SURGERY_COLORS.pulp), us };
+  }, [color, geometry, ws]);
   const crownPlane = useMemo(() => new THREE.Plane(), []);
   const rootsPlane = useMemo(() => new THREE.Plane(), []);
-  const crown = useRef<THREE.Mesh>(null);
-  const roots = useRef<THREE.Mesh>(null);
+  const crown = useRef<THREE.Group>(null);
+  const roots = useRef<THREE.Group>(null);
   useEffect(
     () => () => {
-      crownMat.dispose();
-      rootsMat.dispose();
+      for (const x of [crownMat, rootsMat, faceMat, pulpMat]) x.dispose();
+      if (faces) for (const g of Object.values(faces)) g.dispose();
     },
-    [crownMat, rootsMat],
+    [crownMat, rootsMat, faceMat, pulpMat, faces],
   );
   useFrame(() => {
     const c = cur.current;
@@ -696,8 +744,18 @@ function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry:
     const mC = whole > 0 && kit.whole ? poseAt(kit.whole, kit.whole.pivot, whole) : kit.crown ? poseAt(kit.crown, kit.crown.pivot, c.crownOut) : new THREE.Matrix4();
     const mR = whole > 0 && kit.whole ? poseAt(kit.whole, kit.whole.pivot, whole) : kit.roots ? poseAt(kit.roots, kit.roots.pivot, c.rootsOut) : new THREE.Matrix4();
     // a thin kerf opens while the bur cuts
-    const kerf = new THREE.Matrix4().makeTranslation(n.x * 0.012 * c.cut, n.y * 0.012 * c.cut, n.z * 0.012 * c.cut);
-    const mCk = kerf.clone().multiply(mC);
+    const k = ws ? 0 : 0.012 * c.cut;
+    const mCk = new THREE.Matrix4().makeTranslation(n.x * k, n.y * k, n.z * k).multiply(mC);
+    if (ws) {
+      const kf = kerfAt(c.cut, ws.kerf.radius);
+      for (const u of us) {
+        u.uKerfP.value.copy(p);
+        u.uKerfN.value.copy(n);
+        u.uKerfX.value.set(...ws.kerf.across);
+        u.uKerfF.value.set(...ws.kerf.from);
+        u.uKerf.value.set(KERF, kf.x, kf.z);
+      }
+    }
     if (crown.current) {
       crown.current.matrixAutoUpdate = false;
       crown.current.matrix.copy(mCk);
@@ -717,8 +775,16 @@ function ToothPieces({ kit, geometry, cur, color }: { kit: SurgeryKit; geometry:
   });
   return (
     <>
-      <mesh ref={crown} geometry={geometry} material={crownMat} raycast={() => null} userData={{ seen: 'crown' }} />
-      <mesh ref={roots} geometry={geometry} material={rootsMat} raycast={() => null} visible={false} userData={{ seen: 'roots' }} />
+      <group ref={crown}>
+        <mesh geometry={geometry} material={crownMat} raycast={() => null} userData={{ seen: 'crown' }} />
+        {faces && <mesh geometry={faces.crown} material={faceMat} raycast={() => null} userData={{ seen: 'crown' }} />}
+        {faces && <mesh geometry={faces.crownPulp} material={pulpMat} raycast={() => null} userData={{ seen: 'crown' }} />}
+      </group>
+      <group ref={roots} visible={false}>
+        <mesh geometry={geometry} material={rootsMat} raycast={() => null} userData={{ seen: 'roots' }} />
+        {faces && <mesh geometry={faces.roots} material={faceMat} raycast={() => null} userData={{ seen: 'roots' }} />}
+        {faces && <mesh geometry={faces.rootsPulp} material={pulpMat} raycast={() => null} userData={{ seen: 'roots' }} />}
+      </group>
     </>
   );
 }
@@ -2299,6 +2365,112 @@ function ApicalParts({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       </Tool>
       <Tool ref={plugger} seen="plugger">
         <Part name="microplugger.body" />
+      </Tool>
+      <Tool ref={elev} seen="elevator">
+        <Part name="molt.body" />
+      </Tool>
+      <Tool ref={retr} seen="retractor">
+        <Part name="retractor.body" />
+      </Tool>
+    </group>
+  );
+}
+
+/** The impacted wisdom tooth: the wall of the opened space (drilled bone, and the socket behind it), and the instruments. */
+function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
+  const { kit, arr } = loaded;
+  const ws = kit.wisdom!;
+  const f = useMemo(() => {
+    const D = V(ws.out), N = V(kit.section!.normal), P = V(kit.section!.point), X = V(ws.kerf.across), F = V(ws.kerf.from);
+    return { D, N, P, X, F, bur: new THREE.CatmullRomCurve3(ws.bur.map(V), false, 'centripetal'), socket: V(ws.socket), side: new THREE.Vector3().crossVectors(N, D).normalize() };
+  }, [ws, kit]);
+  const wall = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(arr(ws.cavity.pos) as Float32Array, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(arr(ws.cavity.nrm) as Float32Array, 3));
+    const raw = arr(ws.cavity.raw), a = new THREE.Color(SURGERY_COLORS.boneCut), b = new THREE.Color(SURGERY_COLORS.socket), c = new THREE.Color(), col = new Float32Array(raw.length * 3);
+    for (let i = 0; i < raw.length; i++) c.copy(a).lerp(b, 0.75 * raw[i]).toArray(col, 3 * i);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setIndex(new THREE.BufferAttribute(arr(ws.cavity.tris) as Uint32Array, 1));
+    return g;
+  }, [ws, arr]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), []);
+  useEffect(
+    () => () => {
+      wall.dispose();
+      mat.dispose();
+    },
+    [wall, mat],
+  );
+  const g = <T extends THREE.Object3D>() => useRef<T>(null); // eslint-disable-line react-hooks/rules-of-hooks
+  const cavity = g<THREE.Mesh>(), round = g<THREE.Group>(), spin = g<THREE.Group>(), saw = g<THREE.Group>(), sawSpin = g<THREE.Group>(), lever = g<THREE.Group>(), curette = g<THREE.Group>(), elev = g<THREE.Group>(), retr = g<THREE.Group>();
+  useFrame(({ clock }) => {
+    const c = cur.current, time = clock.elapsedTime, cu = c.curette ?? 0;
+    if (cavity.current) {
+      cavity.current.visible = c.bone > 0.001 && c.solid > 0.3;
+      setOpacity(mat, Math.max(0.12, solidity(c)));
+    }
+    if (round.current) {
+      round.current.visible = c.bone > 0.001 && c.bone < 0.985;
+      if (round.current.visible) {
+        round.current.position.copy(f.bur.getPoint(Math.min(1, c.bone / 0.96)));
+        round.current.quaternion.copy(toolQuat(f.D.clone().addScaledVector(f.side, -0.45).addScaledVector(f.N, 0.35).normalize(), f.N));
+        spin.current?.rotation.set(0, time * 18, 0);
+      }
+    }
+    const r = ws.kerf.radius;
+    if (saw.current) {
+      saw.current.visible = c.cut > 0.001 && c.cut < 0.76;
+      if (saw.current.visible) {
+        const k = kerfAt(c.cut, r), away = smooth01(0.68, 0.76, c.cut) + 1 - smooth01(0, 0.1, c.cut);
+        saw.current.position.copy(f.P).addScaledVector(f.X, Math.min(k.x, 1.05 * r) - 0.04).addScaledVector(f.F, -0.45 * r + 0.9 * away);
+        saw.current.quaternion.copy(toolQuat(f.F, f.N));
+        sawSpin.current?.rotation.set(0, time * 18, 0);
+      }
+    }
+    if (lever.current) {
+      // the straight elevator: twisted in the cut; under the crown; then behind it, drawing the roots forwards
+      const tw = c.cut > 0.76 && c.cut < 0.999, cr = c.crownOut > 0.001 && c.crownOut < 0.5, ro = c.rootsOut > 0.001 && c.rootsOut < 0.55;
+      lever.current.visible = tw || cr || ro;
+      if (lever.current.visible) {
+        const t = tw ? smooth01(0.76, 0.88, c.cut) : 1, m = ro ? poseAt(kit.roots!, kit.roots!.pivot, c.rootsOut) : new THREE.Matrix4();
+        const at = f.P.clone().addScaledVector(f.F, 0.62 * r + 0.8 * (1 - t)).addScaledVector(f.X, 0.3 * r).applyMatrix4(m);
+        if (cr) at.addScaledVector(f.F, 0.35 * c.crownOut);
+        lever.current.position.copy(at);
+        const turn = tw ? 0.5 * smooth01(0.88, 0.96, c.cut) : 0.5;
+        lever.current.quaternion.copy(toolQuat(f.F.clone().addScaledVector(f.X, 0.55).normalize(), f.N)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn));
+      }
+    }
+    if (curette.current) {
+      curette.current.visible = cu > 0.001 && cu < 0.999;
+      if (curette.current.visible) {
+        const inn = smooth01(0, 0.2, cu) * (1 - smooth01(0.86, 1, cu)), a = cu * 6 * Math.PI, q = 0.16 * inn;
+        curette.current.position.copy(f.socket).addScaledVector(f.D, 0.05 + 1.2 * (1 - inn)).addScaledVector(f.N, q * Math.cos(a)).addScaledVector(f.side, q * Math.sin(a));
+        curette.current.quaternion.copy(toolQuat(f.D.clone().addScaledVector(f.N, 0.5).addScaledVector(f.side, 0.2 * Math.sin(a)).normalize(), f.N.clone().negate()));
+      }
+    }
+    flapTools(c, ws, elev.current, retr.current, c.bone <= 0 && c.crownOut <= 0);
+  });
+  return (
+    <group>
+      <mesh ref={cavity} geometry={wall} material={mat} visible={false} raycast={() => null} userData={{ seen: 'cavity' }} />
+      <Tool ref={round} seen="bur">
+        <group ref={spin}>
+          <Part name="bur.round" />
+        </group>
+        <Part name="straight.body" ghost />
+      </Tool>
+      <Tool ref={saw} seen="saw">
+        <group ref={sawSpin}>
+          <Part name="bur.fissure" />
+        </group>
+        <Part name="straight.body" ghost />
+      </Tool>
+      <Tool ref={lever} seen="lever">
+        <Part name="elevator.body" />
+      </Tool>
+      <Tool ref={curette} seen="curette">
+        <Part name="curette.body" />
       </Tool>
       <Tool ref={elev} seen="elevator">
         <Part name="molt.body" />

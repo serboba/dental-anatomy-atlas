@@ -71,8 +71,9 @@ const sstep = (e0: number, e1: number, x: number) => {
 export const peelFront = (F: number, S: number) => S * (1 - sstep(0, 0.85, F));
 export const peelTurn = (F: number, turn: number) => turn * sstep(0, 0.75, F);
 /** Position of a flap point at progress F ∈ [0, 1]. The shader in SurgeryLayer.tsx (patch, `localHinge`) computes the
- *  same, so what the kit checks is what is shown. */
-export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: number): THREE.Vector3 {
+ *  same, so what the kit checks is what is shown. `lift`: on its
+ *  way the freed part is also held off the bone by this much (over a ridge); gone again when the flap lies folded back. */
+export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: number, lift?: THREE.Vector3): THREE.Vector3 {
   const v = p.clone().sub(f.h);
   const s = v.dot(f.d), sf = peelFront(F, f.S), t = s - sf;
   if (F <= 0 || t <= 0 || turn <= 0) return p.clone();
@@ -80,11 +81,12 @@ export function peelPoint(p: THREE.Vector3, f: PeelFrame, turn: number, F: numbe
   const phi = k * Math.min(t, PEEL_BEND), rest = Math.max(0, t - PEEL_BEND);
   const e = new THREE.Vector3().crossVectors(f.a, f.d);
   const w = v.addScaledVector(f.d, -s).applyAxisAngle(f.a, phi);
-  return f.h
+  const q = f.h
     .clone()
     .addScaledVector(f.d, sf + Math.sin(phi) / k + rest * Math.cos(phi))
     .addScaledVector(e, (1 - Math.cos(phi)) / k + rest * Math.sin(phi))
     .add(w);
+  return lift ? q.addScaledVector(lift, sstep(0, 0.5 * PEEL_BEND, t) * (1 - sstep(0.6, 1, F))) : q;
 }
 
 const mixTo = (a: number, b: number, t: number) => a + (b - a) * t;

@@ -104,5 +104,9 @@ export interface SurgeryDef {
   implant?: { tooth: number; neighbours: number[] };
   /** or root-end surgery (tools/surgery/apical.ts); `neighbours`: mesial, distal */
   apical?: { tooth: number; neighbours: number[] };
+  /** or an impacted lower wisdom tooth taken out in pieces (tools/surgery/wisdom.ts); `neighbours`: 37, 36 */
+  wisdom?: { tooth: number; neighbours: number[] };
+  /** what the step player says instead of its own words for an effect (src/atlas/player.ts) */
+  words?: Partial<Record<keyof VisualState, [string, string]>>;
   sources: { title: string; url: string }[];
 }
