@@ -13,6 +13,8 @@ const CATALOGUE: [RegExp, InstrumentInfo][] = [
   [/healing cap/i, { picture: 'healingcap', use: 'Closes the implant and shapes the gum around it until the crown is made.' }],
   [/ultrasonic root-end/i, { picture: 'ultrasonic', use: 'A bent tip, 3 mm long, that vibrates very fast. It reaches the canal from the cut end of the root.' }],
   [/micro-plugger/i, { picture: 'microplugger', use: 'A tiny blunt end, bent like the ultrasonic tip, that presses the cement into the root-end cavity.' }],
+  [/^sinus elevator/i, { picture: 'microplugger', use: 'Blunt and bent. It slides along the bone under the lining and lifts it without cutting. (Drawn with the shape of a plugger.)' }],
+  [/small plugger/i, { picture: 'microplugger', use: 'A blunt end that brings the grains into place and settles them lightly.' }],
   [/contra-angle handpiece/i, { picture: 'highspeed', use: 'Its head is set at an angle to reach back teeth. For implants it turns slowly and with force, flushed with sterile saline.' }],
   [/scalpel/i, { picture: 'scalpel', use: 'The small curved No. 15 blade cuts mucosa and periosteum down to the bone in one stroke.' }],
   [/periosteal elevator/i, { picture: 'molt', use: 'Its flat blade slides on the bone and lifts gum and periosteum together, in one layer.' }],

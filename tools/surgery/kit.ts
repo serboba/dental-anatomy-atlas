@@ -43,7 +43,7 @@ export interface KitReport {
 
 export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport> {
   const m = model ?? (await Model.load());
-  if (d.extraction || d.restoration || d.endo || d.antrum || d.implant || d.apical || d.wisdom || d.sectioned) {
+  if (d.extraction || d.restoration || d.endo || d.antrum || d.implant || d.apical || d.wisdom || d.sectioned || d.lift) {
     const bin = new Bin();
     const store = (type: 'f32' | 'u32', data: ArrayLike<number>) => bin.add(type, data);
     const r = d.extraction
@@ -52,6 +52,8 @@ export async function buildKit(d: SurgeryDef, model?: Model): Promise<KitReport>
         ? (await import('./endo.ts')).buildEndo(m, d, store)
         : d.antrum
           ? (await import('./antrum.ts')).buildAntrum(m, d, store)
+        : d.lift
+          ? (await import('./lift.ts')).buildLift(m, d, store)
         : d.implant
           ? (await import('./implant.ts')).buildImplant(m, d, store)
         : d.apical

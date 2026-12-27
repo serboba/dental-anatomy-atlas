@@ -68,8 +68,8 @@ export interface StepDef {
   view?: GuideView;
   /** what else stays visible as faint context (default: bones + teeth see-through) */
   context?: Partial<Record<SystemId, Visibility>>;
-  /** leave the upper jaw out altogether (looking down on a lower tooth, its see-through shapes lie in front) */
-  omit?: 'upper';
+  /** leave one jaw out altogether (looking down on a lower tooth or up at an upper one, its see-through shapes lie in front) */
+  omit?: 'upper' | 'lower';
   /** frame the camera on these groups only (default: all) */
   frameOn?: number[];
   /** look from this anatomical direction instead of `view`: "buccal@38", "lingual+occlusal@36", "left" (src/anatomy/frame.ts) */
@@ -98,6 +98,10 @@ export interface GuideSurgery {
   visual: VisualState[];
   /** this procedure's own words for a movement: [while it goes on, while it goes back] */
   words?: Partial<Record<keyof VisualState, [string, string]>>;
+  /** where each injection goes, in order */
+  injections?: string[];
+  /** per step: opens looking through the bone */
+  inside?: boolean[];
   /** per step: what the operator does (shown under "Step details") */
   notes?: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string }[];
 }
@@ -470,6 +474,7 @@ export interface Guide {
 /** The upper jaw with its teeth, the bones behind it, and the hyoid (it floats behind the lower teeth). */
 const UPPER_BONES = ['Maxilla', 'Palatine bone', 'Vomer', 'Ethmoid bone', 'Sphenoid bone', 'Zygomatic bone', 'Hyoid bone'];
 const isUpper = (s: Manifest['structures'][number]) => (s.fdi ? s.fdi < 30 : UPPER_BONES.includes(s.base));
+const isLower = (s: Manifest['structures'][number]) => (s.fdi ? s.fdi > 30 : ['Mandible', 'Hyoid bone'].includes(s.base));
 
 /** Turn names / FDI numbers into model ids. Unknown names are reported in dev and skipped. */
 export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
@@ -504,7 +509,7 @@ export function resolveGuides(m: Manifest, defs: GuideDef[] = GUIDES): Guide[] {
         if (/\(at risk\)$/.test(g.label) && !first.label.includes('(')) first.label += ' (at risk)';
         groups.splice(k, 1);
       }
-      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, jaw: st.jaw, cut: st.cut && { x: st.cut.x, ids: new Set(m.structures.filter((x) => st.cut!.bases.includes(x.base)).map((x) => x.id)) }, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, omit: st.omit && new Set(m.structures.filter(isUpper).map((x) => x.id)), groups, colorOf, landmarkColor };
+      return { title: st.title, caption: st.caption, view: st.view ?? 'frontLeft', look: st.look, camera: st.camera, radius: st.radius, frameOn: st.frameOn, jaw: st.jaw, cut: st.cut && { x: st.cut.x, ids: new Set(m.structures.filter((x) => st.cut!.bases.includes(x.base)).map((x) => x.id)) }, context: st.context ?? { bones: 'ghost', teeth: 'ghost' }, omit: st.omit && new Set(m.structures.filter(st.omit === 'upper' ? isUpper : isLower).map((x) => x.id)), groups, colorOf, landmarkColor };
     }),
   }));
 }

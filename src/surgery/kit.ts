@@ -107,7 +107,10 @@ export interface SurgeryKit {
     u: Vec3;
     rims: number[][];
     /** the crown (the model's own, from its neck up) on its neck out of the implant */
-    crown: { pos: BinRef; tris: BinRef };
+    crown?: { pos: BinRef; tris: BinRef };
+    /** share of the length that lies in bone, when the hole opens into the sinus (sinus lift); the implant then gets a
+     *  flat cover screw and the gum is closed over it */
+    wall?: number;
     /** where instruments leave the mouth */
     out: Vec3;
     /** the periosteal elevator along its way (tip, out of the bone, along the bone to the free edge); the retractor */
@@ -226,6 +229,25 @@ export interface SurgeryKit {
     /** the rubber dam sheet (triangles, indexed) */
     dam: { pos: BinRef; tris: BinRef };
   };
+  /** sinus lift: the sinus (its surface is the lining; `rise` = how far each point is raised, `delay` = how late), the oval
+   *  window and its wall, the graft grains (x, y, z, radius; in the order they are packed), the collagen membrane over the
+   *  window, and the way of the elevator's tip under the lining */
+  lift?: {
+    sinus: { pos: BinRef; tris: BinRef; rise: BinRef; delay: BinRef };
+    volumeMl: number;
+    window: { centre: Vec3; normal: Vec3; u: Vec3; v: Vec3; a: number; b: number };
+    wall: { pos: BinRef; tris: BinRef };
+    grains: BinRef;
+    cover: { pos: BinRef; tris: BinRef };
+    way: Vec3[];
+    /** grains on the cheek side of the implant (1): left out when looking inside, so that the implant shows */
+    front: BinRef;
+    /** the old floor of the sinus, along the arch */
+    floorLine: Vec3[];
+    /** label places: the raised lining, the sinus */
+    roof: Vec3;
+    air: Vec3;
+  };
   /** Caldwell-Luc: the (derived, schematic) maxillary sinus, the bony window into it, its wall, and the root tip
    *  (local mesh, its resting place on the sinus floor, and its way out: to just behind the window, then out) */
   antrum?: {
@@ -250,6 +272,8 @@ export interface SurgeryKit {
   checks: KitCheck[];
   stats: Record<string, number>;
   /** per main step: the camera chosen by the visibility search for each screen type, and what must be seen */
+  /** the camera while looking through the bone ("See inside"), when it is not the step's own direction */
+  inside?: { phone: View; desktop: View };
   views?: {
     phone: View;
     desktop: View;
@@ -320,6 +344,12 @@ export interface VisualState {
   retro?: number;
   /** root-end surgery: the cavity filled */
   retrofill?: number;
+  /** sinus lift: the lining raised off the floor (0 → 1), and lifted by a breath to test it */
+  lift?: number;
+  /** sinus lift: graft packed (0.5 = the inner half, before the implant) */
+  graft?: number;
+  /** sinus lift: collagen membrane laid over the window */
+  cover?: number;
   /** implant: the pilot drill, down and out again */
   drill?: number;
   /** implant: the wider drills, one after the other */
@@ -369,10 +399,13 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['resect', 3.8],
   ['retro', 3.8],
   ['retrofill', 4.2],
+  ['lift', 5.0],
   ['drill', 4.0],
   ['widen', 7.5],
   ['fixture', 4.5],
   ['cap', 2.6],
+  ['graft', 3.6],
+  ['cover', 2.0],
   ['healed', 1.6],
   ['crown', 3.6],
 ];

@@ -316,6 +316,15 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
     const [c, n] = [kit.apical.cut.centre, kit.apical.cut.normal].map((v) => new THREE.Vector3(...v));
     items.push({ key: 'operated', p: c.addScaledVector(n, -0.22), className: 'atlas-guide-label', content: `Root of ${byId[kit.tooth.id]?.fdi}` });
   }
+  // sinus lift: what the coloured surfaces are, while planning and while looking through the bone
+  if (kit?.lift && vis) {
+    const name = (key: string, at: Vec3, color: string, content: string) =>
+      items.push({ key, p: new THREE.Vector3(...at), className: 'atlas-guide-label', content: (<><span className="atlas-dot" style={{ background: color }} />{content}</>) });
+    if (vis.healed || (p.seeThrough && p.canSee)) {
+      if (vis.lift) name('lining', kit.lift.roof, SURGERY_COLORS.sinusLining, 'Raised lining');
+      else name('sinus', kit.lift.air, SURGERY_COLORS.sinusAir, 'Maxillary sinus');
+    } else if (planning) name('sinus', kit.lift.air, SURGERY_COLORS.sinusAir, 'Maxillary sinus');
+  }
   // distances measured on the model: while planning, and while looking through the bone
   const measured = useMemo(
     () =>
@@ -329,7 +338,7 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
   );
   const looking = p.seeThrough && p.canSee;
   const over = (!!kit?.measuresUntil && !!vis?.[kit.measuresUntil]) || (!planning && !!kit?.measuresFrom && !vis?.[kit.measuresFrom]);
-  return <LabelLayer items={[...items, ...(looking ? nerves : []), ...((looking || planning) && !over ? measured : [])]} covered />;
+  return <LabelLayer items={[...items, ...(looking && !kit?.lift ? nerves : []), ...((looking || planning) && !over ? measured : [])]} covered />;
 }
 
 function Scene() {
@@ -813,7 +822,11 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const v = viewPose((ov >= 0 ? kitView.alt?.[cls]?.[ov] : undefined) ?? kitView[cls], layout);
       target = new THREE.Vector3(...v.target);
       pos = new THREE.Vector3(...v.position);
-      if (looking && kit?.kit.measures) {
+      if (looking && kit?.kit.inside) {
+        const w = viewPose(kit.kit.inside[cls], layout);
+        target.set(...w.target);
+        pos.set(...w.position);
+      } else if (looking && kit?.kit.measures) {
         // looking through the bone: the same direction, moved and stepped back so that what is measured is in the picture too
         const box = new THREE.Box3().setFromPoints([target, ...kit.kit.measures.filter((x) => !x.planOnly).flatMap((x) => [new THREE.Vector3(...x.a), new THREE.Vector3(...x.b)])]);
         const back = pos.clone().sub(target), centre = box.getCenter(new THREE.Vector3());

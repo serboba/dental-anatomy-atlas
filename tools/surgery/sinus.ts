@@ -18,6 +18,9 @@ export interface SinusOpts {
   /** the sinus ends in front at this plane (point + normal pointing forward along the arch): it reaches the canine
    *  region at most (the incisor region has no sinus) */
   front?: { point: THREE.Vector3; normal: THREE.Vector3 };
+  /** a tooth lost long ago: its place counts as bone, and the sinus has grown down into it, to the height `floor`.
+   *  `surface`: the bone's outer surface with the socket closed (walls are measured to it) */
+  lost?: { id: string; floor: number; surface: MeshBVH };
 }
 
 export interface Sinus {
@@ -39,9 +42,9 @@ export function deriveSinus(m: Model, o: SinusOpts): Sinus {
   const sx = o.side === 'left' ? 1 : -1;
   const maxId = `maxilla_${o.side}`;
   const mb = m.bvh(maxId);
-  const teeth = m.structures.filter((s) => s.fdi && [1, 2].includes(Math.floor(s.fdi / 10)) && s.side === o.side).map((s) => m.bvh(s.id));
+  const teeth = m.structures.filter((s) => s.fdi && [1, 2].includes(Math.floor(s.fdi / 10)) && s.side === o.side && s.id !== o.lost?.id).map((s) => m.bvh(s.id));
   // the body of the maxilla (left side; mirrored for the right)
-  const X0 = 0.6, X1 = 4.2, Y0 = 0.9, Y1 = 4.2, Z0 = -0.4, Z1 = 4.4;
+  const X0 = 0.6, X1 = 4.2, Y0 = o.lost ? 0.5 : 0.9, Y1 = 4.2, Z0 = -0.4, Z1 = 4.4;
   const nx = Math.round((X1 - X0) / h), ny = Math.round((Y1 - Y0) / h), nz = Math.round((Z1 - Z0) / h);
   const idx = (i: number, j: number, k: number) => (k * ny + j) * nx + i;
   const P = (i: number, j: number, k: number) => new THREE.Vector3(sx * (X0 + (i + 0.5) * h), Y0 + (j + 0.5) * h, Z0 + (k + 0.5) * h);
@@ -68,15 +71,21 @@ export function deriveSinus(m: Model, o: SinusOpts): Sinus {
   };
   const inMax = columns([mb]);
   const inTooth = columns(teeth);
+  const lostB = o.lost ? m.bvh(o.lost.id) : null;
+  const inLost = lostB ? columns([lostB]) : null;
+  const surface = o.lost?.surface ?? mb;
   const tmp = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
   let occ = new Float32Array(N);
   for (let k = 0; k < nz; k++)
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) {
         const q = idx(i, j, k);
-        if (!inMax[q] || inTooth[q]) continue;
+        if (inTooth[q]) continue;
         const p = P(i, j, k);
-        mb.closestPointToPoint(p, tmp);
+        // (the lost tooth and the thin gap round it are bone now)
+        if (!inMax[q] && !(lostB && (inLost![q] || (p.y > o.lost!.floor && (lostB.closestPointToPoint(p, tmp), tmp.distance < 0.06))))) continue;
+        if (o.lost && p.y < o.lost.floor) continue;
+        surface.closestPointToPoint(p, tmp);
         if (tmp.distance < WALL) continue;
         if (o.front && p.clone().sub(o.front.point).dot(o.front.normal) > 0) continue;
         let nearRoot = false;

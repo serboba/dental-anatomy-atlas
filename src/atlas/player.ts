@@ -97,6 +97,9 @@ const WORDS: Record<Key, [string, string]> = {
   resect: ['The root is cut, the tip lifted out', 'The tip is back'],
   retro: ['The canal is hollowed out', 'The canal is as before'],
   retrofill: ['Cement is pressed in, bit by bit', 'The cement is taken out'],
+  lift: ['The lining is raised', 'The lining sinks back'],
+  graft: ['The graft is packed', 'The graft comes out'],
+  cover: ['The membrane is laid on', 'The membrane comes off'],
   drill: ['The pilot drill goes down to its mark', 'The pilot hole is closed'],
   widen: ['Wider drills, one after the other', 'The hole is narrow again'],
   fixture: ['The implant is screwed in', 'The implant is turned back out'],
@@ -105,7 +108,11 @@ const WORDS: Record<Key, [string, string]> = {
   crown: ['Cap off, crown on', 'The crown comes off'],
   retrieve: ['The root tip is lifted out', 'The root tip goes back'],
 };
-export function phaseText(t: number, words?: Partial<Record<Key, [string, string]>>): string {
+export function phaseText(t: number, words?: Partial<Record<Key, [string, string]>>, injections?: string[]): string {
   const p = player.phases.find((x) => t < x.start + x.dur) ?? player.phases[player.phases.length - 1];
+  if (p?.key === 'needle' && injections && p.to > p.from) {
+    const k = Math.min(injections.length - 1, Math.floor(ease((t - p.start) / p.dur) * injections.length));
+    return `${k + 1} of ${injections.length}: ${injections[k]}`;
+  }
   return p ? (words?.[p.key] ?? WORDS[p.key])[p.to > p.from ? 0 : 1] : '';
 }

@@ -100,6 +100,10 @@ export interface PlanViews {
   dirOk?: (dir: THREE.Vector3) => boolean;
   /** never closer than a sphere of this radius (cm) filling the picture */
   minRadius?: number | ((step: number) => number);
+  /** how far up from below the camera may look (upper jaw: from the open mouth); share of the way straight up. Default 0.3 */
+  fromBelow?: number;
+  /** directions tried, evenly over the sphere (default 160) */
+  tries?: number;
   store: (type: 'f32' | 'u32', data: ArrayLike<number>) => BinRef;
 }
 
@@ -109,7 +113,7 @@ export function resolvedGuide(m: Model, d: SurgeryDef) {
   return resolveGuides(manifest, [toGuide(d)])[0];
 }
 
-export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, dirOk, minRadius = 0, store }: PlanViews) {
+export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidIds, dirOk, minRadius = 0, fromBelow = 0.3, tries = 160, store }: PlanViews) {
   const checks: Check[] = [];
   const guide = resolvedGuide(m, d);
   const states = walk(d).states;
@@ -192,12 +196,12 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
 
   // ---- the camera search
   const DIRS: THREE.Vector3[] = [];
-  for (let k = 0; k < 160; k++) {
-    const y = 1 - (k / 159) * 2, r = Math.sqrt(1 - y * y), th = k * 2.399963;
-    if (y > -0.3) DIRS.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
+  for (let k = 0; k < tries; k++) {
+    const y = 1 - (k / (tries - 1)) * 2, r = Math.sqrt(1 - y * y), th = k * 2.399963;
+    if (y > -fromBelow) DIRS.push(new THREE.Vector3(Math.cos(th) * r, y, Math.sin(th) * r));
   }
   const PASS = 1.15;
-  const MULT = [0.5, 0.6, 0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
+  const MULT = tries > 160 ? [0.5, 0.55, 0.6, 0.67, 0.74, 0.82, 0.9, 1.0, 1.15, 1.35, 1.6, 1.9, 2.3, 2.8] : [0.5, 0.6, 0.8, 1.0, 1.3, 1.7, 2.2, 2.9];
   const authored = (i: number) => {
     const gs = guide.steps[i];
     return new THREE.Vector3(...((gs.look ? parseDir(gs.look, centres) : null) ?? GUIDE_DIRS[gs.view])).normalize();

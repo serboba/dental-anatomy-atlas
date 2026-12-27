@@ -12,7 +12,7 @@ import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
 import { bump, ease, inside as insideOf, player, inside, solidity, stateAt, timeline } from './player';
 import { guideLayout, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
-import { LIFT_OFF, PEEL_BEND, SPLIT_AT, bedAt, bladeAt, extractionPose, fixtureAt, kerfPass, poseAt, sectionedPose } from '../surgery/motion';
+import { LIFT_OFF, PEEL_BEND, SPLIT_AT, bedAt, bladeAt, extractionPose, fixtureAt, kerfPass, liftAt, poseAt, sectionedPose } from '../surgery/motion';
 import { Part, Tool, preloadInstruments, toolQuat, useStudio } from './instruments';
 import { socketShape, trimGum, type SocketShape } from './socket';
 import { accessCavity, fillingCavity, glass } from './access';
@@ -307,6 +307,9 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
     const forward = step === prevStep.current + 1;
     prevStep.current = step;
     Object.assign(player, timeline(prev, target), { moved: false, canSee: target.solid > 0.5 || (!!kit.endo && (target.dam ?? 0) > 0.5 && Math.min(prev.xray ?? 0, target.xray ?? 0) < 0.5) });
+    // steps that happen behind the bone open looking through it (not while the pictures are measured: ?seen)
+    const ins = activeGuide?.surgery?.inside;
+    if (ins && !new URLSearchParams(location.search).has('seen')) player.seeThrough = ins[step];
     const still = SHOT_MODE && !new URLSearchParams(location.search).has('anim');
     const play = forward && player.total > 0 && !still && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     player.playing = play;
@@ -491,6 +494,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.restoration && nodes[kit.tooth.id] && <RestoredTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.endo && nodes[kit.tooth.id] && <EndoTooth loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.antrum && <Antrum loaded={loaded} cur={cur} />}
+      {kit.lift && <LiftParts loaded={loaded} cur={cur} />}
       {kit.implant && <ImplantParts loaded={loaded} cur={cur} />}
       {kit.apical && nodes[kit.tooth.id] && <ApicalParts loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.measures && <Measures kit={kit} cur={cur} />}
@@ -548,6 +552,8 @@ function setHoles(u: ReturnType<typeof patch>, kit: SurgeryKit, c: VisualState) 
   const [a, b] = bedAt(im.drills, c).holes;
   const d = (h?: { k: number; depth: number }) => (h ? [im.drills[h.k], Math.max(0.001, h.depth * im.length)] : [0, 0]);
   u.uHoles.value.set(d(a)[0], d(a)[1], d(b)[0], d(b)[1]);
+  // the implant's shoulder is a little wider than the last drill and level with the ridge: it cuts its own rim
+  if (im.wall && (c.fixture ?? 0) > 0.9) u.uHoles.value.set(im.radius - 0.002, 0.06, d(a)[0], d(a)[1]);
 }
 
 /** Bone, gingiva and the lower teeth: see-through before the surgery starts, solid in the surgical view. The
@@ -697,7 +703,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       // the gum heals round the healing cap: a round opening is left where it stood
       u.uHoleP.value.set(...kit.implant.top);
       u.uHoleD.value.set(...kit.implant.dir);
-      u.uHoles.value.set((c.cap ?? 0) > 0.5 && c.flap < 0.02 ? GUM_RING : 0, 1, 0, 0);
+      u.uHoles.value.set((c.cap ?? 0) > 0.5 && !kit.implant.wall && c.flap < 0.02 ? GUM_RING : 0, 1, 0, 0);
     }
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
@@ -2172,8 +2178,8 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       return g;
     };
     const crown = new THREE.BufferGeometry();
-    crown.setAttribute('position', new THREE.BufferAttribute(arr(im.crown.pos) as Float32Array, 3));
-    crown.setIndex(new THREE.BufferAttribute(arr(im.crown.tris) as Uint32Array, 1));
+    crown.setAttribute('position', new THREE.BufferAttribute(im.crown ? (arr(im.crown.pos) as Float32Array) : new Float32Array(0), 3));
+    if (im.crown) crown.setIndex(new THREE.BufferAttribute(arr(im.crown.tris) as Uint32Array, 1));
     crown.computeVertexNormals();
     return { a: bed(), b: bed(), crown };
   }, [im, arr, K]);
@@ -2183,6 +2189,8 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       plan: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.implantPlan, roughness: 0.4, metalness: 0.1 }),
       crown: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.toothEnamel, roughness: 0.28, side: THREE.DoubleSide, forceSinglePass: true }),
       tip: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.8, roughness: 0.3 }),
+      screw: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.25, roughness: 0.45 }),
+      slot: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steelDark, metalness: 0.2, roughness: 0.7 }),
       collar: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.mucosaUnder, roughness: 0.6, side: THREE.DoubleSide, forceSinglePass: true }),
     }),
     [],
@@ -2207,10 +2215,13 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       const a = (i / K) * 2 * Math.PI, c = Math.cos(a) * r, s = Math.sin(a) * r;
       const at = (j: number, y: number) => p.setXYZ(j, ...v.copy(f.top).addScaledVector(f.u, c).addScaledVector(f.w, s).addScaledVector(f.dir, y).toArray());
       at(i, im.rims[k][i]);
-      at(K + i, Math.min(im.rims[k][i], -L));
-      at(2 * K + i, Math.min(im.rims[k][i], -L));
+      // (through into the sinus: no floor any more, and walls only as high as the bone)
+      const thru = !!im.wall && L >= im.wall * im.length, y = thru ? -im.wall! * im.length : -L;
+      at(K + i, Math.min(im.rims[k][i], y));
+      if (thru) p.setXYZ(2 * K + i, ...v.copy(f.top).addScaledVector(f.dir, y).toArray());
+      else at(2 * K + i, Math.min(im.rims[k][i], y));
     }
-    p.setXYZ(3 * K, ...v.copy(f.top).addScaledVector(f.dir, -L - 0.05).toArray());
+    p.setXYZ(3 * K, ...v.copy(f.top).addScaledVector(f.dir, im.wall && L >= im.wall * im.length ? -im.wall * im.length : -L - 0.05).toArray());
     p.needsUpdate = true;
     g.computeVertexNormals();
     g.computeBoundingSphere();
@@ -2267,7 +2278,7 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       setOpacity(mats.crown, 1 - 0.55 * player.see);
     }
     if (collar.current) {
-      collar.current.visible = (c.cap ?? 0) > 0.5 && c.flap < 0.02;
+      collar.current.visible = !im.wall && (c.cap ?? 0) > 0.5 && c.flap < 0.02;
       setOpacity(mats.collar, solid);
     }
     flapTools(c, im, elev.current, retr.current, !(c.drill ?? 0));
@@ -2284,7 +2295,18 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
         <Part name="implant.body" />
       </group>
       <group ref={cap} visible={false} userData={{ seen: 'cap' }}>
-        <Part name="healingcap.body" />
+        {im.wall ? (
+          <group>
+            <mesh position={[0, 0.01, 0]} material={mats.screw} raycast={() => null}>
+              <cylinderGeometry args={[0.2, 0.215, 0.05, 40]} />
+            </mesh>
+            <mesh position={[0, 0.0355, 0]} material={mats.slot} raycast={() => null}>
+              <cylinderGeometry args={[0.07, 0.07, 0.002, 6]} />
+            </mesh>
+          </group>
+        ) : (
+          <Part name="healingcap.body" />
+        )}
       </group>
       <group ref={crown} visible={false} userData={{ seen: 'crown' }}>
         <mesh geometry={geos.crown} material={mats.crown} raycast={() => null} />
@@ -2304,8 +2326,8 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
               <group key={b} ref={(el) => void (bits.current[i] = el)} visible={false}>
                 <Part name={b} />
                 {/* its point: cuts a little deeper than the last mark */}
-                <mesh rotation={[Math.PI, 0, 0]} position={[0, -0.024, 0]} material={mats.tip} raycast={() => null}>
-                  <coneGeometry args={[im.drills[i] * 0.97, 0.05, 24]} />
+                <mesh rotation={[Math.PI, 0, 0]} position={[0, -0.024, 0]} material={mats.screw} raycast={() => null}>
+                  <coneGeometry args={[im.drills[i] * 0.8, 0.05, 24, 1, true]} />
                 </mesh>
               </group>
             ))}
@@ -2330,6 +2352,180 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       </Tool>
       <Tool ref={retr} seen="retractor">
         <Part name="retractor.body" />
+      </Tool>
+    </group>
+  );
+}
+
+/** Sinus lift: the lining (the sinus surface, raised off the floor as `lift` goes on), the bare bone behind it, the wall of the
+ *  window, the graft grains in the order they are packed, the collagen membrane, and the instruments of these steps. */
+function LiftParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
+  const { kit, arr } = loaded;
+  const L = kit.lift!;
+  const f = useMemo(() => {
+    const w = L.window, g = arr(L.grains) as Float32Array;
+    return {
+      c: V(w.centre), n: V(w.normal), u: V(w.u), v: V(w.v),
+      base: arr(L.sinus.pos) as Float32Array, rise: arr(L.sinus.rise) as Float32Array, delay: arr(L.sinus.delay) as Float32Array,
+      grains: g, front: arr(L.front) as Uint32Array, N: g.length / 4, way: new THREE.CatmullRomCurve3(L.way.map(V), false, 'centripetal'),
+    };
+  }, [L, arr]);
+  const geos = useMemo(() => {
+    const mk = (p: Float32Array, t: BinRef) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+      g.setIndex(new THREE.BufferAttribute(arr(t) as Uint32Array, 1));
+      g.computeVertexNormals();
+      return g;
+    };
+    const lining = mk(f.base.slice(), L.sinus.tris);
+    // the part that is raised: the same surface, drawn on its own when looking through the bone
+    const tent = new THREE.BufferGeometry(), all = arr(L.sinus.tris) as Uint32Array, some: number[] = [];
+    for (let k = 0; k < all.length; k += 3) if (f.rise[all[k]] > 0.02 && f.rise[all[k + 1]] > 0.02 && f.rise[all[k + 2]] > 0.02) some.push(all[k], all[k + 1], all[k + 2]);
+    tent.setAttribute('position', lining.getAttribute('position'));
+    tent.setAttribute('normal', lining.getAttribute('normal'));
+    // its edge fades out where the lining meets the part that stayed on the bone
+    const fade = new Float32Array(4 * f.rise.length).fill(1);
+    f.rise.forEach((r, k) => (fade[4 * k + 3] = smooth01(0.02, 0.22, r)));
+    tent.setAttribute('color', new THREE.BufferAttribute(fade, 4));
+    tent.setIndex(some);
+    const floor = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L.floorLine.map(V)), 80, 0.008, 6);
+    return { lining, tent, floor, bare: mk(f.base, L.sinus.tris), wall: mk(arr(L.wall.pos) as Float32Array, L.wall.tris), cover: mk(arr(L.cover.pos) as Float32Array, L.cover.tris), grain: new THREE.IcosahedronGeometry(1, 0) };
+  }, [L, arr, f]);
+  const mats = useMemo(
+    () => ({
+      lining: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.sinusLining, roughness: 0.45, side: THREE.DoubleSide, forceSinglePass: true }),
+      tent: new THREE.MeshStandardMaterial({ vertexColors: true, color: SURGERY_COLORS.sinusLining, roughness: 0.5, side: THREE.DoubleSide, forceSinglePass: true, transparent: true, depthWrite: false }),
+      bare: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.boneCut, roughness: 0.85, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }),
+      floor: new THREE.MeshBasicMaterial({ color: SURGERY_COLORS.measure, transparent: true, opacity: 0, depthTest: false, depthWrite: false }),
+      wall: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.boneCut, roughness: 0.8, side: THREE.DoubleSide }),
+      steel: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.steel, metalness: 0.7, roughness: 0.3 }),
+      graft: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.graft, roughness: 0.9, flatShading: true }),
+      cover: new THREE.MeshStandardMaterial({ color: SURGERY_COLORS.collagen, emissive: SURGERY_COLORS.collagen, emissiveIntensity: 0.22, roughness: 0.95, side: THREE.DoubleSide, forceSinglePass: true, transparent: true }),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      for (const x of [...Object.values(geos), ...Object.values(mats)]) x.dispose();
+    },
+    [geos, mats],
+  );
+  const tint = useMemo(() => ({ lining: new THREE.Color(SURGERY_COLORS.sinusLining), air: new THREE.Color(SURGERY_COLORS.sinusAir), graft: new THREE.Color(SURGERY_COLORS.graft), bone: new THREE.Color(SURGERY_COLORS.bone) }), []);
+  const tent = useRef<THREE.Mesh>(null), lining = useRef<THREE.Mesh>(null), bare = useRef<THREE.Mesh>(null), wall = useRef<THREE.Mesh>(null), cover = useRef<THREE.Mesh>(null), grains = useRef<THREE.InstancedMesh>(null);
+  const bur = useRef<THREE.Group>(null), spin = useRef<THREE.Group>(null), raiser = useRef<THREE.Group>(null), plugger = useRef<THREE.Group>(null);
+  const last = useRef({ lift: 0, graft: -1 });
+  const floor = useRef<THREE.Mesh>(null);
+  const Y = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+  /** an angled instrument working through the window: tip at p, neck out through the middle of the oval, handle to the front */
+  const through = (g: THREE.Group, p: THREE.Vector3) => {
+    g.position.copy(p);
+    const y = f.c.clone().addScaledVector(f.n, 0.15).sub(p).normalize(), z = f.u.clone().addScaledVector(f.v, -0.35);
+    z.addScaledVector(y, -z.dot(y)).normalize();
+    g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z));
+  };
+  useFrame(({ clock }) => {
+    const c = cur.current, time = clock.elapsedTime;
+    const up = c.lift ?? 0, gr = c.graft ?? 0, cv = c.cover ?? 0, see = Math.max(insideOf(c), 1 - c.solid), open = c.bone > 0.001;
+    if (lining.current) {
+      if (Math.abs(up - last.current.lift) > 1e-4) {
+        last.current.lift = up;
+        const p = geos.lining.getAttribute('position') as THREE.BufferAttribute, a = p.array as Float32Array;
+        for (let k = 0; k < f.rise.length; k++) if (f.rise[k] > 0) a[3 * k + 1] = f.base[3 * k + 1] + f.rise[k] * liftAt(f.delay[k], up);
+        p.needsUpdate = true;
+        geos.lining.computeVertexNormals();
+      }
+      lining.current.visible = see > 0.02 || open;
+      setOpacity(mats.lining, 1 - 0.72 * see);
+      mats.lining.depthWrite = see < 0.02;
+      mats.lining.color.copy(tint.lining).lerp(tint.air, see);
+    }
+    if (tent.current) {
+      tent.current.visible = up > 0.001 && see > 0.02;
+      mats.tent.opacity = 0.6 * see * smooth01(0, 0.1, up);
+    }
+    if (floor.current) {
+      mats.floor.opacity = 0.9 * (c.healed ? 0 : c.solid < 0.5 ? (c.xray ?? 0) : player.see);
+      floor.current.visible = mats.floor.opacity > 0.01;
+    }
+    if (bare.current) bare.current.visible = c.solid > 0.5 && see < 0.5 && c.bone > 0.5 && up > 0.001;
+    if (wall.current) wall.current.visible = c.solid > 0.5 && c.bone > 0.97 && c.flap > 0.01 && see < 0.5;
+    if (grains.current) {
+      const m = grains.current;
+      m.visible = gr > 0.001;
+      const h = c.healed ?? 0, open = 1 - Math.max(h, (c.fixture ?? 0) > 0.001 ? see : 0), key = gr + 10 * h + 100 * open;
+      if (Math.abs(key - last.current.graft) > 1e-4) {
+        last.current.graft = key;
+        const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+        for (let k = 0; k < f.N; k++) {
+          // each grain comes in from the window when its turn has come
+          // (between two steps none stays on its way)
+          const t = Math.abs(gr - 0.5) < 1e-3 ? +(k / f.N < 0.5) : smooth01(k / f.N - 0.03, k / f.N, gr * 1.03 - 0.0301 + (gr >= 1 ? 0.01 : 0));
+          const p = new THREE.Vector3(f.grains[4 * k], f.grains[4 * k + 1], f.grains[4 * k + 2]);
+          if (t < 1) p.lerp(f.c, 1 - t);
+          q.setFromEuler(e.set(k * 1.7, k * 2.3, k));
+          m.setMatrixAt(k, M.compose(p, q, new THREE.Vector3(1, 0.8, 1.15).multiplyScalar(t <= 0 ? 0 : f.grains[4 * k + 3] * (1 + 0.6 * h) * (f.front[k] ? open : 1))));
+        }
+        m.instanceMatrix.needsUpdate = true;
+      }
+      mats.graft.color.copy(tint.graft).lerp(tint.bone, c.healed ?? 0);
+    }
+    if (cover.current) {
+      cover.current.visible = cv > 0.001 && (c.healed ?? 0) < 0.5 && see < 0.5;
+      cover.current.position.copy(f.n).multiplyScalar(0.9 * (1 - smooth01(0, 0.85, cv)));
+      mats.cover.opacity = smooth01(0, 0.25, cv);
+    }
+    if (bur.current) {
+      const g = bur.current;
+      g.visible = c.bone > 0.001 && c.bone < 0.999;
+      if (g.visible) {
+        const th = time * 7;
+        g.position.copy(f.c).addScaledVector(f.u, L.window.a * c.bone * Math.cos(th)).addScaledVector(f.v, L.window.b * c.bone * Math.sin(th)).addScaledVector(f.n, -0.02);
+        // (held from the front, so that the window stays in sight)
+        g.quaternion.setFromUnitVectors(Y, f.n.clone().multiplyScalar(0.7).add(f.u).addScaledVector(f.v, -0.3).normalize());
+        spin.current?.rotation.set(0, time * 20, 0);
+      }
+    }
+    if (raiser.current) {
+      const g = raiser.current;
+      g.visible = up > 0.001 && up < 0.999;
+      if (g.visible) through(g, f.way.getPointAt(smooth01(0, 0.96, up)));
+    }
+    if (plugger.current) {
+      const g = plugger.current, going = (gr > 0.001 && gr < 0.499) || (gr > 0.501 && gr < 0.999);
+      g.visible = going;
+      if (going) {
+        const k = Math.min(f.N - 1, Math.max(0, Math.round(gr * f.N) - 20));
+        const p = new THREE.Vector3(f.grains[4 * k], f.grains[4 * k + 1], f.grains[4 * k + 2]);
+        through(g, f.c.clone().lerp(p, 0.5 + 0.4 * Math.sin(time * 5)));
+      }
+    }
+  });
+  return (
+    <group>
+      <mesh ref={bare} geometry={geos.bare} material={mats.bare} raycast={() => null} userData={{ seen: 'lining' }} />
+      <mesh ref={lining} geometry={geos.lining} material={mats.lining} raycast={() => null} renderOrder={2} userData={{ seen: 'lining' }} />
+      <mesh ref={tent} geometry={geos.tent} material={mats.tent} raycast={() => null} renderOrder={3} userData={{ seen: 'lining' }} />
+      <mesh ref={floor} geometry={geos.floor} material={mats.floor} raycast={() => null} renderOrder={11} />
+      <mesh ref={wall} geometry={geos.wall} material={mats.wall} raycast={() => null} userData={{ seen: 'window' }} />
+      <instancedMesh ref={grains} args={[geos.grain, mats.graft, f.N]} frustumCulled={false} raycast={() => null} userData={{ seen: 'graft' }} />
+      <mesh ref={cover} geometry={geos.cover} material={mats.cover} raycast={() => null} userData={{ seen: 'cover' }} />
+      <Tool ref={bur} seen="bur">
+        <group ref={spin}>
+          <Part name="bur.round" />
+        </group>
+        <Part name="straight.body" />
+      </Tool>
+      <Tool ref={raiser} seen="raiser">
+        <group scale={1.35}>
+          <Part name="microplugger.body" />
+          <mesh scale={[0.085, 0.022, 0.12]} material={mats.steel} raycast={() => null}>
+            <sphereGeometry args={[1, 24, 12]} />
+          </mesh>
+        </group>
+      </Tool>
+      <Tool ref={plugger} seen="plugger">
+        <Part name="microplugger.body" />
       </Tool>
     </group>
   );

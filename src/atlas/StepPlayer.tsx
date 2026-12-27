@@ -9,7 +9,7 @@ export function StepPlayer() {
   const p = usePlayer();
   const { activeGuide } = useAtlas();
   if (!p.total && !p.canSee) return null;
-  const now = phaseText(p.t, activeGuide?.surgery?.words);
+  const now = phaseText(p.t, activeGuide?.surgery?.words, activeGuide?.surgery?.injections);
   const atEnd = p.t >= p.total - 0.001;
   const seek = (t: number) => {
     p.playing = false;

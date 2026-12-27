@@ -11,7 +11,7 @@ export function jawGum(m: Model, jaw: 'upper' | 'lower', alsoDrop: Set<number>) 
   const g = m.geometries.get('gingiva')!;
   const p = g.getAttribute('position'), ix = g.getIndex()!;
   const cen = Object.entries(m.toothCentres()).map(([k, v]) => ({ upper: Math.floor(+k / 10) <= 2, c: new THREE.Vector3(...v) }));
-  const drop: number[] = [], keep: number[] = [];
+  const drop: number[] = [], mine: number[] = [];
   const c = new THREE.Vector3(), v = new THREE.Vector3();
   for (let t = 0; t < ix.count / 3; t++) {
     if (alsoDrop.has(t)) {
@@ -24,8 +24,28 @@ export function jawGum(m: Model, jaw: 'upper' | 'lower', alsoDrop: Set<number>) 
     let best = cen[0];
     for (const x of cen) if (x.c.distanceToSquared(c) < best.c.distanceToSquared(c)) best = x;
     if (best.upper !== (jaw === 'upper')) drop.push(t);
-    else keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
+    else mine.push(t);
   }
+  // crumbs the split leaves floating in the air (a bit of the other jaw's gum nearer to one of these teeth) go too
+  const at = new Map<string, number>(), up: number[] = [];
+  const node = (i: number) => {
+    const key = v.fromBufferAttribute(p, i).toArray().map((x) => x.toFixed(4)).join();
+    if (!at.has(key)) at.set(key, up.push(up.length) - 1);
+    return at.get(key)!;
+  };
+  const root = (x: number) => {
+    while (up[x] !== x) x = up[x] = up[up[x]];
+    return x;
+  };
+  const corner = mine.map((t) => [0, 1, 2].map((k) => node(ix.getX(3 * t + k))));
+  for (const [a, b, d] of corner) up[root(b)] = root(a), up[root(d)] = root(a);
+  const size = new Map<number, number>();
+  for (const [a] of corner) size.set(root(a), (size.get(root(a)) ?? 0) + 1);
+  const keep: number[] = [];
+  mine.forEach((t, k) => {
+    if (size.get(root(corner[k][0]))! < 150) drop.push(t);
+    else keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
+  });
   return { drop, keep, sourceTris: ix.count / 3 };
 }
 

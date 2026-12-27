@@ -169,6 +169,9 @@ export function bedAt(drills: number[], vs: { drill?: number; widen?: number }):
   if (c.hole > 0) holes.unshift({ k: i + 1, depth: c.hole });
   return { holes, tool: { k: i + 1, tip: c.tip } };
 }
+/** Sinus lift: how far a point of the lining is raised (0…1) when the whole lift has come to `t`; points far from the window
+ *  (`delay` → 1) follow later. */
+export const liftAt = (delay: number, t: number): number => sstep(0.62 * delay, 0.62 * delay + 0.38, t);
 /** The implant on its way in: height above its place (cm) and turns still to go (0.8 mm per turn once it bites). */
 export function fixtureAt(t: number, length: number): { up: number; turn: number } {
   const up = t < 0.22 ? mixTo(length + 1.1, length, sstep(0, 0.22, t)) : length * (1 - sstep(0.22, 0.92, t));

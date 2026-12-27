@@ -254,6 +254,18 @@ Replaces the old `third-molar` (kept hidden). Everything is built as height maps
 - Trap: the model's teeth are three nested surfaces (outer, dentin, pulp): inside tests must use the outer one only.
 - Trap: `dirOk` in `planViews` that is too strict leaves no camera and the build stops (`Cannot read … 'view'`).
 
+### Sinus lift at 26 with an implant (`tools/surgery/lift.ts`, 2026-12-27)
+- **Lost tooth**: 26 is taken away, the ridge closed and rounded; `deriveSinus(… lost)` lets the sinus grow down into its place and is then nudged so
+  that exactly 4.0 mm of bone are left (the voxel grid alone gives 3.7 or 4.2).
+- **Window**: searched on the cheek wall (≥ 1.5 mm from the roots, lower edge 2–4 mm above the floor, under the flap, thin bone). Jaw triangles that
+  would hang in the opening are removed.
+- **Lining**: every point of the sinus surface has a `rise` and a `delay` (distance from the window); `liftAt` in `src/surgery/motion.ts` is the shared maths.
+- **Graft**: real grains (instanced), inner side first; grains between the implant and the viewer (`front`) are left out in "See inside".
+- **See inside**: `kit.inside` is a camera of its own (straight from the cheek); steps with `inside: true` open that way (not under `?seen`).
+- **Cameras** for steps 1, 2, 4, 5, 7, 9, 10, 11 are set by hand in the builder. `seen`: all ✓ but step 2 on the phone (two of three
+  needles a little smaller than the limit; looked at, readable).
+- `jawGum` (`common.ts`) now drops loose crumbs under 150 triangles; the older kits get this when they are rebuilt.
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

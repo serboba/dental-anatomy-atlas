@@ -27,6 +27,8 @@ export interface SurgeryStep {
   atRisk?: string[];
   /** the nerves at risk are drawn only with "See inside" (over an open wound they would look as if they lay in it) */
   risksInside?: boolean;
+  /** the step opens with "See inside" on: what it does happens behind the bone */
+  inside?: boolean;
   goal: string;
   actions: string;
   instruments: string[];
@@ -104,6 +106,8 @@ export interface SurgeryDef {
   antrum?: { tooth: number; teeth: number[] };
   /** or a dental implant in a healed gap (tools/surgery/implant.ts) in place of `tooth` */
   implant?: { tooth: number; neighbours: number[] };
+  /** or a sinus lift through the cheek wall, with an implant, in place of `tooth` (tools/surgery/lift.ts) */
+  lift?: { tooth: number; neighbours: number[] };
   /** or root-end surgery (tools/surgery/apical.ts); `neighbours`: mesial, distal */
   apical?: { tooth: number; neighbours: number[] };
   /** or an impacted lower wisdom tooth taken out in pieces (tools/surgery/wisdom.ts); `neighbours`: 37, 36 */
@@ -112,5 +116,7 @@ export interface SurgeryDef {
   sectioned?: { tooth: number; neighbours: number[]; first: 'mesial' | 'distal' };
   /** what the step player says instead of its own words for an effect (src/atlas/player.ts) */
   words?: Partial<Record<keyof VisualState, [string, string]>>;
+  /** where each injection goes, in order (shown by the player while it is given) */
+  injections?: string[];
   sources: { title: string; url: string }[];
 }

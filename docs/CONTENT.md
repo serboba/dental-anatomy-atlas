@@ -434,3 +434,16 @@ went through the pictures (scalpel path, cut faces, depth of the cut, labels). N
 - 3D: 11 mm from the biting surface to the fork is measured on this model only.
 - Also changed on 2026-12-27 in the published wisdom tooth text: trouble breathing or swallowing and heavy bleeding now say "call the
   emergency services" instead of "come back at once".
+
+## Sinus lift with an implant, 26 (2026-12-27) — draft, waiting for the owner
+Text in `src/surgery/sinusLift.ts`. An AI reviewer (not a clinician) read the text against open sources; its corrections are in (height of the artery
+with little bone left, when to contact the clinic, emergency signs, antibiotics, size of tears, short implants, source titles). A second AI
+reviewer went through the pictures. No clinician has seen it yet. StatPearls and the full Cochrane text could not be opened. **Please check:**
+- implant in the same session with 4 mm of bone; the limits between small lift, short implant and this operation (sources differ);
+- tears: membrane up to about 10 mm, larger ones stopped and repeated after some weeks (expert survey);
+- antibiotics: presented as disputed; 6 months of healing before the crown; membrane over the window: benefit unclear (said in the text);
+- three injections (behind the molars, cheek side, palate); the implant is closed with a flat screw under the gum;
+- from general teaching, not found in the sources read: fever and eye signs in the emergency line, the width of the bone, the lining moving
+  with the breath, the order of lifting, no nose-blowing and no straws for 1 to 2 weeks;
+- instruments (`src/surgery/instruments.ts`): the sinus elevator is drawn with the shape of a plugger (said there);
+- 3D: sinus, 4 mm of bone, lining and graft are schematic; the window's lower edge is about 2 mm above the floor (the text says about 3 mm).

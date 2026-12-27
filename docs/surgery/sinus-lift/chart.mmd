@@ -1,0 +1,28 @@
+---
+title: "Sinus lift with an implant (26)"
+---
+stateDiagram-v2
+  s0: Not yet assessed
+  s1: Planned
+  s2: Numb
+  s3: Flap raised
+  s4: Window open
+  s5: Lining raised
+  s6: Bed prepared
+  s7: Inner side grafted
+  s8: Implant placed
+  s9: Graft complete, window covered
+  s10: Closed, healing
+  s11: Healed: ready for the crown
+  [*] --> s0
+  s0 --> s1: plan on the scan
+  s1 --> s2: numb the area
+  s2 --> s3: raise the flap
+  s3 --> s4: open the window
+  s4 --> s5: lift the lining
+  s5 --> s6: drill the bed
+  s6 --> s7: fill the inner side
+  s7 --> s8: place the implant
+  s8 --> s9: fill up and cover
+  s9 --> s10: close the flap
+  s10 --> s11: six months later
