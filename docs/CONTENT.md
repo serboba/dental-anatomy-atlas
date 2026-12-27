@@ -420,3 +420,17 @@ way out past the gum, nerve colours (nerves only with "See inside" while operati
 - first stitch right behind 37, one or two further back; warning signs to come back for; check after about a week;
 - 3D: the tooth of the model was moved clear of the nerves earlier; distances (1.2 mm to the nerve in the jaw, about 5 mm to the lingual
   nerve) are those of this model, not typical values. In people the lingual nerve is often closer.
+
+## Lower first molar taken out by dividing its roots, 36 (2026-12-27) — draft, waiting for the owner
+Text in `src/surgery/sectionedMolar.ts`. An AI reviewer (not a clinician) read the text against open sources; its corrections are in (emergency signs,
+throat protection, testing the anaesthesia, where the elevator rests, ibuprofen, dry-socket timing, source titles). A second AI reviewer
+went through the pictures (scalpel path, cut faces, depth of the cut, labels). No clinician has seen it yet. The textbook in the source list
+(Hupp) could not be opened: nothing was checked against it. **Please check:**
+- the version shown is without a flap; many textbooks lift a small envelope flap and take off a little crestal bone (said in the text);
+- back half first, then the front half (sources differ; said in the text);
+- no source found: forcing the split breaks the crown off above the roots; a smooth round tip means complete and a flat break means a
+  piece is left; a forgotten tip can stop healing; chips can become infected; pushing towards the tip can drive a piece deeper; a stitch
+  only with a flap, a gaping wound or lasting bleeding; probing the gum to test the anaesthesia;
+- 3D: 11 mm from the biting surface to the fork is measured on this model only.
+- Also changed on 2026-12-27 in the published wisdom tooth text: trouble breathing or swallowing and heavy bleeding now say "call the
+  emergency services" instead of "come back at once".

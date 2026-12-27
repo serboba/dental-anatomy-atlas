@@ -18,6 +18,7 @@ import type { SurgeryDef } from '../../src/surgery/types.ts';
 import type { Model } from '../scene/model.ts';
 import type { Check } from './field.ts';
 import { lowerGum } from './common.ts';
+import { BINS, bladeWay, dropInside, gumMargin, recutBone, type ToothShape } from './socket.ts';
 import { insideOf, obstacle, planNeedle } from './mechanics.ts';
 import { curveTarget, geoArrays, planViews, resolvedGuide, surfaceTarget, type Part, type Target } from './views.ts';
 
@@ -164,47 +165,13 @@ export function buildExtraction(m: Model, d: SurgeryDef, store: (type: 'f32' | '
   // turned so that the root tip faces the cheek side (where the operator looks from)
   const inspect = { axis: r3(mesial), degrees: ax.clone().negate().applyAxisAngle(mesial, THREE.MathUtils.degToRad(80)).dot(buccal) > 0 ? 80 : -80 };
 
-  // ---- the gum margin all round the neck: where the tooth surface meets the gingiva, highest point per direction
-  const gumBvh = m.bvh('gingiva');
-  const BINS = 48;
-  const top: (THREE.Vector3 | null)[] = new Array(BINS).fill(null);
-  const ang = (p: THREE.Vector3) => {
-    const r = p.clone().sub(pivot).projectOnPlane(ax);
-    return Math.atan2(r.dot(mesial), r.dot(buccal));
-  };
+  // ---- the gum margin all round the neck
+  const shape: ToothShape = { pts, pivot, ax, buccal, mesial, bvh: toothBvh, inside: inTooth, box: tBox };
+  const { polar, have, ang } = gumMargin(shape, m.bvh('gingiva'));
+  const { loop } = gumMargin(shape, m.bvh('gingiva'), true); // (the cut's line without stray points)
+  const blade = bladeWay(loop, shape, [toothBvh, ...nbs.map((n) => n.bvh)]);
+  checks.push({ layer: 'mechanics', what: `the scalpel goes round the neck of ${spec.tooth} without passing through a crown`, ok: blade.hits === 0 && blade.worst > -0.03, value: blade.hits, unit: `of ${blade.places} places through a crown` });
   const tmp = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-  for (const p of pts) {
-    if (!gumBvh.closestPointToPoint(p, tmp, 0, 0.04)) continue;
-    const b = ((Math.floor(((ang(p) + Math.PI) / (2 * Math.PI)) * BINS) % BINS) + BINS) % BINS;
-    if (!top[b] || hOf(p) > hOf(top[b]!)) top[b] = p.clone();
-  }
-  const have = top.filter(Boolean).length;
-  // fill gaps from the neighbouring bins (radius and height interpolated), then smooth the height a little
-  const polar = top.map((p) => (p ? { r: p.clone().sub(pivot).projectOnPlane(ax).length(), h: hOf(p) } : null));
-  for (let b = 0; b < BINS; b++) {
-    if (polar[b]) continue;
-    let i = 1;
-    while (!polar[(b - i + BINS) % BINS] && i < BINS) i++;
-    let j = 1;
-    while (!polar[(b + j) % BINS] && j < BINS) j++;
-    const A = polar[(b - i + BINS) % BINS], B = polar[(b + j) % BINS];
-    if (A && B) polar[b] = { r: A.r + ((B.r - A.r) * i) / (i + j), h: A.h + ((B.h - A.h) * i) / (i + j) };
-  }
-  const loop: THREE.Vector3[] = [];
-  // starting distal, round the cheek side first (the blade's way), then the tongue side
-  for (let k = 0; k < BINS && polar.every(Boolean); k++) {
-    const b = (k + BINS / 4) % BINS;
-    const h = (polar[(b + BINS - 1) % BINS]!.h + 2 * polar[b]!.h + polar[(b + 1) % BINS]!.h) / 4;
-    const a = ((b + 0.5) / BINS) * 2 * Math.PI - Math.PI;
-    const dirR = buccal.clone().multiplyScalar(Math.cos(a)).add(mesial.clone().multiplyScalar(Math.sin(a)));
-    // drawn on the gum's edge as seen: straight down onto the gingiva just outside the tooth (the papillae between
-    // the teeth stand higher than where the tooth meets the gum)
-    const base = pivot.clone().addScaledVector(dirR, polar[b]!.r + 0.025);
-    const hit = gumBvh.raycastFirst(new THREE.Ray(base.clone().addScaledVector(ax, hMax + 0.2), ax.clone().negate()), THREE.DoubleSide);
-    const hh = hit ? hOf(hit.point) : -Infinity;
-    loop.push(hh > h - 0.3 && hh < h + 0.5 ? hit!.point.clone().addScaledVector(ax, 0.01) : pivot.clone().addScaledVector(ax, h).addScaledVector(dirR, polar[b]!.r + 0.012));
-  }
-  if (loop.length) loop.push(loop[0].clone());
   checks.push({ layer: 'region', what: `gum margin found all round the neck of ${spec.tooth} (the release cut runs in the sulcus, no flap)`, ok: have >= BINS * 0.6 && loop.length > 0, value: (100 * have) / BINS, unit: '% of directions touch the gum' });
 
   // ---- instruments and gauze
@@ -226,67 +193,10 @@ export function buildExtraction(m: Model, d: SurgeryDef, store: (type: 'f32' | '
   const gauzeGeo = new THREE.SphereGeometry(1, 20, 12);
   gauzeGeo.applyMatrix4(new THREE.Matrix4().makeBasis(V(gauze.axes[0]), V(gauze.axes[2]), V(gauze.axes[1])).setPosition(V(gauze.centre)));
 
-  // ---- the socket. The model has none: the bone's and the gum's surfaces run straight through the tooth. Their
-  // triangles inside the tooth are dropped, and the hole is lined with the root's own surface below the gum margin,
-  // turned inside out (a socket has the shape of its root), set 0.4 mm outside it (the ligament space) — hidden by the bone and gum while the tooth is in.
-  const dropInside = (id: string) => {
-    const g = m.geometries.get(id)!;
-    const p = g.getAttribute('position'), ix = g.getIndex()!;
-    const drop: number[] = [], keep: number[] = [];
-    const box = tBox.clone().expandByScalar(0.02);
-    for (let t = 0; t < ix.count / 3; t++) {
-      const vs = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(p, ix.getX(3 * t + k)));
-      const c = vs[0].clone().add(vs[1]).add(vs[2]).divideScalar(3);
-      if (box.containsPoint(c) && inTooth(c)) drop.push(t);
-      else keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
-    }
-    return { drop, keep, sourceTris: ix.count / 3 };
-  };
-  // the bone is coarse (its triangles are mm across): the ones touching the tooth are dropped and replaced by finer
-  // pieces — split where they cross the tooth's surface — keeping only the pieces outside it: a clean socket opening
+  // ---- the socket (socket.ts)
   const marginH0 = loop.length ? Math.min(...loop.map(hOf)) : hMin + (hMax - hMin) * 0.6;
-  const mandCut = (() => {
-    const g = m.geometries.get('mandible')!;
-    const p = g.getAttribute('position'), ix = g.getIndex()!;
-    const drop: number[] = [], keep: number[] = [], pieces: number[] = [];
-    const box = tBox.clone().expandByScalar(0.1);
-    // the socket: the tooth's volume widened by 0.5 mm (the ligament space; and the bone mesh's slivers along the root)
-    const out = (q: THREE.Vector3) => !(box.containsPoint(q) && (inTooth(q) || toothBvh.closestPointToPoint(q, tmp, 0, 0.05) !== null));
-    const refine = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, depth: number) => {
-      const cen = a.clone().add(b).add(c).divideScalar(3);
-      const ins = [a, b, c, cen].map((q) => !out(q));
-      const size = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
-      const far = !ins.some(Boolean) && (toothBvh.closestPointToPoint(cen, tmp, 0, size)?.distance ?? Infinity) > size;
-      if (far) return void pieces.push(...a.toArray(), ...b.toArray(), ...c.toArray());
-      if (ins.every(Boolean)) return;
-      if (depth === 0 || size < 0.025) {
-        if (!ins[3]) pieces.push(...a.toArray(), ...b.toArray(), ...c.toArray());
-        return;
-      }
-      const ab = a.clone().lerp(b, 0.5), bc = b.clone().lerp(c, 0.5), ca = c.clone().lerp(a, 0.5);
-      refine(a, ab, ca, depth - 1);
-      refine(ab, b, bc, depth - 1);
-      refine(ca, bc, c, depth - 1);
-      refine(ab, bc, ca, depth - 1);
-    };
-    for (let t = 0; t < ix.count / 3; t++) {
-      const vs = [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(p, ix.getX(3 * t + k)));
-      const tb = new THREE.Box3().setFromPoints(vs);
-      const cen = vs[0].clone().add(vs[1]).add(vs[2]).divideScalar(3);
-      const size = Math.max(vs[0].distanceTo(vs[1]), vs[1].distanceTo(vs[2]), vs[2].distanceTo(vs[0]));
-      const touches = tb.intersectsBox(box) && ([cen, ...vs].some((q) => !out(q)) || (toothBvh.closestPointToPoint(cen, tmp, 0, size) !== null));
-      // deep in the bone (more than 2 mm below the gum margin) nothing is seen: the coarse rule (centre inside) will do
-      const deep = Math.max(...vs.map(hOf)) < marginH0 - 0.2;
-      if (!touches || (deep && out(cen))) {
-        keep.push(ix.getX(3 * t), ix.getX(3 * t + 1), ix.getX(3 * t + 2));
-        continue;
-      }
-      drop.push(t);
-      if (!deep) refine(vs[0], vs[1], vs[2], 5);
-    }
-    return { drop, keep, pieces, sourceTris: ix.count / 3 };
-  })();
-  const gumCut = dropInside('gingiva');
+  const mandCut = recutBone(m.geometries.get('mandible')!, shape, marginH0);
+  const gumCut = dropInside(m.geometries.get('gingiva')!, shape);
   // and the upper gum (one mesh with the lower one; the model's mouth is closed: it would hide the field)
   {
     const u = lowerGum(m, new Set(gumCut.drop));
@@ -437,6 +347,7 @@ export function buildExtraction(m: Model, d: SurgeryDef, store: (type: 'f32' | '
     solid: ['mandible', 'gingiva', ...lowerTeeth],
     tooth: { id: toothId },
     incision: loop.map(r3),
+    blade: blade.dirs.map(r3),
     crown: null,
     roots: null,
     whole,

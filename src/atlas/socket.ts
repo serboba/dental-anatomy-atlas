@@ -101,7 +101,7 @@ export function trimGum(gum: THREE.BufferGeometry, tooth: THREE.BufferGeometry, 
   return g;
 }
 
-export function socketShape(tooth: THREE.BufferGeometry, gum: THREE.BufferGeometry, axis: THREE.Vector3, colors: { gum: string; raw: string; deep: string }): SocketShape {
+export function socketShape(tooth: THREE.BufferGeometry, gum: THREE.BufferGeometry, axis: THREE.Vector3, colors: { gum: string; raw: string; deep: string }, /** only this many rows of the wall below the margin: the kit brings the rest (two roots) */ cuff = 0): SocketShape {
   const tb = new MeshBVH(tooth.clone().toNonIndexed() as THREE.BufferGeometry), gb = new MeshBVH(gum.clone().toNonIndexed() as THREE.BufferGeometry);
   const p = tooth.getAttribute('position');
   const pts = Array.from({ length: p.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(p, i));
@@ -208,13 +208,13 @@ export function socketShape(tooth: THREE.BufferGeometry, gum: THREE.BufferGeomet
   rows.push({ v: rim.map((v) => v.clone()), c: cGum.clone().lerp(cRaw, 0.45) });
   const N = 20;
   let prev = rad.slice();
-  for (let j = 1; j <= N; j++) {
+  for (let j = 1; j <= (cuff || N); j++) {
     const t = j / N;
     const v: THREE.Vector3[] = [], now: number[] = [];
     const raw = smooth(Array.from({ length: A }, (_, k) => radius(level[k] + (lo + 0.02 - level[k]) * t, k)), 2);
     for (let k = 0; k < A; k++) {
       const s = level[k] + (lo - level[k]) * t;
-      const r = Math.min(prev[k] + 0.01, raw[k]) * (j === N ? 0.15 : 1) + 0.008;
+      const r = Math.min(prev[k] + 0.01, raw[k]) * (j === N ? 0.15 : 1) + (cuff ? 0.008 + 0.04 * (j / cuff) ** 3 : 0.008); // (a cuff's lower edge goes behind the wall)
       now.push(r);
       v.push(centre(s).addScaledVector(dir(k), r));
     }
@@ -239,7 +239,7 @@ export function socketShape(tooth: THREE.BufferGeometry, gum: THREE.BufferGeomet
   // the clot: a slightly hollow top a little below the margin
   const cp: number[] = [], ci: number[] = [];
   const Lc = 4, R = 7; // wall row it touches, rings
-  const wall = rows[NR + 1 + Lc].v;
+  const wall = rows[Math.min(rows.length - 1, NR + 1 + Lc)].v;
   const c = wall.reduce((t, v) => t.add(v), new THREE.Vector3()).divideScalar(A);
   for (let r = 0; r <= R; r++)
     for (let k = 0; k < A; k++) {

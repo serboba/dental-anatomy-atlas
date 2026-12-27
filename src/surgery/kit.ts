@@ -142,6 +142,8 @@ export interface SurgeryKit {
   /** the flap turns about this line (its base) */
   flap?: { hinge: [Vec3, Vec3] };
   incision: Vec3[];
+  /** a cut round a tooth: how the scalpel is held along it (tip → handle), clear of the crowns */
+  blade?: Vec3[];
   section?: { point: Vec3; normal: Vec3 };
   crown: KitMotion | null;
   roots: KitMotion | null;
@@ -160,6 +162,28 @@ export interface SurgeryKit {
     gauze: { centre: Vec3; axes: [Vec3, Vec3, Vec3] };
     /** the socket's lining (triangles, unindexed; front faces look into the socket) */
     lining: BinRef;
+  };
+  /** folded gauze over the socket: centre and its three half-axes (cm) */
+  gauze?: { centre: Vec3; axes: [Vec3, Vec3, Vec3] };
+  /** a molar taken out in two halves: `crown` is the way out of the half that leaves first, `roots` of the other */
+  sectioned?: {
+    first: 'mesial' | 'distal';
+    /** the tooth's triangles of its outer surface (the model's teeth hold their dentin and pulp surfaces inside) */
+    outer: BinRef;
+    /** the cut face on the mesial and the distal half; layer per vertex: 0 enamel, 1 dentin, 2 pulp */
+    faces: [{ pos: BinRef; tris: BinRef; layer: BinRef }, { pos: BinRef; tris: BinRef; layer: BinRef }];
+    /** the cut: its plane, how the bur is held (`from`: tip → handle), the strokes' depths along `from`, each from its x0 to its x1 along `across` */
+    kerf: { point: Vec3; normal: Vec3; across: Vec3; from: Vec3; x0: number[]; x1: number[]; z: number[]; top: number; half: number };
+    /** once split, the halves (mesial, distal) are rocked against each other */
+    lux: { axis: Vec3; degrees: number; pivots: [Vec3, Vec3] };
+    /** the forceps' grip on the mesial and the distal half */
+    grips: [{ buccal: Vec3; lingual: Vec3; dir: Vec3 }, { buccal: Vec3; lingual: Vec3; dir: Vec3 }];
+    /** at the end both are held side by side above the socket, turned to show their roots */
+    inspect: { axis: Vec3; degrees: number; /** first turned like the pages of a book: cut faces to the cheek side */ open: number; lift: number; gap: number; pivots: [Vec3, Vec3]; mesial: Vec3; up: Vec3 };
+    /** the wall of the two root sockets; tone = 1 on the crest of the bone between the roots */
+    socket: { pos: BinRef; nrm: BinRef; tris: BinRef; tone: BinRef };
+    /** height of the gum margin along the tooth's axis (from its centre) */
+    margin: number;
   };
   /** filling: the biting surface of the tooth as a fine patch, with the cavity carved into it */
   restoration?: {

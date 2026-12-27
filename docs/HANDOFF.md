@@ -64,7 +64,10 @@
    fixed in `guideLayout` (`src/anatomy/camera.ts`), so the phone picture is now what the checks assume.
    Owner: "they look good but also get them reviewed on the fly" → implant + root-end surgery read by AI reviewers (text against
    sources, all pictures), clinical findings fixed, then published. Every new procedure gets such a review before it is public.
-11. 2026-12-27: owner: "yes publish the wisdom tooth, then do more surgeries" → wisdom tooth 38 public. Ideas for more: sinus lift, sectioning a multi-rooted tooth, nerve blocks, flap designs, suturing.
+11. 2026-12-27: owner: "yes publish the wisdom tooth, then do more surgeries" → wisdom tooth 38 public. Then: **lower first molar 36 taken out by dividing its
+   roots** (`src/surgery/sectionedMolar.ts`, `tools/surgery/sectioned.ts`), reviewed by two AI agents, still `draft` (waiting for the owner).
+   Found on the way and fixed in published procedures too: the scalpel ran through the crown (extraction of 35), a corner of 38 showed
+   through the jaw, emergency wording (wisdom tooth). Next: sinus lift at 26. More ideas: nerve blocks, flap designs, suturing.
 
 ## Decisions & why
 | Decision | Why |

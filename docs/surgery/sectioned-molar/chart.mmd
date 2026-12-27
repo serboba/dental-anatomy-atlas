@@ -1,0 +1,26 @@
+---
+title: "Taking out a lower first molar by dividing its roots (36)"
+---
+stateDiagram-v2
+  s0: Not yet planned
+  s1: Planned
+  s2: Numb
+  s3: Gum released round the neck
+  s4: Tooth cut, not yet split
+  s5: Tooth in two halves
+  s6: Back half out, front half still in
+  s7: Both halves out, not yet checked
+  s8: Both roots checked
+  s9: Roots and socket checked
+  s10: Biting on gauze #8212; finished
+  [*] --> s0
+  s0 --> s1: study the roots
+  s1 --> s2: numb the area
+  s2 --> s3: release the gum
+  s3 --> s4: cut the tooth in two
+  s4 --> s5: split it
+  s5 --> s6: take out the back half
+  s6 --> s7: take out the front half
+  s7 --> s8: check both roots
+  s8 --> s9: look into the socket
+  s9 --> s10: bite on gauze

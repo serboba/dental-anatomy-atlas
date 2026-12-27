@@ -244,6 +244,16 @@ Replaces the old `third-molar` (kept hidden). Everything is built as height maps
   `cap`; ways out of crown and roots searched and checked against bone and 37.
 - **Views**: from the operator's side (`dirOk`); step 2 only from the front, with both injections as targets.
 
+### Lower first molar 36 in two halves (`tools/surgery/sectioned.ts`, 2026-12-27)
+- Shared with the simple extraction: `tools/surgery/socket.ts` (gum margin, socket, `bladeWay`: how the scalpel is held round the neck
+  without passing through a crown; kit field `blade`).
+- **Cut**: the fork of the roots is measured (it slopes); the cut plane runs between the roots; the bur's three strokes (`kerfPass`) stop inside
+  the tooth. The groove opens in the shader (`uStroke`). `SPLIT_AT` = moment in `luxate` when the elevator breaks the rest.
+- **Ways out**: searched for each half (`sectionedPose`), judged by the pressure on the socket; the whole tooth is tried too, for comparison.
+- **At the end** both halves are turned like the pages of a book: cut faces and root tips towards the viewer.
+- Trap: the model's teeth are three nested surfaces (outer, dentin, pulp): inside tests must use the outer one only.
+- Trap: `dirOk` in `planViews` that is too strict leaves no camera and the build stops (`Cannot read … 'view'`).
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

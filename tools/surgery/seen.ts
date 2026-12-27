@@ -23,7 +23,7 @@ interface Score {
 
 /** `pick`: where a step fails, measure each runner-up camera of the kit in the app and keep the best (written into
  *  public/models/surgery/<id>.json — rebuild afterwards). The fast model proposes cameras; the real renderer decides. */
-export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', pick = false): Promise<number> {
+export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', pick = false, only?: number[]): Promise<number> {
   const kitPath = path.join(ROOT, 'public/models/surgery', `${d.id}.json`);
   const kitJson = JSON.parse(fs.readFileSync(kitPath, 'utf8'));
   let picked = 0;
@@ -34,7 +34,7 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', p
   const rows: string[] = [];
   let failed = 0;
   // every step on every screen is its own job (a fresh page load), shared out over a few browsers at once
-  const jobs = LAYOUTS.flatMap((layout) => steps.map((_, i) => ({ layout, i, lines: [] as string[] })));
+  const jobs = LAYOUTS.flatMap((layout) => steps.map((_, i) => ({ layout, i, lines: [] as string[] }))).filter((j) => !only || only.includes(j.i + 1));
   let next = 0;
   const worker = async () => {
     const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });
@@ -109,6 +109,7 @@ export async function seenInApp(d: SurgeryDef, base = 'http://127.0.0.1:4173', p
     fs.writeFileSync(kitPath, JSON.stringify(kitJson));
     console.log(`  → ${picked} camera(s) picked by the exact score, written to public/models/surgery/${d.id}.json — run npm run build`);
   }
+  if (only) return failed ? 1 : 0; // (the written report is always about all steps)
   const doc = `# ${d.title}: what the viewer actually sees\n\nMeasured in the real app (\`npm run surgery -- seen ${d.id}\`, src/atlas/seen.ts): the live renderer and camera, with the\nstep card, labels and buttons on top. Each target is a probe (the same geometry the kit's visibility layer scores):\n**seen** = share of it clearly visible (in the picture, not behind anything solid, not under the interface);\n**size** = for a surface √(visible area / free screen area), for a curve its length on screen / the free diagonal.\nPass: seen ≥ 60% and size ≥ 20% (surface) or 25% (curve) for what the step operates on; seen ≥ 15% and size ≥ 8%\nfor 37 (to know where you are). Every target is measured in the middle of its own animation.\n\n${rows.join('\n')}\n`;
   const docDir = path.join(ROOT, 'docs/surgery', d.id);
   fs.mkdirSync(docDir, { recursive: true });

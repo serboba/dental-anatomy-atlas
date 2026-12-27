@@ -52,6 +52,50 @@ export function extractionPose(
   return mI.multiply(mW).multiply(mL);
 }
 
+const ramp = (e0: number, e1: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+/** Cutting a molar in two: where the bur is at time t (0 → 1). Three strokes from the cheek side (x0) towards the tongue
+ *  (x1), each deeper (z); `lift`: out of the cut along its own axis. `cut`: how far each stroke has come (its own x). */
+export function kerfPass(k: { x0: number[]; x1: number[]; z: number[] }, t: number): { x: number; z: number; lift: number; cut: (number | null)[] } {
+  const n = k.z.length, u = Math.min(0.9999, Math.max(0, (t - 0.08) / 0.84)) * n, i = Math.floor(u), f = u - i, last = i === n - 1;
+  // over (the first 70 % of the stroke), then back to where the next one starts
+  const x = f < 0.7 ? k.x0[i] + (k.x1[i] - k.x0[i]) * ramp(0, 0.7, f) : last ? k.x1[i] : k.x1[i] + (k.x0[i + 1] - k.x1[i]) * ramp(0.7, 1, f);
+  const lift = 1.2 * (1 - ramp(0, 0.08, t)) + 1.6 * ramp(0.92, 1, t);
+  const cut = k.z.map((_, j) => (j < i || (j === i && f >= 0.7) ? k.x1[j] : j === i && t > 0.08 ? x : null));
+  return { x, z: k.z[i], lift, cut };
+}
+/** When the elevator's turn breaks the rest of a cut tooth (part of `luxate`). */
+export const SPLIT_AT = 0.34;
+/** A molar in two halves: where each is in a visual state — rocked against the other once split, lifted out along its own
+ *  way (`crownOut` the first, `rootsOut` the second), and at the end held next to the other to look at the roots. */
+export function sectionedPose(
+  kit: { crown: (Motion & { pivot: Vec3 }) | null; roots: (Motion & { pivot: Vec3 }) | null; sectioned?: { first: 'mesial' | 'distal'; lux: { axis: Vec3; degrees: number; pivots: [Vec3, Vec3] }; inspect: { axis: Vec3; degrees: number; open: number; lift: number; gap: number; pivots: [Vec3, Vec3]; mesial: Vec3; up: Vec3 } } },
+  which: 'mesial' | 'distal',
+  vs: { luxate?: number; crownOut?: number; rootsOut?: number; inspect?: number },
+): THREE.Matrix4 {
+  const sx = kit.sectioned!, side = which === 'mesial' ? 1 : -1;
+  const about = (p: Vec3, axis: Vec3, deg: number) =>
+    new THREE.Matrix4()
+      .makeTranslation(...p)
+      .multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(...axis).normalize(), THREE.MathUtils.degToRad(deg)))
+      .multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]));
+  const i = vs.inspect ?? 0;
+  if (i > 0) {
+    const s = sx.inspect, h = s.lift + 0.5 * (1 - ramp(0, 0.6, i)), g = side * s.gap;
+    return new THREE.Matrix4()
+      .makeTranslation(s.up[0] * h + s.mesial[0] * g, s.up[1] * h + s.mesial[1] * g, s.up[2] * h + s.mesial[2] * g)
+      .multiply(about(s.pivots[side > 0 ? 0 : 1], s.axis, s.degrees * ramp(0.35, 1, i)))
+      .multiply(about(s.pivots[side > 0 ? 0 : 1], s.up, side * s.open * ramp(0.35, 1, i)));
+  }
+  const l = vs.luxate ?? 0, u = Math.max(0, (l - SPLIT_AT) / (1 - SPLIT_AT));
+  const rock = u > 0 && u < 1 ? side * sx.lux.degrees * Math.sin(Math.PI * u) * Math.sin(4 * Math.PI * u) : 0;
+  const mL = about(sx.lux.pivots[side > 0 ? 0 : 1], sx.lux.axis, rock);
+  const mo = which === sx.first ? kit.crown! : kit.roots!;
+  return poseAt(mo, mo.pivot, (which === sx.first ? vs.crownOut : vs.rootsOut) ?? 0).multiply(mL);
+}
+
 /** A flap peeled off the bone (Caldwell-Luc), one column of it: `h` the point of its base on the bone side, `a` the axis
  *  the tissue bends about there, `d` the direction from the base to the free edge along the bone, `S` its length. */
 export interface PeelFrame {
@@ -130,3 +174,17 @@ export function fixtureAt(t: number, length: number): { up: number; turn: number
   const up = t < 0.22 ? mixTo(length + 1.1, length, sstep(0, 0.22, t)) : length * (1 - sstep(0.22, 0.92, t));
   return { up, turn: (Math.min(up, length) / 0.08) * 2 * Math.PI };
 }
+
+/** How the scalpel is held at `f` (0…1) of a cut round a tooth: direction tip → handle, and how far it is drawn back.
+ *  Where the grip has to change sides it is lifted off, turned in the open, and brought back (never swung through a crown). */
+export function bladeAt(blade: Vec3[], f: number): { dir: THREE.Vector3; back: number } {
+  const v = (a: Vec3) => new THREE.Vector3(...a);
+  const x = Math.max(0, Math.min(1, f)) * (blade.length - 1.0001), i = Math.floor(x), W = 2;
+  for (let j = Math.max(0, i - W); j <= Math.min(blade.length - 2, i + W); j++) {
+    if (v(blade[j]).angleTo(v(blade[j + 1])) < BLADE_TURN) continue;
+    const off = Math.abs(x - (j + 0.5)) / W;
+    if (off < 1) return { dir: v(x < j + 0.5 ? blade[Math.min(i, j)] : blade[Math.max(i, j + 1)]), back: (1 - off) * 2.5 };
+  }
+  return { dir: v(blade[i]).lerp(v(blade[i + 1]), x - i).normalize(), back: 0 };
+}
+const BLADE_TURN = 0.6;

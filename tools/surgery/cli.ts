@@ -7,7 +7,7 @@
 //                                              (needs `npm run build && npm run preview:local` running)
 //   npm run surgery -- kit <id>                measure the 3D kit (flap, incision, bone window, section, sutures) on the
 //                                              model → public/models/surgery/<id>.json, with its anatomy checks
-//   npm run surgery -- seen <id> [--pick] [--url U]  EXACT visibility in the real app (phone + desktop): every step's targets
+//   npm run surgery -- seen <id> [--pick] [--steps 3,8] [--url U]  EXACT visibility in the real app (phone + desktop): every step's targets
 //                                              scored in the live renderer → docs/surgery/<id>/seen.md (needs preview)
 //   npm run surgery -- guide <id>              print the steps as a #scene= guide JSON (for the app / scene shot)
 //
@@ -26,7 +26,7 @@ const args = process.argv.slice(2);
 const cmd = args.shift();
 const strict = args.includes('--strict');
 const sizeArg = args.includes('--size') ? args[args.indexOf('--size') + 1] : '1200x800';
-const ids = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--size');
+const ids = args.filter((a, i) => !a.startsWith('--') && !['--size', '--steps', '--url'].includes(args[i - 1]));
 const pick = (): SurgeryDef[] => {
   const list = ids.length ? SURGERIES.filter((s) => ids.includes(s.id)) : SURGERIES;
   if (!list.length) {
@@ -41,7 +41,7 @@ if (cmd === 'check') process.exit(await check(pick()));
 else if (cmd === 'guide') console.log(JSON.stringify(toGuide(pick()[0])));
 else if (cmd === 'kit') process.exit(await kit(pick()[0]))
 else if (cmd === 'shots') process.exit(shots(pick()[0]));
-else if (cmd === 'seen') process.exit(await (await import('./seen.ts')).seenInApp(pick()[0], args.includes('--url') ? args[args.indexOf('--url') + 1] : undefined, args.includes('--pick')));
+else if (cmd === 'seen') process.exit(await (await import('./seen.ts')).seenInApp(pick()[0], args.includes('--url') ? args[args.indexOf('--url') + 1] : undefined, args.includes('--pick'), args.includes('--steps') ? args[args.indexOf('--steps') + 1].split(',').map(Number) : undefined));
 else {
   console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n'));
   process.exit(cmd ? 2 : 0);

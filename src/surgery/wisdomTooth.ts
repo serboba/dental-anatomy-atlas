@@ -288,7 +288,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
       goal: 'Lay the gum back and hold it in place.',
       actions: 'First stitch right behind 37, then one or two further back. The patient bites on gauze. Painkillers: ibuprofen with paracetamol, if the patient may take both (no ibuprofen with, for example, a stomach ulcer, kidney disease, blood thinners or an allergy to such painkillers). Cooling. Antibiotics are not routine for healthy patients. Call the patient when the anaesthetic should have worn off (about 6 hours). A lip, chin or tongue that is still numb is written down, followed closely and referred early if it does not improve; at once if a nerve was cut. Check after about a week.',
       instruments: ['Needle holder', 'Tissue forceps', 'Sutures', 'Scissors', 'Gauze'],
-      risks: 'Deep stitches on the tongue side can catch the lingual nerve. The patient comes back at once for bleeding that does not stop under pressure, growing swelling, fever, or trouble swallowing or breathing.',
+      risks: 'Deep stitches on the tongue side can catch the lingual nerve. The patient must know: trouble breathing or swallowing, or heavy bleeding that pressure does not stop, is an emergency (call the emergency services). Growing swelling or fever: contact the dentist the same day.',
       pearl: 'Pain that starts again after one to four days suggests a dry socket. Smoking makes it more likely.',
       risksInside: true,
       atRisk: [LINGUAL],
