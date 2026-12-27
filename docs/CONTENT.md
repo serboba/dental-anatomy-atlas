@@ -407,9 +407,8 @@ cavity of at least 3 mm, MTA, stitches out after 5–7 days, X-rays once a year 
 - 3D: inflamed tissue, canal, old root filling and flap are schematic; 3.5 mm to 22, 3.7 mm to 24 are measured on this model only.
 - New lines on instruments (ultrasonic root-end tip, micro-plugger): `src/surgery/instruments.ts`.
 
-## Impacted lower wisdom tooth 38 (2026-12-26) — DRAFT, PLEASE REVIEW
-Text in `src/surgery/wisdomTooth.ts` (replaces the hidden old version `third-molar`). Preview: `https://odont.app/?drafts` → Guides →
-Procedures. An AI reviewer (not a clinician) read the text against sources; its corrections are in (indication, consent and coronectomy as an
+## Impacted lower wisdom tooth 38 (2026-12-26) — published 2026-12-27 after the owner's "yes publish the wisdom tooth"; points below kept for a later read-through
+Text in `src/surgery/wisdomTooth.ts` (replaces the hidden old version `third-molar`). An AI reviewer (not a clinician) read the text against sources; its corrections are in (indication, consent and coronectomy as an
 alternative, limits of ibuprofen, calling the patient after about 6 hours, bleeding, chlorhexidine, no air turbine, antibiotics). Two
 AI reviewers also went through all pictures; fixed: order and course of the cut, scalpel, bur, retractor and elevator positions, the crown's
 way out past the gum, nerve colours (nerves only with "See inside" while operating), cameras. No clinician has seen it yet. **These come from general knowledge, no source found — please check:**

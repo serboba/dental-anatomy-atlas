@@ -14,7 +14,7 @@ const T37: GroupDef = { label: '37', color: 'grey', fdi: [37] };
 
 export const WISDOM_TOOTH: SurgeryDef = {
   id: 'wisdom-tooth',
-  status: 'draft',
+  status: 'reviewed', // owner 2026-12-27 ("publish the wisdom tooth"), after the review fixes
   title: 'Surgical removal of an impacted lower wisdom tooth (38)',
   summary:
     'A lower wisdom tooth lies on its side against 37, under gum and bone. The gum is folded back towards the cheek, a little bone is taken off over the crown, and the tooth is cut in two at its neck: first the crown comes out, then the roots follow into the space it leaves.',

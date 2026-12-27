@@ -965,6 +965,7 @@ const PROC_SEO: Record<string, { slug: string; title: string; short: string }> =
   'root-canal': { slug: 'root-canal-treatment', title: 'Root Canal Treatment Steps in 3D (Lower Molar)', short: 'Root canal treatment' },
   implant: { slug: 'dental-implant', title: 'Dental Implant Surgery Steps in 3D (Lower Molar)', short: 'Dental implant' },
   apicoectomy: { slug: 'apicoectomy', title: 'Apicoectomy (Root-End Surgery) Steps in 3D', short: 'Apicoectomy (root-end surgery)' },
+  'wisdom-tooth': { slug: 'wisdom-tooth-removal', title: 'Impacted Wisdom Tooth Removal Steps in 3D (Lower 8)', short: 'Wisdom tooth removal' },
   'caldwell-luc': { slug: 'caldwell-luc', title: 'Caldwell-Luc Procedure Steps in 3D (Maxillary Sinus)', short: 'Caldwell-Luc' },
 };
 interface Proc {
@@ -1086,7 +1087,7 @@ function proceduresHub(input: GenerateInput) {
     html: layout({
       path,
       title: 'Dental Procedures Step by Step in 3D | Odont',
-      description: 'Simple tooth extraction and composite filling, step by step on a 3D model: instruments, risks and the anatomy at each step. Free for dental students.',
+      description: 'Extraction, wisdom tooth removal, root canal, implant and more, step by step on a 3D model: instruments, risks and the anatomy at each step. Free for dental students.',
       crumbs: [{ name: 'Odont', path: '/' }, { name: 'Procedures', path }],
       body,
       type: 'website',
