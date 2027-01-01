@@ -69,7 +69,8 @@ type Action =
   | { type: 'sheet'; pos: SheetPos }
   | { type: 'openSearch' }
   | { type: 'guide'; id: string | null; step?: number }
-  | { type: 'guideFocus'; group: number }
+  | { type: 'guideFocus'; group?: number }
+  | { type: 'pose'; p: [number, number, number]; t: [number, number, number] }
   | { type: 'reset' };
 
 const initial = (): AtlasState => ({
@@ -163,6 +164,8 @@ function reducer(s: AtlasState, a: Action): AtlasState {
       return { ...s, mouth: a.on };
     case 'view':
       return { ...s, camera: { kind: 'view', view: a.view, n } };
+    case 'pose':
+      return { ...s, camera: { kind: 'pose', p: a.p, t: a.t, n } };
     case 'focus':
       return { ...s, camera: { kind: 'focus', id: a.id, n } };
     case 'panel':

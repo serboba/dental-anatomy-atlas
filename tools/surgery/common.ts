@@ -52,7 +52,7 @@ export function jawGum(m: Model, jaw: 'upper' | 'lower', alsoDrop: Set<number>) 
 /** Structures an IANB on this side numbs: the quadrant's teeth and the nerves (tinted while numb). */
 export function numbedBy(m: Model, side: string, quadrant: number) {
   return m.structures
-    .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === quadrant) || /^(inferior_alveolar|lingual|incisive|mental)_nerve/.test(s.id)))
+    .filter((s) => s.side === side && ((s.system === 'teeth' && s.fdi && Math.floor(s.fdi / 10) === quadrant) || (quadrant > 2 ? /^(inferior_alveolar|lingual|incisive|mental)_nerve/ : /^((posterior|middle)_superior_alveolar|greater_palatine)_nerve/).test(s.id)))
     .map((s) => s.id);
 }
 

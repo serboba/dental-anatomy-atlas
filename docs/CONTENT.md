@@ -447,3 +447,14 @@ reviewer went through the pictures. No clinician has seen it yet. StatPearls and
   with the breath, the order of lifting, no nose-blowing and no straws for 1 to 2 weeks;
 - instruments (`src/surgery/instruments.ts`): the sinus elevator is drawn with the shape of a plugger (said there);
 - 3D: sinus, 4 mm of bone, lining and graft are schematic; the window's lower edge is about 2 mm above the floor (the text says about 3 mm).
+
+## Explained words and injection points (2027-01-01) — PLEASE REVIEW
+Asked for by the owner. Reviewed by an AI agent against open sources (MSD/Merck Manual, PMC, CDE World); its findings are fixed.
+- `src/atlas/glossary.ts`: about 120 short explanations (what it is, how it looks). Structures the 3D model does not have
+  (septa, periosteum, periodontal ligament, follicle, vein plexus) say so in the box.
+- `src/surgery/injections.ts`: per injection where the needle goes in, the target, what goes numb. Worth a close look:
+  - nerve block: 6–10 mm above the biting surface, 20–25 mm deep, bone contact, back 1 mm, aspirate; no bone → do not inject;
+  - posterior superior alveolar block: about 16 mm, 10–14 mm in small patients; infra-orbital block over the **first** premolar
+    (the Merck Manual enters above the second);
+  - the root-end surgery text also mentions a little solution on the palatal side: not drawn.
+- The blue spreading along the nerves is schematic (distance from the target, not a simulation).

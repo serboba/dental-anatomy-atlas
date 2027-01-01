@@ -6,9 +6,12 @@ import { SYSTEMS, SYSTEM_BY_ID, colorOf } from './systems';
 import type { StructureEntry, SystemId } from './types';
 import { paragraphs, prepareDefinition } from './definition';
 import { shareView } from './share';
+import { TermScope, Terms } from './Terms';
 import { pagePath } from '../seo/slug';
 
 const TOUCH = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+
+const NOTES = { guide: '', teeth: new Set<number>() };
 
 export function Details() {
   const { state, dispatch, byId, landmarkById, manifest, guides } = useAtlas();
@@ -273,8 +276,16 @@ export function Details() {
       {(note || tooth?.note) && (
         <div className="atlas-callout">
           <h3>For dentists</h3>
-          <p>{note ?? tooth?.note}</p>
-          {note && tooth?.note && <p>{tooth.note}</p>}
+          <TermScope texts={[note ?? '', tooth?.note ?? '']} context={NOTES}>
+            <p>
+              <Terms text={note ?? tooth?.note ?? ''} />
+            </p>
+            {note && tooth?.note && (
+              <p>
+                <Terms text={tooth.note} />
+              </p>
+            )}
+          </TermScope>
         </div>
       )}
 

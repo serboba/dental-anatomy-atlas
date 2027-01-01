@@ -1,6 +1,7 @@
 // An occlusal (Class I) composite filling in a lower left first molar (36).
 // Text: written from standard operative-dentistry teaching (paraphrased, see sources). Needs the owner's review
 // (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
+import { NERVE_BLOCK } from './injections.ts';
 import type { SurgeryDef } from './types';
 
 const LOWER_LEFT = { bones: 'ghost', teeth: 'ghost' } as const;
@@ -224,6 +225,7 @@ export const FILLING: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK],
   sources: [
     { title: 'Sturdevant\'s Art and Science of Operative Dentistry — Class I composite restorations', url: 'https://www.sciencedirect.com/book/9780323478335/sturdevants-art-and-science-of-operative-dentistry' },
     { title: 'Wikipedia — Dental composite (CC BY-SA)', url: 'https://en.wikipedia.org/wiki/Dental_composite' },

@@ -3,6 +3,7 @@
 // (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
 // The atlas model has one canal per root (mesial and distal); most lower first molars have two canals in the mesial
 // root — the text says so, the 3D shows the model's canals.
+import { NERVE_BLOCK } from './injections.ts';
 import type { SurgeryDef } from './types';
 
 const LOWER_LEFT = { bones: 'ghost', teeth: 'ghost' } as const;
@@ -248,6 +249,7 @@ export const ROOT_CANAL: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK],
   sources: [
     { title: "Cohen's Pathways of the Pulp — access, cleaning and shaping, obturation", url: 'https://www.sciencedirect.com/book/9780323673549/cohens-pathways-of-the-pulp' },
     { title: 'European Society of Endodontology — quality guidelines for endodontic treatment (2006)', url: 'https://doi.org/10.1111/j.1365-2591.2006.01180.x' },

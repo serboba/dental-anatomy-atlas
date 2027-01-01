@@ -107,6 +107,15 @@ const readable = (id: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
+/** The teeth a procedure speaks of by number. */
+export function teethOf(d: SurgeryDef): number[] {
+  const out = new Set<number>();
+  const add = (x?: { tooth: number; neighbours?: number[]; teeth?: number[] }) => x && [x.tooth, ...(x.neighbours ?? []), ...(x.teeth ?? [])].forEach((t) => out.add(t));
+  [d.field as { tooth: number; neighbours?: number[] } | undefined, d.extraction, d.restoration, d.endo, d.antrum, d.implant, d.lift, d.apical, d.wisdom, d.sectioned].forEach(add);
+  for (const s of d.steps) for (const g of s.scene.groups) g.fdi?.forEach((t) => out.add(t));
+  return [...out];
+}
+
 /** The main steps as a visual guide (pictures on the atlas model); structures at risk are added in red (the lingual nerve in green: every nerve
  *  of the lower jaw keeps its colour through all steps). */
 export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
@@ -123,6 +132,7 @@ export function toGuide(d: SurgeryDef, id = `surgery-${d.id}`): GuideDef {
             status: d.status,
             words: d.words,
             injections: d.injections,
+            teeth: teethOf(d),
             inside: mainSteps(d).some((x) => x.inside) ? mainSteps(d).map((x) => !!x.inside) : undefined,
             visual: states.slice(1).map((s) => d.visual!(s)),
             notes: mainSteps(d).map(({ goal, actions, instruments, risks, pearl }) => ({ goal, actions, instruments, risks, pearl })),

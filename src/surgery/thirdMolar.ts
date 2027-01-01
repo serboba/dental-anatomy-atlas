@@ -1,6 +1,7 @@
 // Surgical removal of an impacted lower left third molar (38), buccal approach.
 // Text: paraphrased from the sources below (several are CC BY-NC-ND — never paste their wording) and from the
 // reviewed prototype (src/content/procedures/thirdMolar.ts). Needs the owner's review (docs/CONTENT.md).
+import { NERVE_BLOCK } from './injections.ts';
 import type { SurgeryDef } from './types';
 
 const LOWER_LEFT_BONE = { bones: 'ghost', teeth: 'ghost' } as const;
@@ -309,6 +310,7 @@ export const THIRD_MOLAR: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK],
   sources: [
     { title: 'RCS England FDS — Parameters of care for mandibular third molar surgery (2020)', url: 'https://www.rcseng.ac.uk/-/media/Files/RCS/FDS/3rd-molar-guidelines--April-2021-v3.pdf' },
     { title: 'Kikuta et al. 2019 — Lingual nerve in the lower third molar area (Anat Cell Biol)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6624336/' },

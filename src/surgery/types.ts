@@ -74,6 +74,23 @@ export interface ExtractionSpec {
   neighbours: number[];
 }
 
+/** One injection: in which order is given by its place in the list, where exactly by the kit (needle entry and tip). */
+export interface Injection {
+  name: string;
+  /** in a few words, for the player */
+  short: string;
+  /** where the needle goes in, as one finds it in the mouth */
+  into: string;
+  /** where the solution is placed */
+  to: string;
+  /** nerves that go numb from there (ids without the side) */
+  nerves: string[];
+  /** an infiltration: how far its solution works (cm); a block works on everything further out */
+  reach?: number;
+  /** the numbness also goes upwards from the point (towards the eye) */
+  up?: boolean;
+}
+
 export interface SurgeryDef {
   id: string;
   /** hidden: never listed (a test case); draft: listed only in the preview (?drafts) until the owner has reviewed the
@@ -116,7 +133,7 @@ export interface SurgeryDef {
   sectioned?: { tooth: number; neighbours: number[]; first: 'mesial' | 'distal' };
   /** what the step player says instead of its own words for an effect (src/atlas/player.ts) */
   words?: Partial<Record<keyof VisualState, [string, string]>>;
-  /** where each injection goes, in order (shown by the player while it is given) */
-  injections?: string[];
+  /** the injections, in the order of the kit's needles (src/surgery/injections.ts) */
+  injections?: Injection[];
   sources: { title: string; url: string }[];
 }

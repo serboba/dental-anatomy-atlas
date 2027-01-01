@@ -1,7 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { instrumentPicture } from '../surgery/instruments';
 import { IconPause, IconPlay, IconReplay } from './icons';
-import { bump, phaseText, usePlayer } from './player';
+import { bump, phaseText, shotTime, usePlayer } from './player';
+import { Terms } from './Terms';
 import { useAtlas } from './store';
 
 /** Play the step's movement again, stop it anywhere, drag it back and forth, and look through bone and gum. */
@@ -13,6 +14,7 @@ export function StepPlayer() {
   const atEnd = p.t >= p.total - 0.001;
   const seek = (t: number) => {
     p.playing = false;
+    p.shot = null;
     p.t = t;
     p.moved = true;
     bump();
@@ -26,6 +28,7 @@ export function StepPlayer() {
             aria-label={p.playing ? 'Pause' : atEnd ? 'Play this step again' : 'Play'}
             onClick={() => {
               if (atEnd && !p.playing) p.t = 0;
+              p.shot = null;
               p.playing = !p.playing;
               p.moved = true;
               bump();
@@ -52,6 +55,45 @@ export function StepPlayer() {
         </button>
       )}
     </div>
+  );
+}
+
+/** The step that numbs the area: where each needle goes in and where its solution is placed, by the numbers in the
+ *  picture. Tap one to see it given. */
+export function Injections({ depths }: { depths?: number[] }) {
+  const p = usePlayer();
+  const { activeGuide } = useAtlas();
+  const list = activeGuide?.surgery?.injections;
+  if (!list || !p.phases.some((x) => x.key === 'needle' && x.to > x.from)) return null;
+  const pick = (k: number) => {
+    const t = shotTime(k, list.length);
+    if (t === null) return;
+    p.shot = p.shot === k ? null : k;
+    p.playing = false;
+    p.moved = true;
+    p.t = p.shot === null ? p.total : t;
+    bump();
+  };
+  return (
+    <ol className="atlas-shots" aria-label="Where the needle goes">
+      {list.map((x, k) => (
+        <li key={x.name}>
+          <button aria-pressed={p.shot === k} onClick={() => pick(k)}>
+            <span className="atlas-shot-num">{k + 1}</span>
+            <strong>{x.name}</strong>
+            <small>{p.shot === k ? 'Show all' : 'Show'}</small>
+          </button>
+          <p>
+            <b>Goes in: </b>
+            <Terms text={x.into} />
+          </p>
+          <p>
+            <b>Target{depths?.[k] ? ` (${depths[k]} mm deep here)` : ''}: </b>
+            <Terms text={x.to} />
+          </p>
+        </li>
+      ))}
+    </ol>
   );
 }
 

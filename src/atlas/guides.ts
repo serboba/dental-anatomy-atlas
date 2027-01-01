@@ -3,6 +3,7 @@
 // Clinical content written for Odont — needs the owner's review (listed in docs/CONTENT.md).
 import type { JawStep } from './jawMotion';
 import type { VisualState } from '../surgery/kit';
+import type { Injection } from '../surgery/types';
 import type { Manifest, SystemId, Visibility } from './types';
 
 // Okabe–Ito palette (colour-blind safe). Always shown together with a label, never colour alone.
@@ -99,7 +100,9 @@ export interface GuideSurgery {
   /** this procedure's own words for a movement: [while it goes on, while it goes back] */
   words?: Partial<Record<keyof VisualState, [string, string]>>;
   /** where each injection goes, in order */
-  injections?: string[];
+  injections?: Injection[];
+  /** teeth the texts speak of by number */
+  teeth?: number[];
   /** per step: opens looking through the bone */
   inside?: boolean[];
   /** per step: what the operator does (shown under "Step details") */

@@ -2,6 +2,7 @@
 // and backwards towards the cheek, bone taken off over the crown, crown and roots taken out one after the other.
 // Text: paraphrased from the sources below (several are CC BY-NC-ND — never paste their wording) and from general
 // knowledge. Needs the owner's review (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
+import { NERVE_BLOCK, CHEEK_38 } from './injections.ts';
 import type { GroupDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -304,6 +305,7 @@ export const WISDOM_TOOTH: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK, CHEEK_38],
   sources: [
     { title: 'NICE TA1 — Guidance on the extraction of wisdom teeth', url: 'https://www.nice.org.uk/guidance/ta1/chapter/1-Guidance' },
     { title: 'RCS England FDS — Parameters of care for mandibular third molar surgery (2020)', url: 'https://www.rcseng.ac.uk/-/media/Files/RCS/FDS/3rd-molar-guidelines--April-2021-v3.pdf' },

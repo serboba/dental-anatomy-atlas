@@ -3,6 +3,7 @@
 // presented as verified clinical guidance.
 // Why the canine: in the atlas model sound bone lies all round its root tip; above the lateral incisor's tip the
 // bone ends at the floor of the nose after about a millimetre.
+import { FRONT_23 } from './injections.ts';
 import type { GroupDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -283,6 +284,7 @@ export const APICAL: SurgeryDef = {
     },
   ],
 
+  injections: [FRONT_23],
   sources: [
     { title: 'RCS England — Guidelines for periradicular surgery (2020)', url: 'https://www.gloshospitals.nhs.uk/documents/14548/FDS_RCS_Periradicular_Surgery_Guidelines_2020.pdf' },
     { title: 'Kim & Kratchman 2006 — Modern endodontic surgery concepts and practice (J Endod)', url: 'https://www.aae.org/specialty/wp-content/uploads/sites/2/2018/02/Surgery-Overview-JOE-2006.pdf' },

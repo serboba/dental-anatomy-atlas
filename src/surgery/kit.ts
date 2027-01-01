@@ -53,12 +53,14 @@ export interface SeenTarget {
 /** Thresholds of the visibility score. seen = share of the target clearly visible (in the picture, not behind
  *  anything solid, not under the interface). size = for a surface √(visible area / free screen area), for a curve
  *  its on-screen bounding-box diagonal / the free area's diagonal. Score = the smaller ratio; ≥ 1 passes. */
-export function seenNeed(kind: 'action' | 'orientation', shape: 'surface' | 'curve') {
+export function seenNeed(kind: 'action' | 'orientation', shape: 'surface' | 'curve', overview = false) {
   if (kind === 'orientation') return { seen: 0.15, size: 0.08 };
-  return { seen: 0.6, size: shape === 'surface' ? 0.2 : 0.25 };
+  // overview: the step that numbs the area shows every entry, every target and the numb teeth in ONE picture (CameraRig), so
+  // each is smaller than in a close-up; how much of it must be visible stays the same
+  return { seen: 0.6, size: (shape === 'surface' ? 0.2 : 0.25) * (overview ? 0.65 : 1) };
 }
-export function seenScore(kind: 'action' | 'orientation', shape: 'surface' | 'curve', seen: number, size: number) {
-  const n = seenNeed(kind, shape);
+export function seenScore(kind: 'action' | 'orientation', shape: 'surface' | 'curve', seen: number, size: number, overview = false) {
+  const n = seenNeed(kind, shape, overview);
   return Math.min(seen / n.seen, size / n.size);
 }
 

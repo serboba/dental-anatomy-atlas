@@ -2,6 +2,7 @@
 // molar (26), lost long ago: 4 mm of bone left under the sinus. Text: written from the sources below (paraphrased). Needs
 // the owner's review (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
 // The atlas has every tooth and no sinus: the gap is made by leaving 26 out; the sinus is derived from the bone (schematic).
+import { BEHIND_MOLARS, CHEEK_FRONT, PALATE } from './injections.ts';
 import type { GroupDef, StepDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -56,7 +57,7 @@ export const SINUS_LIFT: SurgeryDef = {
     cover: ['A collagen membrane covers the window', 'The membrane comes off'],
     healed: ['About 6 months later', 'Back to the day of surgery'],
   },
-  injections: ['behind the molars', 'cheek side', 'palate'],
+  injections: [BEHIND_MOLARS, CHEEK_FRONT, PALATE],
   visual: (s) => ({
     solid: s.anaesthesia === 'given' && s.healed === 'no' ? 1 : 0,
     xray: s.plan === 'done' && s.anaesthesia === 'none' ? 1 : 0,

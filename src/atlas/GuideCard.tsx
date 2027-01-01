@@ -1,7 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { TermContext } from './glossary';
 import { IconClose } from './icons';
 import { JawControls } from './jaw';
-import { Instruments, StepPlayer } from './StepPlayer';
+import { Injections, Instruments, StepPlayer } from './StepPlayer';
+import { useSurgeryKit } from './SurgeryLayer';
+import { TermHint, TermScope, Terms } from './Terms';
 import { isListed, useAtlas } from './store';
 
 /** List of visual guides (a dialog). */
@@ -70,6 +73,11 @@ export function GuideCard() {
   const stepIndex = g && state.guide ? Math.min(state.guide.step, g.steps.length - 1) : 0;
   const go = (i: number) => g && dispatch({ type: 'guide', id: g.id, step: Math.max(0, Math.min(g.steps.length - 1, i)) });
 
+  const kit = useSurgeryKit(g?.surgery?.kit)?.kit;
+  // the teeth this guide speaks of by number
+  const context = useMemo<TermContext>(() => ({ guide: g?.id ?? '', teeth: new Set(g?.surgery?.teeth ?? []) }), [g]);
+  const depths = useMemo(() => (kit?.needles ?? (kit?.needle ? [kit.needle] : [])).map((n) => Math.round(10 * Math.hypot(...n.tip.map((x, i) => x - n.entry[i])))), [kit]);
+
   useEffect(() => {
     if (!g) return;
     const onKey = (e: KeyboardEvent) => {
@@ -119,11 +127,21 @@ export function GuideCard() {
         <span className="atlas-guide-num">{stepIndex + 1}</span>
         {step.title}
       </h2>
-      <p className="atlas-guide-caption">{step.caption}</p>
+      <TermScope texts={[step.caption]} context={context}>
+        <p className="atlas-guide-caption">
+          <Terms text={step.caption} />
+        </p>
+      </TermScope>
+      <TermHint key={`${g.id}/${stepIndex}`} />
       {step.jaw && (step.jaw.play || step.jaw.controls) && <JawControls key={stepIndex} step={step.jaw} />}
       {g.surgery && <StepPlayer />}
+      {g.surgery?.injections && (
+        <TermScope key={`i${stepIndex}`} texts={g.surgery.injections.flatMap((x) => [x.into, x.to])} context={context}>
+          <Injections depths={depths} />
+        </TermScope>
+      )}
       {g.surgery?.notes?.[stepIndex] && <Instruments key={`t${stepIndex}`} names={g.surgery.notes[stepIndex].instruments} />}
-      {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} />}
+      {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} context={context} />}
       <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
         {step.groups.map((gr, i) => (
           <li key={gr.label}>
@@ -147,32 +165,43 @@ export function GuideCard() {
 }
 
 /** Surgery walkthroughs: what the operator does in this step. */
-function StepDetails({ n }: { n: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string } }) {
+function StepDetails({ n, context }: { context: TermContext; n: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string } }) {
+  const how = n.actions.split(/(?<=\.)\s+(?=[A-Z])/);
   return (
     <details className="atlas-guide-details">
       <summary>Step details</summary>
+      <TermScope texts={[n.goal, ...how, n.risks, n.pearl ?? '']} context={context}>
       <dl>
         <dt>Goal</dt>
-        <dd>{n.goal}</dd>
+        <dd>
+          <Terms text={n.goal} />
+        </dd>
         <dt>How</dt>
         <dd>
           <ol>
-            {n.actions.split(/(?<=\.)\s+(?=[A-Z])/).map((x) => (
-              <li key={x}>{x}</li>
+            {how.map((x) => (
+              <li key={x}>
+                <Terms text={x} />
+              </li>
             ))}
           </ol>
         </dd>
         <dt>Instruments</dt>
         <dd>{n.instruments.join(' · ')}</dd>
         <dt>Risks</dt>
-        <dd>{n.risks}</dd>
+        <dd>
+          <Terms text={n.risks} />
+        </dd>
         {n.pearl && (
           <>
             <dt>Tip</dt>
-            <dd>{n.pearl}</dd>
+            <dd>
+              <Terms text={n.pearl} />
+            </dd>
           </>
         )}
       </dl>
+      </TermScope>
       <p className="atlas-guide-review">Written for Odont, under review by a dental student — a study aid, not clinical instructions.</p>
     </details>
   );

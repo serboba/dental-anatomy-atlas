@@ -4,6 +4,7 @@
 // The atlas model has no maxillary sinus (no free model does): the kit derives it from the maxilla's body
 // (tools/surgery/sinus.ts) and the app marks it schematic. 26 is not drawn (extracted); the root tip is the apical
 // part of its palatal root.
+import { INFRAORBITAL_BLOCK, PSA_BLOCK } from './injections.ts';
 import type { GroupDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -217,6 +218,7 @@ export const CALDWELL_LUC: SurgeryDef = {
     },
   ],
 
+  injections: [INFRAORBITAL_BLOCK, PSA_BLOCK],
   sources: [
     { title: "Peterson's Principles of Oral and Maxillofacial Surgery — the maxillary sinus, displaced roots", url: 'https://link.springer.com/referencework/10.1007/978-3-030-91920-7' },
     { title: 'Wikipedia — Caldwell-Luc surgery (CC BY-SA)', url: 'https://en.wikipedia.org/wiki/Caldwell-Luc_surgery' },

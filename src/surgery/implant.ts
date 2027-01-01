@@ -2,6 +2,7 @@
 // after healing. Text: written from standard teaching (paraphrased, see sources). Needs the owner's review
 // (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
 // The atlas has every tooth: the gap is made by leaving 36 out and closing its socket with bone (schematic).
+import { NERVE_BLOCK, CHEEK_36 } from './injections.ts';
 import type { GroupDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -286,6 +287,7 @@ export const IMPLANT: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK, CHEEK_36],
   sources: [
     { title: 'Injury of the Inferior Alveolar Nerve during Implant Placement: a Literature Review (removal within 36 hours)', url: 'https://pubmed.ncbi.nlm.nih.gov/24421983/' },
     { title: 'Distance to the mandibular canal, 2 mm safety zone; drill tips cut deeper than the implant (open access)', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8470513/' },

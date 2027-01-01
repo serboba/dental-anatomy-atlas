@@ -9,8 +9,10 @@ import { SHOT_MODE, useAtlas, type ViewName } from './store';
 import { closestOnSurfaces, computeNeighbours } from './neighbours';
 import { GUIDE_COLORS, GUIDE_DIRS } from './guides';
 import { cameraPose } from './share';
-import { JawDriver, JawGroup, carryPoint, isJawLandmark, isJawRigid, jawAtRest, jawMatrix, jawMatrixOf, jawPatch } from './jaw';
+import { JawDriver, JawGroup, isJawLandmark, isJawRigid, jawAtRest, jawMatrix, jawMatrixOf, jawPatch } from './jaw';
 import { CutCaps } from './CutCaps';
+import { LabelLayer, type ScreenLabel } from './LabelLayer';
+import { Spotlight } from './Spotlight';
 import { parseDir, type Vec3 } from '../anatomy/frame';
 import { MIN_DISTANCE_SURGERY, fitDistance as fitLayout, guideLayout, layoutClass, viewPose, viewShift, type Layout } from '../anatomy/camera';
 import { MAX_OPACITY, SURGERY_COLORS, colorOf } from './systems';
@@ -110,83 +112,6 @@ function LandmarkSnapProbe({ nodes }: { nodes: Record<string, THREE.Mesh> }) {
   return null;
 }
 
-interface ScreenLabel {
-  key: string;
-  p: THREE.Vector3;
-  /** carried along with the lower jaw: its point at rest and how firmly it hangs on it */
-  rest?: THREE.Vector3;
-  jaw?: number;
-  content: React.ReactNode;
-  className: string;
-}
-/**
- * 3D-anchored labels laid out in screen space every frame: pushed apart when they would overlap and kept
- * inside the visible canvas (a label near the edge is not cut off).
- */
-function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?: boolean }) {
-  const refs = useRef<Record<string, HTMLDivElement | null>>({});
-  const holders = useRef<Record<string, THREE.Group | null>>({});
-  const { camera, size } = useThree();
-  const v = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
-    const boxes: { key: string; x: number; y: number; w: number; h: number }[] = [];
-    // a guide's card covers part of the picture: labels stay out from under it, and a thing out of sight has no label
-    const screen = covered && !SHOT_MODE ? guideLayout(size, window.innerHeight) : null;
-    const cov = screen?.covered ?? { left: 0, right: 0, top: 0, bottom: 0 };
-    const area = { l: cov.left + 8, r: size.width - cov.right - 8, t: cov.top + 8, b: Math.min(size.height, (screen?.height ?? size.height) - cov.bottom) - 8 };
-    for (const it of items) {
-      const el = refs.current[it.key];
-      if (!el) continue;
-      if (it.rest && it.jaw) {
-        carryPoint(it.rest, it.jaw, it.p);
-        holders.current[it.key]?.position.copy(it.p);
-      }
-      v.copy(it.p).project(camera);
-      const x = ((v.x + 1) / 2) * size.width;
-      const y = ((1 - v.y) / 2) * size.height;
-      const seen = !covered || (v.z < 1 && x > area.l - 8 && x < area.r + 8 && y > area.t - 8 && y < area.b + 8);
-      el.style.visibility = seen ? '' : 'hidden';
-      if (seen) boxes.push({ key: it.key, x, y, w: el.offsetWidth, h: el.offsetHeight });
-    }
-    // top to bottom; each label moves down until it no longer overlaps one already placed
-    boxes.sort((a, b) => a.y - b.y);
-    const placed: { l: number; r: number; t: number; b: number }[] = [];
-    for (const bx of boxes) {
-      // up and to the right of its point, so the label never covers what it names
-      let left = bx.x + 10;
-      if (left + bx.w > area.r) left = bx.x - 10 - bx.w; // flip to the left near the right edge
-      left = Math.max(area.l, Math.min(area.r - bx.w, left));
-      let top = bx.y - bx.h - 6;
-      for (let guard = 0; guard < 8; guard++) {
-        const hit = placed.find((q) => left < q.r + 4 && left + bx.w > q.l - 4 && top < q.b + 4 && top + bx.h > q.t - 4);
-        if (!hit) break;
-        top = hit.b + 6;
-      }
-      top = Math.max(area.t, Math.min(area.b - bx.h, top));
-      placed.push({ l: left, r: left + bx.w, t: top, b: top + bx.h });
-      const el = refs.current[bx.key];
-      if (el) el.style.transform = `translate(${left - bx.x}px, ${top - bx.y}px)`;
-    }
-  });
-  return (
-    <>
-      {items.map((it) => (
-        <group key={it.key} position={it.p} ref={(g) => void (holders.current[it.key] = g)}>
-        <Html style={{ pointerEvents: 'none' }} zIndexRange={[18, 0]}>
-          <div
-            ref={(el) => {
-              refs.current[it.key] = el;
-            }}
-            className={it.className}
-          >
-            {it.content}
-          </div>
-        </Html>
-        </group>
-      ))}
-    </>
-  );
-}
 
 /** Where the measured line of a procedure ends on the nerve in the jaw: the place to name it. */
 const measureTo = (kit: SurgeryKit | undefined, id: string) => {
@@ -316,6 +241,9 @@ function GuideLabels({ nodes, kit }: { nodes: Record<string, THREE.Mesh>; kit?: 
     const [c, n] = [kit.apical.cut.centre, kit.apical.cut.normal].map((v) => new THREE.Vector3(...v));
     items.push({ key: 'operated', p: c.addScaledVector(n, -0.22), className: 'atlas-guide-label', content: `Root of ${byId[kit.tooth.id]?.fdi}` });
   }
+  // the step that numbs the area: each place where a needle goes in, by its number in the card
+  if (p.phases.some((x) => x.key === 'needle' && x.to > x.from))
+    (kit?.needles ?? (kit?.needle ? [kit.needle] : [])).forEach((n, i) => items.push({ key: `shot-${i}`, p: new THREE.Vector3(...n.entry), className: 'atlas-shot-num in-3d', content: i + 1 }));
   // sinus lift: what the coloured surfaces are, while planning and while looking through the bone
   if (kit?.lift && vis) {
     const name = (key: string, at: Vec3, color: string, content: string) =>
@@ -400,6 +328,7 @@ function Scene() {
       {guideStep && <GuideLandmarks colors={guideStep.landmarkColor} />}
       {guideStep && <GuideLabels nodes={nodes} kit={kit?.kit} />}
       <JawDriver nodes={nodes} />
+      <Spotlight nodes={nodes} kit={kit} />
       {guideStep?.cut && <GuideCut nodes={nodes} />}
 
       {hover && (
@@ -822,6 +751,34 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const v = viewPose((ov >= 0 ? kitView.alt?.[cls]?.[ov] : undefined) ?? kitView[cls], layout);
       target = new THREE.Vector3(...v.target);
       pos = new THREE.Vector3(...v.position);
+      // the step that numbs the area: every place where a needle goes in and every target in the picture, from the same side
+      const shots = kit?.kit.needles ?? (kit?.kit.needle ? [kit.kit.needle] : []);
+      const visuals = activeGuide?.surgery?.visual, n = state.guide?.step ?? 0;
+      if (!looking && shots.length && visuals?.[n]?.needle && !visuals[n].incision && !visuals[n - 1]?.needle) {
+        const pts = shots.flatMap((x) => [new THREE.Vector3(...x.entry), new THREE.Vector3(...x.tip)]);
+        // (and the treated tooth with the numb ones up to two places from it: what goes numb belongs in the picture as much
+        // as where the needle goes)
+        const own = byId[kit!.kit.tooth.id]?.fdi ?? 0;
+        const row = kit!.kit.numb.filter((id) => ((f) => f && f % 10 < 8 && Math.floor(f / 10) === Math.floor(own / 10) && Math.abs(f - own) <= 2)(byId[id]?.fdi));
+        for (const id of new Set([kit!.kit.tooth.id, ...row])) {
+          const geo = nodes[id]?.geometry;
+          if (!geo) continue;
+          geo.computeBoundingBox();
+          const { min, max } = geo.boundingBox!, mid = geo.boundingBox!.getCenter(new THREE.Vector3());
+          // the crown's end of it
+          pts.push(mid, mid.clone().setY((byId[id]?.fdi ?? 30) < 30 ? min.y : max.y));
+        }
+        // the tightest picture from this direction that holds them all
+        const back = pos.clone().sub(target).normalize();
+        const side = new THREE.Vector3(0, 1, 0).cross(back).normalize(), up = back.clone().cross(side);
+        const span = (a: THREE.Vector3) => {
+          const d = pts.map((q) => q.dot(a));
+          return [Math.min(...d), Math.max(...d)];
+        };
+        const [x0, x1] = span(side), [y0, y1] = span(up), [z0, z1] = span(back);
+        target.set(0, 0, 0).addScaledVector(side, (x0 + x1) / 2).addScaledVector(up, (y0 + y1) / 2).addScaledVector(back, (z0 + z1) / 2);
+        pos.copy(target).addScaledVector(back, fitDistance(Math.max(1.5, 0.58 * Math.max(x1 - x0, y1 - y0))) + (z1 - z0) / 4);
+      }
       if (looking && kit?.kit.inside) {
         const w = viewPose(kit.kit.inside[cls], layout);
         target.set(...w.target);

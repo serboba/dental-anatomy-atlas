@@ -217,6 +217,31 @@ async function app(name, vp) {
   ok(player.half > 0.2 && player.half < 0.8 && player.start < 0.01 && player.plays, 'procedure: the step can be dragged and played again', JSON.stringify(player));
   ok(player.nerve && player.pics, 'procedure: see inside names the nerve; instruments have pictures');
   await p.screenshot({ path: path.join(OUT, `${name}-procedure.png`) });
+
+  // the step that numbs the area: every injection numbered in the card and in the picture; explained words open with a
+  // pointer (desktop) or a tap (phone), light up in 3D, and Escape closes only the box
+  await p.goto('about:blank');
+  await p.goto(`${BASE}#g=surgery-wisdom-tooth/2`, { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.__odontSurgery && !window.__odontSurgery.busy() && document.querySelector('.atlas-shots'), { timeout: 60000 });
+  await wait(1500);
+  const shots = await p.evaluate(() => ({ card: document.querySelectorAll('.atlas-shots li').length, in3d: [...document.querySelectorAll('.atlas-shot-num.in-3d')].filter((x) => x.style.visibility !== 'hidden').length }));
+  ok(shots.card === 2 && shots.in3d === 2, 'procedure: both injections are numbered in the card and in the picture', JSON.stringify(shots));
+  await p.screenshot({ path: path.join(OUT, `${name}-injections.png`) });
+  await p.evaluate(() => document.querySelector('.atlas-guide-details summary').click());
+  const word = await p.evaluateHandle(() => [...document.querySelectorAll('.atlas-guide-details .atlas-term')].find((x) => x.textContent === 'lingual nerve'));
+  await word.evaluate((x) => x.scrollIntoView({ block: 'center' }));
+  await wait(400);
+  await (vp.hasTouch ? word.tap() : word.hover());
+  await wait(1500);
+  const box = await p.evaluate(() => {
+    const b = document.querySelector('.atlas-term-box'), r = b?.getBoundingClientRect();
+    return b && { where: b.dataset.where, name: b.querySelector('h3').textContent, fits: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, top: r.top / innerHeight, label: !!document.querySelector('.atlas-guide-label.is-spot') };
+  });
+  ok(box?.where === 'lit' && box.name === 'Lingual nerve' && box.fits && box.label && (!vp.hasTouch || box.top > 0.5), 'words: explained, and lit up in the 3D view', JSON.stringify(box));
+  await p.screenshot({ path: path.join(OUT, `${name}-word.png`) });
+  await p.keyboard.press('Escape');
+  await wait(300);
+  ok(await p.evaluate(() => !document.querySelector('.atlas-term-box') && !!document.querySelector('.atlas-guide')), 'words: Escape closes the box, not the guide');
   ok(errors.length === 0, 'no page/console errors', errors.slice(0, 3).join(' | '));
   ok(failed.length === 0, 'no failed requests', failed.slice(0, 3).join(' | '));
   const foreign = [...hosts].filter((h) => h && h !== new URL(BASE).host);

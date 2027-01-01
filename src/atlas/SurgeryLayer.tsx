@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import type { Vec3 } from '../anatomy/frame';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
-import { bump, ease, inside as insideOf, player, inside, solidity, stateAt, timeline } from './player';
+import { bump, ease, inside as insideOf, player, usePlayer, inside, solidity, stateAt, timeline } from './player';
 import { guideLayout, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
 import { LIFT_OFF, PEEL_BEND, SPLIT_AT, bedAt, bladeAt, extractionPose, fixtureAt, kerfPass, liftAt, poseAt, sectionedPose } from '../surgery/motion';
@@ -143,6 +143,8 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { /** null: the same on bo
     uHinge: { value: new THREE.Vector3() },
     uAxis: { value: new THREE.Vector3(1, 0, 0) },
     uPart: { value: 0 },
+    uGlow: { value: 0 },
+    uGlowC: { value: new THREE.Color(SURGERY_COLORS.spot) },
     uLift: { value: new THREE.Vector3() },
     uRaw: { value: new THREE.Color(SURGERY_COLORS.mucosaUnder) },
     uSee: { value: 0 },
@@ -206,7 +208,7 @@ function patch(mat: THREE.MeshStandardMaterial, opts: { /** null: the same on bo
         'varying float vSurgFlap;',
       );
       // uPart (visibility measurement only): 1 = everything but the flap, 2 = only the flap
-      fHead.push('uniform float uPart;', 'varying float vSurgFlap;', 'uniform float uF;');
+      fHead.push('uniform float uPart;', 'varying float vSurgFlap;', 'uniform float uF;', 'uniform float uGlow;', 'uniform vec3 uGlowC;');
       fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif ((uPart > 0.5 && uPart < 1.5 && vSurgFlap > 0.5) || (uPart > 1.5 && vSurgFlap < 0.5)) discard;');
       if (opts.localHinge) {
         // the flap peels off the bone and rolls outwards: the same as peelPoint() in src/surgery/motion.ts
@@ -254,6 +256,8 @@ vSurgFlap = aFlap;`,
         fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uSee > 0.5 && (vRaw > 0.5 || !gl_FrontFacing)) discard;');
       }
     }
+    // the word "flap" is open in the text (Spotlight.tsx)
+    if (opts.flap) fs = fs.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uGlowC, uGlow * step(0.5, vSurgFlap));');
     if (opts.back) fs = fs.replace('#include <color_fragment>', `#include <color_fragment>\nif (${opts.flip ? '' : '!'}gl_FrontFacing) diffuseColor.rgb = uBack;`);
     sh.vertexShader = vHead.join('\n') + '\n' + vs;
     sh.fragmentShader = fHead.join('\n') + '\n' + fs;
@@ -306,7 +310,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
   useEffect(() => {
     const forward = step === prevStep.current + 1;
     prevStep.current = step;
-    Object.assign(player, timeline(prev, target), { moved: false, canSee: target.solid > 0.5 || (!!kit.endo && (target.dam ?? 0) > 0.5 && Math.min(prev.xray ?? 0, target.xray ?? 0) < 0.5) });
+    Object.assign(player, timeline(prev, target), { moved: false, shot: null, canSee: target.solid > 0.5 || (!!kit.endo && (target.dam ?? 0) > 0.5 && Math.min(prev.xray ?? 0, target.xray ?? 0) < 0.5) });
     // steps that happen behind the bone open looking through it (not while the pictures are measured: ?seen)
     const ins = activeGuide?.surgery?.inside;
     if (ins && !new URLSearchParams(location.search).has('seen')) player.seeThrough = ins[step];
@@ -323,7 +327,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
   // closed: nothing to play, nothing to look through
   useEffect(
     () => () => {
-      Object.assign(player, { phases: [], total: 0, t: 0, playing: false, moved: false, canSee: false, seeThrough: false, see: 0 });
+      Object.assign(player, { phases: [], total: 0, t: 0, playing: false, moved: false, canSee: false, seeThrough: false, see: 0, shot: null });
       bump();
     },
     [],
@@ -443,7 +447,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       const probe = probeObject('pts' in pr ? { pts: pr.pts } : { geometry: geometry! }, t.oneSided);
       const r = measureProbe(three.gl, three.scene, three.camera, probe, ownParts(three.scene, t.hide), uiRects(canvas), free, t.shape);
       if ('pos' in pr) geometry?.dispose();
-      out.push({ key: t.key, what: t.what, kind: t.kind, shape: t.shape, seen: r.seen, size: r.size, score: seenScore(t.kind, t.shape, r.seen, r.size) });
+      out.push({ key: t.key, what: t.what, kind: t.kind, shape: t.shape, seen: r.seen, size: r.size, score: seenScore(t.kind, t.shape, r.seen, r.size, /^(needle|numb)/.test(t.key)) });
     }
     Object.assign(cur.current, end);
     await frames();
@@ -499,6 +503,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.apical && nodes[kit.tooth.id] && <ApicalParts loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.measures && <Measures kit={kit} cur={cur} />}
       <SeeNerves nodes={nodes} fdi={byId[kit.tooth.id]?.fdi ?? 36} drawn={colors} />
+      <InjectionPoints loaded={loaded} nodes={nodes} cur={cur} />
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
       {kit.needles?.map((n, k) => <Needle key={k} needle={n} cur={cur} slot={[k, kit.needles!.length]} />)}
     </>
@@ -531,7 +536,10 @@ function SeeNerves({ nodes, fdi, drawn }: { nodes: Record<string, THREE.Mesh>; f
 }
 
 /** How blue numb teeth are drawn: only in the step that numbs them; later the colours belong to the work. */
-const numbTint = (c: VisualState) => c.numb * (1 - Math.min(1, c.incision));
+const numbTint = (c: VisualState) => c.numb * (1 - Math.min(1, Math.max(c.incision, c.isolate ?? 0, c.dam ?? 0, c.luxate ?? 0)));
+const NUMB = new THREE.Color(SURGERY_COLORS.numb);
+/** A numb tooth turns faintly blue, the treated one like its neighbours (`k`: stronger where those carry a guide colour too). */
+const numbed = (out: THREE.Color, base: THREE.Color, c: VisualState, k = 0.35) => out.copy(base).lerp(NUMB, k * numbTint(c));
 
 /** The bone window of root-end surgery while it is drilled (0 → 1). */
 const windowAt = (t: number, w: { radius: number; depth: number }) => ({ r: t <= 0 ? 0 : w.radius * (0.25 + 0.75 * Math.min(1, t * 1.05)), depth: w.depth * Math.min(1, t * 1.15) });
@@ -707,7 +715,7 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     }
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
-  const part = useMemo(() => ({ seen: 'tissue', part: (mode: 0 | 1 | 2) => void (u.uPart.value = mode) }), [u]);
+  const part = useMemo(() => ({ seen: 'tissue', part: (mode: 0 | 1 | 2) => void (u.uPart.value = mode), glow: (x: number) => void (u.uGlow.value = x) }), [u]);
   return <mesh ref={mesh} geometry={geo} material={mat} raycast={() => null} userData={part} />;
 }
 
@@ -762,8 +770,11 @@ function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     },
     [crownMat, rootsMat, faceMat, pulpMat, faces],
   );
+  const own = useMemo(() => new THREE.Color(color), [color]);
   useFrame(() => {
     const c = cur.current;
+    numbed(crownMat.color, own, c);
+    numbed(rootsMat.color, own, c);
     const cut = c.cut > 0.001;
     const whole = c.wholeOut ?? 0;
     const mC = whole > 0 && kit.whole ? poseAt(kit.whole, kit.whole.pivot, whole) : kit.crown ? poseAt(kit.crown, kit.crown.pivot, c.crownOut) : new THREE.Matrix4();
@@ -953,8 +964,10 @@ function ExtractedTooth({ kit, geometry, cur, color }: { kit: SurgeryKit; geomet
     },
     [mat],
   );
+  const own = useMemo(() => new THREE.Color(color), [color]);
   useFrame(() => {
     const c = cur.current;
+    numbed(mat.color, own, c);
     const m = extractionPose(whole, ex.luxate, ex.inspect, c);
     const away = c.away ?? 0;
     if (tooth.current) {
@@ -1135,8 +1148,10 @@ function HalvedTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
   );
   const half = useRef<(THREE.Group | null)[]>([]), forceps = useRef<(THREE.Group | null)[]>([]), jaws = useRef<(THREE.Group | null)[]>([]);
   const bur = useRef<THREE.Group>(null), spin = useRef<THREE.Group>(null), lever = useRef<THREE.Group>(null);
+  const own = useMemo(() => new THREE.Color(color), [color]);
   useFrame(({ clock }) => {
     const c = cur.current, lux = c.luxate ?? 0, split = lux >= SPLIT_AT;
+    for (const x of m.body) numbed(x.color, own, c);
     const pass = kerfPass(sx.kerf, c.cut);
     m.us.forEach((u) =>
       u.uStroke.value.forEach((s, j) => {
@@ -1367,6 +1382,10 @@ function RestoredTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; ge
     const c = cur.current;
     const prep = c.prep ?? 0, etch = c.etch ?? 0, bond = c.bond ?? 0, fill = c.fill ?? 0, finish = c.finish ?? 0, iso = c.isolate ?? 0;
     const op = solidity(c) >= 0.999 ? 1 : GHOST + (1 - GHOST) * solidity(c);
+    numbed(mats.restM.color, C.base, c, 0.62);
+    // (the patch carries its colours in its points: the material only shifts them by as much)
+    const b = C.base, m = mats.restM.color;
+    mats.patchM.color.setRGB(m.r / b.r, m.g / b.g, m.b / b.b);
     setOpacity(mats.restM, op);
     setOpacity(mats.patchM, op);
     // the cavity: cut downwards from the surface to the floor
@@ -1557,8 +1576,10 @@ function EndoTooth({ loaded, geometry, cur, color }: { loaded: LoadedKit; geomet
   const H = e.heights;
   const accBot = useMemo(() => V(e.access.bottom), [e]);
   const accBotH = accBot.clone().sub(c0).dot(up);
+  const own = useMemo(() => new THREE.Color(color), [color]);
   useFrame(({ clock }) => {
     const c = cur.current;
+    numbed(mats.tooth.color, own, c, 0.62);
     const xray = insideOf(c), dam = c.dam ?? 0, access = c.access ?? 0, files = c.files ?? 0, shape = c.shape ?? 0, obt = c.obturate ?? 0, seal = c.seal ?? 0;
     // the tooth: see-through while its inside is shown
     // (the tooth is the subject: never fainter than 0.35 in the planning view, 0.2 when see-through)
@@ -1854,6 +1875,112 @@ function Bur({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       </group>
       <Part name="straight.body" />
     </Tool>
+  );
+}
+
+/** How much of the solution of injection k of n has been given. */
+const givenOf = (c: VisualState, k: number, n: number) => (n === 1 ? smooth01(0, 0.5, c.numb) : smooth01(0.42, 0.75, c.needle * n - k));
+let ringTex: THREE.Texture | null = null, cloudTex: THREE.Texture | null = null;
+function pointTextures() {
+  const draw = (f: (x: CanvasRenderingContext2D) => void) => {
+    const c = Object.assign(document.createElement('canvas'), { width: 128, height: 128 });
+    f(c.getContext('2d')!);
+    return new THREE.CanvasTexture(c);
+  };
+  ringTex ??= draw((x) => {
+    x.strokeStyle = '#fff';
+    x.lineWidth = 9;
+    x.beginPath();
+    x.arc(64, 64, 52, 0, 7);
+    x.stroke();
+  });
+  cloudTex ??= draw((x) => {
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.75)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+  });
+  return { ring: ringTex, cloud: cloudTex };
+}
+
+/** Where the injections go (the step that numbs the area): for each one the point where the needle enters (dot; its
+ *  number comes from GuideLabels), a dashed way in, and a ring round the place where the solution is given. The solution
+ *  fills the ring, and from there the nerves it reaches turn blue. Drawn through bone: the targets lie behind it. */
+function InjectionPoints({ loaded: { kit }, nodes, cur }: { loaded: LoadedKit; nodes: Record<string, THREE.Mesh>; cur: Cur }) {
+  const { activeGuide } = useAtlas();
+  const p = usePlayer();
+  const infos = activeGuide?.surgery?.injections;
+  const shots = useMemo(() => kit.needles ?? (kit.needle ? [kit.needle] : []), [kit]);
+  const made = useMemo(() => {
+    const tex = pointTextures();
+    const blue = new THREE.Color(SURGERY_COLORS.injection);
+    return shots.map((n, k) => {
+      const entry = V(n.entry), tip = V(n.tip), info = infos?.[k];
+      const flat = (map: THREE.Texture, color: THREE.ColorRepresentation) => new THREE.SpriteMaterial({ map, color, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+      const u = { uTip: { value: tip }, uReach: { value: 0 }, uTop: { value: info?.up ? 99 : tip.y + (tip.y > 1.2 ? 1 : 0.35) } };
+      const nerve = new THREE.MeshBasicMaterial({ color: SURGERY_COLORS.numb, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false, forceSinglePass: true });
+      nerve.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = `varying vec3 vAt;\n${sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;')}`;
+        sh.fragmentShader = `varying vec3 vAt;\nuniform vec3 uTip;\nuniform float uReach;\nuniform float uTop;\n${sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n// fading out at the limits of the numb part\ndiffuseColor.a *= (1.0 - smoothstep(uTop - 0.4, uTop, vAt.y)) * (1.0 - smoothstep(uReach - 0.5, uReach, distance(vAt, uTip)));\nif (diffuseColor.a < 0.02) discard;')}`;
+      };
+      const L = entry.distanceTo(tip), dashes = Math.max(2, Math.round(L / 0.16));
+      return {
+        entry, tip, u, nerve, info,
+        ring: flat(tex.ring, blue), cloud: flat(tex.cloud, SURGERY_COLORS.numb),
+        dot: new THREE.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.74, depthTest: false, depthWrite: false }),
+        way: Array.from({ length: dashes }, (_, i) => entry.clone().lerp(tip, (i + 0.5) / dashes)),
+        ids: (info?.nerves ?? []).map((x) => `${x}_left`).filter((id) => nodes[id]),
+      };
+    });
+  }, [shots, infos, nodes]);
+  useEffect(() => () => made.forEach((m) => [m.ring, m.cloud, m.dot, m.nerve].forEach((x) => x.dispose())), [made]);
+  const ball = useMemo(() => new THREE.SphereGeometry(1, 16, 12), []);
+  useEffect(() => () => ball.dispose(), [ball]);
+  const root = useRef<THREE.Group>(null);
+  const here = p.phases.some((x) => x.key === 'needle' && x.to > x.from);
+  useFrame(({ clock, camera }) => {
+    const c = cur.current;
+    root.current?.children.forEach((g, k) => {
+      const m = made[k];
+      if (!m) return;
+      const given = givenOf(c, k, made.length), on = p.shot === null || p.shot === k ? 1 : 0.25;
+      const [ring, cloud, dot, way] = g.children;
+      const near = Math.min(1, camera.position.distanceTo(m.tip) / 9);
+      const beat = 0.5 + 0.5 * Math.sin(clock.elapsedTime * 3.2 + k);
+      ring.scale.setScalar(near * (0.62 + (given < 0.02 ? 0.14 * beat : 0)));
+      m.ring.opacity = on * (given < 0.02 ? 0.95 : 0.6);
+      cloud.scale.setScalar(near * 1.05 * given);
+      m.cloud.opacity = 0.8 * on * given;
+      dot.scale.setScalar(near * 0.075);
+      way.children.forEach((w) => w.scale.setScalar(near * 0.022));
+      m.dot.opacity = 0.74 * on;
+      // an infiltration works as far as its solution spreads, a block on the whole nerve beyond it
+      m.u.uReach.value = (m.info?.reach ?? 1.5) * given + (m.info?.reach ? 0 : 11 * c.numb);
+      m.nerve.opacity = 0.6 * on;
+    });
+  });
+  if (!here) return null;
+  return (
+    <group ref={root}>
+      {made.map((m, k) => (
+        <group key={k}>
+          <sprite position={m.tip} material={m.ring} renderOrder={31} raycast={() => null} />
+          <sprite position={m.tip} material={m.cloud} renderOrder={30} raycast={() => null} />
+          <mesh position={m.entry} geometry={ball} material={m.dot} renderOrder={31} raycast={() => null} />
+          <group>
+            {m.way.map((w, i) => (
+              <mesh key={i} position={w} geometry={ball} material={m.dot} renderOrder={30} raycast={() => null} />
+            ))}
+          </group>
+          {m.ids.map((id) => (
+            <mesh key={id} geometry={nodes[id].geometry} material={m.nerve} renderOrder={29} raycast={() => null} />
+          ))}
+        </group>
+      ))}
+    </group>
   );
 }
 
@@ -2311,7 +2438,7 @@ function ImplantParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       <group ref={crown} visible={false} userData={{ seen: 'crown' }}>
         <mesh geometry={geos.crown} material={mats.crown} raycast={() => null} />
         {/* the abutment: the piece between implant and crown */}
-        <mesh position={f.top.clone().addScaledVector(f.dir, 0.2)} quaternion={f.q} material={mats.tip} raycast={() => null}>
+        <mesh position={f.top.clone().addScaledVector(f.dir, 0.2)} quaternion={f.q} material={mats.tip} raycast={() => null} userData={{ seen: 'abutment' }}>
           <cylinderGeometry args={[0.13, 0.2, 0.4, 32]} />
         </mesh>
       </group>

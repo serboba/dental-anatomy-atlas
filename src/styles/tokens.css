@@ -21,6 +21,9 @@
   --danger-tint: oklch(95% 0.03 35);
   --warning: oklch(45% 0.09 75);
   --warning-tint: oklch(95.5% 0.045 90);
+  /* in step with SURGERY_COLORS.spot / .injection (3D) */
+  --spot: #f08a00;
+  --injection: #1769d2;
 
   /* Anatomy system colours (also used in 3D) — each always shown with its name */
   --sys-bone: oklch(88% 0.035 85);

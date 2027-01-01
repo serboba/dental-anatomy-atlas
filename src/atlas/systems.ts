@@ -170,6 +170,8 @@ export const SURGERY_COLORS = {
   debugNone: '#9a9a9a',
   bone: '#e3d8c6',
   numb: '#5b8fd9',
+  injection: '#1769d2',
+  spot: '#f08a00',
   syringe: '#d8e4ec',
   gauze: '#f4f1ea',
   socket: '#9b3b36',

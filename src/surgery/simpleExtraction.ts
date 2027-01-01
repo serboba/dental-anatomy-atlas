@@ -1,6 +1,7 @@
 // Simple (closed, non-surgical) extraction of an erupted lower left second premolar (35).
 // Text: written from standard oral-surgery teaching (paraphrased, see sources). Needs the owner's review
 // (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
+import { NERVE_BLOCK } from './injections.ts';
 import type { SurgeryDef } from './types';
 
 const LOWER_LEFT = { bones: 'ghost', teeth: 'ghost' } as const;
@@ -251,6 +252,7 @@ export const SIMPLE_EXTRACTION: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK],
   sources: [
     { title: 'Hupp, Ellis & Tucker — Contemporary Oral and Maxillofacial Surgery, principles of routine exodontia', url: 'https://www.sciencedirect.com/book/9780323552219/contemporary-oral-and-maxillofacial-surgery' },
     { title: 'Wikipedia — Dental extraction (CC BY-SA)', url: 'https://en.wikipedia.org/wiki/Dental_extraction' },

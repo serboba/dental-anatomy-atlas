@@ -46,6 +46,8 @@ export const player = {
   seeThrough: false,
   /** seeThrough, eased 0 → 1 (SurgeryLayer) */
   see: 0,
+  /** the injection picked in the card (StepPlayer): the others step back */
+  shot: null as number | null,
 };
 let version = 0;
 const subs = new Set<() => void>();
@@ -108,11 +110,24 @@ const WORDS: Record<Key, [string, string]> = {
   crown: ['Cap off, crown on', 'The crown comes off'],
   retrieve: ['The root tip is lifted out', 'The root tip goes back'],
 };
-export function phaseText(t: number, words?: Partial<Record<Key, [string, string]>>, injections?: string[]): string {
+/** The moment of this step at which injection k of n is being given. */
+export function shotTime(k: number, n: number): number | null {
+  const p = player.phases.find((x) => x.key === 'needle' && x.to > x.from);
+  if (!p) return null;
+  if (n === 1) return p.start + p.dur * 0.98;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 20; i++) {
+    const mid = (lo + hi) / 2;
+    if (ease(mid) * n < k + 0.66) lo = mid;
+    else hi = mid;
+  }
+  return p.start + p.dur * lo;
+}
+export function phaseText(t: number, words?: Partial<Record<Key, [string, string]>>, injections?: { short: string }[]): string {
   const p = player.phases.find((x) => t < x.start + x.dur) ?? player.phases[player.phases.length - 1];
   if (p?.key === 'needle' && injections && p.to > p.from) {
     const k = Math.min(injections.length - 1, Math.floor(ease((t - p.start) / p.dur) * injections.length));
-    return `${k + 1} of ${injections.length}: ${injections[k]}`;
+    return injections.length > 1 ? `${k + 1} of ${injections.length}: ${injections[k].short}` : `The needle goes in: ${injections[0].short}`;
   }
   return p ? (words?.[p.key] ?? WORDS[p.key])[p.to > p.from ? 0 : 1] : '';
 }

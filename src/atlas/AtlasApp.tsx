@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { IconGuides, IconSearch } from './icons';
+import { TermBox } from './Terms';
 import { About, FirstVisitNotice, NOTICE_KEY, TOUR_KEY, storageGet, storageSet } from './About';
 import { QuickTour } from './QuickTour';
 import { Browser } from './Browser';
@@ -236,6 +237,7 @@ function Layout() {
         </button>
       </footer>
       <GuideCard />
+      <TermBox />
       <GuidesMenu open={guidesOpen} onClose={() => setGuidesOpen(false)} />
       {!tourOpen && <FirstVisitNotice onAbout={openAbout} />}
       <About

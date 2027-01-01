@@ -2,6 +2,7 @@
 // the fork of its roots, split with an elevator, the back half lifted out first, then the front half.
 // Text: paraphrased from the sources below (one is CC BY-NC — never paste its wording) and from general knowledge.
 // Needs the owner's review (docs/CONTENT.md) — nothing here is presented as verified clinical guidance.
+import { NERVE_BLOCK, CHEEK_36 } from './injections.ts';
 import type { GroupDef } from '../atlas/guides';
 import type { SurgeryDef } from './types';
 
@@ -312,6 +313,7 @@ export const SECTIONED_MOLAR: SurgeryDef = {
     },
   ],
 
+  injections: [NERVE_BLOCK, CHEEK_36],
   sources: [
     { title: 'MSD Manual — How to do an emergency tooth extraction', url: 'https://www.msdmanuals.com/professional/dental-disorders/how-to-do-dental-procedures/how-to-do-an-emergency-tooth-extraction' },
     { title: 'SDCEP — Dental patients taking anticoagulants or antiplatelet drugs', url: 'https://www.sdcep.org.uk/media/ypnl2cpz/sdcep-management-of-dental-patients-taking-anticoagulants-or-antiplatelet-drugs-2nd-edition.pdf' },

@@ -321,3 +321,13 @@ card's height off the canvas instead makes everything small and too high, and hi
   see-through where the kit has an inside (`inside()`).
 - Instrument pictures: `node pipeline/instrument_shots.mjs` → `public/shots/instruments/`; names in the steps are matched to
   pictures and a one-line purpose in `src/surgery/instruments.ts`.
+
+## Injection points and explained words (2027-01-01)
+- `SurgeryDef.injections` (`src/surgery/injections.ts`), in the order of the kit's `needles`: name, where it goes in, target, nerves.
+  `InjectionPoints` (`SurgeryLayer.tsx`) draws entry dot, way, target ring, the solution and the nerves going numb; the
+  card lists them by number (`Injections` in `StepPlayer.tsx`, tap = show that one). In this step the camera keeps its direction but
+  moves to the tightest picture with every entry, every target, the treated tooth and the numb teeth beside it (`CameraRig`). It is an
+  overview, so `seen` asks for a smaller size there (`seenNeed(…, overview)` in `kit.ts`); the visible share stays ≥ 60 %.
+- Numb teeth turn blue, the treated one too (`numbed()` in `SurgeryLayer.tsx`), until the work starts.
+- Words: add to `TERMS` in `src/atlas/glossary.ts`; `npm run glossary -- -v` shows every place a word is underlined (watch for
+  other meanings: limit with `only`). `show` points at model structures, landmarks, `userData.seen` tags or kit places.
