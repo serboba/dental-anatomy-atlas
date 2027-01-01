@@ -282,6 +282,18 @@ Replaces the old `third-molar` (kept hidden). Everything is built as height maps
 - Checked: cut ↔ mental nerve, clamp ↔ bone (open and closed, both directions), needles ↔ bone/teeth, buccal needle ↔ swelling.
 - New instrument: `hemostat` (two halves that turn about y = 2.1, and the joint) in `pipeline/build_instruments.py`.
 
+### Hole into the sinus at 26 (`tools/surgery/closure.ts`, `src/atlas/ClosureLayer.tsx`; 2027-01-01, draft)
+- The **flap** is a grid, one curve per column from base to edge. Three curves (lying, turned up, drawn over) are blended by their *directions and
+  lengths*, never by points, so it bends and is not squeezed. 21 pictures go into the kit; the app blends neighbours.
+- Extra length is put round the row where the periosteum is cut (`SCORE`), which is also where the cut gapes.
+- The **surroundings** share the flap's outline and have a `shift` per point: they follow the base down and meet the flap's sides again at the end.
+  Without it, slits with bare bone stay open beside the flap.
+- The sheet over the bone must be *even* (wide average, lifted clear of the bone). Following the bone's relief made the raised flap fold in two.
+- The **socket** is its own shape from the tooth's outline; bone and gum inside that outline are dropped, also long triangles that only cross it.
+- After a rebuild without changes to the cameras, keep `views` from the previous json instead of running `seen --pick` again.
+- `seen`: all ✓ but size in step 1 and 6 on desktop (24 %, 23 % of 25 %) and the needles in step 2 (small, because all three sides must be in view); looked at.
+- `npm run surgery -- check` now also checks that every "Test yourself" question has exactly one right answer.
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

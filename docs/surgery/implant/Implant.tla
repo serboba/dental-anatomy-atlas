@@ -55,7 +55,7 @@ Spec == Init /\ [][Next]_vars
 NoTreatmentWithoutPlan == (anaesthesia = "given") => (plan = "done")
 \* Nothing is cut before the area is numb
 NoCutWithoutAnaesthesia == (flap \in {"incised", "raised", "sutured"}) => (anaesthesia = "given")
-\* Bone is drilled only where it can be seen, under a raised flap
+\* In this operation the bone is drilled only under a raised flap, where it can be seen (drilling without a flap is a different technique)
 DrillUnderRaisedFlap == (bed \in {"pilot", "full"}) => (flap \in {"raised", "sutured"})
 \* The implant goes only into a fully prepared bed
 ImplantOnlyInFinishedBed == (implant \in {"placed", "capped"}) => (bed = "full")

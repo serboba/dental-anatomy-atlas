@@ -12,6 +12,7 @@
 //   npm run surgery -- guide <id>              print the steps as a #scene= guide JSON (for the app / scene shot)
 //
 // Exit 0 = all good, 1 = a rule breaks / a check fails, 2 = bad input.
+import { tasksOf } from '../../src/surgery/turn.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -80,6 +81,11 @@ async function check(list: SurgeryDef[]): Promise<number> {
     problems.push(...w.errors);
     console.log(problems.length ? problems.map((p) => `  ✗ ${p}`).join('\n') : `  ✓ structure, 3D references and the ${w.states.length - 1}-step walkthrough`);
     if (problems.length) worst = Math.max(worst, 1);
+
+    // "Test yourself": one right answer each, no two answers alike
+    const tasks = tasksOf(d), odd = tasks.filter((t) => t.choices.length < 2 || new Set(t.choices.map((c) => c.text)).size < t.choices.length || t.choices.filter((c) => c.right).length !== 1);
+    console.log(odd.length ? odd.map((t) => `  ✗ question with no single right answer: ${JSON.stringify(t.choices.map((c) => c.text))}`).join('\n') : `  ✓ ${tasks.length} questions, each with one right answer`);
+    if (odd.length) worst = Math.max(worst, 1);
 
     // would the rules notice a forgotten precondition? (mutation test, no TLC needed)
     const loose = unguardedPreconditions(d);

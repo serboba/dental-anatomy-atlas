@@ -110,4 +110,12 @@ export const QUESTIONS: Record<string, Question[]> = {
     { step: 8, ask: 'The implant does not hold firmly in the 4 mm of bone. What now?', right: 'Take it out, complete the graft, place it after about 6 months', wrong: ['Leave it: the graft will hold it', 'Choose a thinner one and press it in'], why: 'A loose implant can wander into the sinus.' },
     { step: 10, ask: 'Which of these is an emergency?', right: 'Swelling round the eye with double vision', wrong: ['Some swelling of the cheek', 'A little blood from the nose'], why: 'Some swelling, bruising and a little blood are normal at first.' },
   ],
+  'sinus-closure': [
+    { step: 1, ask: 'The nose test shows no bubbles, but a piece of thin bone sticks to the root. What now?', right: 'Treat the sinus as open', wrong: ['All is well: send the patient home', 'Push a probe up to make sure'], why: 'The bone on the root is a sign in itself. The test can miss a hole, and a probe can make it bigger.' },
+    { step: 3, ask: 'Why do the two cuts move apart as they go up?', right: 'A wide base feeds the edge of the flap with blood', wrong: ['The flap becomes longer', 'It saves stitches'], why: 'The blood comes in through the base. If the base is narrow, the edge can die.' },
+    { step: 5, ask: 'The raised flap does not reach the palate. What holds it back?', right: 'The periosteum on its inner side', wrong: ['The muscle of the cheek', 'The side cuts are too long'], why: 'The periosteum does not stretch. One shallow cut across it lets the flap move.' },
+    { step: 6, ask: 'You let go and the flap slides back. What now?', right: 'Cut the periosteum that still holds', wrong: ['Pull it over and stitch it tighter', 'Leave the hole open'], why: 'A flap under tension can open again.' },
+    { step: 7, ask: 'Where must the line of stitches lie?', right: 'On bone', wrong: ['Over the middle of the hole', 'In the fold of the cheek'], why: 'Over the hole nothing supports the wound, and it can sink in and open.' },
+    { step: 8, ask: 'What should the patient do when they must sneeze?', right: 'Sneeze with the mouth open', wrong: ['Hold the nose shut', 'Blow the nose first'], why: 'Pressure in the nose goes straight to the sinus and pushes on the flap from above.' },
+  ],
 };

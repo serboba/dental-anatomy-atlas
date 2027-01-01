@@ -141,6 +141,8 @@ export interface SurgeryDef {
   sectioned?: { tooth: number; neighbours: number[]; first: 'mesial' | 'distal' };
   /** or an abscess in the fold beside a lower molar, cut open and drained (tools/surgery/abscess.ts); `neighbours`: mesial, distal */
   abscess?: { tooth: number; neighbours: number[] };
+  /** or a hole into the sinus after an upper molar, closed with a flap from the cheek side (tools/surgery/closure.ts) */
+  closure?: { tooth: number; neighbours: number[] };
   /** what the step player says instead of its own words for an effect (src/atlas/player.ts) */
   words?: Partial<Record<keyof VisualState, [string, string]>>;
   /** the injections, in the order of the kit's needles (src/surgery/injections.ts) */

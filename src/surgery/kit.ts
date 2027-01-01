@@ -163,6 +163,25 @@ export interface SurgeryKit {
     /** the middle of the cut (swollen, flat) */
     mouth: [Vec3, Vec3];
   };
+  /** a hole into the sinus, closed with a flap from the cheek side */
+  closure?: {
+    bone: { source: string; sourceTris: number; drop: BinRef };
+    /** the socket, narrowing to the hole; tone: 1 = bone, 0 = deep and raw */
+    socket: { pos: BinRef; tone: BinRef; tris: BinRef };
+    /** the edge of the gum round the socket */
+    cuff: { pos: BinRef; alpha: BinRef; tris: BinRef };
+    /** the mucosa round the flap; `shift`: how far it follows when the flap is drawn down */
+    outer: { pos: BinRef; shift: BinRef; alpha: BinRef; tris: BinRef };
+    /** the flap as a grid (cols × rows, row 0 at its base) in `raise` + 1 pictures going up and `draw` more over the socket;
+     *  inner: on which side of the grid's normal the periosteum lies; score: the row where it is cut */
+    flap: { frames: BinRef; cols: number; rows: number; raise: number; draw: number; inner: 1 | -1; thick: number; score: number };
+    sinus: { pos: BinRef; tris: BinRef };
+    hole: { centre: Vec3; ra: number; rb: number };
+    out: Vec3;
+    along: Vec3;
+    lifter: Vec3[];
+    scoreLine: Vec3[];
+  };
   /** distances measured on the model, drawn in the planning view and in the look through the bone */
   measures?: { a: Vec3; b: Vec3; text: string; /** only while planning */ planOnly?: boolean }[];
   /** …which no longer apply once this has happened (the tip has been cut off) */
@@ -394,6 +413,12 @@ export interface VisualState {
   healed?: number;
   /** implant: the cap taken off, the crown fitted */
   crown?: number;
+  /** sinus opening: the nose test, air bubbling through the socket */
+  blow?: number;
+  /** flap: its periosteum cut across */
+  score?: number;
+  /** flap: drawn over the socket */
+  draw?: number;
   /** abscess: the clamp goes in closed, opens, comes out open; again, turned; the pus runs out */
   spread?: number;
   /** abscess: rinsed with saline */
@@ -411,6 +436,8 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['numb', 2.2],
   ['incision', 2.8],
   ['flap', 2.4],
+  ['score', 3.4],
+  ['draw', 3.4],
   ['bone', 3.0],
   ['cut', 2.4],
   ['crownOut', 2.2],
@@ -453,6 +480,7 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['healed', 1.6],
   ['crown', 3.6],
   ['cause', 3.0],
+  ['blow', 4.0],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */

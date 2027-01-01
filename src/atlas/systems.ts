@@ -217,4 +217,5 @@ export const SURGERY_COLORS = {
   saline: '#8cc7e6',
   deadPulp: '#5b3a34',
   drain: '#e9a63a',
+  periosteum: '#f1e6ee',
 } as const;

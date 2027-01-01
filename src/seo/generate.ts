@@ -990,7 +990,7 @@ function listProcedures(): Proc[] {
       slug: seo.slug,
       path: `/procedures/${seo.slug}/`,
       seoTitle: seo.title,
-      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth ?? d.endo?.tooth ?? d.antrum?.tooth ?? d.implant?.tooth ?? d.apical?.tooth ?? d.wisdom?.tooth ?? d.sectioned?.tooth ?? d.lift?.tooth ?? d.abscess?.tooth,
+      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth ?? d.endo?.tooth ?? d.antrum?.tooth ?? d.implant?.tooth ?? d.apical?.tooth ?? d.wisdom?.tooth ?? d.sectioned?.tooth ?? d.lift?.tooth ?? d.abscess?.tooth ?? d.closure?.tooth,
       risks: new Set(d.steps.flatMap((st) => st.atRisk ?? [])),
     };
   });

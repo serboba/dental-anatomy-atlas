@@ -21,6 +21,7 @@ const SHELF: Record<string, [FieldId, Level]> = {
   'root-canal': ['root', 2],
   apicoectomy: ['root', 3],
   implant: ['implant', 2],
+  'sinus-closure': ['sinus', 2],
   'sinus-lift': ['sinus', 3],
   'caldwell-luc': ['sinus', 3],
   filling: ['filling', 1],

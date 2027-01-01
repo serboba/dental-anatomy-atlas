@@ -10,6 +10,7 @@ import type { Vec3 } from '../anatomy/frame';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
 import { AbscessParts } from './AbscessLayer';
+import { ClosureParts } from './ClosureLayer';
 import { bump, ease, inside as insideOf, player, usePlayer, inside, solidity, stateAt, timeline } from './player';
 import { guideLayout, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
@@ -523,6 +524,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.apical && nodes[kit.tooth.id] && <ApicalParts loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.measures && <Measures kit={kit} cur={cur} />}
       {kit.abscess && nodes[kit.tooth.id] && <AbscessParts loaded={loaded} tooth={nodes[kit.tooth.id].geometry} cur={cur} />}
+      {kit.closure && <ClosureParts loaded={loaded} cur={cur} />}
       <SeeNerves nodes={nodes} fdi={byId[kit.tooth.id]?.fdi ?? 36} drawn={colors} />
       <InjectionPoints loaded={loaded} nodes={nodes} cur={cur} />
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
@@ -589,7 +591,7 @@ function setHoles(u: ReturnType<typeof patch>, kit: SurgeryKit, c: VisualState) 
  *  mandible leaves out the triangles the refined bone patch replaces; the gingiva leaves out the field. */
 function SolidPart({ entry, geometry, loaded, cur, highlight, numb, socket }: { entry: StructureEntry; geometry: THREE.BufferGeometry; loaded: LoadedKit; cur: Cur; highlight?: string; numb: boolean; socket?: SocketShape }) {
   const { kit, arr } = loaded;
-  const drop = entry.id === kit.bone?.source ? kit.bone : entry.id === kit.gingiva?.source ? kit.gingiva : null;
+  const drop = entry.id === kit.bone?.source ? kit.bone : entry.id === kit.closure?.bone.source ? kit.closure.bone : entry.id === kit.gingiva?.source ? kit.gingiva : null;
   const isGum = entry.id === (kit.gingiva?.source ?? 'gingiva');
   const base = isGum ? SURGERY_COLORS.mucosa : colorOf(entry);
   const geo = useMemo(() => {
@@ -912,7 +914,7 @@ function Incision({ kit, cur, rim }: { kit: SurgeryKit; cur: Cur; rim?: THREE.Ve
   const mesh = useRef<THREE.Mesh>(null);
   const tool = useRef<THREE.Group>(null);
   // the handle points up and towards the cheek (lower jaw) — for an upper vestibule, down and out of the mouth
-  const handleDir = useMemo(() => (kit.antrum || kit.apical ? V(kit.antrum?.window.normal ?? kit.apical!.window.dir).add(new THREE.Vector3(0, -1.2, 0)).normalize() : kit.abscess ? V(kit.abscess.out).multiplyScalar(0.7).add(new THREE.Vector3(0, 0.25, 1.3)).normalize() : kit.wisdom ? new THREE.Vector3(-0.1, 0.75, 0.9).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
+  const handleDir = useMemo(() => (kit.antrum || kit.apical || kit.closure ? V(kit.antrum?.window.normal ?? kit.apical?.window.dir ?? kit.closure!.out).add(new THREE.Vector3(0, -1.2, 0)).normalize() : kit.abscess ? V(kit.abscess.out).multiplyScalar(0.7).add(new THREE.Vector3(0, 0.25, 1.3)).normalize() : kit.wisdom ? new THREE.Vector3(-0.1, 0.75, 0.9).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
   useEffect(
     () => () => {
       for (const x of [geo, mat]) x.dispose();

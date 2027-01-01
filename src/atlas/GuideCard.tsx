@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { byField, shelfOf } from '../surgery/library';
-import { TROUBLE, type Trouble } from '../surgery/trouble';
+import { TROUBLE, TROUBLE_SOURCES, type Trouble } from '../surgery/trouble';
 import type { TermContext } from './glossary';
 import { IconClose, IconPause } from './icons';
 import { JawControls } from './jaw';
@@ -250,7 +250,17 @@ function WhatIf({ x, context }: { x: Trouble; context: TermContext }) {
           )}
         </dl>
       </TermScope>
-      <p className="atlas-guide-review">Draft, not yet reviewed: a study aid, not clinical instructions.</p>
+      <p className="atlas-guide-review">
+        Draft, not yet reviewed: a study aid, not clinical instructions. Read more:{' '}
+        {x.from.map((k, i) => (
+          <span key={k}>
+            {i > 0 && ' · '}
+            <a href={TROUBLE_SOURCES[k].url} target="_blank" rel="noreferrer">
+              {TROUBLE_SOURCES[k].title}
+            </a>
+          </span>
+        ))}
+      </p>
     </details>
   );
 }

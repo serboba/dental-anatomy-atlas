@@ -461,6 +461,18 @@ corrections are in. No clinician has seen it yet. Open it with `https://odont.ap
   the look of enamel and dentin;
 - 3D: 38 is turned more upright (48°) and has longer roots than in the atlas, because a tooth lying flat is a reason not to do this. The step says "more upright".
 
+## Closing a hole into the sinus, 26 (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
+Text in `src/surgery/sinusClosure.ts`, questions in `questions.ts`. No clinician has seen it yet. Open it with `https://odont.app/?drafts` → Surgeries.
+An AI reviewer checked the text against the sources (14 corrections, all in), another looked at the pictures. Please look at:
+- size: about 2 mm or less usually heals, over 5 mm is closed, in between judgement (sources give 2, 3–5 and 5 mm as the limit);
+- closing within one or two days; not when the sinus is ill or the gum torn and swollen;
+- nose test: not needed when the hole can be seen; once, gently, mouth open, when in doubt;
+- trimming the palate edge (sources describe it for old fistulas and for cheek flaps in general; for a fresh socket it is a choice);
+- thread: one that dissolves, or silk out after about 10 days; antibiotics: no common guideline, left open;
+- advice: two weeks, no flying, diving, wind instruments or heavy exercise; seen within the first days and at about two weeks;
+- from general knowledge, not found in a source: the parotid duct's opening near the upper molars, no nose test after closing, "count what was already given";
+- schematic: sinus, hole (5.8 mm), the fold, how the flap stretches (48 % longer, mostly at the cut periosteum). The tooth 26 in this model is broader than average.
+
 ## Opening and draining an abscess, 36 (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
 Text in `src/surgery/abscessDrainage.ts`, questions in `questions.ts`. No clinician has seen it yet. Open it with `https://odont.app/?drafts` → Surgeries.
 **Please check:**
@@ -480,6 +492,10 @@ Text in `src/surgery/abscessDrainage.ts`, questions in `questions.ts`. No clinic
 ## "What if it goes wrong?" (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
 `src/surgery/trouble.ts`: for each surgery 1–6 questions such as "What if a root tip breaks off?" with the meaning, what to do in order, and what never to do.
 They appear under "Step details", only after the app was opened once with `https://odont.app/?drafts`. **Every entry needs the owner's eye.**
+An AI reviewer (not a clinician) checked them against open sources; its 16 corrections are in, and each card names its sources. From general reasoning, not found in a source:
+no wax into the nerve canal, saline (not hypochlorite) when the pulp floor is open, no filling of the canal on the day of a hypochlorite accident.
+
+Open question: the published Caldwell-Luc says "the wound is never closed with the root tip still in the sinus". Sources allow stopping and planning a second operation.
 
 ## Explained words and injection points (2027-01-01) — PLEASE REVIEW
 Asked for by the owner. Reviewed by an AI agent against open sources (MSD/Merck Manual, PMC, CDE World); its findings are fixed.
