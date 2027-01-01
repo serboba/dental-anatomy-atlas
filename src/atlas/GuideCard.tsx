@@ -1,11 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { byField, shelfOf } from '../surgery/library';
 import type { TermContext } from './glossary';
-import { IconClose } from './icons';
+import { IconClose, IconPause } from './icons';
 import { JawControls } from './jaw';
+import { Listen } from './Listen';
 import { Injections, Instruments, StepPlayer } from './StepPlayer';
 import { useSurgeryKit } from './SurgeryLayer';
 import { TermHint, TermScope, Terms } from './Terms';
 import { isListed, useAtlas } from './store';
+import { bestResult, hasTest, Turn } from './Turn';
+import { pause, said, useVoice } from './voice';
+import { howLines } from './voiceScript';
 
 /** List of visual guides (a dialog). */
 export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -34,9 +39,16 @@ export function GuidesMenu({ open, onClose }: { open: boolean; onClose: () => vo
       <GuideList items={guides.filter((g) => !g.surgery)} onPick={pick} />
       {procedures.length > 0 && (
         <>
-          <h3 className="atlas-guides-menu-sub">Procedures</h3>
-          <p className="atlas-guides-menu-lede">Step by step on the 3D model: each movement checked for collisions, each step shown from where it can be seen.</p>
-          <GuideList items={procedures} onPick={pick} />
+          <h3 className="atlas-guides-menu-sub">Surgery library</h3>
+          <p className="atlas-guides-menu-lede">{procedures.length} procedures, step by step on the 3D model. Listen to each step, then test yourself.</p>
+          {byField(procedures, (x) => x.surgery!.kit).map((f) => (
+            <section key={f.id} aria-labelledby={`field-${f.id}`}>
+              <h4 id={`field-${f.id}`} className="atlas-guides-menu-field">
+                {f.name}
+              </h4>
+              <GuideList items={f.items} onPick={pick} />
+            </section>
+          ))}
         </>
       )}
       <p className="atlas-guides-menu-note">Written for Odont and under review by a dental student. Paths marked schematic are drawn, not scanned.</p>
@@ -54,7 +66,9 @@ function GuideList({ items, onPick }: { items: ReturnType<typeof useAtlas>['guid
             <span>
               <strong>{g.title}</strong>
               <small>
+                {g.surgery && `${shelfOf(g.surgery.kit).levelName} · `}
                 {g.steps.length} steps
+                {g.surgery && bestResult(g.id) && ` · Test: ${bestResult(g.id)}`}
                 {g.surgery?.status === 'draft' && <em className="atlas-draft-tag">Draft · not yet reviewed</em>}
               </small>
             </span>
@@ -69,6 +83,9 @@ function GuideList({ items, onPick }: { items: ReturnType<typeof useAtlas>['guid
 export function GuideCard() {
   const { state, dispatch, activeGuide } = useAtlas();
   const swipe = useRef<number | null>(null);
+  const card = useRef<HTMLElement>(null);
+  const reading = useVoice().playing;
+  const [testing, setTesting] = useState(false);
   const g = activeGuide ?? undefined;
   const stepIndex = g && state.guide ? Math.min(state.guide.step, g.steps.length - 1) : 0;
   const go = (i: number) => g && dispatch({ type: 'guide', id: g.id, step: Math.max(0, Math.min(g.steps.length - 1, i)) });
@@ -78,13 +95,14 @@ export function GuideCard() {
   const context = useMemo<TermContext>(() => ({ guide: g?.id ?? '', teeth: new Set(g?.surgery?.teeth ?? []) }), [g]);
   const depths = useMemo(() => (kit?.needles ?? (kit?.needle ? [kit.needle] : [])).map((n) => Math.round(10 * Math.hypot(...n.tip.map((x, i) => x - n.entry[i])))), [kit]);
 
+  useEffect(() => setTesting(false), [g]);
   useEffect(() => {
     if (!g) return;
     const onKey = (e: KeyboardEvent) => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
       if (e.defaultPrevented || document.querySelector('dialog[open], .atlas-tour')) return; // About / guide list / tour handle their own keys
-      if (e.key === 'ArrowRight') go(stepIndex + 1);
-      if (e.key === 'ArrowLeft') go(stepIndex - 1);
+      if (e.key === 'ArrowRight' && !testing) go(stepIndex + 1);
+      if (e.key === 'ArrowLeft' && !testing) go(stepIndex - 1);
       if (e.key === 'Escape') dispatch({ type: 'guide', id: null });
     };
     window.addEventListener('keydown', onKey);
@@ -94,17 +112,24 @@ export function GuideCard() {
   if (!g) return null;
   const step = g.steps[stepIndex];
   const last = stepIndex === g.steps.length - 1;
+  const test = () => {
+    go(0);
+    setTesting(true);
+    card.current?.scrollTo({ top: 0 });
+  };
   return (
     <section
+      ref={card}
       className="atlas-guide"
       aria-label={`Guide: ${g.title}`}
+      data-testing={testing || undefined}
       aria-live="polite"
       onPointerDown={(e) => (swipe.current = e.clientX)}
       onPointerUp={(e) => {
         if (swipe.current === null) return;
         const dx = e.clientX - swipe.current;
         swipe.current = null;
-        if (Math.abs(dx) > 60) go(stepIndex + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 60 && !testing) go(stepIndex + (dx < 0 ? 1 : -1));
       }}
     >
       <div className="atlas-guide-top">
@@ -116,6 +141,17 @@ export function GuideCard() {
           <IconClose />
         </button>
       </div>
+      {testing ? (
+        <Turn
+          guide={g}
+          go={go}
+          onEnd={(i) => {
+            setTesting(false);
+            if (i !== undefined) go(i);
+          }}
+        />
+      ) : (
+      <>
       <div className="atlas-guide-dots" aria-label={`Step ${stepIndex + 1} of ${g.steps.length}`}>
         {g.steps.map((_, i) => (
           <button key={i} aria-current={i === stepIndex} aria-label={`Step ${i + 1}`} onClick={() => go(i)}>
@@ -123,12 +159,15 @@ export function GuideCard() {
           </button>
         ))}
       </div>
-      <h2 className="atlas-guide-title">
-        <span className="atlas-guide-num">{stepIndex + 1}</span>
-        {step.title}
-      </h2>
+      <div className="atlas-guide-head">
+        <h2 className="atlas-guide-title">
+          <span className="atlas-guide-num">{stepIndex + 1}</span>
+          {step.title}
+        </h2>
+        <Listen guide={g} step={stepIndex} card={card} />
+      </div>
       <TermScope texts={[step.caption]} context={context}>
-        <p className="atlas-guide-caption">
+        <p className="atlas-guide-caption" {...said('caption')}>
           <Terms text={step.caption} />
         </p>
       </TermScope>
@@ -142,6 +181,12 @@ export function GuideCard() {
       )}
       {g.surgery?.notes?.[stepIndex] && <Instruments key={`t${stepIndex}`} names={g.surgery.notes[stepIndex].instruments} />}
       {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} context={context} />}
+      {stepIndex === 0 && hasTest(g) && (
+        <button className="atlas-test-start" onClick={test}>
+          Know it already? <b>Test yourself</b>
+          {bestResult(g.id) && <small>Best: {bestResult(g.id)}</small>}
+        </button>
+      )}
       <ul className="atlas-guide-legend" aria-label="Colour key — tap to zoom">
         {step.groups.map((gr, i) => (
           <li key={gr.label}>
@@ -156,31 +201,40 @@ export function GuideCard() {
         <button className="atlas-btn-tonal" onClick={() => go(stepIndex - 1)} disabled={stepIndex === 0}>
           Back
         </button>
-        <button className="atlas-btn-primary" onClick={() => (last ? dispatch({ type: 'guide', id: null }) : go(stepIndex + 1))}>
-          {last ? 'Done' : 'Next'}
+        {/* (the Listen button scrolls away with the text) */}
+        {reading && (
+          <button className="atlas-listen is-round" onClick={pause} aria-label="Stop reading">
+            <IconPause />
+          </button>
+        )}
+        <button className="atlas-btn-primary" onClick={() => (!last ? go(stepIndex + 1) : hasTest(g) ? test() : dispatch({ type: 'guide', id: null }))}>
+          {last ? (hasTest(g) ? 'Test yourself' : 'Done') : 'Next'}
         </button>
       </div>
+      </>
+      )}
     </section>
   );
 }
 
 /** Surgery walkthroughs: what the operator does in this step. */
 function StepDetails({ n, context }: { context: TermContext; n: { goal: string; actions: string; instruments: string[]; risks: string; pearl?: string } }) {
-  const how = n.actions.split(/(?<=\.)\s+(?=[A-Z])/);
+  const how = howLines(n.actions);
+  useVoice();
   return (
     <details className="atlas-guide-details">
       <summary>Step details</summary>
       <TermScope texts={[n.goal, ...how, n.risks, n.pearl ?? '']} context={context}>
       <dl>
         <dt>Goal</dt>
-        <dd>
+        <dd {...said('goal')}>
           <Terms text={n.goal} />
         </dd>
         <dt>How</dt>
         <dd>
           <ol>
-            {how.map((x) => (
-              <li key={x}>
+            {how.map((x, i) => (
+              <li key={x} {...said(`how-${i}`)}>
                 <Terms text={x} />
               </li>
             ))}
@@ -189,13 +243,13 @@ function StepDetails({ n, context }: { context: TermContext; n: { goal: string; 
         <dt>Instruments</dt>
         <dd>{n.instruments.join(' · ')}</dd>
         <dt>Risks</dt>
-        <dd>
+        <dd {...said('risks')}>
           <Terms text={n.risks} />
         </dd>
         {n.pearl && (
           <>
             <dt>Tip</dt>
-            <dd>
+            <dd {...said('pearl')}>
               <Terms text={n.pearl} />
             </dd>
           </>

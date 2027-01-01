@@ -14,6 +14,7 @@
     "jaw": "node --disable-warning=ExperimentalWarning tools/jaw/build.ts",
     "surgery": "node --disable-warning=ExperimentalWarning tools/surgery/cli.ts",
     "glossary": "node --disable-warning=ExperimentalWarning tools/glossary.ts",
+    "voice": "node --disable-warning=ExperimentalWarning tools/voice/cli.ts",
     "indexnow": "node tools/indexnow.mjs"
   },
   "dependencies": {

@@ -81,6 +81,8 @@ of an impacted wisdom tooth (38)**, **lower first molar taken out in two halves 
 - **See-through, X-ray, isolate, hide**, per system or per structure; view presets; landmarks on/off.
 - **A moving jaw**: open the mouth anywhere in the atlas — muscles, nerves and tongue move along — and a guide through the
   temporomandibular joint in motion: condyle, disc and eminence in a live section, with Posselt's envelope.
+- **A surgery library**: nine procedures by field and level; a natural voice reads every step, and "Test yourself" asks what
+  comes next and explains what goes wrong if a step is skipped.
 - **Neighbours**: what each structure touches, runs inside or lies close to — measured on the 3D model.
 - **"For dentists" notes** and tooth facts (roots, cusps, eruption), written for the atlas and listed for review.
 - **Share a view**: every selection, guide step and camera angle has its own link.

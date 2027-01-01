@@ -124,6 +124,11 @@ export function About({ open, onClose, onTour }: { open: boolean; onClose: () =>
               licence). Built with React and three.js (MIT licence); font Inter (SIL Open Font Licence). The dental
               instruments were modelled for Odont in Blender.
             </dd>
+            <dt>Voice</dt>
+            <dd>
+              The steps are read by a computer voice (<A href="https://github.com/hexgrad/kokoro">Kokoro-82M</A>, Apache 2.0). It
+              reads our own texts; the recordings are stored on this site.
+            </dd>
           </dl>
           <p className="atlas-about-small">
             Because the source models are share-alike, the 3D model and texts in this atlas are shared under{' '}
@@ -177,9 +182,9 @@ export function storageGet(key: string) {
     return null;
   }
 }
-export function storageSet(key: string) {
+export function storageSet(key: string, value = '1') {
   try {
-    localStorage.setItem(key, '1');
+    localStorage.setItem(key, value);
   } catch {
     /* private mode: ignore */
   }

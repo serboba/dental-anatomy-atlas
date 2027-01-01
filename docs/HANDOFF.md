@@ -71,9 +71,12 @@
    (`src/surgery/sinusLift.ts`, `tools/surgery/lift.ts`), reviewed by two AI agents, public since 2027-01-01. More ideas: nerve blocks,
    flap designs, suturing.
 12. 2027-01-01: owner's idea: **underlined words** that explain themselves and light up in 3D (hover on the PC, tap on the phone), in all
-   procedures, guides and our notes; and **numbered injection points** in every numbing step. Owner also asked about a natural
-   **voice reading the steps**: three samples made with Kokoro-82M (Apache 2.0, runs offline, files would be hosted by us; dental words
-   need a small pronunciation list, e.g. condyle, foramen, gingiva, emphysema), waiting for the owner's choice of voice.
+   procedures, guides and our notes; and **numbered injection points** in every numbing step.
+13. 2027-01-01 (overnight): owner chose the voice ("american woman"): all 112 steps are recorded and live (`tools/voice/`). Sectioned
+   molar and sinus lift published. Request: "improve the lecturing of the surgeries and add more… find some book… it should become
+   a surgery library". → **"Test yourself"** in every procedure, the list is now a **surgery library** (fields, levels, best
+   score). Main source for new surgeries: *Oral and Maxillofacial Surgery for the Clinician* (Springer/AOMSI 2021, **CC BY 4.0**;
+   its drug doses contradict each other, so we show none), plus CC BY articles. Ranked plan: `docs/SURGERY.md` → "Library plan".
 
 ## Decisions & why
 | Decision | Why |

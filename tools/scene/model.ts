@@ -97,6 +97,20 @@ export class Model {
     return b;
   }
 
+  /** The same model with one mesh put elsewhere (new vertex positions, in their own order; the original stays as it is). */
+  withMoved(id: string, pos: Float32Array): Model {
+    const m = Object.assign(Object.create(Model.prototype) as Model, this);
+    m.geometries = new Map(this.geometries);
+    m.bvhs = new Map(this.bvhs);
+    const g = this.geometries.get(id)!.clone();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    m.geometries.set(id, g);
+    m.bvhs.delete(id);
+    return m;
+  }
+
   /** Long axis of a mesh (principal component), pointing up (+y, i.e. occlusal for lower teeth). */
   longAxis(id: string): THREE.Vector3 {
     const p = this.geometries.get(id)!.getAttribute('position');

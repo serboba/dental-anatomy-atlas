@@ -71,7 +71,8 @@ export interface SurgeryKit {
   /** model ids the surgery layer draws itself */
   replaces: string[];
   solid: string[];
-  tooth: { id: string };
+  /** `pos`: the tooth's vertices, when it lies in another position than in the atlas */
+  tooth: { id: string; pos?: BinRef };
   /** the mandible is drawn without these source triangles; the refined bone patch (with its window) fills them
    *  (a simple extraction: the bone and gum without what ran through the tooth, the patch is the bone re-cut finely
    *  round the socket opening; it has no tissue, flap or section) */
@@ -95,6 +96,9 @@ export interface SurgeryKit {
     socket: Vec3;
     elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
     retractor: { p: Vec3; n: Vec3; along: Vec3; up?: boolean };
+    /** coronectomy: the roots stay. Their stump is ground down along `dir` (out of the bone), from the first of these
+     *  slices to the last: middle and radii (turning from u towards dir × u) */
+    stump?: { dir: Vec3; u: Vec3; slices: { c: Vec3; r: number[] }[] };
   };
   /** a dental implant in a healed gap */
   implant?: {
@@ -300,6 +304,8 @@ export interface VisualState {
   cut: number;
   crownOut: number;
   rootsOut: number;
+  /** coronectomy: the stump of the roots ground down below the edge of the bone */
+  trim?: number;
   wholeOut?: number;
   /** simple extraction: the tooth rocked loose (0→1 plays the rocking; it ends back in place) */
   luxate?: number;
@@ -377,6 +383,7 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['cut', 2.4],
   ['crownOut', 2.2],
   ['rootsOut', 2.4],
+  ['trim', 3.6],
   ['luxate', 3.0],
   ['wholeOut', 2.4],
   ['inspect', 1.8],
@@ -425,4 +432,4 @@ export function midState(prev: VisualState, next: VisualState, key: keyof Visual
   return out;
 }
 
-export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0, curette: 0, resect: 0, retro: 0, retrofill: 0, drill: 0, widen: 0, fixture: 0, cap: 0, healed: 0, crown: 0 };
+export const VISUAL_ZERO: VisualState = { solid: 0, needle: 0, numb: 0, incision: 0, flap: 0, bone: 0, cut: 0, crownOut: 0, rootsOut: 0, trim: 0, wholeOut: 0, luxate: 0, inspect: 0, away: 0, gauze: 0, sutures: 0, isolate: 0, prep: 0, etch: 0, bond: 0, fill: 0, finish: 0, xray: 0, dam: 0, access: 0, files: 0, shape: 0, obturate: 0, seal: 0, retrieve: 0, curette: 0, resect: 0, retro: 0, retrofill: 0, drill: 0, widen: 0, fixture: 0, cap: 0, healed: 0, crown: 0 };

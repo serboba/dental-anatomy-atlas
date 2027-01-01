@@ -76,6 +76,7 @@ const WORDS: Record<Key, [string, string]> = {
   cut: ['The tooth is divided', 'The tooth is whole'],
   crownOut: ['The crown comes out', 'The crown goes back'],
   rootsOut: ['The roots come out', 'The roots go back'],
+  trim: ['The stump is ground down', 'The stump is as before'],
   luxate: ['The tooth is rocked loose', 'The tooth is firm'],
   wholeOut: ['The tooth comes out', 'The tooth goes back'],
   inspect: ['The root is checked: is it whole?', 'The tooth is put down'],

@@ -128,7 +128,15 @@ export interface SurgeryDef {
   /** or root-end surgery (tools/surgery/apical.ts); `neighbours`: mesial, distal */
   apical?: { tooth: number; neighbours: number[] };
   /** or an impacted lower wisdom tooth taken out in pieces (tools/surgery/wisdom.ts); `neighbours`: 37, 36 */
-  wisdom?: { tooth: number; neighbours: number[] };
+  wisdom?: {
+    tooth: number;
+    neighbours: number[];
+    /** the tooth in another position than in the atlas: turned more upright (degrees), moved (cm) up, back and to the
+     *  cheek, its roots this much longer (the atlas's wisdom tooth is a shortened stand-in) */
+    pose?: { upright: number; up: number; back: number; cheek: number; roots: number };
+    /** coronectomy: the roots stay, their stump is cut down to this far (cm) below the edge of the bone */
+    stumpBelow?: number;
+  };
   /** or a lower molar cut in two between its roots and taken out half by half (tools/surgery/sectioned.ts); `neighbours`: mesial, distal */
   sectioned?: { tooth: number; neighbours: number[]; first: 'mesial' | 'distal' };
   /** what the step player says instead of its own words for an effect (src/atlas/player.ts) */

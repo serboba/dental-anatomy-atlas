@@ -4,6 +4,7 @@ import { IconPause, IconPlay, IconReplay } from './icons';
 import { bump, phaseText, shotTime, usePlayer } from './player';
 import { Terms } from './Terms';
 import { useAtlas } from './store';
+import { said, useVoice } from './voice';
 
 /** Play the step's movement again, stop it anywhere, drag it back and forth, and look through bone and gum. */
 export function StepPlayer() {
@@ -64,6 +65,7 @@ export function Injections({ depths }: { depths?: number[] }) {
   const p = usePlayer();
   const { activeGuide } = useAtlas();
   const list = activeGuide?.surgery?.injections;
+  useVoice();
   if (!list || !p.phases.some((x) => x.key === 'needle' && x.to > x.from)) return null;
   const pick = (k: number) => {
     const t = shotTime(k, list.length);
@@ -83,11 +85,11 @@ export function Injections({ depths }: { depths?: number[] }) {
             <strong>{x.name}</strong>
             <small>{p.shot === k ? 'Show all' : 'Show'}</small>
           </button>
-          <p>
+          <p {...said(`into-${k}`)}>
             <b>Goes in: </b>
             <Terms text={x.into} />
           </p>
-          <p>
+          <p {...said(`to-${k}`)}>
             <b>Target{depths?.[k] ? ` (${depths[k]} mm deep here)` : ''}: </b>
             <Terms text={x.to} />
           </p>

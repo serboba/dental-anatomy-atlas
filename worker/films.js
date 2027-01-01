@@ -1,5 +1,5 @@
-// Runs for /films/* only (wrangler.jsonc → assets.run_worker_first); every other address is served as a plain file.
-// Why: Workers static assets ignore Range requests, and Safari (every iPhone) needs them to play video.
+// Runs for /films/* and /voice/* only (wrangler.jsonc → assets.run_worker_first); every other address is served as a plain file.
+// Why: Workers static assets ignore Range requests, and Safari (every iPhone) needs them to play video and sound.
 // https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests
 export default {
   async fetch(request, env) {

@@ -1,6 +1,9 @@
 // Build-time generator for the static, crawlable pages (one per structure / tooth / landmark, hubs,
 // sitemap, robots). Runs inside Vite's build (see vite.config.ts) — plain strings, no React, no DOM.
 // The 3D app stays at "/"; every page links into it with `/#s=<id>`.
+import { byField, shelfOf } from '../surgery/library';
+import { QUESTIONS } from '../surgery/questions';
+import voice from '../atlas/voice.json';
 import { DENTAL_NOTES, LANDMARK_NOTES, TEETH_FACTS, palmerOf, toothNerves, universalOf } from '../atlas/dental';
 import { WIKI_DROP_SECTIONS, fixLines, paragraphs, parseDefinition, splitSource } from '../atlas/definition';
 import { SITE } from '../atlas/site';
@@ -1013,10 +1016,12 @@ function procedurePage(x: Proc, input: GenerateInput, byId: Map<string, Page>, t
         ? `<figure class="shot"><a href="/#g=${appId}/${n}" aria-label="Open step ${n} in 3D"><img src="${procShot(x, n)}" width="1200" height="630" alt="${esc(`${d.title}, step ${n}: ${st.scene.title} — 3D model`)}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}></a></figure>`
         : '';
       const atRisk = (st.atRisk ?? []).map(linkTo).filter(Boolean);
+      const spoken = (voice as Record<string, ({ file: string } | null)[]>)[appId]?.[i];
       return `<li class="step" id="step-${n}">
 <h2><span class="num">${n}</span> ${esc(st.scene.title)}</h2>
 ${img}
 <p class="caption">${esc(st.scene.caption)}</p>
+${spoken ? `<audio controls preload="none" src="/voice/${spoken.file}" aria-label="Listen to step ${n}"></audio>` : ''}
 <dl class="proc">
 <dt>Goal</dt><dd>${esc(st.goal)}</dd>
 <dt>What you do</dt><dd>${esc(st.actions)}</dd>
@@ -1038,6 +1043,8 @@ ${atRisk.length ? `<dt>Structures at risk</dt><dd>${atRisk.join(', ')}</dd>` : '
 <ol class="steps">${stepHtml}</ol>
 <section><h2>The order that must be kept</h2><ul>${d.rules.map((r) => `<li>${esc(r.text)}.</li>`).join('')}</ul>
 <p class="small">Every possible order of the steps is checked by a program against these rules, so the walkthrough cannot skip one.</p></section>
+${QUESTIONS[d.id] ? `<section><h2>Test yourself</h2>${QUESTIONS[d.id].map((q) => `<details class="qa"><summary>${esc(q.ask)}</summary><p><strong>${esc(q.right)}.</strong> ${esc(q.why)}</p></details>`).join('')}
+<p class="small"><a href="/#g=${appId}/1">In the app</a> you also choose every next step yourself.</p></section>` : ''}
 <section><h2>Instruments used</h2><p>${esc(instruments.join(' · '))}</p></section>
 ${riskLinks.length || tooth ? `<section><h2>Anatomy for this procedure</h2><ul class="links">${tooth ? `<li><a href="${tooth.path}">${esc(tooth.name)}</a></li>` : ''}${riskLinks.map((l) => `<li>${l}</li>`).join('')}</ul></section>` : ''}
 <section class="note"><p class="small">A teaching overview written for Odont with AI help from the sources below and looked over by a dental student — not clinical guidance; follow your school's protocol and your supervisor. The 3D model is schematic: the gum, socket and cavity are computed on an anatomy model, not scanned from a patient.</p>
@@ -1078,11 +1085,11 @@ ${others.length ? `<section><h2>More procedures</h2><ul class="links">${others.m
 function proceduresHub(input: GenerateInput) {
   const path = '/procedures/';
   const shots = input.procShots ?? new Set<string>();
-  const body = `<header class="page-head"><h1>Dental procedures in 3D</h1><p class="alt">Common procedures, step by step, animated on the atlas model</p></header>
-<section class="lead"><p>Each walkthrough shows one step per picture: what you do, which instruments, what is at risk and why the order matters. Open any step in the 3D atlas to turn it around.</p></section>
-<ul class="guide-cards">${ALL_PROCS.map(
-    (x) => `<li><a href="${x.path}">${shots.has(`${x.slug}-1`) ? `<img src="${procShot(x, 1)}" width="1200" height="630" alt="" loading="lazy">` : ''}<strong>${esc(x.d.title)}</strong><span>${mainSteps(x.d).length} steps · ${esc(x.d.summary)}</span></a></li>`,
-  ).join('')}</ul>
+  const body = `<header class="page-head"><h1>Surgery library: dental procedures in 3D</h1><p class="alt">${ALL_PROCS.length} procedures, step by step, animated on the atlas model</p></header>
+<section class="lead"><p>Each walkthrough shows one step per picture: what you do, which instruments, what is at risk and why the order matters. Listen to each step, open it in the 3D atlas to turn it around, then test yourself: the app asks what comes next and explains what goes wrong if you skip a step.</p></section>
+${byField(ALL_PROCS, (x) => x.d.id).map((f) => `<section><h2>${esc(f.name)}</h2><ul class="guide-cards">${f.items.map(
+    (x) => `<li><a href="${x.path}">${shots.has(`${x.slug}-1`) ? `<img src="${procShot(x, 1)}" width="1200" height="630" alt="" loading="lazy">` : ''}<strong>${esc(x.d.title)}</strong><span>${shelfOf(x.d.id).levelName} · ${mainSteps(x.d).length} steps · ${esc(x.d.summary)}</span></a></li>`,
+  ).join('')}</ul></section>`).join('')}
 <section><h2>More</h2><ul class="links"><li><a href="/guides/">Visual guides to dental anatomy</a></li><li><a href="/teeth/">Tooth numbering chart</a></li><li><a href="/anatomy/nerves/">Nerves</a></li></ul></section>`;
   return {
     path,

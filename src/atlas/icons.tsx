@@ -91,6 +91,16 @@ export const IconPause = () => (
     <rect x="13.8" y="5" width="4.2" height="14" rx="1.2" />
   </svg>
 );
+export const IconCheck = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </svg>
+);
+export const IconSound = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>
+    <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4ZM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" />
+  </svg>
+);
 export const IconReplay = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden {...P}>
     <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4.5 4.5v4h4" />

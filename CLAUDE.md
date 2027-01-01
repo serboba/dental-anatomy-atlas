@@ -39,6 +39,9 @@ Details and recovery: `docs/DEPLOY.md`.
 | Page pictures + neighbours / link-preview image | `pipeline/seo_snapshots.mjs`, `pipeline/og_image.mjs` |
 | Visual guides (colour-coded step stories) | `src/atlas/guides.ts` (content), `src/atlas/GuideCard.tsx` (UI), pages in `src/seo/generate.ts` |
 | Explained words in the texts (hover/tap → box + lit up in 3D) | `src/atlas/glossary.ts` (words), `Terms.tsx` (underlines, box), `Spotlight.tsx` (3D), `npm run glossary` (checks), `node tools/words.mjs` (opens every word in a browser) |
+| Voice reading the steps ("Listen") | what is read `src/atlas/voiceScript.ts`, player `voice.ts` + `Listen.tsx`, recordings `public/voice/` + `src/atlas/voice.json`, made with `tools/voice/` (README there; Kokoro-82M, voice `af_heart`, chosen by the owner). **After changing a step's text: re-record it** (`npm run voice -- check` lists what is stale; `npm run check` fails until then) |
+| "Test yourself" (what comes next? + questions) | `src/surgery/turn.ts` (made from steps and rules), `questions.ts` (own questions), `src/atlas/Turn.tsx` |
+| Surgery library: field and level of each procedure | `src/surgery/library.ts` (app menu and `/procedures/`) |
 | Where each needle goes in (numbing steps) | `src/surgery/injections.ts` (texts, nerves), `InjectionPoints` in `SurgeryLayer.tsx`, positions from the kits |
 | Feature roadmap | `docs/ROADMAP.md` |
 | 3D data (generated, CC BY-SA) | `public/models/head.glb` (Draco) + `head.manifest.json` |

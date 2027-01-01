@@ -32,7 +32,7 @@ export const IMPLANT: SurgeryDef = {
   rules: [
     { id: 'NoTreatmentWithoutPlan', text: 'Nothing is done before the bone, the nerve and the neighbours have been measured on a scan', when: { anaesthesia: 'given' }, then: { plan: 'done' } },
     { id: 'NoCutWithoutAnaesthesia', text: 'Nothing is cut before the area is numb', when: { flap: ['incised', 'raised', 'sutured'] }, then: { anaesthesia: 'given' } },
-    { id: 'DrillUnderRaisedFlap', text: 'Bone is drilled only where it can be seen, under a raised flap', when: { bed: ['pilot', 'full'] }, then: { flap: ['raised', 'sutured'] } },
+    { id: 'DrillUnderRaisedFlap', text: 'In this operation the bone is drilled only under a raised flap, where it can be seen (drilling without a flap is a different technique)', when: { bed: ['pilot', 'full'] }, then: { flap: ['raised', 'sutured'] } },
     { id: 'ImplantOnlyInFinishedBed', text: 'The implant goes only into a fully prepared bed', when: { implant: ['placed', 'capped'] }, then: { bed: 'full' } },
     { id: 'NoClosureBeforeCap', text: 'The gum is closed only once the implant carries its cap', when: { flap: 'sutured' }, then: { implant: 'capped' } },
     { id: 'NoCrownBeforeHealing', text: 'The crown follows only after the wound has been closed and has healed', when: { healed: 'crown' }, then: { flap: 'sutured', implant: 'capped' } },

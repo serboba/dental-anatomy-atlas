@@ -331,3 +331,18 @@ card's height off the canvas instead makes everything small and too high, and hi
 - Numb teeth turn blue, the treated one too (`numbed()` in `SurgeryLayer.tsx`), until the work starts.
 - Words: add to `TERMS` in `src/atlas/glossary.ts`; `npm run glossary -- -v` shows every place a word is underlined (watch for
   other meanings: limit with `only`). `show` points at model structures, landmarks, `userData.seen` tags or kit places.
+
+## Library plan (researched 2027-01-01)
+Open sources we may build on (credit them, write our own words): *Oral and Maxillofacial Surgery for the Clinician* (Springer/AOMSI
+2021, CC BY 4.0, https://link.springer.com/book/10.1007/978-981-15-1346-6), InTech *A Textbook of Advanced Oral and Maxillofacial
+Surgery* 1–3 (CC BY 3.0), CC BY articles on PMC; what a graduate must know: ADEE *Graduating European Dentist* (CC BY 4.0).
+Never take a drug dose from one source (the Springer text and its own table disagree on articaine).
+
+Next, by need × how hard to picture × how close to our model (our judgement): 1 surgical removal of a retained root · 2 incision and
+drainage of an abscess · 3 upper molar extraction with an opening into the sinus, closed with a buccal flap · 4 flap designs and
+suturing · 5 crown lengthening · 6 coronectomy (reuses the wisdom tooth) · 7 exposing an impacted canine · 8 cyst: take out or
+open · 9 biopsy · 10 frenectomy · 11 alveoloplasty and tori · 12 free gingival graft.
+
+Where sources disagree (for the owner): size of a sinus opening that needs closing (2, 3–5, 5 mm); flap releases diverging or
+parallel; how long a drain stays (1–2 days to 7); coronectomy depth below the bone (2–4 mm) and flap; time to the final crown
+after crown lengthening (3 weeks to 6 months).

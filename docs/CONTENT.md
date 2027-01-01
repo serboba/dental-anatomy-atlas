@@ -458,3 +458,11 @@ Asked for by the owner. Reviewed by an AI agent against open sources (MSD/Merck 
     (the Merck Manual enters above the second);
   - the root-end surgery text also mentions a little solution on the palatal side: not drawn.
 - The blue spreading along the nerves is schematic (distance from the target, not a simulation).
+
+## "Test yourself", levels, voice (2027-01-01) — PLEASE REVIEW (live)
+- `src/surgery/questions.ts`: about 50 questions for the nine public procedures. Every answer comes from the text of its step;
+  checked by a second reader (AI, oral-surgeon view), corrections applied. "What comes next?" is made from the checked steps
+  and safety rules (`src/surgery/turn.ts`); orders that other surgeons also use are left out there.
+- `src/surgery/library.ts`: level per procedure (Basic / Advanced / Specialist): a rough guide, please correct.
+- The voice (computer-made, American woman) reads exactly the text of each step. All 112 recordings were heard by a speech
+  recogniser: no wrong numbers or tooth names; some Latin words may still sound a little off. Tell us which ones.

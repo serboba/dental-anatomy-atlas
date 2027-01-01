@@ -10,6 +10,7 @@
 // Exit code 1 if anything failed. Screenshots are written to OUT; LOOK at them —
 // passing checks say nothing about how it looks.
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { SURGERIES } from '../src/surgery/index.ts';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
@@ -242,6 +243,29 @@ async function app(name, vp) {
   await p.keyboard.press('Escape');
   await wait(300);
   ok(await p.evaluate(() => !document.querySelector('.atlas-term-box') && !!document.querySelector('.atlas-guide')), 'words: Escape closes the box, not the guide');
+  // the voice: reads, marks what it reads, goes on with the next step, stops
+  await p.evaluate(() => document.querySelector('.atlas-listen').click());
+  const marked = await p.waitForFunction(() => document.querySelector('[data-reading]')?.dataset.say, { timeout: 15000 }).then((h) => h.jsonValue(), () => null);
+  await p.evaluate(() => document.querySelector('.atlas-guide-nav .atlas-btn-primary').click());
+  const next = await p.waitForFunction(() => document.querySelector('.atlas-guide-num')?.textContent === '3' && document.querySelector('.atlas-listen[aria-pressed="true"]') && document.querySelector('[data-reading]')?.dataset.say, { timeout: 15000 }).then((h) => h.jsonValue(), () => null);
+  await p.evaluate(() => document.querySelector('.atlas-listen').click());
+  await wait(400);
+  const quiet = await p.evaluate(() => !document.querySelector('[data-reading]') && !document.querySelector('.atlas-listen[aria-pressed="true"]'));
+  ok(marked && next && quiet, 'voice: reads the step, goes on with the next one, stops', JSON.stringify({ marked, next, quiet }));
+  // "Test yourself": a wrong answer explains itself and can be tried again, the right one opens the way on; it fits the screen
+  for (let i = 0; i < 2; i++) await p.evaluate(() => [...document.querySelectorAll('.atlas-guide-nav button')].find((b) => /back/i.test(b.textContent + b.ariaLabel))?.click());
+  await p.waitForFunction(() => document.querySelector('.atlas-test-start'), { timeout: 8000 }).catch(() => {});
+  await p.evaluate(() => document.querySelector('.atlas-test-start')?.click());
+  await wait(600);
+  const turn = await p.evaluate(async () => {
+    const all = () => [...document.querySelectorAll('.atlas-turn-list button')], go = () => document.querySelector('.atlas-turn .atlas-btn-primary'), w = () => new Promise((r) => setTimeout(r, 120));
+    const n = all().length, closed = go()?.disabled;
+    for (let i = 0; i < n && go()?.disabled; i++) (all()[i].click(), await w());
+    const card = document.querySelector('.atlas-guide').getBoundingClientRect();
+    return { n, closed, open: !go()?.disabled, right: document.querySelectorAll('.atlas-turn [data-answer="right"]').length, why: !!document.querySelector('.atlas-turn-why'), small: all().filter((b) => b.getBoundingClientRect().height < 44).length, side: card.left >= 0 && card.right <= innerWidth };
+  });
+  ok(turn.n === 3 && turn.closed && turn.open && turn.right === 1 && turn.why && !turn.small && turn.side, 'test yourself: choose the next step, get the reason, go on', JSON.stringify(turn));
+  await p.screenshot({ path: path.join(OUT, `${name}-test.png`) });
   ok(errors.length === 0, 'no page/console errors', errors.slice(0, 3).join(' | '));
   ok(failed.length === 0, 'no failed requests', failed.slice(0, 3).join(' | '));
   const foreign = [...hosts].filter((h) => h && h !== new URL(BASE).host);
@@ -262,6 +286,12 @@ async function pages() {
   ok(/rel="canonical" href="https:\/\/odont\.app\/"/.test(home.text), 'home: canonical');
   ok(/og:image/.test(home.text) && /application\/ld\+json/.test(home.text), 'home: Open Graph + JSON-LD');
   ok(/href="\/anatomy\/"/.test(home.text), 'home: crawlable links to the static pages');
+  // the voice: every step recorded as written; served in parts (an iPhone asks for the first two bytes before it plays)
+  const stale = spawnSync('npm', ['run', '-s', 'voice', '--', 'check'], { encoding: 'utf8' });
+  ok(stale.status === 0, 'voice: every step has a recording of exactly its words', stale.stdout.trim().split('\n').slice(0, 3).join(' | '));
+  const sound = Object.values(JSON.parse(fs.readFileSync(new URL('../src/atlas/voice.json', import.meta.url), 'utf8'))).flat().filter(Boolean);
+  const bytes2 = await fetch(new URL(`/voice/${sound[sound.length >> 1].file}`, BASE), { headers: { Range: 'bytes=0-1' } });
+  ok(bytes2.status === 206 && (await bytes2.arrayBuffer()).byteLength === 2 && /audio/.test(bytes2.headers.get('content-type') || ''), 'voice: recordings are served in parts', `${bytes2.status} ${bytes2.headers.get('content-type')}`);
   const robots = await get('/robots.txt');
   ok(robots.status === 200 && /Sitemap: https:\/\/odont\.app\/sitemap\.xml/.test(robots.text), 'robots.txt with sitemap');
   const sm = await get('/sitemap.xml');
