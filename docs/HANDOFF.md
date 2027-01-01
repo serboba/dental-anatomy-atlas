@@ -65,10 +65,10 @@
    Owner: "they look good but also get them reviewed on the fly" → implant + root-end surgery read by AI reviewers (text against
    sources, all pictures), clinical findings fixed, then published. Every new procedure gets such a review before it is public.
 11. 2026-12-27: owner: "yes publish the wisdom tooth, then do more surgeries" → wisdom tooth 38 public. Then: **lower first molar 36 taken out by dividing its
-   roots** (`src/surgery/sectionedMolar.ts`, `tools/surgery/sectioned.ts`), reviewed by two AI agents, still `draft` (waiting for the owner).
+   roots** (`src/surgery/sectionedMolar.ts`, `tools/surgery/sectioned.ts`), reviewed by two AI agents, public since 2027-01-01.
    Found on the way and fixed in published procedures too: the scalpel ran through the crown (extraction of 35), a corner of 38 showed
    through the jaw, emergency wording (wisdom tooth). Then: **sinus lift through the cheek wall with an implant at 26**
-   (`src/surgery/sinusLift.ts`, `tools/surgery/lift.ts`), reviewed by two AI agents, also `draft` (waiting for the owner). More ideas: nerve blocks,
+   (`src/surgery/sinusLift.ts`, `tools/surgery/lift.ts`), reviewed by two AI agents, public since 2027-01-01. More ideas: nerve blocks,
    flap designs, suturing.
 12. 2027-01-01: owner's idea: **underlined words** that explain themselves and light up in 3D (hover on the PC, tap on the phone), in all
    procedures, guides and our notes; and **numbered injection points** in every numbing step. Owner also asked about a natural

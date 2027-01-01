@@ -966,6 +966,8 @@ const PROC_SEO: Record<string, { slug: string; title: string; short: string }> =
   implant: { slug: 'dental-implant', title: 'Dental Implant Surgery Steps in 3D (Lower Molar)', short: 'Dental implant' },
   apicoectomy: { slug: 'apicoectomy', title: 'Apicoectomy (Root-End Surgery) Steps in 3D', short: 'Apicoectomy (root-end surgery)' },
   'wisdom-tooth': { slug: 'wisdom-tooth-removal', title: 'Impacted Wisdom Tooth Removal Steps in 3D (Lower 8)', short: 'Wisdom tooth removal' },
+  'sectioned-molar': { slug: 'sectioned-tooth-extraction', title: 'Sectioned Tooth Extraction Steps in 3D (Lower Molar)', short: 'Sectioned molar extraction' },
+  'sinus-lift': { slug: 'sinus-lift', title: 'Sinus Lift Surgery Steps in 3D (Lateral Window)', short: 'Sinus lift with an implant' },
   'caldwell-luc': { slug: 'caldwell-luc', title: 'Caldwell-Luc Procedure Steps in 3D (Maxillary Sinus)', short: 'Caldwell-Luc' },
 };
 interface Proc {
@@ -985,7 +987,7 @@ function listProcedures(): Proc[] {
       slug: seo.slug,
       path: `/procedures/${seo.slug}/`,
       seoTitle: seo.title,
-      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth ?? d.endo?.tooth ?? d.antrum?.tooth ?? d.implant?.tooth ?? d.apical?.tooth ?? d.wisdom?.tooth,
+      toothFdi: d.extraction?.tooth ?? d.restoration?.tooth ?? d.endo?.tooth ?? d.antrum?.tooth ?? d.implant?.tooth ?? d.apical?.tooth ?? d.wisdom?.tooth ?? d.sectioned?.tooth ?? d.lift?.tooth,
       risks: new Set(d.steps.flatMap((st) => st.atRisk ?? [])),
     };
   });

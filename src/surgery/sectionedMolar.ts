@@ -18,7 +18,7 @@ const NEXT: GroupDef[] = [
 
 export const SECTIONED_MOLAR: SurgeryDef = {
   id: 'sectioned-molar',
-  status: 'draft', // (not listed until the owner says so)
+  status: 'reviewed',
   title: 'Taking out a lower first molar by dividing its roots (36)',
   summary:
     'A lower first molar holds on with two roots that spread apart. Instead of pulling harder, the tooth is cut in two down to the fork of its roots. Each half then has one root and comes out along its own way: here the back half first, then the front half.',

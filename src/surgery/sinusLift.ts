@@ -15,7 +15,7 @@ const base: Pick<StepDef, 'context' | 'omit' | 'frameOn'> = { context: UPPER_LEF
 
 export const SINUS_LIFT: SurgeryDef = {
   id: 'sinus-lift',
-  status: 'draft',
+  status: 'reviewed',
   title: 'Sinus lift with an implant (26)',
   summary:
     'An upper left first molar was lost long ago. The maxillary sinus has grown down into the gap and only 4 mm of bone are left: too little to hold an implant of 10 mm. Through a small window in the cheek wall the sinus lining is lifted off the floor, the space under it is filled with bone graft, and the implant is placed in the same session.',

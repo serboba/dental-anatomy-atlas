@@ -12,6 +12,11 @@ const cam36 = (d, dist, h) => {
   const target = C.map((x, i) => x + U[i] * h);
   return { target, eye: target.map((x, i) => x + (v[i] / l) * dist) };
 };
+// a camera on the window of the sinus lift (its centre from the kit), from the cheek and a little below
+const camWindow = (dist) => {
+  const target = [3.2, 1.0, 1.75], v = [0.94, -0.3, 0.12], l = Math.hypot(...v);
+  return { target, eye: target.map((x, i) => x + (v[i] / l) * dist) };
+};
 // per step: the pose the picture shows (null = the end of the step)
 const P = {
   'simple-tooth-extraction': ['simple-extraction', [null, { needle: 1, numb: 0.3 }, { incision: 0.3 }, { luxate: 0.36 }, { wholeOut: 0.16 }, null, null, null]],
@@ -20,6 +25,8 @@ const P = {
   'dental-implant': ['implant', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.5 }, null, { drill: 0.5 }, { widen: 0.5 }, { fixture: 0.45 }, null, null, null]],
   apicoectomy: ['apicoectomy', [null, { needle: 0.6, numb: 0.3 }, { incision: 0.5 }, { flap: 0.6 }, { bone: 0.6 }, { curette: 0.5 }, { resect: 0.42 }, { retro: 0.5 }, { retrofill: 0.5 }, null]],
   'wisdom-tooth-removal': ['wisdom-tooth', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.5 }, { flap: 0.75 }, { bone: 0.6 }, { cut: 0.5 }, { crownOut: 0.5 }, { rootsOut: 0.5 }, null, null]],
+  'sectioned-tooth-extraction': ['sectioned-molar', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.5 }, { cut: 0.6 }, { luxate: 0.6 }, { crownOut: 0.5 }, { rootsOut: 0.5 }, null, null, null]],
+  'sinus-lift': ['sinus-lift', [null, { needle: 0.3, numb: 0.3 }, { flap: 0.6 }, { bone: 0.6 }, { lift: 0.6 }, { widen: 0.5 }, { graft: 0.3 }, { fixture: 0.45 }, null, null, null], { 4: camWindow(4.6), 9: camWindow(4.6) }],
   'caldwell-luc': ['caldwell-luc', [null, { needle: 0.3, numb: 0.3 }, { incision: 0.45 }, { flap: 0.55 }, { bone: 0.6 }, { retrieve: 0.6 }, null]],
 };
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars'] });
