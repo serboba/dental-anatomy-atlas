@@ -9,9 +9,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 
 - ✓ step 1 "Assess the tooth" (desktop): the tooth (35) — seen 96%, size 38%
 - ✓ step 1 "Assess the tooth" (desktop): orientation: 34 and 36 — seen 62%, size 65%
-- ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 100%, size 47%
-- ✓ step 2 "Numb the area" (desktop): the teeth going numb (31–37) — seen 71%, size 21%
-- ✓ step 2 "Numb the area" (desktop): orientation: 34 and 36 — seen 81%, size 13%
+- ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 100%, size 43%
+- ✓ step 2 "Numb the area" (desktop): the teeth going numb (31–37) — seen 89%, size 20%
+- ✓ step 2 "Numb the area" (desktop): orientation: 34 and 36 — seen 74%, size 12%
 - ✓ step 3 "Release the gum" (desktop): the release cut (cheek side, as far as it has gone) — seen 67%, size 35%
 - ✓ step 3 "Release the gum" (desktop): orientation: 34 and 36 — seen 19%, size 53%
 - ✓ step 4 "Loosen the tooth" (desktop): 35 being loosened — seen 73%, size 30%
@@ -26,9 +26,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 8 "Bite on gauze" (desktop): orientation: 34 and 36 — seen 43%, size 57%
 - ✓ step 1 "Assess the tooth" (phone): the tooth (35) — seen 92%, size 39%
 - ✓ step 1 "Assess the tooth" (phone): orientation: 34 and 36 — seen 86%, size 63%
-- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 94%, size 46%
-- ✓ step 2 "Numb the area" (phone): the teeth going numb (31–37) — seen 63%, size 21%
-- ✓ step 2 "Numb the area" (phone): orientation: 34 and 36 — seen 46%, size 11%
+- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 89%, size 50%
+- ✓ step 2 "Numb the area" (phone): the teeth going numb (31–37) — seen 62%, size 25%
+- ✓ step 2 "Numb the area" (phone): orientation: 34 and 36 — seen 54%, size 14%
 - ✓ step 3 "Release the gum" (phone): the release cut (cheek side, as far as it has gone) — seen 71%, size 38%
 - ✓ step 3 "Release the gum" (phone): orientation: 34 and 36 — seen 21%, size 49%
 - ✓ step 4 "Loosen the tooth" (phone): 35 being loosened — seen 70%, size 30%

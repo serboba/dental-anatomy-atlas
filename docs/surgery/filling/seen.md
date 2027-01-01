@@ -9,9 +9,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 
 - ✓ step 1 "Assess the caries" (desktop): the caries in the fissures of 36 — seen 100%, size 23%
 - ✓ step 1 "Assess the caries" (desktop): orientation: 37 — seen 47%, size 51%
-- ✓ step 2 "Numb the tooth" (desktop): syringe and needle going in — seen 100%, size 53%
-- ✗ step 2 "Numb the tooth" (desktop): the teeth going numb (31–37) — seen 54%, size 23%
-- ✓ step 2 "Numb the tooth" (desktop): orientation: 37 — seen 74%, size 12%
+- ✓ step 2 "Numb the tooth" (desktop): syringe and needle going in — seen 100%, size 46%
+- ✓ step 2 "Numb the tooth" (desktop): the teeth going numb (31–37) — seen 72%, size 24%
+- ✓ step 2 "Numb the tooth" (desktop): orientation: 37 — seen 70%, size 11%
 - ✓ step 3 "Isolate the tooth" (desktop): the cotton rolls — seen 78%, size 47%
 - ✓ step 3 "Isolate the tooth" (desktop): orientation: 37 — seen 58%, size 27%
 - ✓ step 4 "Remove the caries" (desktop): the cavity being prepared — seen 100%, size 28%
@@ -25,9 +25,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 7 "Check the bite and polish" (desktop): orientation: 37 — seen 47%, size 51%
 - ✓ step 1 "Assess the caries" (phone): the caries in the fissures of 36 — seen 100%, size 28%
 - ✓ step 1 "Assess the caries" (phone): orientation: 37 — seen 41%, size 64%
-- ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 100%, size 57%
-- ✗ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 53%, size 23%
-- ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 85%, size 14%
+- ✓ step 2 "Numb the tooth" (phone): syringe and needle going in — seen 100%, size 48%
+- ✓ step 2 "Numb the tooth" (phone): the teeth going numb (31–37) — seen 77%, size 23%
+- ✓ step 2 "Numb the tooth" (phone): orientation: 37 — seen 84%, size 12%
 - ✓ step 3 "Isolate the tooth" (phone): the cotton rolls — seen 87%, size 49%
 - ✓ step 3 "Isolate the tooth" (phone): orientation: 37 — seen 73%, size 27%
 - ✓ step 4 "Remove the caries" (phone): the cavity being prepared — seen 100%, size 26%

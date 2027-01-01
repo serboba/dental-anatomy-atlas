@@ -755,7 +755,11 @@ function CameraRig({ frames }: { frames: { all: THREE.Box3; teeth: THREE.Box3 } 
       const shots = kit?.kit.needles ?? (kit?.kit.needle ? [kit.kit.needle] : []);
       const visuals = activeGuide?.surgery?.visual, n = state.guide?.step ?? 0;
       if (!looking && shots.length && visuals?.[n]?.needle && !visuals[n].incision && !visuals[n - 1]?.needle) {
-        const pts = shots.flatMap((x) => [new THREE.Vector3(...x.entry), new THREE.Vector3(...x.tip)]);
+        const pts = shots.flatMap((x) => {
+          const entry = new THREE.Vector3(...x.entry), tip = new THREE.Vector3(...x.tip);
+          // (with the front end of the syringe, outside the entry)
+          return [tip, entry, entry.clone().add(entry.clone().sub(tip).setLength(1.2))];
+        });
         // (and the treated tooth with the numb ones up to two places from it: what goes numb belongs in the picture as much
         // as where the needle goes)
         const own = byId[kit!.kit.tooth.id]?.fdi ?? 0;

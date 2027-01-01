@@ -10,9 +10,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✗ step 1 "Find the root tip" (desktop): the inflamed tissue round the root tip — seen 98%, size 19%
 - ✓ step 1 "Find the root tip" (desktop): the distances: what is cut off, and to the roots beside it — seen 90%, size 39%
 - ✓ step 1 "Find the root tip" (desktop): orientation: 22 and 24 — seen 19%, size 42%
-- ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 76%, size 52%
-- ✓ step 2 "Numb the area" (desktop): the teeth going numb (22, 24, 23) — seen 85%, size 27%
-- ✓ step 2 "Numb the area" (desktop): orientation: 22 and 24 — seen 47%, size 25%
+- ✓ step 2 "Numb the area" (desktop): syringe and needle going in — seen 84%, size 56%
+- ✓ step 2 "Numb the area" (desktop): the teeth going numb (22, 24, 23) — seen 86%, size 26%
+- ✓ step 2 "Numb the area" (desktop): orientation: 22 and 24 — seen 47%, size 24%
 - ✓ step 3 "Cut in the firm gum" (desktop): the scalloped cut with its releases — seen 100%, size 41%
 - ✓ step 3 "Cut in the firm gum" (desktop): orientation: 22 and 24 — seen 32%, size 20%
 - ✓ step 4 "Raise the flap" (desktop): the raised flap and the bare bone — seen 100%, size 43%
@@ -34,9 +34,9 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 1 "Find the root tip" (phone): the inflamed tissue round the root tip — seen 95%, size 25%
 - ✓ step 1 "Find the root tip" (phone): the distances: what is cut off, and to the roots beside it — seen 75%, size 56%
 - ✓ step 1 "Find the root tip" (phone): orientation: 22 and 24 — seen 19%, size 42%
-- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 74%, size 53%
+- ✓ step 2 "Numb the area" (phone): syringe and needle going in — seen 74%, size 52%
 - ✓ step 2 "Numb the area" (phone): the teeth going numb (22, 24, 23) — seen 72%, size 24%
-- ✓ step 2 "Numb the area" (phone): orientation: 22 and 24 — seen 42%, size 24%
+- ✓ step 2 "Numb the area" (phone): orientation: 22 and 24 — seen 42%, size 23%
 - ✓ step 3 "Cut in the firm gum" (phone): the scalloped cut with its releases — seen 100%, size 46%
 - ✓ step 3 "Cut in the firm gum" (phone): orientation: 22 and 24 — seen 36%, size 21%
 - ✓ step 4 "Raise the flap" (phone): the raised flap and the bare bone — seen 100%, size 46%

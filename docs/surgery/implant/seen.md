@@ -10,10 +10,10 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 1 "Plan on the scan" (desktop): the planned implant in the ridge — seen 96%, size 23%
 - ✓ step 1 "Plan on the scan" (desktop): the distances to the nerve and to the neighbours — seen 69%, size 40%
 - ✓ step 1 "Plan on the scan" (desktop): orientation: 35 and 37 — seen 58%, size 56%
-- ✓ step 2 "Numb the area" (desktop): syringe and needle: nerve block — seen 76%, size 41%
-- ✓ step 2 "Numb the area" (desktop): syringe and needle: cheek side — seen 100%, size 21%
-- ✓ step 2 "Numb the area" (desktop): the teeth going numb (34, 35, 37) — seen 96%, size 15%
-- ✓ step 2 "Numb the area" (desktop): orientation: 35 and 37 — seen 46%, size 14%
+- ✓ step 2 "Numb the area" (desktop): syringe and needle: nerve block — seen 76%, size 39%
+- ✓ step 2 "Numb the area" (desktop): syringe and needle: cheek side — seen 100%, size 20%
+- ✓ step 2 "Numb the area" (desktop): the teeth going numb (34, 35, 37) — seen 95%, size 15%
+- ✓ step 2 "Numb the area" (desktop): orientation: 35 and 37 — seen 45%, size 13%
 - ✓ step 3 "Cut along the ridge" (desktop): the cut along the ridge with its releases — seen 100%, size 47%
 - ✓ step 3 "Cut along the ridge" (desktop): orientation: 35 and 37 — seen 26%, size 46%
 - ✓ step 4 "Raise the flap" (desktop): the raised flap and the bare ridge — seen 98%, size 37%
@@ -34,10 +34,10 @@ for 37 (to know where you are). Every target is measured in the middle of its ow
 - ✓ step 1 "Plan on the scan" (phone): the planned implant in the ridge — seen 96%, size 39%
 - ✓ step 1 "Plan on the scan" (phone): the distances to the nerve and to the neighbours — seen 61%, size 75%
 - ✓ step 1 "Plan on the scan" (phone): orientation: 35 and 37 — seen 25%, size 49%
-- ✓ step 2 "Numb the area" (phone): syringe and needle: nerve block — seen 64%, size 42%
-- ✓ step 2 "Numb the area" (phone): syringe and needle: cheek side — seen 100%, size 21%
-- ✓ step 2 "Numb the area" (phone): the teeth going numb (34, 35, 37) — seen 93%, size 16%
-- ✓ step 2 "Numb the area" (phone): orientation: 35 and 37 — seen 37%, size 14%
+- ✓ step 2 "Numb the area" (phone): syringe and needle: nerve block — seen 68%, size 42%
+- ✓ step 2 "Numb the area" (phone): syringe and needle: cheek side — seen 100%, size 20%
+- ✓ step 2 "Numb the area" (phone): the teeth going numb (34, 35, 37) — seen 91%, size 16%
+- ✓ step 2 "Numb the area" (phone): orientation: 35 and 37 — seen 36%, size 13%
 - ✓ step 3 "Cut along the ridge" (phone): the cut along the ridge with its releases — seen 96%, size 55%
 - ✓ step 3 "Cut along the ridge" (phone): orientation: 35 and 37 — seen 25%, size 40%
 - ✓ step 4 "Raise the flap" (phone): the raised flap and the bare ridge — seen 93%, size 41%
