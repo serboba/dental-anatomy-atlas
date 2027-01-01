@@ -90,6 +90,12 @@
 | Neighbours measured at runtime (three-mesh-bvh, ~50–250 ms) | No anatomical relations data available; geometric proximity is a useful guide |
 | Videos at iPhone 17 Pro Max resolution | User's phone; asked explicitly |
 
+## Waiting for the owner's yes (2027-01-01)
+Hidden drafts, open with `https://odont.app/?drafts` → Surgeries; review lists in `docs/CONTENT.md`:
+coronectomy (38), draining an abscess (36), closing a hole into the sinus (26), and the "What if it goes wrong?" cards in all surgeries
+(shown while `SHOW_DRAFTS`). To publish one: checklist in `docs/SURGERY.md`/git history of the sinus lift (status, page text, pictures, voice, README).
+Next candidates, researched but not built: surgical removal of a retained root, flap designs and suturing, crown lengthening.
+
 ## Backlog (ordered)
 1. **SEO round 2026-12-10 (live):** procedure pages, Universal↔FDI, nerve-supply table, numbering quiz, muscles of
    mastication, pterygomandibular space, V3, 8 tooth comparisons, longer notes (214 URLs in the sitemap, IndexNow
