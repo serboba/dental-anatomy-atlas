@@ -17,6 +17,9 @@ export interface ScreenLabel {
   content: React.ReactNode;
   className: string;
 }
+/** where the lit-up word's label stands (it is laid out on its own): the other labels keep clear of it */
+let spotBox: { l: number; r: number; t: number; b: number } | null = null;
+
 /**
  * 3D-anchored labels laid out in screen space every frame: pushed apart when they would overlap and kept
  * inside the visible canvas (a label near the edge is not cut off).
@@ -49,7 +52,8 @@ export function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?:
     }
     // top to bottom; each label moves down until it no longer overlaps one already placed
     boxes.sort((a, b) => a.y - b.y);
-    const placed: { l: number; r: number; t: number; b: number }[] = [];
+    const own = items.some((x) => x.className.includes('is-spot'));
+    const placed: { l: number; r: number; t: number; b: number }[] = !own && spotBox && spot.term ? [spotBox] : [];
     for (const bx of boxes) {
       // up and to the right of its point, so the label never covers what it names
       let left = bx.x + 10;
@@ -66,6 +70,7 @@ export function LabelLayer({ items, covered }: { items: ScreenLabel[]; covered?:
       const el = refs.current[bx.key];
       if (el) el.style.transform = `translate(${left - bx.x}px, ${top - bx.y}px)`;
     }
+    if (own) spotBox = boxes.length ? placed[0] : null;
   });
   return (
     <>
