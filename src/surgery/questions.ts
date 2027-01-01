@@ -77,6 +77,15 @@ export const QUESTIONS: Record<string, Question[]> = {
     { step: 9, ask: 'What do you rinse the open socket with?', right: 'Sterile saline', wrong: ['Chlorhexidine', 'Hydrogen peroxide'], why: 'Two patients died of an allergic reaction after chlorhexidine was used in the socket.' },
     { step: 10, ask: 'Pain starts again after two days. What does it suggest?', right: 'A dry socket', wrong: ['The stitches are too loose', 'The anaesthetic is wearing off'], why: 'It typically starts one to four days after surgery, more often in smokers.' },
   ],
+  coronectomy: [
+    { step: 1, ask: 'Which tooth is not suitable for a coronectomy?', right: 'One with infection or decay reaching the roots', wrong: ['One whose roots touch the nerve canal', 'One that is still covered by bone'], why: 'Roots that stay behind must be healthy. Roots close to the nerve are the reason to do it.' },
+    ...BLOCK,
+    { step: 5, ask: 'How far is the bone taken off?', right: 'As far as the neck of the tooth', wrong: ['As far as the tips of the roots', 'Until the nerve can be seen'], why: 'The bone round the roots is what keeps them still.' },
+    { step: 6, ask: 'Why cut through the pulp chamber before you turn the elevator?', right: 'Force on a shallow cut loosens the roots', wrong: ['A shallow cut bleeds more', 'The elevator would not fit'], why: 'In a normal removal the roots should move; here they must not.' },
+    { step: 7, ask: 'The roots move when the crown comes off. What now?', right: 'Take them out in the same operation', wrong: ['Leave them, they will settle', 'Fix them with a stitch'], why: 'Loose roots lose their blood supply and can become infected.' },
+    { step: 8, ask: 'What must not be left on the stump?', right: 'Enamel', wrong: ['Dentin', 'The opened pulp'], why: 'Enamel disturbs the healing and is an avoidable reason for a second operation.' },
+    { step: 9, ask: 'What do you put on the opened pulp?', right: 'Nothing', wrong: ['A root filling', 'A medicated dressing'], why: 'The pulp of a healthy root usually stays alive under the blood clot.' },
+  ],
   'sectioned-molar': [
     { step: 1, ask: 'Forceps and elevator bring no progress. What is better than more force?', right: 'Divide the tooth between its roots', wrong: ['A bigger pair of forceps', 'A break of ten minutes'], why: 'Force on spreading roots breaks a root or the thin bone round it. Each half has its own way out.' },
     ...BLOCK,

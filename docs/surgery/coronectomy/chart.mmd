@@ -1,0 +1,26 @@
+---
+title: "Coronectomy of a lower wisdom tooth (38)"
+---
+stateDiagram-v2
+  s0: Not yet planned
+  s1: Planned
+  s2: Numb
+  s3: Gum cut
+  s4: Flap raised
+  s5: Crown uncovered
+  s6: Crown cut off
+  s7: Crown out
+  s8: Stump below the bone
+  s9: Roots checked
+  s10: Closed #8212; the roots stay
+  [*] --> s0
+  s0 --> s1: look at the roots and the nerve
+  s1 --> s2: numb the area
+  s2 --> s3: cut the gum
+  s3 --> s4: fold the gum back
+  s4 --> s5: uncover the crown
+  s5 --> s6: cut off the crown
+  s6 --> s7: take out the crown
+  s7 --> s8: grind the roots down
+  s8 --> s9: check and rinse
+  s9 --> s10: close the gum over the roots

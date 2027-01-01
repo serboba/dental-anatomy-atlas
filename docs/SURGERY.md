@@ -266,6 +266,14 @@ Replaces the old `third-molar` (kept hidden). Everything is built as height maps
   needles a little smaller than the limit; looked at, readable).
 - `jawGum` (`common.ts`) now drops loose crumbs under 150 triangles; the older kits get this when they are rebuilt.
 
+### Coronectomy at 38 (`tools/surgery/wisdom.ts`, `stumpBelow` set; 2027-01-01, draft)
+- Same builder as the wisdom tooth. `wisdom.pose` turns and moves the tooth (`toothPose`), and stretches its roots; the kit carries the new
+  vertices (`tooth.pos`), `useTrimmed` swaps them in, so labels and nerves follow.
+- The position was searched: small changes decide whether the crown gets past the gum, how near the nerve is, and what the camera sees.
+- **Stump**: `wisdom.stump.slices` are cross-sections of the tooth between the cut and the final depth; `trim` runs through them (clip plane + lid).
+- The stump is ground parallel to the cut, until its highest point is ≥ 3 mm below the lower edge of the bone.
+- `seen`: all ✓ but step 3 (46 % of the cut in view, as in the wisdom tooth: part of it lies in the fold behind 37; looked at, readable).
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

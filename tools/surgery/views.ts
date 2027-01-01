@@ -250,7 +250,8 @@ export function planViews(m: Model, d: SurgeryDef, { targetsFor, partsAt, solidI
             ranked.push({ view, value });
             if (!best || value > best.value) best = { view, value, scores };
           }
-      const b = best!;
+      if (!best) throw new Error(`step ${i + 1} (${name}): no camera fits (size of what must be seen: ${base.toFixed(2)} cm)`);
+      const b = best as { view: View; value: number; scores: Score[] };
       // runner-up cameras, clearly different from each other (the exact measurement in the app picks among them)
       ranked.sort((x, y) => y.value - x.value);
       const alts: View[] = [];

@@ -100,15 +100,34 @@ export function useSurgeryKit(id: string | undefined): LoadedKit | null {
 /** The model's meshes as this procedure draws them (kit.trim: one of them without some triangles). */
 export function useTrimmed(nodes: Record<string, THREE.Mesh>, loaded: LoadedKit | null): Record<string, THREE.Mesh> {
   const out = useMemo(() => {
-    const t = loaded?.kit.trim, src = t && nodes[t.id]?.geometry, ix = src?.getIndex();
-    if (!loaded || !t || !src || !ix || ix.count / 3 !== t.sourceTris) return nodes;
-    const gone = new Set(loaded.arr(t.drop)), keep: number[] = [];
-    for (let k = 0; k < ix.count / 3; k++) if (!gone.has(k)) keep.push(ix.getX(3 * k), ix.getX(3 * k + 1), ix.getX(3 * k + 2));
-    const g = src.clone();
-    g.setIndex(keep);
-    return { ...nodes, [t.id]: new THREE.Mesh(g) };
+    if (!loaded) return nodes;
+    const { trim: t, tooth } = loaded.kit, next: Record<string, THREE.Mesh> = {};
+    const src = t && nodes[t.id]?.geometry, ix = src?.getIndex();
+    if (t && src && ix && ix.count / 3 === t.sourceTris) {
+      const drop = new Set(loaded.arr(t.drop));
+      const keep = Array.from(ix.array).filter((_, i) => !drop.has(Math.floor(i / 3)));
+      const g = src.clone();
+      g.setIndex(keep);
+      next[t.id] = new THREE.Mesh(g);
+    }
+    // the tooth in the position this surgery needs (its vertices, in their own order)
+    const was = tooth.pos && nodes[tooth.id]?.geometry;
+    if (was && was.getAttribute('position').count * 3 === tooth.pos!.length) {
+      const g = was.clone();
+      g.setAttribute('position', new THREE.BufferAttribute((loaded.arr(tooth.pos!) as Float32Array).slice(), 3));
+      g.computeVertexNormals();
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      next[tooth.id] = new THREE.Mesh(g);
+    }
+    return Object.keys(next).length ? { ...nodes, ...next } : nodes;
   }, [nodes, loaded]);
-  useEffect(() => () => void (out !== nodes && loaded?.kit.trim && out[loaded.kit.trim.id].geometry.dispose()), [out, nodes, loaded]);
+  useEffect(
+    () => () => {
+      if (out !== nodes) for (const id of Object.keys(out)) if (out[id] !== nodes[id]) out[id].geometry.dispose();
+    },
+    [out, nodes],
+  );
   return out;
 }
 
@@ -724,6 +743,14 @@ function TissueShell({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
 const kerfAt = (t: number, r: number) => ({ x: t <= 0 ? -9 : t >= 0.86 ? 9 : -1.05 * r + 1.55 * r * smooth01(0.1, 0.68, t), z: t >= 0.86 ? -9 : -0.5 * r });
 const KERF = 0.03;
 
+/** Coronectomy: how far the stump has been ground down (0 → 1) while `trim` runs 0 → 1 (the bur comes, grinds, leaves). */
+const ground = (trim: number) => Math.min(1, Math.max(0, (trim - 0.1) / 0.78));
+/** The stump's upper face at that moment: its middle and its radii. */
+function stumpFace(st: NonNullable<NonNullable<SurgeryKit['wisdom']>['stump']>, g: number) {
+  const x = g * (st.slices.length - 1), i = Math.min(st.slices.length - 2, Math.floor(x)), f = x - i, a = st.slices[i], b = st.slices[i + 1];
+  return { c: V(a.c).lerp(V(b.c), f), r: a.r.map((v, k) => v + (b.r[k] - v) * f) };
+}
+
 /** The tooth: whole until sectioned, then crown and roots as two clipped copies, each moving along the path
  *  the mechanics check proved collision-free. */
 function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geometry: THREE.BufferGeometry; cur: Cur; color: string }) {
@@ -745,7 +772,8 @@ function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     };
     return { crown: make(KERF, 1), roots: make(-KERF, 1), crownPulp: make(KERF - 0.003, 0.3), rootsPulp: make(-KERF + 0.003, 0.3) };
   }, [ws, arr, n, p]);
-  const { crownMat, rootsMat, faceMat, pulpMat, us } = useMemo(() => {
+  const st = ws?.stump;
+  const { crownMat, rootsMat, faceMat, pulpMat, rootFaceMat, rootPulpMat, stumpMat, us } = useMemo(() => {
     const us: ReturnType<typeof patch>[] = [];
     const make = () => {
       const m = new THREE.MeshStandardMaterial({ color, roughness: 0.32, side: THREE.DoubleSide, forceSinglePass: true });
@@ -757,18 +785,33 @@ function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       us.push(patch(m, { back: c, kerf: 'face' }));
       return m;
     };
-    return { crownMat: make(), rootsMat: make(), faceMat: face(SURGERY_COLORS.dentin), pulpMat: face(SURGERY_COLORS.pulp), us };
+    return { crownMat: make(), rootsMat: make(), faceMat: face(SURGERY_COLORS.dentin), pulpMat: face(SURGERY_COLORS.pulp), rootFaceMat: face(SURGERY_COLORS.dentin), rootPulpMat: face(SURGERY_COLORS.pulp), stumpMat: [SURGERY_COLORS.dentin, SURGERY_COLORS.pulp].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, side: THREE.DoubleSide, forceSinglePass: true })), us };
   }, [color, geometry, ws]);
+  const stump = useMemo(() => {
+    if (!st) return null;
+    const N = st.slices[0].r.length, ix: number[] = [];
+    for (let k = 0; k < N; k++) ix.push(0, 1 + k, 1 + ((k + 1) % N));
+    return [1, 0.26].map((k) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * (N + 1)), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(3 * (N + 1)).map((_, i) => st.dir[i % 3]), 3));
+      g.setIndex(ix);
+      return { g, k };
+    });
+  }, [st]);
+  const trimPlane = useMemo(() => new THREE.Plane(), []);
+  const stumpMesh = useRef<THREE.Group>(null);
   const crownPlane = useMemo(() => new THREE.Plane(), []);
   const rootsPlane = useMemo(() => new THREE.Plane(), []);
   const crown = useRef<THREE.Group>(null);
   const roots = useRef<THREE.Group>(null);
   useEffect(
     () => () => {
-      for (const x of [crownMat, rootsMat, faceMat, pulpMat]) x.dispose();
+      for (const x of [crownMat, rootsMat, faceMat, pulpMat, rootFaceMat, rootPulpMat, ...stumpMat]) x.dispose();
+      stump?.forEach((x) => x.g.dispose());
       if (faces) for (const g of Object.values(faces)) g.dispose();
     },
-    [crownMat, rootsMat, faceMat, pulpMat, faces],
+    [crownMat, rootsMat, faceMat, pulpMat, rootFaceMat, rootPulpMat, stumpMat, stump, faces],
   );
   const own = useMemo(() => new THREE.Color(color), [color]);
   useFrame(() => {
@@ -804,6 +847,22 @@ function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
     rootsPlane.setFromNormalAndCoplanarPoint(n.clone().negate(), p).applyMatrix4(mR);
     crownMat.clippingPlanes = cut && whole <= 0 ? [crownPlane] : null;
     rootsMat.clippingPlanes = cut && whole <= 0 ? [rootsPlane] : [];
+    if (st && stump && stumpMesh.current) {
+      const gr = ground(c.trim ?? 0), on = gr > 0.001;
+      stumpMesh.current.visible = on;
+      rootFaceMat.clippingPlanes = rootPulpMat.clippingPlanes = on ? [trimPlane] : null;
+      if (on) {
+        const { c: mid, r } = stumpFace(st, gr), up = V(st.dir), u = V(st.u), w = new THREE.Vector3().crossVectors(up, u), v = new THREE.Vector3();
+        trimPlane.setFromNormalAndCoplanarPoint(up.clone().negate(), mid);
+        rootsMat.clippingPlanes = [rootsPlane, trimPlane];
+        for (const { g, k } of stump) {
+          const p = g.getAttribute('position') as THREE.BufferAttribute, lift = k < 1 ? 0.004 : 0.001;
+          v.copy(mid).addScaledVector(up, lift).toArray(p.array, 0);
+          r.forEach((x, i) => v.copy(mid).addScaledVector(up, lift).addScaledVector(u, k * x * Math.cos((i / r.length) * 2 * Math.PI)).addScaledVector(w, k * x * Math.sin((i / r.length) * 2 * Math.PI)).toArray(p.array, 3 * i + 3));
+          p.needsUpdate = true;
+        }
+      }
+    }
     if (roots.current) roots.current.visible = cut && whole <= 0 && c.rootsOut < 0.999;
     if (crown.current) crown.current.visible = c.crownOut < 0.999 && whole < 0.999;
     setOpacity(crownMat, c.crownOut > 0.85 ? (1 - c.crownOut) / 0.15 : whole > 0.85 ? (1 - whole) / 0.15 : 1);
@@ -818,8 +877,15 @@ function ToothPieces({ loaded, geometry, cur, color }: { loaded: LoadedKit; geom
       </group>
       <group ref={roots} visible={false}>
         <mesh geometry={geometry} material={rootsMat} raycast={() => null} userData={{ seen: 'roots' }} />
-        {faces && <mesh geometry={faces.roots} material={faceMat} raycast={() => null} userData={{ seen: 'roots' }} />}
-        {faces && <mesh geometry={faces.rootsPulp} material={pulpMat} raycast={() => null} userData={{ seen: 'roots' }} />}
+        {faces && <mesh geometry={faces.roots} material={rootFaceMat} raycast={() => null} userData={{ seen: 'roots' }} />}
+        {faces && <mesh geometry={faces.rootsPulp} material={rootPulpMat} raycast={() => null} userData={{ seen: 'roots' }} />}
+        {stump && (
+          <group ref={stumpMesh} visible={false}>
+            {stump.map((x, i) => (
+              <mesh key={i} geometry={x.g} material={stumpMat[i]} frustumCulled={false} raycast={() => null} userData={{ seen: 'roots' }} />
+            ))}
+          </group>
+        )}
       </group>
     </>
   );
@@ -2975,6 +3041,7 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     [wall, mat],
   );
   const g = <T extends THREE.Object3D>() => useRef<T>(null); // eslint-disable-line react-hooks/rules-of-hooks
+  const grind = g<THREE.Group>(), grindSpin = g<THREE.Group>();
   const cavity = g<THREE.Mesh>(), round = g<THREE.Group>(), spin = g<THREE.Group>(), saw = g<THREE.Group>(), sawSpin = g<THREE.Group>(), lever = g<THREE.Group>(), curette = g<THREE.Group>(), elev = g<THREE.Group>(), retr = g<THREE.Group>();
   useFrame(({ clock }) => {
     const c = cur.current, time = clock.elapsedTime, cu = c.curette ?? 0;
@@ -2988,6 +3055,18 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
         round.current.position.copy(f.bur.getPoint(Math.min(1, c.bone / 0.96)));
         round.current.quaternion.copy(toolQuat(f.D.clone().addScaledVector(f.side, -0.45).addScaledVector(f.N, 0.35).normalize(), f.N));
         spin.current?.rotation.set(0, time * 18, 0);
+      }
+    }
+    const tr = c.trim ?? 0;
+    if (grind.current) {
+      grind.current.visible = !!ws.stump && tr > 0.001 && tr < 0.999;
+      if (grind.current.visible) {
+        // light strokes to and fro over the stump, a little lower each time
+        const { c: mid, r: rad } = stumpFace(ws.stump!, ground(tr)), R = Math.max(...rad), up = V(ws.stump!.dir), out = smooth01(0.1, 0, tr) + smooth01(0.88, 1, tr), y = f.D.clone().addScaledVector(up, 0.5).normalize();
+        const a = tr * 9 * Math.PI, u = V(ws.stump!.u), w = new THREE.Vector3().crossVectors(up, u);
+        grind.current.position.copy(mid).addScaledVector(w, 0.72 * R * Math.sin(a)).addScaledVector(u, 0.5 * R * Math.sin(0.37 * a)).addScaledVector(up, 0.09).addScaledVector(y, 1.4 * out);
+        grind.current.quaternion.copy(toolQuat(y, f.N));
+        grindSpin.current?.rotation.set(0, time * 18, 0);
       }
     }
     const r = ws.kerf.radius;
@@ -3018,7 +3097,7 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
     }
     bits.current.forEach((b, i) => {
       if (!b) return;
-      const s = smooth01(0.4, 0.7, c.rootsOut) * (1 - smooth01(0.2 + (0.6 * i) / debris.length, 0.28 + (0.6 * i) / debris.length, cu));
+      const s = (ws.stump ? smooth01(0.4, 0.7, c.crownOut) : smooth01(0.4, 0.7, c.rootsOut)) * (1 - smooth01(0.2 + (0.6 * i) / debris.length, 0.28 + (0.6 * i) / debris.length, cu));
       b.visible = s > 0.02 && c.solid > 0.3;
       b.scale.set(s, 0.6 * s, s);
     });
@@ -3043,6 +3122,12 @@ function WisdomParts({ loaded, cur }: { loaded: LoadedKit; cur: Cur }) {
       ))}
       <Tool ref={round} seen="bur">
         <group ref={spin}>
+          <Part name="bur.round" />
+        </group>
+        <Part name="straight.body" ghost />
+      </Tool>
+      <Tool ref={grind} seen="bur">
+        <group ref={grindSpin}>
           <Part name="bur.round" />
         </group>
         <Part name="straight.body" ghost />

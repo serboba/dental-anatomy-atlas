@@ -448,6 +448,19 @@ reviewer went through the pictures. No clinician has seen it yet. StatPearls and
 - instruments (`src/surgery/instruments.ts`): the sinus elevator is drawn with the shape of a plugger (said there);
 - 3D: sinus, 4 mm of bone, lining and graft are schematic; the window's lower edge is about 2 mm above the floor (the text says about 3 mm).
 
+## Coronectomy, 38 (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
+Text in `src/surgery/coronectomy.ts`, questions in `questions.ts`. An AI reviewer (not a clinician) read the text against the sources listed there; its
+corrections are in. No clinician has seen it yet. Open it with `https://odont.app/?drafts` → Surgeries. **Please check:**
+- who it is for and the list of "not suitable" (loose or dissolving roots, large cyst, flat along the canal, 37 to be moved by braces,
+  weak immunity, radiotherapy, medicines acting on bone);
+- numbers: nerve injury 0.6 % and 6.5 %, for good 0.13 % and 1.18 %; roots come loose in about 6 in 100; they move up about 3 mm in the first year;
+- depth of the stump: sources say 2–3, 3 or about 4 mm below the bone; **the model shows about 7 mm** because its tooth sits deep (said in the step);
+- how deep the crown is cut: through the pulp chamber and a little beyond, then split;
+- nothing on the opened pulp; antibiotics without an agreed rule; X-ray and check-ups (7–10 days, 6 months, a year);
+- from general teaching, not found in the sources read: loose roots lose their blood supply, pulling loosens roots, the space fills with blood,
+  the look of enamel and dentin;
+- 3D: 38 is turned more upright (48°) and has longer roots than in the atlas, because a tooth lying flat is a reason not to do this. The step says "more upright".
+
 ## Explained words and injection points (2027-01-01) — PLEASE REVIEW
 Asked for by the owner. Reviewed by an AI agent against open sources (MSD/Merck Manual, PMC, CDE World); its findings are fixed.
 - `src/atlas/glossary.ts`: about 120 short explanations (what it is, how it looks). Structures the 3D model does not have
