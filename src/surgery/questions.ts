@@ -77,6 +77,14 @@ export const QUESTIONS: Record<string, Question[]> = {
     { step: 9, ask: 'What do you rinse the open socket with?', right: 'Sterile saline', wrong: ['Chlorhexidine', 'Hydrogen peroxide'], why: 'Two patients died of an allergic reaction after chlorhexidine was used in the socket.' },
     { step: 10, ask: 'Pain starts again after two days. What does it suggest?', right: 'A dry socket', wrong: ['The stitches are too loose', 'The anaesthetic is wearing off'], why: 'It typically starts one to four days after surgery, more often in smokers.' },
   ],
+  'abscess-drainage': [
+    { step: 1, ask: 'The patient has a swollen cheek and can hardly swallow. What do you do?', right: 'Send the patient to hospital at once', wrong: ['Prescribe an antibiotic and wait two days', 'Cut and drain in the chair'], why: 'Trouble swallowing or breathing means that the infection may be closing the airway. If breathing is hard, call an ambulance.' },
+    { step: 2, ask: 'Where must the needle not go?', right: 'Through the swelling', wrong: ['Behind the last molar', 'To the inner side of the jaw'], why: 'A needle can carry the infection deeper, and the anaesthetic works badly in acidic tissue.' },
+    { step: 3, ask: 'Which nerve must you think of if the cut is made further forward?', right: 'The mental nerve', wrong: ['The lingual nerve', 'The facial nerve'], why: 'It leaves the bone near the premolars and gives feeling to lip and chin.' },
+    { step: 4, ask: 'How do you move the clamp?', right: 'In closed, open it, out open', wrong: ['In open, close it, out closed', 'Open and close it several times inside'], why: 'Closing it inside could grip a nerve or a vessel you cannot see.' },
+    { step: 6, ask: 'What does the stitch do?', right: 'It holds the drain in place', wrong: ['It closes the cut', 'It stops the bleeding'], why: 'The cut must stay open so that pus can still run out.' },
+    { step: 7, ask: 'The pus is out and the pain is gone. Is the treatment finished?', right: 'No, the tooth must still be treated', wrong: ['Yes, the body does the rest', 'Yes, if an antibiotic is given'], why: 'The dead pulp is the source. Without root canal treatment or extraction the abscess usually comes back.' },
+  ],
   coronectomy: [
     { step: 1, ask: 'Which tooth is not suitable for a coronectomy?', right: 'One with infection or decay reaching the roots', wrong: ['One whose roots touch the nerve canal', 'One that is still covered by bone'], why: 'Roots that stay behind must be healthy. Roots close to the nerve are the reason to do it.' },
     ...BLOCK,

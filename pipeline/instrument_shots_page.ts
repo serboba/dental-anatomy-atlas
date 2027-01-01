@@ -9,6 +9,7 @@ export const PICTURES: Record<string, [string[], number, number]> = {
   syringe: [['syringe.body', 'syringe.glass', 'syringe.cap', 'syringe.plunger', 'syringe.hub'], 30, 40],
   scalpel: [['scalpel.blade', 'scalpel.handle'], 90, 40],
   molt: [['molt.body'], 40, 40],
+  hemostat: [['hemostat.a', 'hemostat.b', 'hemostat.joint'], 0, 40],
   retractor: [['retractor.body'], 55, 40],
   forceps: [['forceps.a', 'forceps.b', 'forceps.joint'], 50, 20],
   elevator: [['elevator.body'], 40, 40],

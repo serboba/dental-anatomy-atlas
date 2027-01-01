@@ -411,6 +411,20 @@ def needleholder():
     torus('needleholder.needle', 0.3, 0.016, 'steel', at=(0, 0, 0.3), plane='yz', n=26, k=8, arc=0.42, start=0.55)
 
 
+# ---------------------------------------------------------------- curved artery clamp (haemostat): closed; each half turns about Z at y = 2.1
+def hemostat():
+    for s, nm in ((1, 'hemostat.a'), (-1, 'hemostat.b')):
+        parts = [loft('j', [(s * 0.022, 0.0, 0.0, 0.02, 0.03, 2.4), (s * 0.035, 0.12, -0.01, 0.035, 0.05, 3), (s * 0.05, 0.7, -0.13, 0.05, 0.075, 3), (s * 0.065, 1.4, -0.16, 0.065, 0.1, 3), (s * 0.05, 1.85, -0.1, 0.1, 0.12, 4),
+                            (-s * 0.04, 2.3, 0, 0.1, 0.11, 4), (-s * 0.14, 3.0, 0, 0.08, 0.085), (-s * 0.3, 4.8, 0, 0.075, 0.08), (-s * 0.46, 6.1, 0, 0.075, 0.08)], 'steel', 60, 20)]
+        for i in range(14):
+            y = 0.1 + i * 0.075
+            x = float(np.interp(y, [0, 0.12, 0.7, 1.4], [0.0, 0.004, 0.006, 0.008])); z = float(np.interp(y, [0, 0.12, 0.7, 1.4], [0, -0.01, -0.13, -0.16]))
+            parts.append(loft('g', [(s * x, y - 0.014, z, 0.008, 0.045, 4), (s * x, y + 0.014, z, 0.008, 0.045, 4)], 'satin', 4, 8))
+        parts.append(torus('r', 0.42, 0.08, 'steel', at=(-s * 0.68, 6.5, 0), n=32, k=12, squash=1.15))
+        join(nm, parts)
+    pin = lathe('p', [(0.09, -0.15), (0.09, 0.15)], 'satin', 18, at=(0, 2.1, 0), axis='z')
+    join('hemostat.joint', [pin])
+
 # ---------------------------------------------------------------- curing light: lens at the origin (looking along −Y), body out along +Z
 def curelight():
     lens = lathe('l', [(0.05, 0.0), (0.24, 0.005), (0.25, 0.05)], 'blue', 28)
@@ -515,7 +529,7 @@ def rootend():
     join('microplugger.body', [end, handle])
 
 
-for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, curelight, kfile, suture, implant, rootend):
+for fn in (syringe, scalpel, elevator, forceps, handpieces, molt, curette, suction, retractor, needleholder, hemostat, curelight, kfile, suture, implant, rootend):
     fn()
 
 tot = 0

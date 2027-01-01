@@ -29,6 +29,7 @@ const CATALOGUE: [RegExp, InstrumentInfo][] = [
   [/round bur|round or pear|round and fissure/i, { picture: 'roundbur', use: 'Cuts with its ball-shaped head: for opening a hole and for taking out soft decay.' }],
   [/curette/i, { picture: 'curette', use: 'A small spoon that scoops soft tissue and loose pieces out of a hole in the bone.' }],
   [/suction|saliva ejector/i, { picture: 'suction', use: 'Keeps blood and saline out of the way, so that the field stays visible.' }],
+  [/haemostat/i, { picture: 'hemostat', use: 'A curved clamp. Here it does not grip: it is pushed in closed, opened in the depth and drawn out open, so that tissue is parted, not cut.' }],
   [/needle holder/i, { picture: 'needleholder', use: 'Grips the curved needle; a turn of the wrist carries it through the tissue.' }],
   [/curing light/i, { picture: 'curelight', use: 'Blue light that hardens bond and composite. Hold it close and still, and do not look into it.' }],
   [/k-files|nickel-titanium/i, { picture: 'kfile', use: 'Thin files that scrape the canal walls. The rubber stop marks the measured length.' }],

@@ -109,6 +109,10 @@ const WORDS: Record<Key, [string, string]> = {
   cap: ['The healing cap is screwed on', 'The healing cap comes off'],
   healed: ['2–3 months later: bone holds the implant', 'Back to the day of surgery'],
   crown: ['Cap off, crown on', 'The crown comes off'],
+  spread: ['In closed, out open: the pus runs out', 'The cut is closed again'],
+  rinse: ['The hollow is rinsed with saline', 'The hollow is as before'],
+  drain: ['The drain goes into the cut', 'The drain is taken out'],
+  cause: ['The dead pulp is cleaned out', 'The tooth is as before'],
   retrieve: ['The root tip is lifted out', 'The root tip goes back'],
 };
 /** The moment of this step at which injection k of n is being given. */

@@ -274,6 +274,14 @@ Replaces the old `third-molar` (kept hidden). Everything is built as height maps
 - The stump is ground parallel to the cut, until its highest point is ≥ 3 mm below the lower edge of the bone.
 - `seen`: all ✓ but step 3 (46 % of the cut in view, as in the wisdom tooth: part of it lies in the fold behind 37; looked at, readable).
 
+### Abscess at 36 (`tools/surgery/abscess.ts`, `src/atlas/AbscessLayer.tsx`; 2027-01-01, draft)
+- The model's gum ends level with the root tips and has no fold. A **sheet** is laid over it: a grid over gum and bone with two shapes (flat, swollen),
+  its own normals, a fading rounded edge, and a seam along the cut whose points carry how far they move up or down when it opens (`lip`).
+- The **hollow** lies between bone and sheet; wall and pus share its points, the pus level falls with `abscessPhase().pus`.
+- All timing is in one place: `abscessPhase` (`src/surgery/motion.ts`) → swelling, gap, pus, flow, place and opening of the clamp.
+- Checked: cut ↔ mental nerve, clamp ↔ bone (open and closed, both directions), needles ↔ bone/teeth, buccal needle ↔ swelling.
+- New instrument: `hemostat` (two halves that turn about y = 2.1, and the joint) in `pipeline/build_instruments.py`.
+
 ### Phone layout (fixed 2026-12-26)
 On a phone the canvas is only the top 60 % of the screen and the card covers the lowest 46 % of the *screen*. `guideLayout`
 (`src/anatomy/camera.ts`) therefore describes the whole screen, and the camera's view offset shows its top part. Taking the

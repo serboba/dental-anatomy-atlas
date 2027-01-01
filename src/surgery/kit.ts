@@ -139,6 +139,30 @@ export interface SurgeryKit {
     elevator: { p: Vec3; n: Vec3; d: Vec3 }[];
     retractor: { p: Vec3; n: Vec3; along: Vec3; /** the handle leaves along n × along (not flipped by the app) */ up?: boolean };
   };
+  /** an abscess in the fold beside a lower tooth, cut open and drained (abscessPhase in motion.ts) */
+  abscess?: {
+    /** the mucosa over it: flat and swollen shape with their normals; `lip`: how far each point goes up (+) or down (−)
+     *  when the cut opens; `alpha`: its edge fades out into the gum */
+    sheet: { flat: BinRef; full: BinRef; nFlat: BinRef; nFull: BinRef; lip: BinRef; alpha: BinRef; tris: BinRef };
+    /** the sheet's points along the cut: upper lip, then lower lip */
+    seam: BinRef;
+    /** thickness of the mucosa */
+    skin: number;
+    /** out of the jaw, to the cheek */
+    out: Vec3;
+    /** the hollow: its points on the bone, and how far in front of them its wall lies (flat, swollen) */
+    hollow: { inner: BinRef; flat: BinRef; full: BinRef; tris: BinRef };
+    /** where the pus comes from: the root tip, its hole in the bone; the tooth's pulp */
+    source: { apex: Vec3; hole: Vec3; pulp: BinRef };
+    /** the clamp: tip in the hollow, direction to its handle, how far each half opens, along which two lines, way in */
+    clamp: { rest: Vec3; dir: Vec3; degrees: number; turns: [Vec3, Vec3]; depth: number };
+    /** the drain: rows from its inner end outwards, `cols` points across; the thread that holds it */
+    drain: { strip: BinRef; cols: number; side: Vec3; stitch: Vec3[] };
+    /** the pus on its way down from the cut (swollen, flat) */
+    flow: [Vec3[], Vec3[]];
+    /** the middle of the cut (swollen, flat) */
+    mouth: [Vec3, Vec3];
+  };
   /** distances measured on the model, drawn in the planning view and in the look through the bone */
   measures?: { a: Vec3; b: Vec3; text: string; /** only while planning */ planOnly?: boolean }[];
   /** …which no longer apply once this has happened (the tip has been cut off) */
@@ -370,6 +394,14 @@ export interface VisualState {
   healed?: number;
   /** implant: the cap taken off, the crown fitted */
   crown?: number;
+  /** abscess: the clamp goes in closed, opens, comes out open; again, turned; the pus runs out */
+  spread?: number;
+  /** abscess: rinsed with saline */
+  rinse?: number;
+  /** abscess: the rubber drain laid into the cut */
+  drain?: number;
+  /** abscess: the tooth that causes it treated (its dead pulp cleaned out) */
+  cause?: number;
 }
 
 /** The effects in the order they play within one step, with their durations (s). */
@@ -389,6 +421,9 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['inspect', 1.8],
   ['away', 0.8],
   ['gauze', 1.8],
+  ['spread', 7.5],
+  ['rinse', 4.0],
+  ['drain', 2.4],
   ['sutures', 2.6],
   ['isolate', 1.6],
   ['prep', 3.2],
@@ -417,6 +452,7 @@ export const VISUAL_ORDER: [keyof VisualState, number][] = [
   ['cover', 2.0],
   ['healed', 1.6],
   ['crown', 3.6],
+  ['cause', 3.0],
 ];
 
 /** The state half-way through effect `key` when moving from `prev` to `next` (earlier effects done). */

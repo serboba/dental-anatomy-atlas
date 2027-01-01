@@ -17,6 +17,7 @@ const SHELF: Record<string, [FieldId, Level]> = {
   'sectioned-molar': ['extraction', 2],
   'wisdom-tooth': ['extraction', 2],
   coronectomy: ['extraction', 3],
+  'abscess-drainage': ['root', 2],
   'root-canal': ['root', 2],
   apicoectomy: ['root', 3],
   implant: ['implant', 2],

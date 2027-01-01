@@ -1,4 +1,5 @@
 // All surgeries (checked by `npm run surgery -- check`). Add new ones here.
+import { ABSCESS_DRAINAGE } from './abscessDrainage.ts';
 import { APICAL } from './apical.ts';
 import { CALDWELL_LUC } from './caldwellLuc.ts';
 import { CORONECTOMY } from './coronectomy.ts';
@@ -12,4 +13,4 @@ import { SINUS_LIFT } from './sinusLift.ts';
 import type { SurgeryDef } from './types';
 import { WISDOM_TOOTH } from './wisdomTooth.ts';
 
-export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL, CALDWELL_LUC, IMPLANT, APICAL, WISDOM_TOOTH, SECTIONED_MOLAR, SINUS_LIFT, CORONECTOMY];
+export const SURGERIES: SurgeryDef[] = [THIRD_MOLAR, SIMPLE_EXTRACTION, FILLING, ROOT_CANAL, CALDWELL_LUC, IMPLANT, APICAL, WISDOM_TOOTH, SECTIONED_MOLAR, SINUS_LIFT, CORONECTOMY, ABSCESS_DRAINAGE];

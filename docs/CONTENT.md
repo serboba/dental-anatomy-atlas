@@ -461,6 +461,26 @@ corrections are in. No clinician has seen it yet. Open it with `https://odont.ap
   the look of enamel and dentin;
 - 3D: 38 is turned more upright (48°) and has longer roots than in the atlas, because a tooth lying flat is a reason not to do this. The step says "more upright".
 
+## Opening and draining an abscess, 36 (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
+Text in `src/surgery/abscessDrainage.ts`, questions in `questions.ts`. No clinician has seen it yet. Open it with `https://odont.app/?drafts` → Surgeries.
+**Please check:**
+- the list of danger signs that mean "straight to hospital", and the line that no fever does not mean no danger;
+- where to numb: nerve block plus buccal nerve, or in front of and behind the swelling, never through it;
+- the cut: 1–2 cm, No. 15 or 11, near the softest point, to the bone (most of the technique comes from one source, the MSD Manual);
+- the clamp: in closed, opened in the depth, out open, again in another direction;
+- drain: up to about 1 cm wide, to the bottom of the hollow, a short end outside, one stitch through healthy tissue; not every small abscess needs one; the sources differ on when it comes out (1–2 days, 2–7 days, when dry);
+- antibiotics only when the infection spreads, the patient is unwell or has weak defences, or the pus could not be let out. Sources differ: the MSD Manual
+  gives one unless the infection is very localised;
+- no source gave a safe distance in millimetres to the mental nerve (in the model the cut is 10 mm away). From general teaching, not found in a source:
+  cut along the fold, lengthen it backwards, never into the cheek (facial artery and vein), "usually needs a cut as well", vitality test against a gum abscess,
+  latex allergy, buccal nerve 2–4 mm deep;
+- an AI reviewer (not a clinician) read the text against the sources; its 14 points are in;
+- 3D: swelling, pus, its way through the bone and the fold of the cheek are schematic.
+
+## "What if it goes wrong?" (2027-01-01) — DRAFT, hidden: PLEASE REVIEW before publishing
+`src/surgery/trouble.ts`: for each surgery 1–6 questions such as "What if a root tip breaks off?" with the meaning, what to do in order, and what never to do.
+They appear under "Step details", only after the app was opened once with `https://odont.app/?drafts`. **Every entry needs the owner's eye.**
+
 ## Explained words and injection points (2027-01-01) — PLEASE REVIEW
 Asked for by the owner. Reviewed by an AI agent against open sources (MSD/Merck Manual, PMC, CDE World); its findings are fixed.
 - `src/atlas/glossary.ts`: about 120 short explanations (what it is, how it looks). Structures the 3D model does not have

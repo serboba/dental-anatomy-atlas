@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { byField, shelfOf } from '../surgery/library';
+import { TROUBLE, type Trouble } from '../surgery/trouble';
 import type { TermContext } from './glossary';
 import { IconClose, IconPause } from './icons';
 import { JawControls } from './jaw';
@@ -7,7 +8,7 @@ import { Listen } from './Listen';
 import { Injections, Instruments, StepPlayer } from './StepPlayer';
 import { useSurgeryKit } from './SurgeryLayer';
 import { TermHint, TermScope, Terms } from './Terms';
-import { isListed, useAtlas } from './store';
+import { isListed, SHOW_DRAFTS, useAtlas } from './store';
 import { bestResult, hasTest, Turn } from './Turn';
 import { pause, said, useVoice } from './voice';
 import { howLines } from './voiceScript';
@@ -181,6 +182,7 @@ export function GuideCard() {
       )}
       {g.surgery?.notes?.[stepIndex] && <Instruments key={`t${stepIndex}`} names={g.surgery.notes[stepIndex].instruments} />}
       {g.surgery?.notes?.[stepIndex] && <StepDetails key={stepIndex} n={g.surgery.notes[stepIndex]} context={context} />}
+      {g.surgery && SHOW_DRAFTS && TROUBLE[g.id.replace('surgery-', '')]?.filter((x) => x.step === stepIndex + 1).map((x) => <WhatIf key={`${stepIndex}-${x.what}`} x={x} context={context} />)}
       {stepIndex === 0 && hasTest(g) && (
         <button className="atlas-test-start" onClick={test}>
           Know it already? <b>Test yourself</b>
@@ -214,6 +216,42 @@ export function GuideCard() {
       </>
       )}
     </section>
+  );
+}
+
+/** "What if it goes wrong?": a question to think about first; the answer opens below it. */
+function WhatIf({ x, context }: { x: Trouble; context: TermContext }) {
+  return (
+    <details className="atlas-guide-details atlas-whatif">
+      <summary>{x.what}</summary>
+      <TermScope texts={[x.means, ...x.now, x.never ?? '']} context={context}>
+        <dl>
+          <dt>What it means</dt>
+          <dd>
+            <Terms text={x.means} />
+          </dd>
+          <dt>What to do, in this order</dt>
+          <dd>
+            <ol>
+              {x.now.map((t) => (
+                <li key={t}>
+                  <Terms text={t} />
+                </li>
+              ))}
+            </ol>
+          </dd>
+          {x.never && (
+            <>
+              <dt>Never</dt>
+              <dd>
+                <Terms text={x.never} />
+              </dd>
+            </>
+          )}
+        </dl>
+      </TermScope>
+      <p className="atlas-guide-review">Draft, not yet reviewed: a study aid, not clinical instructions.</p>
+    </details>
   );
 }
 

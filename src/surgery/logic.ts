@@ -111,7 +111,7 @@ const readable = (id: string) => {
 export function teethOf(d: SurgeryDef): number[] {
   const out = new Set<number>();
   const add = (x?: { tooth: number; neighbours?: number[]; teeth?: number[] }) => x && [x.tooth, ...(x.neighbours ?? []), ...(x.teeth ?? [])].forEach((t) => out.add(t));
-  [d.field as { tooth: number; neighbours?: number[] } | undefined, d.extraction, d.restoration, d.endo, d.antrum, d.implant, d.lift, d.apical, d.wisdom, d.sectioned].forEach(add);
+  [d.field as { tooth: number; neighbours?: number[] } | undefined, d.extraction, d.restoration, d.endo, d.antrum, d.implant, d.lift, d.apical, d.wisdom, d.sectioned, d.abscess].forEach(add);
   for (const s of d.steps) for (const g of s.scene.groups) g.fdi?.forEach((t) => out.add(t));
   return [...out];
 }

@@ -191,3 +191,24 @@ export function bladeAt(blade: Vec3[], f: number): { dir: THREE.Vector3; back: n
   return { dir: v(blade[i]).lerp(v(blade[i + 1]), x - i).normalize(), back: 0 };
 }
 const BLADE_TURN = 0.6;
+
+/** Draining an abscess: where everything is at this moment.
+ *  swell/open: the swelling and the gap of the cut; pus: what is left in the hollow; the clamp: how far it is in (0 out of
+ *  the mouth's way, 1 at the cut, 2 in the hollow), how wide open, and which way round (second time a quarter turn on). */
+export function abscessPhase(c: { incision?: number; spread?: number; rinse?: number; drain?: number }) {
+  const t = c.spread ?? 0, r = c.rinse ?? 0, inc = c.incision ?? 0;
+  const first = t < 0.56, at = (a: number, b: number) => sstep(a, b, t);
+  const place = first ? at(0, 0.08) + at(0.08, 0.2) - at(0.44, 0.55) : at(0.6, 0.7) + 1 - at(0.86, 0.94) - at(0.94, 1);
+  const wide = first ? at(0.24, 0.36) - 0.5 * at(0.47, 0.55) : 0.5 * (1 - at(0.56, 0.6)) + at(0.71, 0.79) - 0.5 * at(0.87, 0.94) - 0.5 * at(0.95, 0.98);
+  const drained = at(0.27, 0.95), gape = Math.max(0, Math.min(1, place - 1)) * (0.35 + 0.65 * wide);
+  return {
+    swell: 1 - 0.66 * drained - 0.22 * r,
+    open: inc > 0.97 ? Math.max(0.035 * sstep(0.97, 1, inc), 0.24 * gape, 0.07 * drained, 0.09 * sstep(0, 0.2, c.drain ?? 0)) : 0,
+    pus: 1 - 0.92 * drained - 0.08 * r,
+    flowing: at(0.26, 0.4) * (1 - at(0.82, 0.97)) * (1 - sstep(0.1, 0.7, r)),
+    place,
+    wide,
+    turned: first ? 0 : 1,
+    drained,
+  };
+}

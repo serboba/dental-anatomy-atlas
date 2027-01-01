@@ -213,4 +213,8 @@ export const SURGERY_COLORS = {
   dye: '#2f6fb0',
   implantPlan: '#3f86e0',
   measure: '#1f5fbf',
+  pus: '#dcc873',
+  saline: '#8cc7e6',
+  deadPulp: '#5b3a34',
+  drain: '#e9a63a',
 } as const;

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { Vec3 } from '../anatomy/frame';
 import type { BinRef, SurgeryKit, VisualState } from '../surgery/kit';
 import { VISUAL_ORDER, VISUAL_ZERO, seenScore } from '../surgery/kit';
+import { AbscessParts } from './AbscessLayer';
 import { bump, ease, inside as insideOf, player, usePlayer, inside, solidity, stateAt, timeline } from './player';
 import { guideLayout, layoutClass } from '../anatomy/camera';
 import { measureProbe, probeObject, uiRects, type SeenPart } from './seen';
@@ -521,6 +522,7 @@ export function SurgeryLayer({ kit: loaded, nodes, byId }: { kit: LoadedKit; nod
       {kit.implant && <ImplantParts loaded={loaded} cur={cur} />}
       {kit.apical && nodes[kit.tooth.id] && <ApicalParts loaded={loaded} geometry={nodes[kit.tooth.id].geometry} cur={cur} color={colorOf(byId[kit.tooth.id])} />}
       {kit.measures && <Measures kit={kit} cur={cur} />}
+      {kit.abscess && nodes[kit.tooth.id] && <AbscessParts loaded={loaded} tooth={nodes[kit.tooth.id].geometry} cur={cur} />}
       <SeeNerves nodes={nodes} fdi={byId[kit.tooth.id]?.fdi ?? 36} drawn={colors} />
       <InjectionPoints loaded={loaded} nodes={nodes} cur={cur} />
       {kit.needle && <Needle needle={kit.needle} cur={cur} />}
@@ -620,7 +622,7 @@ function SolidPart({ entry, geometry, loaded, cur, highlight, numb, socket }: { 
     if (drilled) setHoles(u, kit, c);
     if (numb) mat.color.lerp(numbC, 0.35 * numbTint(c));
     // (the teeth stay solid while the user looks through bone and gum: their roots are what there is to see)
-    setOpacity(mat, highlight && entry.system === 'teeth' ? (kit.sectioned ? 1 - 0.8 * player.see * c.solid : 1) : highlight ? 1 - 0.8 * player.see : GHOST + (1 - GHOST) * (entry.system === 'teeth' ? c.solid : solidity(c)));
+    setOpacity(mat, highlight && entry.system === 'teeth' ? (kit.sectioned ? 1 - 0.8 * player.see * c.solid : kit.abscess && entry.id === kit.tooth.id ? 1 - 0.72 * insideOf(c) : 1) : highlight ? 1 - 0.8 * player.see : GHOST + (1 - GHOST) * (entry.system === 'teeth' ? c.solid : solidity(c)));
     if (mesh.current) mesh.current.visible = mat.opacity > 0.01;
   });
   if (DEBUG && isGum) return null; // ?kitdebug: only the field's own tissue
@@ -910,7 +912,7 @@ function Incision({ kit, cur, rim }: { kit: SurgeryKit; cur: Cur; rim?: THREE.Ve
   const mesh = useRef<THREE.Mesh>(null);
   const tool = useRef<THREE.Group>(null);
   // the handle points up and towards the cheek (lower jaw) — for an upper vestibule, down and out of the mouth
-  const handleDir = useMemo(() => (kit.antrum || kit.apical ? V(kit.antrum?.window.normal ?? kit.apical!.window.dir).add(new THREE.Vector3(0, -1.2, 0)).normalize() : kit.wisdom ? new THREE.Vector3(-0.1, 0.75, 0.9).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
+  const handleDir = useMemo(() => (kit.antrum || kit.apical ? V(kit.antrum?.window.normal ?? kit.apical!.window.dir).add(new THREE.Vector3(0, -1.2, 0)).normalize() : kit.abscess ? V(kit.abscess.out).multiplyScalar(0.7).add(new THREE.Vector3(0, 0.25, 1.3)).normalize() : kit.wisdom ? new THREE.Vector3(-0.1, 0.75, 0.9).normalize() : new THREE.Vector3(0.35, 1, 0.25).normalize()), [kit]);
   useEffect(
     () => () => {
       for (const x of [geo, mat]) x.dispose();
@@ -919,7 +921,7 @@ function Incision({ kit, cur, rim }: { kit: SurgeryKit; cur: Cur; rim?: THREE.Ve
   );
   useFrame(() => {
     const c = cur.current;
-    if (mesh.current) mesh.current.visible = c.incision > 0.001 && c.flap < 0.02 && (c.wholeOut ?? 0) < 0.3 && (c.healed ?? 0) < 0.3;
+    if (mesh.current) mesh.current.visible = c.incision > 0.001 && c.flap < 0.02 && (c.wholeOut ?? 0) < 0.3 && (c.healed ?? 0) < 0.3 && !(kit.abscess && c.incision > 0.985);
     geo.setDrawRange(0, Math.floor(c.incision * TUB) * RAD * 6);
     const cutting = c.incision > 0.001 && c.incision < 0.999;
     if (tool.current) {

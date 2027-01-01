@@ -67,3 +67,11 @@ export const FRONT_23: Injection = {
   nerves: ['anterior_superior_alveolar_nerve'],
   reach: 2,
 };
+export const BUCCAL_BLOCK: Injection = {
+  name: 'Buccal nerve',
+  short: 'buccal nerve',
+  into: 'In the cheek just behind and beside the last molar, level with the biting surface, where the nerve crosses the front edge of the jaw.',
+  to: 'Only 2 to 4 mm deep, until it touches bone. Aspirate, then inject slowly. If the swelling reaches this far back, do not inject here.',
+  nerves: ['buccal_nerve'],
+  reach: 3.5,
+};
